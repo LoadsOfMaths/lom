@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>100 Square</title>
+<style>
+:root{
+  --orange:#f58220; --blue:#1c6fd1; --grey:#6b7480; --ink:#1d2b3a; --line:#c9d1dc; --paper:#fffdf8;
+  --panelw:360px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper);
+  display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
+}
+button,select,input{font:inherit;color:inherit}
+
+/* ---------- top bar ---------- */
+#top{display:flex;align-items:center;gap:12px;padding:6px 14px;border-bottom:3px solid var(--orange);background:#fff;flex:0 0 auto}
+.logo{font-family:"Super Bouncer","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:800;font-size:19px;white-space:nowrap}
+.logo .o{color:var(--orange)} .logo .g{color:var(--grey)} .logo .b{color:var(--blue)}
+h1{margin:0;font-family:"Super Bouncer","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-size:30px;color:var(--blue);line-height:1}
+.grow{flex:1}
+
+/* ---------- buttons ---------- */
+.btn{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:16px;line-height:1.1}
+.btn:active{transform:translateY(1px)}
+.btn.on{border-color:var(--blue);background:#e8f1ff;color:#0f4a9c}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.warn{border-color:#e0383e;color:#b3262c}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:15px}
+
+/* ---------- layout ---------- */
+#main{flex:1;display:flex;min-height:0;position:relative}
+#stage{flex:1;display:flex;flex-direction:column;min-width:0}
+#gridWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px}
+#grid{display:grid;touch-action:none}
+
+/* ---------- cells ---------- */
+.cell{
+  position:relative;display:flex;align-items:center;justify-content:center;background:#fff;
+  border:2px solid var(--line);border-radius:var(--rad,10px);font-size:var(--fs,30px);font-weight:800;cursor:pointer;
+}
+.cell .n{position:relative;z-index:2;color:var(--fg,var(--ink));line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.cell .mk{position:absolute;left:7%;right:7%;top:30%;bottom:24%;border-radius:6px;z-index:1;display:none}
+.cell .ci{position:absolute;inset:7%;border:var(--cw,5px) solid transparent;border-radius:50%;z-index:1}
+.cell.hasbd{border-color:var(--bd);box-shadow:inset 0 0 0 var(--bdw,4px) var(--bd)}
+.cell.hid{background:#eef1f6;border-style:dashed}
+.cell.hid .n{color:#b3bcc9;font-weight:600}
+.cell.ghost .n{opacity:.3;color:var(--ink);font-weight:800}
+.cell.x .n{text-decoration:line-through;text-decoration-thickness:.07em}
+.cell.now{animation:pop .4s ease-out;z-index:3}
+.cell.cur{outline:5px solid var(--bd,#1d2b3a);outline-offset:1px;z-index:4;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes pulse{50%{outline-offset:4px}}
+
+/* ---------- bottom toolbar ---------- */
+#toolbar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 14px 10px;border-top:2px solid #eceff4;background:#fff}
+.tgroup{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tgroup.dim{opacity:.4;pointer-events:none}
+.tlabel{font-size:13px;color:var(--grey);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
+.dot{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.dot.on{box-shadow:0 0 0 4px var(--ink)}
+
+/* ---------- side panel ---------- */
+#panel{flex:0 0 var(--panelw);width:var(--panelw);border-left:3px solid #eceff4;background:#fbfcfe;display:flex;flex-direction:column;min-height:0}
+#panel.closed{display:none}
+#tabs{display:flex;border-bottom:2px solid #e3e8ef;flex:0 0 auto}
+#tabs button{flex:1;padding:12px 4px;border:0;background:none;font-weight:700;font-size:16px;color:var(--grey);cursor:pointer;border-bottom:4px solid transparent}
+#tabs button.on{color:var(--blue);border-bottom-color:var(--orange)}
+.pane{display:none;padding:14px;overflow:auto;flex:1;min-height:0}
+.pane.on{display:block}
+.pane h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--grey)}
+.pane h3:first-child{margin-top:0}
+.pane p{margin:6px 0;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.num{width:92px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:4px 8px;font-size:20px;font-weight:700;text-align:center;background:#fff}
+.num:focus{outline:3px solid #bcd6fb;border-color:var(--blue)}
+.field{display:flex;align-items:center;gap:6px;margin:6px 0}
+.field label{width:74px;font-weight:700}
+.note{font-size:14px;color:var(--grey)}
+.warnbox{background:#fff3e6;border:2px solid var(--orange);border-radius:10px;padding:8px 10px;font-size:15px;margin:8px 0}
+.chk{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:600;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--blue)}
+
+/* rules */
+.rule{border:2px solid #dfe5ee;border-radius:12px;padding:10px;margin:0 0 10px;background:#fff}
+.rule.off{opacity:.6}
+.rule .r1{display:flex;gap:6px;align-items:center}
+.rule select{flex:1;min-width:0;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:4px 6px;background:#fff;font-weight:600}
+.rule .p{width:72px}
+.rule .kinds{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 6px}
+.rule .kinds .btn{min-height:34px;padding:2px 8px;font-size:14px}
+.rule .cols{display:flex;gap:6px;flex-wrap:wrap}
+.rule .cols .dot{width:30px;height:30px}
+.rule .cnt{font-size:14px;color:var(--grey);margin-top:6px}
+.rule .tog{width:30px;height:30px;accent-color:var(--blue)}
+
+/* sieve */
+#svStatus{min-height:92px;background:#fff;border:2px solid #dfe5ee;border-radius:12px;padding:10px 12px;font-size:18px;line-height:1.35;margin:8px 0}
+#svBar{height:10px;border-radius:6px;background:#e6ebf2;overflow:hidden;margin:8px 0}
+#svBar i{display:block;height:100%;width:0;background:var(--orange);transition:width .15s}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+
+/* ---------- small screens ---------- */
+@media (max-width:860px){
+  #panel{position:absolute;right:0;top:0;bottom:0;z-index:20;box-shadow:-8px 0 24px rgba(0,0,0,.18);width:min(var(--panelw),92vw)}
+  h1{font-size:24px} .logo{display:none}
+}
+
+/* ---------- print ---------- */
+@media print{
+  body{overflow:visible;display:block;height:auto}
+  #panel,#toolbar,#top .btn,.logo{display:none!important}
+  #top{border:0} #main,#stage{display:block}
+  #gridWrap{padding:0}
+  .cell{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cell.ghost .n{opacity:0}
+}
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="logo"><span class="g">www.</span><span class="o">loads</span><span class="g">of</span><span class="b">maths</span><span class="g">.co.uk</span></div>
+  <h1>100 Square</h1>
+  <div class="grow"></div>
+  <button class="btn" id="bFull">Full screen</button>
+  <button class="btn" id="bPrint">Print</button>
+  <button class="btn on" id="bPanel">Controls</button>
+</header>
+
+<div id="main">
+  <section id="stage">
+    <div id="gridWrap"><div id="grid"></div></div>
+    <div id="toolbar">
+      <div class="tgroup" id="tools">
+        <span class="tlabel">Tap to</span>
+        <button class="btn" data-tool="mark">Mark</button>
+        <button class="btn" data-tool="erase">Rubber</button>
+        <button class="btn" data-tool="hide">Hide / show</button>
+      </div>
+      <div class="tgroup" id="kinds"></div>
+      <div class="tgroup" id="brushCols"></div>
+      <button class="btn warn sm" id="bClear">Clear marks</button>
+    </div>
+  </section>
+
+  <aside id="panel">
+    <nav id="tabs">
+      <button data-tab="layout">Layout</button>
+      <button data-tab="highlight" class="on">Highlight</button>
+      <button data-tab="hide">Hide</button>
+      <button data-tab="sieve">Sieve</button>
+    </nav>
+
+    <!-- LAYOUT -->
+    <div class="pane" id="p-layout">
+      <h3>Quick layouts</h3>
+      <div class="grid2" id="presets"></div>
+
+      <h3>Numbers</h3>
+      <div class="field"><label for="inStart">Start at</label>
+        <button class="btn sm" data-nudge="start" data-d="-10">&minus;10</button>
+        <button class="btn sm" data-nudge="start" data-d="-1">&minus;1</button>
+        <input class="num" id="inStart" type="number" inputmode="numeric" step="1" style="width:84px">
+        <button class="btn sm" data-nudge="start" data-d="1">+1</button>
+        <button class="btn sm" data-nudge="start" data-d="10">+10</button>
+      </div>
+      <div class="field"><label for="inStep">Step</label>
+        <input class="num" id="inStep" type="number" inputmode="numeric" step="1">
+        <span class="note" id="stepNote"></span>
+      </div>
+      <div class="row" id="stepChips"></div>
+
+      <h3>Grid size</h3>
+      <div class="field"><label for="inCols">Columns</label><input class="num" id="inCols" type="number" inputmode="numeric" min="1" max="20">
+        <label for="inRows" style="width:auto;margin-left:6px">Rows</label><input class="num" id="inRows" type="number" inputmode="numeric" min="1" max="20"></div>
+
+      <h3>Start in this corner</h3>
+      <div class="grid2" id="corners"></div>
+
+      <h3>Then run</h3>
+      <div class="grid2" id="routes"></div>
+
+      <p class="note" id="rangeNote" style="margin-top:12px"></p>
+    </div>
+
+    <!-- HIGHLIGHT -->
+    <div class="pane on" id="p-highlight">
+      <h3>Highlight numbers that are&hellip;</h3>
+      <div id="rules"></div>
+      <div class="row">
+        <select id="addType" class="num" style="width:auto;flex:1;font-size:16px;text-align:left"></select>
+        <button class="btn go" id="bAddRule">+ Add</button>
+      </div>
+      <p class="note">Tick a rule to show it. Where rules overlap, fills are split into stripes.</p>
+    </div>
+
+    <!-- HIDE -->
+    <div class="pane" id="p-hide">
+      <h3>Hide random numbers</h3>
+      <div class="row">
+        <input class="num" id="inHideN" type="number" inputmode="numeric" min="1" value="10">
+        <button class="btn go" id="bHideRand">Hide them</button>
+      </div>
+      <h3>Other ways</h3>
+      <div class="grid2">
+        <button class="btn" id="bHideHL">Hide the highlighted</button>
+        <button class="btn" id="bHideAll">Hide all</button>
+        <button class="btn" id="bRevOne">Reveal one</button>
+        <button class="btn" id="bShowAll">Show all</button>
+      </div>
+      <h3>Options</h3>
+      <label class="chk"><input type="checkbox" id="cGhost"> Faintly show hidden numbers (teacher peek)</label>
+      <label class="chk"><input type="checkbox" id="cQ" checked> Show &ldquo;?&rdquo; in hidden squares</label>
+      <p class="note" id="hideCount"></p>
+      <p class="note">You can also pick the <b>Hide / show</b> tool under the grid and tap or drag across squares.</p>
+    </div>
+
+    <!-- SIEVE -->
+    <div class="pane" id="p-sieve">
+      <h3>Sieve of Eratosthenes</h3>
+      <div id="svWarn" class="warnbox" style="display:none">The sieve needs consecutive numbers. Set the step to 1 or &minus;1 on the Layout tab.</div>
+      <div id="svStatus"></div>
+      <div id="svBar"><i></i></div>
+      <div class="grid3">
+        <button class="btn" id="svBack">&#9664; Back</button>
+        <button class="btn go" id="svPlay">&#9654; Play</button>
+        <button class="btn" id="svStep">Step &#9654;</button>
+        <button class="btn" id="svNext">Next prime</button>
+        <button class="btn" id="svEnd">Finish</button>
+        <button class="btn" id="svReset">&#8634; Reset</button>
+      </div>
+      <h3>Speed</h3>
+      <input type="range" id="svSpeed" min="1" max="10" value="6">
+      <label class="chk"><input type="checkbox" id="svSq"> Start crossing out from p&sup2; (skips repeats)</label>
+      <div class="row"><button class="btn warn sm" id="svClose">Close the sieve</button></div>
+      <p class="note">Each prime gets its own colour. Its multiples are tinted the same colour and crossed out. Hidden squares and marks are ignored while the sieve is open.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+(()=>{
+'use strict';
+
+/* ======================= settings you might want to change ======================= */
+const DEFAULT_PRIMES_ON = false;   // true = open with the primes already highlighted
+/* ================================================================================ */
+
+const PAL=[
+  {n:'Orange',c:'#f58220',t:'#d96a00'},
+  {n:'Blue',  c:'#2a74d6',t:'#1a5fc0'},
+  {n:'Green', c:'#2e9e4f',t:'#217a3c'},
+  {n:'Red',   c:'#e0383e',t:'#c62828'},
+  {n:'Purple',c:'#8a4fc7',t:'#6f36ae'},
+  {n:'Yellow',c:'#ffd426',t:'#b38900'},
+  {n:'Pink',  c:'#ff7eb6',t:'#d63384'},
+  {n:'Teal',  c:'#17a8b8',t:'#0e8896'}
+];
+const KINDS=[['bg','Fill'],['fg','Text'],['bd','Border'],['mk','Highlighter'],['ci','Circle']];
+const INK='#1d2b3a';
+
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const fmt=v=>v<0?'−'+(-v):String(v);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ------------------------------- number properties ------------------------------- */
+function isPrime(n){
+  if(n<2||!Number.isInteger(n))return false;
+  if(n<4)return true; if(n%2===0||n%3===0)return false;
+  for(let i=5;i*i<=n;i+=6){ if(n%i===0||n%(i+2)===0)return false; }
+  return true;
+}
+const isSquare=n=>{ if(n<0)return false; const r=Math.round(Math.sqrt(n)); return r*r===n; };
+const isCube=n=>{ const r=Math.round(Math.cbrt(n)); return r*r*r===n; };
+const isTri=n=>n>=0&&isSquare(8*n+1);
+const FIB=new Set(); { let a=0,b=1; while(a<9e15){FIB.add(a);[a,b]=[b,a+b];} }
+const isPow2=n=>n>0&&Number.isInteger(Math.log2(n))&&Math.pow(2,Math.round(Math.log2(n)))===n;
+const digitSum=n=>String(Math.abs(n)).split('').reduce((s,d)=>s+ +d,0);
+function nFactors(n){ n=Math.abs(n); if(n<1)return 0; let c=0; for(let i=1;i*i<=n;i++){ if(n%i===0){c+=(i*i===n)?1:2;} } return c; }
+const mod=(a,b)=>((a%b)+b)%b;
+
+const TYPES={
+  primes:   {label:'Prime numbers',          test:isPrime},
+  squares:  {label:'Square numbers',         test:isSquare},
+  cubes:    {label:'Cube numbers',           test:isCube},
+  triangular:{label:'Triangular numbers',    test:isTri},
+  fibonacci:{label:'Fibonacci numbers',      test:n=>FIB.has(n)},
+  factors:  {label:'Factors of N',  pl:'N', def:36, test:(n,p)=>p!==0&&n!==0&&p%n===0},
+  multiples:{label:'Multiples of k',pl:'k', def:3,  test:(n,p)=>p!==0&&mod(n,p)===0},
+  even:     {label:'Even numbers',           test:n=>mod(n,2)===0},
+  odd:      {label:'Odd numbers',            test:n=>mod(n,2)===1},
+  pow2:     {label:'Powers of 2',            test:isPow2},
+  digitsum: {label:'Digit sum equals k', pl:'k', def:9, test:(n,p)=>digitSum(n)===p},
+  nfactors: {label:'Exactly k factors',  pl:'k', def:4, test:(n,p)=>nFactors(n)===p}
+};
+
+/* ---------------------------------- state ---------------------------------- */
+const S={
+  start:1, step:1, cols:10, rows:10, corner:'tl', route:'rows',
+  vals:[],
+  rules:[], nextId:1,
+  marks:new Map(), hidden:new Set(),
+  tool:'mark', kind:'bg', color:1,
+  ghost:false, showQ:true,
+  sv:null, svState:null, svSq:false, svSpeed:6
+};
+function newRule(type,color){
+  const t=TYPES[type];
+  return {id:S.nextId++,type,param:t.pl?t.def:null,kind:'bg',color:color,on:true};
+}
+S.rules.push(newRule('primes',0)); S.rules[0].on=DEFAULT_PRIMES_ON;
+
+/* ---------------------------------- layout ---------------------------------- */
+function buildPath(R,C,route){
+  const p=[];
+  if(route==='rows'){ for(let r=0;r<R;r++)for(let c=0;c<C;c++)p.push([r,c]); }
+  else if(route==='cols'){ for(let c=0;c<C;c++)for(let r=0;r<R;r++)p.push([r,c]); }
+  else if(route==='snakeRows'){ for(let r=0;r<R;r++){ if(r%2===0)for(let c=0;c<C;c++)p.push([r,c]); else for(let c=C-1;c>=0;c--)p.push([r,c]); } }
+  else if(route==='snakeCols'){ for(let c=0;c<C;c++){ if(c%2===0)for(let r=0;r<R;r++)p.push([r,c]); else for(let r=R-1;r>=0;r--)p.push([r,c]); } }
+  else { // spiral, clockwise inwards
+    let top=0,bot=R-1,left=0,right=C-1;
+    while(top<=bot&&left<=right){
+      for(let c=left;c<=right;c++)p.push([top,c]); top++;
+      for(let r=top;r<=bot;r++)p.push([r,right]); right--;
+      if(top<=bot){ for(let c=right;c>=left;c--)p.push([bot,c]); bot--; }
+      if(left<=right){ for(let r=bot;r>=top;r--)p.push([r,left]); left++; }
+    }
+  }
+  return p;
+}
+function buildLayout(){
+  const R=S.rows,C=S.cols,path=buildPath(R,C,S.route);
+  const flipH=S.corner==='tr'||S.corner==='br', flipV=S.corner==='bl'||S.corner==='br';
+  const vals=new Array(R*C);
+  path.forEach(([r,c],k)=>{ const dr=flipV?R-1-r:r, dc=flipH?C-1-c:c; vals[dr*C+dc]=S.start+k*S.step; });
+  S.vals=vals;
+}
+
+/* ---------------------------------- grid DOM ---------------------------------- */
+const grid=$('#grid'), wrap=$('#gridWrap');
+let els=[];
+function buildGrid(){
+  grid.innerHTML=''; els=[];
+  for(let i=0;i<S.vals.length;i++){
+    const el=document.createElement('div'); el.className='cell'; el.dataset.i=i;
+    el.innerHTML='<i class="mk"></i><i class="ci"></i><b class="n"></b>';
+    grid.appendChild(el);
+    els.push({el,n:el.querySelector('.n'),mk:el.querySelector('.mk'),ci:el.querySelector('.ci')});
+  }
+}
+function fit(){
+  const C=S.cols,R=S.rows;
+  const W=wrap.clientWidth-20,H=wrap.clientHeight-20;
+  if(W<=0||H<=0)return;
+  const gap=clamp(Math.floor(Math.min(W/C,H/R)*0.05),2,8);
+  const cs=Math.max(12,Math.floor(Math.min((W-gap*(C-1))/C,(H-gap*(R-1))/R)));
+  grid.style.gridTemplateColumns=`repeat(${C},${cs}px)`;
+  grid.style.gridTemplateRows=`repeat(${R},${cs}px)`;
+  grid.style.gap=gap+'px';
+  const maxLen=Math.max(...S.vals.map(v=>fmt(v).length));
+  const fs=Math.floor(cs*Math.min(0.44,1.0/(0.62*maxLen)));
+  grid.style.setProperty('--fs',fs+'px');
+  grid.style.setProperty('--rad',Math.round(cs*0.12)+'px');
+  grid.style.setProperty('--bdw',Math.max(3,Math.round(cs*0.07))+'px');
+  grid.style.setProperty('--cw',Math.max(3,Math.round(cs*0.06))+'px');
+}
+
+/* ---------------------------------- painting ---------------------------------- */
+function lum(hex){
+  const h=hex.slice(1,7),f=i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
+  return 0.2126*f(0)+0.7152*f(2)+0.0722*f(4);
+}
+const contrast=(a,b)=>{const x=Math.max(a,b),y=Math.min(a,b);return (x+0.05)/(y+0.05);};
+const LINK=lum(INK);
+function bgCss(list){
+  if(!list.length)return '';
+  if(list.length===1)return list[0];
+  const n=list.length,st=list.map((c,i)=>`${c} ${(i*100/n).toFixed(2)}% ${((i+1)*100/n).toFixed(2)}%`);
+  return `linear-gradient(135deg,${st.join(',')})`;
+}
+function matches(r,v){
+  const t=TYPES[r.type];
+  if(t.pl){ if(!Number.isFinite(r.param)||!Number.isInteger(r.param))return false; return t.test(v,r.param); }
+  return t.test(v);
+}
+function paintCell(i){
+  const v=S.vals[i],o=els[i];
+  let cls='cell',bgs=[],fg='',bd='',mk='',ci='',txt=fmt(v);
+
+  if(S.sv){
+    const st=S.svState.map.get(v);
+    if(st){
+      if(st.s==='x'){ cls+=' x'; bgs=[st.by>=0?PAL[st.by%PAL.length].c+'44':'#e6e9ee']; fg='#8793a2'; }
+      else { cls+=' p'; bgs=['#ffd23f']; fg=INK; bd=st.by>=0?PAL[st.by%PAL.length].c:INK; }
+    }
+    if(S.svState.now===v)cls+=' now';
+    if(S.svState.cur===v){ cls+=' cur'; if(!bd){bd=INK;} o.el.style.setProperty('--bd',bd); }
+  } else if(S.hidden.has(v)){
+    cls+=' hid';
+    if(S.ghost)cls+=' ghost'; else txt=S.showQ?'?':'';
+  } else {
+    for(const r of S.rules){
+      if(!r.on||!matches(r,v))continue;
+      const p=PAL[r.color];
+      if(r.kind==='bg')bgs.push(p.c); else if(r.kind==='fg')fg=p.t; else if(r.kind==='bd')bd=p.c; else if(r.kind==='mk')mk=p.c; else if(r.kind==='ci')ci=p.c;
+    }
+    const m=S.marks.get(v);
+    if(m){
+      if(m.bg!==undefined)bgs=[PAL[m.bg].c];
+      if(m.fg!==undefined)fg=PAL[m.fg].t;
+      if(m.bd!==undefined)bd=PAL[m.bd].c;
+      if(m.mk!==undefined)mk=PAL[m.mk].c;
+      if(m.ci!==undefined)ci=PAL[m.ci].c;
+    }
+    if(!fg&&bgs.length){
+      const L=bgs.reduce((s,c)=>s+lum(c),0)/bgs.length;
+      fg=contrast(L,LINK)>=contrast(L,1)?INK:'#fff';
+    }
+  }
+
+  o.el.className=cls+(bd?' hasbd':'');
+  o.el.style.background=bgCss(bgs);
+  if(bd)o.el.style.setProperty('--bd',bd);
+  if(fg)o.el.style.setProperty('--fg',fg); else o.el.style.removeProperty('--fg');
+  o.n.textContent=txt;
+  if(mk){o.mk.style.display='block';o.mk.style.background=mk+'99';} else o.mk.style.display='none';
+  o.ci.style.borderColor=ci||'transparent';
+}
+function paint(){
+  S.svState=S.sv?sieveState():null;
+  for(let i=0;i<els.length;i++)paintCell(i);
+  updateCounts(); sieveUi(); updateHideCount();
+}
+
+/* ---------------------------------- layout controls ---------------------------------- */
+const CORNERS=[['tl','↖ Top left'],['tr','↗ Top right'],['bl','↙ Bottom left'],['br','↘ Bottom right']];
+const ROUTES=[['rows','Along rows'],['cols','Down columns'],['snakeRows','Snake along rows'],['snakeCols','Snake down columns'],['spiral','Spiral in']];
+const PRESETS=[
+  ['1 to 100',{start:1,step:1,corner:'tl',route:'rows'}],
+  ['0 to 99',{start:0,step:1,corner:'tl',route:'rows'}],
+  ['100 down to 1',{start:100,step:-1,corner:'tl',route:'rows'}],
+  ['1 at bottom left',{start:1,step:1,corner:'bl',route:'rows'}],
+  ['Board game snake',{start:1,step:1,corner:'bl',route:'snakeRows'}],
+  ['Down the columns',{start:1,step:1,corner:'tl',route:'cols'}],
+  ['Spiral',{start:1,step:1,corner:'tl',route:'spiral'}],
+  ['Count in 5s',{start:5,step:5,corner:'tl',route:'rows'}]
+];
+$('#corners').innerHTML=CORNERS.map(([k,l])=>`<button class="btn" data-corner="${k}">${l}</button>`).join('');
+$('#routes').innerHTML=ROUTES.map(([k,l],i)=>`<button class="btn${i===4?'':''}" data-route="${k}">${l}</button>`).join('');
+$('#presets').innerHTML=PRESETS.map(([l],i)=>`<button class="btn" data-preset="${i}">${l}</button>`).join('');
+$('#stepChips').innerHTML=[-10,-5,-3,-2,-1,1,2,3,5,10].map(d=>`<button class="btn sm" data-step="${d}">${d<0?'−'+(-d):d}</button>`).join('');
+
+function syncInputs(){
+  if(document.activeElement!==$('#inStart'))$('#inStart').value=S.start;
+  if(document.activeElement!==$('#inStep'))$('#inStep').value=S.step;
+  if(document.activeElement!==$('#inCols'))$('#inCols').value=S.cols;
+  if(document.activeElement!==$('#inRows'))$('#inRows').value=S.rows;
+  $$('[data-corner]').forEach(b=>b.classList.toggle('on',b.dataset.corner===S.corner));
+  $$('[data-route]').forEach(b=>b.classList.toggle('on',b.dataset.route===S.route));
+  $$('[data-step]').forEach(b=>b.classList.toggle('on',+b.dataset.step===S.step));
+  const mn=Math.min(...S.vals),mx=Math.max(...S.vals);
+  $('#rangeNote').textContent=`${S.vals.length} numbers, from ${fmt(S.vals[0])} to ${fmt(S.vals[S.vals.length-1])}`+(S.step!==1&&S.step!==-1?` (counting in ${fmt(S.step)}s)`:'');
+  const ok=Math.abs(S.step)===1;
+  $('#svWarn').style.display=ok?'none':'block';
+}
+function applyLayout(){
+  buildLayout(); closeSieve(); buildGrid(); fit(); syncInputs(); paint();
+}
+function readInt(el){ const v=parseInt(el.value,10); return Number.isFinite(v)?v:null; }
+$('#inStart').addEventListener('input',e=>{ const v=readInt(e.target); if(v!==null){S.start=clamp(v,-1e6,1e6);applyLayout();} });
+$('#inStep').addEventListener('input',e=>{ const v=readInt(e.target); if(v!==null&&v!==0){S.step=clamp(v,-1e5,1e5);$('#stepNote').textContent='';applyLayout();} else if(v===0){$('#stepNote').textContent='Step can’t be 0';} });
+$('#inCols').addEventListener('input',e=>{ const v=readInt(e.target); if(v!==null&&v>=1){S.cols=clamp(v,1,20);applyLayout();} });
+$('#inRows').addEventListener('input',e=>{ const v=readInt(e.target); if(v!==null&&v>=1){S.rows=clamp(v,1,20);applyLayout();} });
+['#inStart','#inStep','#inCols','#inRows'].forEach(s=>$(s).addEventListener('blur',syncInputs));
+$('#p-layout').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.corner){S.corner=b.dataset.corner;applyLayout();}
+  else if(b.dataset.route){S.route=b.dataset.route;applyLayout();}
+  else if(b.dataset.step){S.step=+b.dataset.step;$('#stepNote').textContent='';applyLayout();}
+  else if(b.dataset.nudge){S.start=clamp(S.start+ +b.dataset.d,-1e6,1e6);applyLayout();}
+  else if(b.dataset.preset){const p=PRESETS[+b.dataset.preset][1];Object.assign(S,p,{cols:10,rows:10});$('#stepNote').textContent='';applyLayout();}
+});
+
+/* ---------------------------------- toolbar ---------------------------------- */
+$('#kinds').innerHTML='<span class="tlabel">Style</span>'+KINDS.map(([k,l])=>`<button class="btn sm" data-kind="${k}">${l}</button>`).join('');
+$('#brushCols').innerHTML='<span class="tlabel">Colour</span>'+PAL.map((p,i)=>`<button class="dot" data-bc="${i}" style="background:${p.c}" title="${p.n}" aria-label="${p.n}"></button>`).join('');
+function syncToolbar(){
+  $$('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===S.tool));
+  $$('[data-kind]').forEach(b=>b.classList.toggle('on',b.dataset.kind===S.kind));
+  $$('[data-bc]').forEach(b=>b.classList.toggle('on',+b.dataset.bc===S.color));
+  const dim=S.tool!=='mark';
+  $('#kinds').classList.toggle('dim',dim); $('#brushCols').classList.toggle('dim',dim);
+}
+$('#toolbar').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.tool){S.tool=b.dataset.tool;}
+  else if(b.dataset.kind){S.kind=b.dataset.kind;S.tool='mark';}
+  else if(b.dataset.bc){S.color=+b.dataset.bc;S.tool='mark';}
+  else if(b.id==='bClear'){S.marks.clear();paint();}
+  syncToolbar();
+});
+
+/* ---------------------------------- tapping and dragging on the grid ---------------------------------- */
+let drag=null;
+function touchCell(c){
+  const i=+c.dataset.i; if(drag.seen.has(i))return; drag.seen.add(i);
+  const v=S.vals[i];
+  if(S.tool==='hide'){
+    if(drag.mode===null)drag.mode=S.hidden.has(v)?'show':'hide';
+    if(drag.mode==='hide')S.hidden.add(v); else S.hidden.delete(v);
+  } else if(S.hidden.has(v)){ return; }
+  else if(S.tool==='erase'){ S.marks.delete(v); }
+  else {
+    const m=S.marks.get(v);
+    if(drag.mode===null)drag.mode=(m&&m[S.kind]===S.color)?'remove':'add';
+    if(drag.mode==='add'){ const n=m||{}; n[S.kind]=S.color; S.marks.set(v,n); }
+    else if(m){ delete m[S.kind]; if(!Object.keys(m).length)S.marks.delete(v); }
+  }
+  paintCell(i); updateCounts(); updateHideCount();
+}
+grid.addEventListener('pointerdown',e=>{
+  if(S.sv)return;
+  const c=e.target.closest('.cell'); if(!c)return;
+  e.preventDefault(); drag={mode:null,seen:new Set()}; touchCell(c);
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const t=document.elementFromPoint(e.clientX,e.clientY), c=t&&t.closest?t.closest('.cell'):null;
+  if(c&&grid.contains(c))touchCell(c);
+});
+['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,()=>{drag=null;}));
+
+/* ---------------------------------- highlight rules ---------------------------------- */
+const rulesEl=$('#rules');
+$('#addType').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.label}</option>`).join('');
+function renderRules(){
+  rulesEl.innerHTML=S.rules.map(r=>{
+    const t=TYPES[r.type];
+    return `<div class="rule${r.on?'':' off'}" data-id="${r.id}">
+      <div class="r1">
+        <input class="tog" type="checkbox" data-a="on" ${r.on?'checked':''} aria-label="Show this rule">
+        <select data-a="type">${Object.entries(TYPES).map(([k,x])=>`<option value="${k}"${k===r.type?' selected':''}>${x.label}</option>`).join('')}</select>
+        ${t.pl?`<input class="num p" type="number" inputmode="numeric" data-a="param" value="${r.param===null||Number.isNaN(r.param)?'':r.param}" aria-label="${t.pl}">`:''}
+        <button class="btn sm" data-a="del" aria-label="Remove rule">&#10005;</button>
+      </div>
+      <div class="kinds">${KINDS.map(([k,l])=>`<button class="btn${r.kind===k?' on':''}" data-a="kind" data-k="${k}">${l}</button>`).join('')}</div>
+      <div class="cols">${PAL.map((p,i)=>`<button class="dot${r.color===i?' on':''}" data-a="col" data-c="${i}" style="background:${p.c}" title="${p.n}" aria-label="${p.n}"></button>`).join('')}</div>
+      <div class="cnt"></div>
+    </div>`;
+  }).join('')||'<p class="note">No rules yet. Add one below.</p>';
+  updateCounts();
+}
+function updateCounts(){
+  $$('#rules .rule').forEach(el=>{
+    const r=S.rules.find(x=>x.id===+el.dataset.id); if(!r)return;
+    const n=S.vals.filter(v=>matches(r,v)).length;
+    el.querySelector('.cnt').textContent=`${n} of ${S.vals.length} numbers`;
+  });
+}
+rulesEl.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]'); if(!b)return;
+  const card=b.closest('.rule'), r=S.rules.find(x=>x.id===+card.dataset.id); if(!r)return;
+  const a=b.dataset.a;
+  if(a==='del'){S.rules=S.rules.filter(x=>x!==r);renderRules();paint();}
+  else if(a==='kind'){r.kind=b.dataset.k;renderRules();paint();}
+  else if(a==='col'){r.color=+b.dataset.c;renderRules();paint();}
+});
+rulesEl.addEventListener('change',e=>{
+  const b=e.target.closest('[data-a]'); if(!b)return;
+  const card=b.closest('.rule'), r=S.rules.find(x=>x.id===+card.dataset.id); if(!r)return;
+  if(b.dataset.a==='on'){r.on=b.checked;card.classList.toggle('off',!r.on);paint();}
+  else if(b.dataset.a==='type'){r.type=b.value;const t=TYPES[r.type];r.param=t.pl?t.def:null;renderRules();paint();}
+});
+rulesEl.addEventListener('input',e=>{
+  const b=e.target.closest('[data-a="param"]'); if(!b)return;
+  const card=b.closest('.rule'), r=S.rules.find(x=>x.id===+card.dataset.id); if(!r)return;
+  const v=parseInt(b.value,10); r.param=Number.isFinite(v)?v:NaN; paint();
+});
+$('#bAddRule').addEventListener('click',()=>{
+  const used=new Set(S.rules.map(r=>r.color)); let c=0; while(used.has(c)&&c<PAL.length-1)c++;
+  S.rules.push(newRule($('#addType').value,c)); renderRules(); paint();
+  const p=$('#p-highlight'); p.scrollTop=p.scrollHeight*0+0;
+});
+
+/* ---------------------------------- hiding ---------------------------------- */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function updateHideCount(){
+  const n=S.vals.filter(v=>S.hidden.has(v)).length;
+  $('#hideCount').textContent=n?`${n} number${n===1?'':'s'} hidden.`:'Nothing hidden.';
+}
+$('#bHideRand').addEventListener('click',()=>{
+  const n=Math.max(1,parseInt($('#inHideN').value,10)||1);
+  const pool=shuffle(S.vals.filter(v=>!S.hidden.has(v)));
+  pool.slice(0,n).forEach(v=>S.hidden.add(v)); S.tool==='hide'||0; paint();
+});
+$('#bHideHL').addEventListener('click',()=>{
+  S.vals.forEach(v=>{ if(S.rules.some(r=>r.on&&matches(r,v)))S.hidden.add(v); }); paint();
+});
+$('#bHideAll').addEventListener('click',()=>{S.vals.forEach(v=>S.hidden.add(v));paint();});
+$('#bShowAll').addEventListener('click',()=>{S.hidden.clear();paint();});
+$('#bRevOne').addEventListener('click',()=>{
+  const h=S.vals.filter(v=>S.hidden.has(v)); if(!h.length)return;
+  S.hidden.delete(h[Math.floor(Math.random()*h.length)]); paint();
+});
+$('#cGhost').addEventListener('change',e=>{S.ghost=e.target.checked;paint();});
+$('#cQ').addEventListener('change',e=>{S.showQ=e.target.checked;paint();});
+
+/* ---------------------------------- Sieve of Eratosthenes ---------------------------------- */
+function sieveOk(){ return Math.abs(S.step)===1; }
+function buildSieve(){
+  const vals=S.vals,inGrid=new Set(vals);
+  const mn=Math.min(...vals),mx=Math.max(...vals);
+  const acts=[];
+  if(vals.some(v=>v<2))acts.push({t:'lt2'});
+  const lim=Math.floor(Math.sqrt(Math.max(mx,0)));
+  const ps=[]; for(let p=2;p<=lim;p++)if(isPrime(p))ps.push(p);
+  ps.forEach((p,i)=>{
+    acts.push({t:'prime',p,i});
+    const from=Math.max(S.svSq?p*p:2*p,mn);
+    for(let m=Math.ceil(from/p)*p;m<=mx;m+=p)if(inGrid.has(m))acts.push({t:'cross',m,p,i});
+  });
+  acts.push({t:'done'});
+  let next=lim+1; while(!isPrime(next))next++;
+  return {acts,inGrid,pos:0,playing:false,timer:null,ps,mx,nextP:next};
+}
+function ensureSieve(){ if(!S.sv&&sieveOk())S.sv=buildSieve(); return !!S.sv; }
+function sieveState(){
+  const sv=S.sv,map=new Map(); let cur=null,now=null;
+  for(let i=0;i<sv.pos;i++){
+    const a=sv.acts[i];
+    if(a.t==='lt2'){ S.vals.forEach(v=>{if(v<2)map.set(v,{s:'x',by:-1});}); now=null; }
+    else if(a.t==='prime'){ cur=a.p; now=null; if(sv.inGrid.has(a.p))map.set(a.p,{s:'p',by:a.i}); }
+    else if(a.t==='cross'){ cur=a.p; now=a.m; if(!map.has(a.m))map.set(a.m,{s:'x',by:a.i}); }
+    else if(a.t==='done'){ cur=null; now=null; S.vals.forEach(v=>{ if(v>=2&&!map.has(v))map.set(v,{s:'p',by:-2}); }); }
+  }
+  return {map,cur,now};
+}
+function sieveText(){
+  const sv=S.sv;
+  if(!sieveOk())return 'Set the step to 1 or −1 to use the sieve.';
+  if(!sv||sv.pos===0)return 'Press Play (or Step) to begin. We will cross out every number that is not prime.';
+  const a=sv.acts[sv.pos-1];
+  if(a.t==='lt2')return 'Numbers below 2 are not prime, so cross them out.';
+  if(a.t==='prime'){
+    const first=a.i===0;
+    return sv.inGrid.has(a.p)
+      ?`<b>${a.p}</b> is ${first?'the smallest number left':'the next number not crossed out'}, so it is prime. Now cross out all its multiples.`
+      :`<b>${a.p}</b> is prime (it is not on this grid, but its multiples are). Cross them out.`;
+  }
+  if(a.t==='cross')return `${a.p} × ${a.m/a.p} = <b>${a.m}</b>, a multiple of ${a.p}, so it is not prime.`;
+  const n=[...sieveState().map.values()].filter(x=>x.s==='p').length;
+  const tail=sv.ps.length?` We only needed to sieve with primes up to ${sv.ps[sv.ps.length-1]}, because ${sv.nextP}² = ${sv.nextP*sv.nextP} is bigger than ${sv.mx}.`:'';
+  return `Every number left is prime! There are <b>${n}</b> primes on this grid.${tail}`;
+}
+function sieveUi(){
+  const sv=S.sv,ok=sieveOk();
+  $('#svStatus').innerHTML=sieveText();
+  $('#svBar i').style.width=sv?(100*sv.pos/sv.acts.length)+'%':'0';
+  $('#svPlay').innerHTML=sv&&sv.playing?'&#10074;&#10074; Pause':'&#9654; Play';
+  ['svBack','svPlay','svStep','svNext','svEnd','svReset'].forEach(id=>$('#'+id).disabled=!ok);
+  $('#svWarn').style.display=ok?'none':'block';
+}
+function svPause(){ if(S.sv){S.sv.playing=false;clearTimeout(S.sv.timer);} }
+function closeSieve(){ if(S.sv){svPause();S.sv=null;} }
+function svDelay(a){ const ms=Math.round(1400*Math.pow(0.68,S.svSpeed-1)); return (a.t==='prime'||a.t==='lt2'||a.t==='done')?ms*2.2:ms; }
+function svTick(){
+  const sv=S.sv; if(!sv||!sv.playing)return;
+  if(sv.pos>=sv.acts.length){sv.playing=false;paint();return;}
+  sv.pos++; paint();
+  if(sv.pos>=sv.acts.length){sv.playing=false;paint();return;}
+  sv.timer=setTimeout(svTick,svDelay(sv.acts[sv.pos-1]));
+}
+$('#svPlay').addEventListener('click',()=>{
+  if(!ensureSieve())return;
+  const sv=S.sv;
+  if(sv.playing){svPause();paint();return;}
+  if(sv.pos>=sv.acts.length)sv.pos=0;
+  sv.playing=true; paint(); sv.timer=setTimeout(svTick,sv.pos===0?250:80);
+});
+$('#svStep').addEventListener('click',()=>{ if(!ensureSieve())return; svPause(); const sv=S.sv; if(sv.pos<sv.acts.length)sv.pos++; paint(); });
+$('#svBack').addEventListener('click',()=>{ if(!ensureSieve())return; svPause(); const sv=S.sv; if(sv.pos>0)sv.pos--; paint(); });
+$('#svNext').addEventListener('click',()=>{
+  if(!ensureSieve())return; svPause(); const sv=S.sv; let p=sv.pos;
+  do{p++;}while(p<sv.acts.length&&sv.acts[p-1].t!=='prime');
+  sv.pos=Math.min(p,sv.acts.length); paint();
+});
+$('#svEnd').addEventListener('click',()=>{ if(!ensureSieve())return; svPause(); S.sv.pos=S.sv.acts.length; paint(); });
+$('#svReset').addEventListener('click',()=>{ if(!ensureSieve())return; svPause(); S.sv.pos=0; paint(); });
+$('#svClose').addEventListener('click',()=>{ closeSieve(); paint(); });
+$('#svSpeed').addEventListener('input',e=>{S.svSpeed=+e.target.value;});
+$('#svSq').addEventListener('change',e=>{ S.svSq=e.target.checked; if(S.sv){svPause();S.sv=buildSieve();} paint(); });
+
+/* ---------------------------------- panel, tabs, top bar ---------------------------------- */
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  $$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.tab));
+}));
+$('#bPanel').addEventListener('click',e=>{
+  const closed=$('#panel').classList.toggle('closed');
+  e.currentTarget.classList.toggle('on',!closed); setTimeout(fit,30);
+});
+$('#bFull').addEventListener('click',()=>{
+  try{ if(document.fullscreenElement)document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(_){}
+});
+$('#bPrint').addEventListener('click',()=>window.print());
+new ResizeObserver(fit).observe(wrap);
+window.addEventListener('resize',fit);
+window.addEventListener('beforeprint',fit);
+
+/* ---------------------------------- go ---------------------------------- */
+renderRules(); syncToolbar();
+applyLayout();
+window.__S=S; // handy for debugging
+})();
+</script>
+</body>
+</html>

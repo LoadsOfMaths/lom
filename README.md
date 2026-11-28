@@ -6,6 +6,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 
 | Game | Folder |
 | --- | --- |
+| 100 Square | `100-square/` |
 | 3D Drawing | `3d-drawing/` |
 | 4 Rules | `four-rules/` |
 | About Time | `about-time/` |
