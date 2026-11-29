@@ -23,6 +23,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Circle Theorems | `circle-theorems/` |
 | Classic Puzzles | `classic-puzzles/` |
 | CodeMaker | `codemaker/` |
+| Construction Lab | `construction-lab/` |
 | Count Protracula's Coffin Quiz | `coffin-quiz/` |
 | Dance Floor Filler | `dance-floor-filler/` |
 | Data Lab | `data-lab/` |
@@ -52,6 +53,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Loads of Frames | `loads-of-frames/` |
 | Lucky Duck | `lucky-duck/` |
 | Maze Munch Maths | `maze-munch-maths/` |
+| Metric Units | `metric-units/` |
 | Millionaire | `millionaire/` |
 | Mind Reader | `mind-reader/` |
 | Not There | `not-there/` |
