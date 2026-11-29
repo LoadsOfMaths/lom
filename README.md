@@ -55,6 +55,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Millionaire | `millionaire/` |
 | Mind Reader | `mind-reader/` |
 | Not There | `not-there/` |
+| nth Term | `nth-term/` |
 | Nul Points! | `nul-points/` |
 | Number Forensics | `number-forensics/` |
 | Number Memory Game | `number-memory-game/` |

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nth Term</title>
+<style>
+:root{
+  --orange:#F47B3F; --orange-d:#d9622a; --blue:#3F73B8; --blue-d:#2c5590; --grey:#5b6573;
+  --purple:#8458B3; --ink:#1f2937; --card:#fffdf7; --bg:#e4ecf6; --ok:#2f8f5b;
+  --head-font:"Super Bouncer","Anak Orang","Baloo 2","Trebuchet MS","Segoe UI Rounded",system-ui,sans-serif;
+  --body-font:"Anak Orang","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.05vw + 10px,21px)}
+body{margin:0;font-family:var(--body-font);color:var(--ink);background:
+  repeating-linear-gradient(90deg,#e6edf7 0 46px,#dde7f3 46px 48px),var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{background:var(--blue);color:#fff;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;border-bottom:5px solid var(--orange)}
+.top h1{margin:0;font-family:var(--head-font);font-size:1.7rem;letter-spacing:.02em;font-weight:700}
+.top h1 span{color:#ffd9c4}
+.brand{font-size:.8rem;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top .sp{flex:1}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:.3rem .9rem;font-weight:700}
+.btn:hover{background:#eef4fc}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.btn.pri:hover{background:var(--orange-d)}
+.top .btn{border-color:#fff;background:transparent;color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.wrap{max-width:1100px;margin:0 auto;padding:.8rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}
+.tab{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.4rem 1rem;border-radius:10px 10px 4px 4px;font-weight:700}
+.tab.on{background:var(--blue);color:#fff}
+.tabs.mode .tab.on{background:var(--orange);border-color:var(--orange-d)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.3rem 0}
+.chips .lab{font-weight:700;color:var(--grey);margin-right:.2rem}
+.chip{border:2px solid #b7c6dc;background:#fff;color:var(--ink);padding:.2rem .7rem;border-radius:999px}
+.chip.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.card{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0;box-shadow:0 2px 0 rgba(63,115,184,.12)}
+.tmpl{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:.1rem .6rem;font-weight:700;font-size:.85rem}
+.q{font-weight:700;margin:.3rem 0}
+.big{font-size:1.5rem;font-weight:700;margin:.4rem 0}
+.big.ctr{text-align:center}
+.ka{color:var(--orange-d)} .kb{color:var(--purple)} .kc{color:var(--blue)}
+.ka,.kb,.kc{font-weight:700}
+/* tickets */
+.tk{background:#fff;border:2px solid var(--blue);border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(63,115,184,.3);
+  text-align:center;font-weight:700;font-size:clamp(1rem,3vw,1.5rem);padding:.3rem .1rem;margin:0 .2rem}
+.tk.zero{border-style:dashed;background:#eef3fb;color:var(--blue-d)}
+.tk.new{border-color:var(--orange);background:#fff4ec}
+.tk.big{font-size:1.5rem}
+.tkrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0}
+.tkrow .tk{min-width:3rem;padding:.35rem .6rem;margin:0}
+.tkrow .dots{font-weight:700;color:var(--grey);font-size:1.4rem}
+table{border-collapse:separate}
+.ddwrap{overflow-x:auto;margin:.3rem 0}
+.dd,.gt{width:100%;table-layout:fixed;border-spacing:0 3px}
+.dd col.lab,.gt col.lab{width:3.4rem}
+.dd th,.gt th{font-size:.75rem;color:var(--grey);text-align:left;font-weight:700;padding-right:.2rem}
+.dd td,.gt td{text-align:center;padding:0}
+.dd .rn td,.gt .rn td{font-weight:700;color:var(--grey);font-size:.9rem}
+.df{display:inline-block;min-width:2.4rem;border-radius:999px;padding:.05rem .45rem;font-weight:700;font-size:clamp(.85rem,2.4vw,1.15rem)}
+.df.d1{background:#efe8f8;color:var(--purple);border:2px solid var(--purple)}
+.df.d2{background:#fde9dd;color:var(--orange-d);border:2px solid var(--orange)}
+.df.zero{background:#eef3fb;border-style:dashed}
+.df.new{background:#fff;}
+.gt td{font-weight:700;font-size:clamp(.95rem,2.8vw,1.35rem);padding:.2rem 0}
+.gt tr.hl td{background:#fff4ec;color:var(--orange-d);border-radius:6px}
+.gt tr.rem td{background:#efe8f8;color:var(--purple);border-radius:6px}
+.gt tr.seqr td{background:#fff;border:2px solid var(--blue);border-radius:6px}
+.gt tr.mid td{color:var(--grey)}
+/* steps */
+.step{border-left:6px solid #c9d6e8;background:#fff;border-radius:6px 12px 12px 6px;padding:.5rem .9rem;margin:.55rem 0;opacity:.78}
+.step.cur{border-left-color:var(--orange);opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.step h3{margin:0 0 .25rem;font-size:1.05rem;color:var(--blue-d);font-family:var(--head-font)}
+.step .num{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;text-align:center;line-height:1.6rem;margin-right:.4rem;font-size:.9rem}
+.step.cur .num{background:var(--orange)}
+.step p{margin:.3rem 0}
+.work{background:#f4f7fc;border:1px dashed var(--blue);border-radius:8px;padding:.35rem .7rem;margin:.3rem 0;font-size:1.15rem;font-weight:700}
+.chk{color:var(--ink)} .tick{color:var(--ok);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.nav .prog{font-weight:700;color:var(--grey)}
+.ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.watch{margin:.6rem 0;background:#fff8ec;border:2px solid #f0c27b;border-radius:10px;padding:.3rem .8rem}
+details.watch summary{cursor:pointer;font-weight:700;color:#9a5b00}
+details.watch ul{margin:.3rem 0 .3rem 1rem;padding:0}
+details.own{margin:.4rem 0}
+details.own summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.own form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0}
+.own input{width:4.2rem;font:inherit;padding:.2rem .4rem;border:2px solid #b7c6dc;border-radius:8px}
+.own .err{color:#b3261e;font-weight:700}
+/* calculator */
+.calc{background:#cfd9c4;border:3px solid #444;border-radius:6px;padding:.4rem .7rem;margin:.4rem 0;font-family:"Courier New",monospace;font-weight:700;font-size:1.15rem;color:#222;max-width:26rem}
+kbd{background:#333;color:#fff;border-radius:5px;padding:.05rem .45rem;font-family:inherit;font-size:.9em}
+/* practise */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:.7rem}
+.qc{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.7rem .9rem}
+.qc h4{margin:0 0 .3rem;color:var(--orange-d);font-family:var(--head-font);font-size:1.1rem}
+.qc .typ{font-size:.75rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em}
+.ans{margin-top:.5rem;background:#eef7f1;border-left:6px solid var(--ok);border-radius:6px;padding:.4rem .7rem}
+.ans p{margin:.25rem 0}
+.ans .final{font-size:1.25rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--grey)}
+.panel{position:fixed;right:.8rem;top:3.6rem;z-index:10;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:.7rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw}
+.panel h3{margin:.1rem 0 .4rem}
+.panel label{display:block;margin:.3rem 0}
+.hide{display:none}
+@media (max-width:600px){
+  .top h1{font-size:1.35rem} .brand{display:none}
+  .wrap{padding:.5rem} .card{padding:.6rem .7rem}
+  .dd col.lab,.gt col.lab{width:2.6rem}
+  .tk{margin:0 .08rem}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>nth <span>Term</span></h1>
+  <div class="brand" id="brand"></div>
+  <div class="sp"></div>
+  <button class="btn" id="setBtn" type="button">Settings</button>
+</div>
+<div class="panel hide" id="settings" role="dialog" aria-label="Settings">
+  <h3>Settings</h3>
+  <label><input type="checkbox" id="setEq"> Show <b>=</b> instead of <b>EXE</b> on calculator keys</label>
+  <label><input type="checkbox" id="setTable"> Show Table mode hints in Practise answers</label>
+  <button class="btn" id="setClose" type="button">Close</button>
+</div>
+<div class="wrap">
+  <div class="tabs" id="secTabs"></div>
+  <div class="chips" id="levels"></div>
+  <div class="tabs mode" id="modeTabs"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const BRANDING = true;           // set to false for an unbranded school/TES copy
+const DEV = !!window.__NTH_DEV;  // test hook only
+const MINUS='−', TIMES='×';
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(lo,hi)=>{let v;do{v=rnd(lo,hi);}while(v===0);return v;};
+const num=n=>n<0?MINUS+(-n):String(n);
+const sg=n=>n<0?MINUS+(-n):'+'+n;
+const br=n=>n<0?'('+num(n)+')':String(n);
+const P=s=>'<p>'+s+'</p>';
+function chk(c,m){ if(DEV && !c) throw new Error('Check failed: '+m); }
+function ord(n){const t=n%100;if(t>=11&&t<=13)return n+'th';return n+({1:'st',2:'nd',3:'rd'}[n%10]||'th');}
+
+const settings={eq:false,table:true};
+try{Object.assign(settings,JSON.parse(localStorage.getItem('nthterm.settings')||'{}'));}catch(e){}
+function saveSettings(){try{localStorage.setItem('nthterm.settings',JSON.stringify(settings));}catch(e){}}
+const KEY=()=>'<kbd>'+(settings.eq?'=':'EXE')+'</kbd>';
+
+/* ---------- sequences ---------- */
+const val=(ex,n)=>ex.qa*n*n+ex.qb*n+ex.qc;
+const terms=(ex,N)=>Array.from({length:N||5},(_,i)=>val(ex,i+1));
+const itemsOf=n=>n.map((v,i)=>({n:i+1,v}));
+
+function items(ex){
+  const o=[];
+  if(ex.order==='ba'){ o.push({c:ex.qc,s:'',k:'c'},{c:ex.qb,s:'n',k:'b'}); }
+  else{
+    if(ex.qa) o.push({c:ex.qa,s:'n²',k:'a'});
+    if(ex.qb) o.push({c:ex.qb,s:'n',k:'b'});
+    if(ex.qc) o.push({c:ex.qc,s:'',k:'c'});
+  }
+  return o.filter(i=>i.c!==0);
+}
+function termText(it,n){
+  const m=Math.abs(it.c);
+  if(n===undefined) return it.s?(m===1?it.s:m+it.s):String(m);
+  if(it.s==='n²') return m===1?(it.c<0?'('+n+'²)':n+'²'):m+' '+TIMES+' '+n+'²';
+  if(it.s==='n') return m===1?String(n):m+' '+TIMES+' '+n;
+  return String(m);
+}
+function poly(ex,n,colour){
+  let out='';
+  items(ex).forEach((it,i)=>{
+    const sign=it.c<0?(i?' '+MINUS+' ':MINUS):(i?' + ':'');
+    const t=sign+termText(it,n);
+    out+=colour?'<span class="k'+it.k+'">'+t+'</span>':t;
+  });
+  return out||'0';
+}
+const polyAB=(ex,colour)=>poly(Object.assign({},ex,{order:'ab'}),undefined,colour);
+function partsEval(ex,n){
+  let out='';
+  items(ex).forEach((it,i)=>{
+    const v=it.s==='n²'?Math.abs(it.c)*n*n:it.s==='n'?Math.abs(it.c)*n:Math.abs(it.c);
+    out+=(it.c<0?(i?' '+MINUS+' ':MINUS):(i?' + ':''))+v;
+  });
+  return out;
+}
+function chain(ex,n){
+  const a=poly(ex,n,false),p=partsEval(ex,n),v=num(val(ex,n));
+  let s=a; if(p!==a) s+=' = '+p; if(p!==v) s+=' = '+v;
+  return s;
+}
+const coefN=c=>(c===1?'':c===-1?MINUS:num(c))+'n';
+function calcF(ex){
+  let out='';
+  [['a','X²',ex.qa],['b','X',ex.qb],['c','',ex.qc]].forEach(([k,s,c])=>{
+    if(!c) return; const m=Math.abs(c);
+    const body=s?(m===1?s:m+s):String(m);
+    out+=(c<0?(out?MINUS:MINUS):(out?'+':''))+body;
+  });
+  return out;
+}
+function linStr(b,c){ return poly({qa:0,qb:b,qc:c,order:'ab'},undefined,false); }
+
+/* ---------- examples ---------- */
+const SECTIONS={
+  arith:{name:'Arithmetic',kind:'arith',levels:[
+    {id:1,lab:'An + B'},{id:2,lab:'An '+MINUS+' B'},{id:3,lab:'B '+MINUS+' An'},{id:4,lab:MINUS+'B '+MINUS+' An'},{id:0,lab:'Mixed'}]},
+  monic:{name:'Monic quadratics',kind:'quad',levels:[
+    {id:1,lab:'n² + c'},{id:2,lab:'n² + bn + c'},{id:3,lab:'with negatives'},{id:0,lab:'Mixed'}]},
+  nonmonic:{name:'Non-monic quadratics',kind:'quad',levels:[
+    {id:1,lab:'an² + c'},{id:2,lab:'an² + bn + c'},{id:3,lab:'with negatives'},{id:4,lab:'negative a'},{id:0,lab:'Mixed'}]}
+};
+function gen(sec,lvl){
+  const S=SECTIONS[sec];
+  const L=lvl===0?pick(S.levels.filter(l=>l.id!==0)).id:lvl;
+  const ex={sec,lvl:L,qa:0,qb:0,qc:0,order:'ab',tmpl:S.levels.find(l=>l.id===L).lab};
+  if(sec==='arith'){
+    const A=pick([1,2,2,3,3,4,4,5,5,6,7,8,9,10]);
+    if(L===1){ex.qb=A;ex.qc=rnd(1,12);}
+    else if(L===2){ex.qb=A;ex.qc=-((A>1&&Math.random()<.7)?rnd(1,A-1):rnd(1,12));}
+    else if(L===3){ex.qb=-A;ex.qc=Math.random()<.7?rnd(5*A,5*A+12):rnd(A+1,40);ex.order='ba';}
+    else{ex.qb=-A;ex.qc=-rnd(1,12);ex.order='ba';}
+    ex.N=pick([10,12,15,20,25,30,40,50,100]);
+  }else{
+    ex.qa=sec==='monic'?1:(L===4?-rnd(1,5):rnd(2,5));
+    const l=sec==='monic'?L:(L===4?3:L);
+    if(l===1){ex.qc=Math.random()<.7?rnd(1,12):-rnd(1,9);}
+    else if(l===2){ex.qb=rnd(1,8);ex.qc=rnd(1,12);}
+    else if(l===3 && sec==='monic'||l===3&&L===3){do{ex.qb=nz(-8,8);ex.qc=nz(-12,12);}while(ex.qb>0&&ex.qc>0);}
+    else{ex.qb=nz(-8,8);ex.qc=nz(-12,12);}
+    ex.N=pick([6,7,8,9,10,12,15,20]);
+  }
+  return ex;
+}
+const exKey=ex=>[ex.qa,ex.qb,ex.qc].join(',');
+
+/* ---------- renderers ---------- */
+function dd(o){
+  const it=o.items,N=it.length;
+  let h='<div class="ddwrap"><table class="dd"><colgroup><col class="lab">'+'<col>'.repeat(2*N)+'</colgroup>';
+  h+='<tr class="rn"><th>n</th>'+it.map(x=>'<td colspan="2">'+x.n+'</td>').join('')+'</tr>';
+  h+='<tr class="rt"><th>term</th>'+it.map(x=>'<td colspan="2"><div class="tk '+(x.cls||'')+'">'+num(x.v)+'</div></td>').join('')+'</tr>';
+  if(o.first){
+    h+='<tr class="r1"><th>1st</th><td></td>';
+    for(let i=0;i<N-1;i++){const d=it[i+1].v-it[i].v;h+='<td colspan="2"><div class="df d1 '+((o.fcls&&o.fcls[i])||'')+'">'+sg(d)+'</div></td>';}
+    h+='<td></td></tr>';
+  }
+  if(o.second){
+    h+='<tr class="r2"><th>2nd</th><td colspan="2"></td>';
+    for(let i=0;i<N-2;i++){const d=(it[i+2].v-it[i+1].v)-(it[i+1].v-it[i].v);h+='<td colspan="2"><div class="df d2 '+((o.scls&&o.scls[i])||'')+'">'+sg(d)+'</div></td>';}
+    h+='<td colspan="2"></td></tr>';
+  }
+  return h+'</table></div>';
+}
+function grid(ns,rows){
+  let h='<div class="ddwrap"><table class="gt"><colgroup><col class="lab">'+ns.map(()=>'<col>').join('')+'</colgroup>';
+  rows.forEach(r=>{h+='<tr class="'+(r.cls||'')+'"><th>'+r.lab+'</th>'+r.vals.map(v=>'<td>'+v+'</td>').join('')+'</tr>';});
+  return h+'</table></div>';
+}
+const tkRow=(u)=>'<div class="tkrow">'+u.map(v=>'<div class="tk">'+num(v)+'</div>').join('')+'<span class="dots">&hellip;</span></div>';
+const screen=lines=>'<div class="calc">'+lines.map(l=>'<div>'+l+'</div>').join('')+'</div>';
+const NS=[1,2,3,4,5];
+
+/* ---------- common steps ---------- */
+function gapStep(ex){
+  const A=ex.qb,u=terms(ex);
+  return {t:'Find the gap',h:P('Work out how much the terms change by each time.')+dd({items:itemsOf(u),first:true})+
+    P(A>0?'The terms go <b>up by '+A+'</b> each time, so the gap is <b class="kb">'+A+'</b>.':'The terms go <b>down by '+(-A)+'</b> each time, so the gap is <b class="kb">'+num(A)+'</b>.')+
+    P('The gap is the number in front of n, so the nth term starts with <b class="kb">'+coefN(A)+'</b>.')};
+}
+function finalStep(ex,lead){
+  let h=P(lead)+'<div class="big ctr">nth term = '+poly(ex,undefined,true)+'</div>';
+  if(ex.order==='ba') h+=P('Written with the n term first this is '+polyAB(ex,false)+', but it is neater to write the number first: <b>'+poly(ex,undefined,false)+'</b>.');
+  return {t:'Write the nth term',h};
+}
+function checkStep(ex,ns){
+  return {t:'Check it',h:ns.map(n=>'<p class="chk">n = '+n+': '+chain(ex,n)+' &nbsp;<span class="tick">✓</span></p>').join('')+
+    P('These match the sequence, so the nth term is right.')};
+}
+
+/* ---------- arithmetic: find the nth term ---------- */
+function arithZero(ex){
+  const u=terms(ex),A=u[1]-u[0],B=u[0]-A;
+  chk(A===ex.qb&&B===ex.qc,'arithZero');
+  const it=itemsOf(u);
+  return [
+    gapStep(ex),
+    {t:'Work back to the zeroth term',h:P('Go back one step from the first term to find term 0 (the term before term 1).')+
+      dd({items:[{n:0,v:B,cls:'zero'}].concat(it),first:true,fcls:['zero']})+
+      P('Going back one step '+(A>0?'subtracts ':'adds ')+Math.abs(A)+': <b>'+num(u[0])+' '+(A>0?MINUS:'+')+' '+Math.abs(A)+' = <span class="kc">'+num(B)+'</span></b>')+
+      P('The zeroth term is the number on the end of the nth term: <b class="kc">'+num(B)+'</b>.')},
+    finalStep(ex,'nth term = gap '+TIMES+' n + zeroth term:'),
+    checkStep(ex,[1,2])
+  ];
+}
+function arithTimes(ex){
+  const u=terms(ex),A=u[1]-u[0],B=u[0]-A;
+  chk(A===ex.qb&&B===ex.qc,'arithTimes');
+  const tt=NS.map(n=>A*n);
+  return [
+    gapStep(ex),
+    {t:'Compare with the '+num(A)+' times table',h:P('The gap is '+num(A)+', so compare the sequence with the <b>'+num(A)+' times table</b> ('+coefN(A)+').')+
+      grid(NS,[{lab:'n',vals:NS,cls:'rn'},{lab:coefN(A),vals:tt.map(num),cls:'rem'},{lab:'seq',vals:u.map(num),cls:'seqr'}])},
+    {t:'What do we add or subtract?',h:P('Look at the difference between the '+coefN(A)+' row and the sequence.')+
+      grid(NS,[{lab:'n',vals:NS,cls:'rn'},{lab:coefN(A),vals:tt.map(num),cls:'rem'},{lab:'seq',vals:u.map(num),cls:'seqr'},{lab:'diff',vals:u.map((v,i)=>sg(v-tt[i])),cls:'hl'}])+
+      P('The same every time: <b>'+(B>0?'add ':'subtract ')+Math.abs(B)+'</b>, so the number on the end is <b class="kc">'+num(B)+'</b>.')},
+    finalStep(ex,'Put the two parts together:'),
+    checkStep(ex,[1,2])
+  ];
+}
+function arithEq(ex){
+  const u=terms(ex),A=u[1]-u[0],B=u[0]-A;
+  chk(A===ex.qb&&B===ex.qc,'arithEq');
+  return [
+    gapStep(ex),
+    {t:'Write the nth term with a missing number',h:P('We know the nth term looks like this, where B is a number we still need to find:')+
+      '<div class="big ctr"><span class="kb">'+coefN(A)+'</span> + <span class="kc">B</span></div>'},
+    {t:'Use the first term to find B',h:P('The 1st term is '+num(u[0])+', so when n = 1 the nth term must give '+num(u[0])+':')+
+      '<div class="work">'+br(A)+' '+TIMES+' 1 + B = '+num(u[0])+'</div>'+
+      '<div class="work">'+num(A)+' + B = '+num(u[0])+'</div>'+
+      '<div class="work">B = '+num(u[0])+' '+(A>0?MINUS:'+')+' '+Math.abs(A)+' = <span class="kc">'+num(B)+'</span></div>'},
+    finalStep(ex,'Now B is known, write the nth term:'),
+    checkStep(ex,[2,3])
+  ];
+}
+
+/* ---------- quadratics: find the nth term ---------- */
+function qInfo(ex){
+  const u=terms(ex),d1=u[1]-u[0],d2=u[2]-u[1],sd=d2-d1,a=sd/2;
+  const rem=u.map((v,i)=>v-a*(i+1)*(i+1));
+  const b=rem[1]-rem[0],c=rem[0]-b;
+  chk(a===ex.qa&&b===ex.qb&&c===ex.qc,'qInfo');
+  return {u,d1,d2,sd,a,rem,b,c};
+}
+function qCommon(ex){
+  const q=qInfo(ex),it=itemsOf(q.u),sq=ex.qa===1?'n²':'an²';
+  const S=[];
+  S.push({t:'First differences',h:P('Work out the differences between the terms.')+dd({items:it,first:true})+
+    P('They are not the same each time, so this is not an arithmetic sequence. Try the differences of the differences.')});
+  S.push({t:'Second differences',h:dd({items:it,first:true,second:true})+
+    P('The second differences are all <b class="ka">'+num(q.sd)+'</b>. Constant second differences mean a <b>quadratic</b> sequence.')});
+  S.push({t:'Find the number in front of n²',h:P('The second difference is always <b>2a</b>, so halve it:')+
+    '<div class="work">a = '+num(q.sd)+' ÷ 2 = <span class="ka">'+num(q.a)+'</span></div>'+
+    P(ex.qa===1?'So the nth term starts with <b class="ka">n²</b>.':'So the nth term starts with <b class="ka">'+(q.a===-1?MINUS:num(q.a))+'n²</b>.')});
+  return {q,it,sq,S};
+}
+function aq(ex){return ex.qa===1?'n²':(ex.qa===-1?MINUS+'n²':num(ex.qa)+'n²');}
+function quadSubtract(ex){
+  const {q,it,sq,S}=qCommon(ex);
+  const sqs=NS.map(n=>n*n),as=NS.map(n=>q.a*n*n);
+  const rows1=[{lab:'n',vals:NS,cls:'rn'},{lab:'n²',vals:sqs,cls:'mid'}];
+  if(ex.qa!==1) rows1.push({lab:aq(ex),vals:as.map(num),cls:'rem'});
+  S.push({t:'Write the '+aq(ex)+' sequence',h:P(ex.qa===1?'Write out the square numbers.':'Write out the square numbers, then multiply each by '+num(q.a)+'.')+grid(NS,rows1)});
+  const lin=ex.qb!==0;
+  S.push({t:'Subtract it from the sequence',h:P('Take the '+aq(ex)+' row away from the sequence. What is left must be a <b>linear</b> sequence.')+
+    grid(NS,[{lab:'n',vals:NS,cls:'rn'},{lab:'seq',vals:q.u.map(num),cls:'seqr'},{lab:aq(ex),vals:as.map(num),cls:'rem'},{lab:'left',vals:q.rem.map(num),cls:'hl'}])});
+  if(lin){
+    S.push({t:'Find the nth term of what is left',h:P('This is an arithmetic sequence. Find its gap and its zeroth term.')+
+      dd({items:[{n:0,v:q.c,cls:'zero'}].concat(itemsOf(q.rem)),first:true,fcls:['zero']})+
+      P('The gap is <b class="kb">'+num(q.b)+'</b> and the zeroth term is <b>'+num(q.rem[0])+' '+(q.b>0?MINUS:'+')+' '+Math.abs(q.b)+' = <span class="kc">'+num(q.c)+'</span></b>.')+
+      P('So what is left has nth term <b>'+linStr(q.b,q.c)+'</b>.')});
+  }else{
+    S.push({t:'Find the nth term of what is left',h:P('Every number left over is the same.')+
+      grid(NS,[{lab:'left',vals:q.rem.map(num),cls:'hl'}])+
+      P('It is just the number <b class="kc">'+num(q.c)+'</b> every time, so there is no n term (the gap is 0).')});
+  }
+  S.push(finalStep(ex,'Add the '+aq(ex)+' part to what is left over:'));
+  S.push(checkStep(ex,[2,3]));
+  return S;
+}
+function quadZero(ex){
+  const {q,it,S}=qCommon(ex);
+  const d0=q.d1-q.sd,c=q.u[0]-d0;
+  chk(c===ex.qc,'quadZero c');
+  S.push({t:'Work back to the zeroth term',h:P('The first differences change by '+num(q.sd)+' each time, so going <i>backwards</i> they change by '+num(-q.sd)+'.')+
+    dd({items:[{n:0,v:c,cls:'zero'}].concat(it),first:true,second:true,fcls:['zero'],scls:['zero']})+
+    '<div class="work">first difference before '+num(q.d1)+' = '+num(q.d1)+' '+(q.sd>0?MINUS:'+')+' '+Math.abs(q.sd)+' = '+num(d0)+'</div>'+
+    '<div class="work">term 0 = '+num(q.u[0])+' '+(d0>0?MINUS:'+')+' '+Math.abs(d0)+' = <span class="kc">'+num(c)+'</span></div>'+
+    P('The zeroth term is the number on the end: c = <b class="kc">'+num(c)+'</b>.')});
+  const b=q.u[0]-q.a-c;
+  chk(b===ex.qb,'quadZero b');
+  S.push({t:'Use the 1st term to find b',h:P('When n = 1: a + b + c = '+num(q.u[0])+'.')+
+    '<div class="work">'+br(q.a)+' + b + '+br(c)+' = '+num(q.u[0])+'</div>'+
+    '<div class="work">b = '+num(q.u[0])+' '+(q.a>0?MINUS:'+')+' '+Math.abs(q.a)+' '+(c>0?MINUS:'+')+' '+Math.abs(c)+' = <span class="kb">'+num(b)+'</span></div>'});
+  S.push(finalStep(ex,'Put a, b and c together:'));
+  S.push(checkStep(ex,[2,3]));
+  return S;
+}
+function quadABC(ex){
+  const {q,S}=qCommon(ex);
+  const b=q.d1-3*q.a;
+  chk(b===ex.qb,'quadABC b');
+  S.push({t:'Find b from the first difference',h:P('The first first-difference is term 2 − term 1. In terms of the nth term this is always <b>3a + b</b>:')+
+    '<div class="work">(4a + 2b + c) − (a + b + c) = 3a + b</div>'+
+    P('So '+TIMES.replace('×','3 ×')+' '+br(q.a)+' + b = '+num(q.d1)+':')+
+    '<div class="work">b = '+num(q.d1)+' '+(q.a>0?MINUS:'+')+' '+Math.abs(3*q.a)+' = <span class="kb">'+num(b)+'</span></div>'});
+  const c=q.u[0]-q.a-b;
+  chk(c===ex.qc,'quadABC c');
+  S.push({t:'Find c from the first term',h:P('When n = 1: a + b + c = '+num(q.u[0])+'.')+
+    '<div class="work">'+br(q.a)+' + '+br(b)+' + c = '+num(q.u[0])+'</div>'+
+    '<div class="work">c = '+num(q.u[0])+' '+(q.a>0?MINUS:'+')+' '+Math.abs(q.a)+' '+(b>0?MINUS:'+')+' '+Math.abs(b)+' = <span class="kc">'+num(c)+'</span></div>'});
+  S.push(finalStep(ex,'Put a, b and c together:'));
+  S.push(checkStep(ex,[2,3]));
+  return S;
+}
+
+/* ---------- write the sequence from the nth term ---------- */
+function ruleIntro(ex){
+  return P('The rule is <b>nth term = '+poly(ex,undefined,true)+'</b>. The letter n is the position of the term: n = 1 is the 1st term, n = 2 is the 2nd term, and so on.');
+}
+function seqSub(ex){
+  const u=terms(ex),S=[];
+  S.push({t:'Substitute n = 1',h:ruleIntro(ex)+P('For the 1st term, replace n with 1.')+'<div class="work">'+chain(ex,1)+'</div>'});
+  S.push({t:'Substitute n = 2',h:P('For the 2nd term, replace n with 2.')+'<div class="work">'+chain(ex,2)+'</div>'});
+  S.push({t:'Substitute n = 3',h:P('For the 3rd term, replace n with 3.')+'<div class="work">'+chain(ex,3)+'</div>'});
+  S.push({t:'Substitute n = 4 and n = 5',h:'<div class="work">'+chain(ex,4)+'</div><div class="work">'+chain(ex,5)+'</div>'});
+  const note=ex.qa===0?P('The terms go '+(ex.qb>0?'up':'down')+' by '+Math.abs(ex.qb)+' each time. That is the number in front of n.'):
+    P('The second differences are all '+num(2*ex.qa)+', which is 2 '+TIMES+' '+br(ex.qa)+'.');
+  S.push({t:'The sequence',h:P('The first five terms are:')+dd({items:itemsOf(u),first:true,second:ex.qa!==0})+note});
+  return S;
+}
+function arithAdd(ex){
+  const u=terms(ex),A=ex.qb,S=[];
+  S.push({t:'Find the first term',h:ruleIntro(ex)+P('Replace n with 1 to get the first term.')+'<div class="work">'+chain(ex,1)+'</div>'});
+  S.push({t:'Find the gap',h:P('The number in front of n is <b class="kb">'+num(A)+'</b>. This is the gap: the terms go <b>'+(A>0?'up':'down')+' by '+Math.abs(A)+'</b> each time.')});
+  const it=u.map((v,i)=>({n:i+1,v,cls:i?'new':''}));
+  S.push({t:'Keep adding the gap',h:P(A>0?'Add '+A+' each time to carry on:':'Subtract '+Math.abs(A)+' each time to carry on:')+dd({items:it,first:true,fcls:['new','new','new','new']})});
+  S.push({t:'Check the 5th term',h:P('Check the last one with the rule (n = 5):')+'<p class="chk">'+chain(ex,5)+' &nbsp;<span class="tick">✓</span></p>'});
+  return S;
+}
+function quadDiffSeq(ex){
+  const u=terms(ex,5),a=ex.qa,S=[];
+  const u3=u.slice(0,3);
+  S.push({t:'Find the first three terms',h:ruleIntro(ex)+['1','2','3'].map(n=>'<div class="work">'+chain(ex,+n)+'</div>').join('')});
+  S.push({t:'First differences',h:dd({items:itemsOf(u3),first:true})+P('The first differences are '+num(u[1]-u[0])+' and '+num(u[2]-u[1])+'.')});
+  const d2=u[2]-u[1];
+  S.push({t:'The second difference',h:P('For '+aq(ex)+', the second difference is 2a = 2 '+TIMES+' '+br(a)+' = <b class="ka">'+num(2*a)+'</b>.')+
+    P('So each first difference is '+(a>0?'<b>'+2*a+' more</b>':'<b>'+(-2*a)+' less</b>')+' than the one before:')+
+    '<div class="work">next first difference = '+num(d2)+' '+(a>0?'+':MINUS)+' '+Math.abs(2*a)+' = '+num(d2+2*a)+'</div>'+
+    '<div class="work">and the one after = '+num(d2+2*a)+' '+(a>0?'+':MINUS)+' '+Math.abs(2*a)+' = '+num(d2+4*a)+'</div>'});
+  const it=u.map((v,i)=>({n:i+1,v,cls:i>2?'new':''}));
+  S.push({t:'Continue the sequence',h:P('Add the new first differences to carry on:')+dd({items:it,first:true,second:true,fcls:['','','new','new']})});
+  S.push({t:'Check the 5th term',h:P('Check the last one with the rule (n = 5):')+'<p class="chk">'+chain(ex,5)+' &nbsp;<span class="tick">✓</span></p>'});
+  return S;
+}
+function seqTable(ex){
+  const u=terms(ex),f=calcF(ex),S=[];
+  S.push({t:'Open Table mode',h:ruleIntro(ex)+P('Open <b>Table</b> mode on your calculator (look in the MENU or MODE screen).')});
+  S.push({t:'Type the rule',h:P('Type the rule using the <kbd>X</kbd> key in place of n'+(ex.qa?', and the <kbd>x²</kbd> key for the square':'')+'.')+
+    screen(['f(X) = '+f])+P('Press '+KEY()+'. If a g(X) line appears, leave it blank and press '+KEY()+' again.')});
+  S.push({t:'Choose the range',h:P('We want the first five terms:')+screen(['Start? 1 '+(settings.eq?'=':'EXE'),'End? 5 '+(settings.eq?'=':'EXE'),'Step? 1 '+(settings.eq?'=':'EXE')])});
+  S.push({t:'Read the table',h:P('The calculator lists X (that is n) and f(X) (the term):')+grid(NS,[{lab:'X',vals:NS,cls:'rn'},{lab:'f(X)',vals:u.map(num),cls:'seqr'}])+
+    P('Write the terms down: <b>'+u.map(num).join(', ')+'</b>.')});
+  return S;
+}
+
+/* ---------- find a term ---------- */
+function termSub(ex){
+  const N=ex.N,S=[],v=val(ex,N);
+  S.push({t:'Replace n with '+N,h:P('The rule is <b>nth term = '+poly(ex,undefined,true)+'</b>.')+P('We want the <b>'+ord(N)+' term</b>, so n = '+N+'.')+'<div class="work">'+poly(ex,N,false)+'</div>'});
+  if(ex.qa!==0){
+    S.push({t:'Square first',h:P('Powers come before multiplying. Work out '+N+'² first.')+'<div class="work">'+N+'² = '+N*N+'</div>'});
+    const lines=[];
+    items(ex).forEach(it=>{
+      const m=Math.abs(it.c);
+      if(it.s==='n²'&&m!==1) lines.push('<div class="work">'+m+' '+TIMES+' '+N*N+' = '+m*N*N+'</div>');
+      if(it.s==='n'&&m!==1) lines.push('<div class="work">'+m+' '+TIMES+' '+N+' = '+m*N+'</div>');
+    });
+    if(lines.length) S.push({t:'Multiply',h:P('Now do the multiplications.')+lines.join('')});
+  }else{
+    S.push({t:'Multiply first',h:P('Multiply before you add or subtract.')+'<div class="work">'+Math.abs(ex.qb)+' '+TIMES+' '+N+' = '+Math.abs(ex.qb)*N+'</div>'});
+  }
+  S.push({t:'Add and subtract',h:'<div class="work">'+partsEval(ex,N)+' = '+num(v)+'</div>'+P('The <b>'+ord(N)+' term</b> is <b class="big">'+num(v)+'</b>.')});
+  return S;
+}
+function termCalc(ex){
+  const N=ex.N,v=val(ex,N),S=[];
+  S.push({t:'Type it in',h:P('The rule is <b>nth term = '+poly(ex,undefined,true)+'</b>. For the '+ord(N)+' term, replace n with '+N+' and type it in'+(ex.qa?', using the <kbd>x²</kbd> key for the square':'')+'.')+
+    screen([poly(ex,N,false).replace(/ /g,'')])+P('Press '+KEY()+'.')});
+  S.push({t:'Read the answer',h:screen([poly(ex,N,false).replace(/ /g,''),'<div style="text-align:right">'+num(v)+'</div>'])+
+    P('The <b>'+ord(N)+' term</b> is <b class="big">'+num(v)+'</b>.')+
+    P('<span class="hint">Or use Table mode with Start = '+N+' and End = '+N+'.</span>')});
+  return S;
+}
+
+/* ---------- registry ---------- */
+const METHODS={
+  arith:{rule:[['Gap and zeroth term',arithZero],['Compare with the times table',arithTimes],['Use an equation',arithEq]],
+         seq:[['Substitute n = 1, 2, 3…',seqSub],['Add the gap each time',arithAdd],['Calculator: Table mode',seqTable]],
+         term:[['Substitute',termSub],['Calculator',termCalc]]},
+  quad:{rule:[['Subtract the {sq} terms',quadSubtract],['Work back to the zeroth term',quadZero],['Use the differences to find a, b, c',quadABC]],
+        seq:[['Substitute n = 1, 2, 3…',seqSub],['Use the differences',quadDiffSeq],['Calculator: Table mode',seqTable]],
+        term:[['Substitute',termSub],['Calculator',termCalc]]}
+};
+const TASKS=[['rule','Find the nth term'],['seq','Write the sequence'],['term','Find a term']];
+function watchOut(ex,task){
+  let l;
+  if(ex.qa===0){
+    l=task==='rule'?['The gap is the number in front of n. If the terms go down, the gap is negative.','The zeroth term is not the first term. It is one step <i>before</i> the first term.','Always check your nth term with n = 1 and n = 2.']
+     :['Multiply before you add or subtract.','When the gap is negative, e.g. 23 '+MINUS+' 3 '+TIMES+' 10 = 23 '+MINUS+' 30 = '+MINUS+'7.'];
+  }else{
+    l=task==='rule'?['The second difference is <b>2a</b>, not a. Halve it.','Subtract the '+(ex.qa===1?'n²':'an²')+' terms from the sequence carefully, especially when numbers are negative.','Check your nth term with n = 1, 2 and 3.']
+     :['Square n first, then multiply. 2n² means 2 '+TIMES+' (n²), not (2n)².','With '+MINUS+'n², square first and then make it negative: '+MINUS+'(5²) = '+MINUS+'25.','Multiply before you add or subtract.'];
+  }
+  return '<details class="watch"><summary>Watch out</summary><ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+}
+
+/* ---------- state ---------- */
+const state={sec:'arith',lvl:{arith:1,monic:1,nonmonic:1},mode:'teach',task:'rule',method:{},step:1,ex:null,
+  pTypes:{rule:true,seq:true,term:true},qs:[],shown:{}};
+function newEx(){state.ex=gen(state.sec,state.lvl[state.sec]);state.step=1;}
+function resetPractise(){
+  const types=Object.keys(state.pTypes).filter(k=>state.pTypes[k]);
+  const order=[];const set=types.length?types:['rule'];
+  while(order.length<6){const bag=set.slice();for(let i=bag.length-1;i>0;i--){const j=rnd(0,i);[bag[i],bag[j]]=[bag[j],bag[i]];}order.push(...bag);}
+  const qs=[],seen={};
+  for(let i=0;i<6;i++){
+    let ex,t=0;do{ex=gen(state.sec,state.lvl[state.sec]);t++;}while(seen[exKey(ex)]&&t<30);
+    seen[exKey(ex)]=1;qs.push({type:order[i],ex});
+  }
+  state.qs=qs;state.shown={};
+}
+
+/* ---------- rendering ---------- */
+function renderChrome(){
+  $('#brand').textContent=BRANDING?'LoadsOfMaths':'';
+  $('#secTabs').innerHTML=Object.keys(SECTIONS).map(k=>'<button class="tab'+(state.sec===k?' on':'')+'" data-sec="'+k+'">'+SECTIONS[k].name+'</button>').join('');
+  $('#levels').innerHTML='<span class="lab">Type:</span>'+SECTIONS[state.sec].levels.map(l=>'<button class="chip'+(state.lvl[state.sec]===l.id?' on':'')+'" data-lvl="'+l.id+'">'+l.lab+'</button>').join('');
+  $('#modeTabs').innerHTML=[['teach','Teach it'],['practise','Practise it']].map(m=>'<button class="tab'+(state.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>').join('');
+}
+function methodList(){
+  const kind=SECTIONS[state.sec].kind;
+  return METHODS[kind][state.task];
+}
+function methodIdx(){const kind=SECTIONS[state.sec].kind;const k=kind+'.'+state.task;return Math.min(state.method[k]||0,methodList().length-1);}
+function prompt(ex,task){
+  const f='<div class="big ctr">nth term = '+poly(ex,undefined,true)+'</div>';
+  if(task==='rule') return P('<b>Find the nth term</b> of this sequence:')+tkRow(terms(ex));
+  if(task==='seq') return f+P('<b>Write down the first five terms</b> of the sequence.');
+  return f+P('<b>Find the '+ord(ex.N)+' term</b> of the sequence.');
+}
+function renderTeach(){
+  const ex=state.ex,sec=SECTIONS[state.sec],ms=methodList(),mi=methodIdx();
+  const sq=ex.sec==='monic'?'n²':'an²';
+  const steps=ms[mi][1](ex);
+  if(state.step>steps.length) state.step=steps.length;
+  let h='<div class="card"><div class="ctl">'+
+    TASKS.map(t=>'<button class="chip'+(state.task===t[0]?' on':'')+'" data-task="'+t[0]+'">'+t[1]+'</button>').join('')+
+    '<span style="flex:1"></span><button class="btn pri" id="newEx">New example</button></div>'+
+    '<div class="chips"><span class="lab">Method:</span>'+ms.map((m,i)=>'<button class="chip'+(mi===i?' on':'')+'" data-method="'+i+'">'+m[0].replace('{sq}',sq)+'</button>').join('')+'</div>'+
+    '<details class="own"><summary>Choose my own numbers</summary>'+ownForm(ex)+'</details></div>';
+  h+='<div class="card"><span class="tmpl">'+ex.tmpl+'</span>'+prompt(ex,state.task)+'</div>';
+  h+='<div id="steps">';
+  steps.slice(0,state.step).forEach((s,i)=>{
+    h+='<div class="step'+(i===state.step-1?' cur':'')+'"><h3><span class="num">'+(i+1)+'</span>'+s.t+'</h3>'+s.h+'</div>';
+  });
+  h+='</div><div class="nav"><button class="btn" id="back"'+(state.step<=1?' disabled':'')+'>Back</button>'+
+    '<button class="btn pri" id="next"'+(state.step>=steps.length?' disabled':'')+'>Next step</button>'+
+    '<span class="prog">Step '+state.step+' of '+steps.length+'</span><span style="flex:1"></span>'+
+    '<button class="btn" id="showAll">Show all</button><button class="btn" id="restart">Restart</button></div>'+watchOut(ex,state.task);
+  $('#view').innerHTML=h;
+}
+function ownForm(ex){
+  const ar=ex.qa===0,mono=state.sec==='monic';
+  let f='<form id="ownForm">';
+  if(ar) f+='A <input name="b" type="number" value="'+ex.qb+'"> B <input name="c" type="number" value="'+ex.qc+'">';
+  else f+=(mono?'a = 1':'a <input name="a" type="number" value="'+ex.qa+'">')+' b <input name="b" type="number" value="'+ex.qb+'"> c <input name="c" type="number" value="'+ex.qc+'">';
+  f+=' <button class="btn" type="submit">Use these</button> <span class="err" id="ownErr"></span></form>'+
+    '<div class="hint">'+(ar?'nth term = An + B':mono?'nth term = n² + bn + c':'nth term = an² + bn + c')+' (whole numbers from '+MINUS+'20 to 20)</div>';
+  return f;
+}
+function applyOwn(form){
+  const g=n=>form.elements[n]?parseInt(form.elements[n].value,10):null;
+  const ex=state.ex,ar=ex.qa===0;
+  const b=g('b'),c=g('c'),a=ar?0:(state.sec==='monic'?1:g('a'));
+  const bad=[a,b,c].some(v=>v===null||isNaN(v)||v<-20||v>20);
+  if(bad){$('#ownErr').textContent='Please use whole numbers from '+MINUS+'20 to 20.';return;}
+  if(ar&&b===0){$('#ownErr').textContent='A cannot be 0.';return;}
+  if(!ar&&a===0){$('#ownErr').textContent='a cannot be 0.';return;}
+  const n=Object.assign({},ex,{qa:a,qb:b,qc:c,order:(ar&&b<0)?'ba':'ab',tmpl:'Your own numbers',lvl:-1});
+  state.ex=n;state.step=1;render();
+}
+function ansFor(q){
+  const ex=q.ex,u=terms(ex);
+  if(q.type==='rule'){
+    let w;
+    if(ex.qa===0){
+      const A=ex.qb,B=ex.qc;
+      w=P('The gap is <b class="kb">'+num(A)+'</b> and the zeroth term is '+num(u[0])+' '+(A>0?MINUS:'+')+' '+Math.abs(A)+' = <b class="kc">'+num(B)+'</b>.');
+    }else{
+      const r=u.map((v,i)=>v-ex.qa*(i+1)*(i+1));
+      w=P('Second difference = '+num(2*ex.qa)+', so a = '+num(ex.qa)+'.')+
+        P('Sequence '+MINUS+' '+(ex.qa<0?'('+aq(ex)+')':aq(ex))+': '+r.map(num).join(', ')+' … which has nth term '+linStr(ex.qb,ex.qc)+'.');
+    }
+    return '<div class="final">nth term = '+poly(ex,undefined,true)+'</div>'+w;
+  }
+  if(q.type==='seq'){
+    let h='<div class="final">'+u.map(num).join(', ')+', …</div>';
+    h+=P('<span class="hint">n = 1: '+chain(ex,1)+'</span>');
+    if(settings.table) h+=P('<span class="hint">Table mode: f(X) = '+calcF(ex)+', Start 1, End 5, Step 1.</span>');
+    return h;
+  }
+  const N=ex.N;
+  let h='<div class="final">'+num(val(ex,N))+'</div>'+P(chain(ex,N));
+  if(settings.table) h+=P('<span class="hint">Table mode: f(X) = '+calcF(ex)+', Start '+N+', End '+N+'.</span>');
+  return h;
+}
+function renderPractise(){
+  if(!state.qs.length) resetPractise();
+  const names={rule:'Find the nth term',seq:'Write the sequence',term:'Find a term'};
+  let h='<div class="card"><div class="ctl"><span class="lab" style="font-weight:700;color:var(--grey)">Questions:</span>'+
+    Object.keys(names).map(k=>'<button class="chip'+(state.pTypes[k]?' on':'')+'" data-ptype="'+k+'">'+names[k]+'</button>').join('')+
+    '<span style="flex:1"></span><button class="btn pri" id="newQs">New questions</button>'+
+    '<button class="btn" id="revAll">Reveal all</button><button class="btn" id="hideAll">Hide all</button></div></div>';
+  h+='<div class="qgrid">';
+  state.qs.forEach((q,i)=>{
+    const ex=q.ex;let body;
+    if(q.type==='rule') body=P('Find the nth term of the sequence:')+tkRow(terms(ex));
+    else if(q.type==='seq') body='<div class="big">nth term = '+poly(ex,undefined,true)+'</div>'+P('Write down the first five terms.');
+    else body='<div class="big">nth term = '+poly(ex,undefined,true)+'</div>'+P('Find the '+ord(ex.N)+' term.');
+    h+='<div class="qc"><h4>'+(i+1)+'</h4><div class="typ">'+names[q.type]+'</div>'+body+
+      '<button class="btn" data-rev="'+i+'">'+(state.shown[i]?'Hide answer':'Reveal answer')+'</button>'+
+      (state.shown[i]?'<div class="ans">'+ansFor(q)+'</div>':'')+'</div>';
+  });
+  h+='</div>';
+  $('#view').innerHTML=h;
+}
+function render(){
+  renderChrome();
+  if(state.mode==='teach') renderTeach(); else renderPractise();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sec){state.sec=t.dataset.sec;newEx();state.qs=[];state.task=state.task;render();return;}
+  if(t.dataset.lvl!==undefined){state.lvl[state.sec]=+t.dataset.lvl;newEx();state.qs=[];render();return;}
+  if(t.dataset.mode){state.mode=t.dataset.mode;if(state.mode==='practise'&&!state.qs.length)resetPractise();render();return;}
+  if(t.dataset.task){state.task=t.dataset.task;state.step=1;render();return;}
+  if(t.dataset.method!==undefined){const kind=SECTIONS[state.sec].kind;state.method[kind+'.'+state.task]=+t.dataset.method;state.step=1;render();return;}
+  if(t.dataset.ptype){const k=t.dataset.ptype;const on=Object.keys(state.pTypes).filter(x=>state.pTypes[x]);
+    if(state.pTypes[k]&&on.length===1)return;state.pTypes[k]=!state.pTypes[k];resetPractise();render();return;}
+  if(t.dataset.rev!==undefined){const i=+t.dataset.rev;state.shown[i]=!state.shown[i];render();return;}
+  switch(t.id){
+    case 'newEx':newEx();render();break;
+    case 'next':state.step++;render();{const c=document.querySelector('.step.cur');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});}break;
+    case 'back':state.step=Math.max(1,state.step-1);render();break;
+    case 'showAll':state.step=9999;render();break;
+    case 'restart':state.step=1;render();break;
+    case 'newQs':resetPractise();render();break;
+    case 'revAll':state.qs.forEach((q,i)=>state.shown[i]=true);render();break;
+    case 'hideAll':state.shown={};render();break;
+    case 'setBtn':$('#settings').classList.toggle('hide');break;
+    case 'setClose':$('#settings').classList.add('hide');break;
+  }
+});
+document.addEventListener('submit',e=>{if(e.target.id==='ownForm'){e.preventDefault();applyOwn(e.target);}});
+document.addEventListener('keydown',e=>{
+  if(state.mode!=='teach')return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){const b=$('#next');if(b&&!b.disabled){b.click();e.preventDefault();}}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){const b=$('#back');if(b&&!b.disabled){b.click();e.preventDefault();}}
+});
+$('#setEq').checked=settings.eq;$('#setTable').checked=settings.table;
+$('#setEq').addEventListener('change',e=>{settings.eq=e.target.checked;saveSettings();render();});
+$('#setTable').addEventListener('change',e=>{settings.table=e.target.checked;saveSettings();render();});
+
+if(DEV){window.__nth={gen,METHODS,TASKS,SECTIONS,terms,poly,state,render,ansFor,resetPractise,newEx,val};}
+newEx();render();
+})();
+</script>
+</body>
+</html>
