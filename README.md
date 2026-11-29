@@ -15,6 +15,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Baked Bean Sim | `baked-bean-sim/` |
 | Block Shift | `block-shift/` |
 | Bouncer | `bouncer/` |
+| Bounds Lab | `bounds-lab/` |
 | Brain Gym | `brain-gym/` |
 | Bubble Pop | `bubble-pop/` |
 | Calendar Countdown | `calendar-countdown/` |

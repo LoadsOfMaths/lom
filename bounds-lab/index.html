@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Upper and lower bounds: error intervals for rounded and truncated values, then bounds in sums, differences, products and quotients.">
+<title>Bounds Lab</title>
+<style>
+:root{
+  --orange:#F47B3F; --orange-d:#d9622a; --blue:#3F73B8; --blue-d:#2c5590; --grey:#5b6573;
+  --purple:#8458B3; --ink:#1f2937; --card:#fffdf7; --bg:#e4ecf6; --ok:#2f8f5b;
+  --head-font:"Super Bouncer","Anak Orang","Baloo 2","Trebuchet MS","Segoe UI Rounded",system-ui,sans-serif;
+  --body-font:"Anak Orang","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.05vw + 10px,21px)}
+body{margin:0;font-family:var(--body-font);color:var(--ink);background:
+  repeating-linear-gradient(90deg,#e6edf7 0 46px,#dde7f3 46px 48px),var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{background:var(--blue);color:#fff;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;border-bottom:5px solid var(--orange)}
+.top h1{margin:0;font-family:var(--head-font);font-size:1.7rem;letter-spacing:.02em;font-weight:700}
+.top h1 span{color:#ffd9c4}
+.brand{font-size:.8rem;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top .sp{flex:1}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:.3rem .9rem;font-weight:700}
+.btn:hover{background:#eef4fc}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.btn.pri:hover{background:var(--orange-d)}
+.top .btn{border-color:#fff;background:transparent;color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.wrap{max-width:1100px;margin:0 auto;padding:.8rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}
+.tab{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.4rem 1rem;border-radius:10px 10px 4px 4px;font-weight:700}
+.tab.on{background:var(--blue);color:#fff}
+.tabs.mode .tab.on{background:var(--orange);border-color:var(--orange-d)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.3rem 0}
+.chips .lab{font-weight:700;color:var(--grey);margin-right:.2rem}
+.chip{border:2px solid #b7c6dc;background:#fff;color:var(--ink);padding:.2rem .7rem;border-radius:999px}
+.chip.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.card{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0;box-shadow:0 2px 0 rgba(63,115,184,.12)}
+.tmpl{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:.1rem .6rem;font-weight:700;font-size:.85rem}
+.q{font-weight:700;margin:.3rem 0}
+.big{font-size:1.5rem;font-weight:700;margin:.4rem 0}
+.big.ctr{text-align:center}
+.ka{color:var(--orange-d)} .kb{color:var(--purple)} .kc{color:var(--blue)}
+.ka,.kb,.kc{font-weight:700}
+/* tickets */
+.tk{background:#fff;border:2px solid var(--blue);border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(63,115,184,.3);
+  text-align:center;font-weight:700;font-size:clamp(1rem,3vw,1.5rem);padding:.3rem .1rem;margin:0 .2rem}
+.tk.zero{border-style:dashed;background:#eef3fb;color:var(--blue-d)}
+.tk.new{border-color:var(--orange);background:#fff4ec}
+.tk.big{font-size:1.5rem}
+.tkrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0}
+.tkrow .tk{min-width:3rem;padding:.35rem .6rem;margin:0}
+.tkrow .dots{font-weight:700;color:var(--grey);font-size:1.4rem}
+table{border-collapse:separate}
+.ddwrap{overflow-x:auto;margin:.3rem 0}
+.dd,.gt{width:100%;table-layout:fixed;border-spacing:0 3px}
+.dd col.lab,.gt col.lab{width:3.4rem}
+.dd th,.gt th{font-size:.75rem;color:var(--grey);text-align:left;font-weight:700;padding-right:.2rem}
+.dd td,.gt td{text-align:center;padding:0}
+.dd .rn td,.gt .rn td{font-weight:700;color:var(--grey);font-size:.9rem}
+.df{display:inline-block;min-width:2.4rem;border-radius:999px;padding:.05rem .45rem;font-weight:700;font-size:clamp(.85rem,2.4vw,1.15rem)}
+.df.d1{background:#efe8f8;color:var(--purple);border:2px solid var(--purple)}
+.df.d2{background:#fde9dd;color:var(--orange-d);border:2px solid var(--orange)}
+.df.zero{background:#eef3fb;border-style:dashed}
+.df.new{background:#fff;}
+.gt td{font-weight:700;font-size:clamp(.95rem,2.8vw,1.35rem);padding:.2rem 0}
+.gt tr.hl td{background:#fff4ec;color:var(--orange-d);border-radius:6px}
+.gt tr.rem td{background:#efe8f8;color:var(--purple);border-radius:6px}
+.gt tr.seqr td{background:#fff;border:2px solid var(--blue);border-radius:6px}
+.gt tr.mid td{color:var(--grey)}
+/* steps */
+.step{border-left:6px solid #c9d6e8;background:#fff;border-radius:6px 12px 12px 6px;padding:.5rem .9rem;margin:.55rem 0;opacity:.78}
+.step.cur{border-left-color:var(--orange);opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.step h3{margin:0 0 .25rem;font-size:1.05rem;color:var(--blue-d);font-family:var(--head-font)}
+.step .num{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;text-align:center;line-height:1.6rem;margin-right:.4rem;font-size:.9rem}
+.step.cur .num{background:var(--orange)}
+.step p{margin:.3rem 0}
+.work{background:#f4f7fc;border:1px dashed var(--blue);border-radius:8px;padding:.35rem .7rem;margin:.3rem 0;font-size:1.15rem;font-weight:700}
+.chk{color:var(--ink)} .tick{color:var(--ok);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.nav .prog{font-weight:700;color:var(--grey)}
+.ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.watch{margin:.6rem 0;background:#fff8ec;border:2px solid #f0c27b;border-radius:10px;padding:.3rem .8rem}
+details.watch summary{cursor:pointer;font-weight:700;color:#9a5b00}
+details.watch ul{margin:.3rem 0 .3rem 1rem;padding:0}
+details.own{margin:.4rem 0}
+details.own summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.own form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0}
+.own input{width:4.2rem;font:inherit;padding:.2rem .4rem;border:2px solid #b7c6dc;border-radius:8px}
+.own .err{color:#b3261e;font-weight:700}
+/* calculator */
+.calc{background:#cfd9c4;border:3px solid #444;border-radius:6px;padding:.4rem .7rem;margin:.4rem 0;font-family:"Courier New",monospace;font-weight:700;font-size:1.15rem;color:#222;max-width:26rem}
+kbd{background:#333;color:#fff;border-radius:5px;padding:.05rem .45rem;font-family:inherit;font-size:.9em}
+/* practise */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:.7rem}
+.qc{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.7rem .9rem}
+.qc h4{margin:0 0 .3rem;color:var(--orange-d);font-family:var(--head-font);font-size:1.1rem}
+.qc .typ{font-size:.75rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em}
+.ans{margin-top:.5rem;background:#eef7f1;border-left:6px solid var(--ok);border-radius:6px;padding:.4rem .7rem}
+.ans p{margin:.25rem 0}
+.ans .final{font-size:1.25rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--grey)}
+.panel{position:fixed;right:.8rem;top:3.6rem;z-index:10;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:.7rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw}
+.panel h3{margin:.1rem 0 .4rem}
+.panel label{display:block;margin:.3rem 0}
+.hide{display:none}
+@media (max-width:600px){
+  .top h1{font-size:1.35rem} .brand{display:none}
+  .wrap{padding:.5rem} .card{padding:.6rem .7rem}
+  .dd col.lab,.gt col.lab{width:2.6rem}
+  .tk{margin:0 .08rem}
+}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.gsvg{width:100%;max-width:560px;height:auto;display:block;margin:.4rem auto;background:#fff;border:2px solid #c9d6e8;border-radius:10px}
+.gsvg.sm{max-width:240px;margin:.2rem}
+.gsvg text{font-family:var(--body-font);font-size:13px;fill:#1f2937}
+.gsvg .tl{font-size:12px;fill:#5b6573}
+.gsvg .ax{stroke:#1f2937;stroke-width:1.8}
+.gsvg .gl{stroke:#dfe6f1;stroke-width:1}
+.gsvg .gl.maj{stroke:#bccadf}
+.gsvg .lbl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+table.vals{border-collapse:collapse;margin:.35rem 0;font-weight:700}
+table.vals th,table.vals td{border:2px solid #b7c6dc;padding:.15rem .7rem;text-align:center;min-width:3rem}
+table.vals th{background:#eef3fb;color:var(--blue-d)}
+.work.l{text-align:left}
+.work .lab{color:var(--grey);font-weight:700;margin-right:.5rem}
+.work div{margin:.1rem 0}
+.sys{display:inline-block;background:#f4f7fc;border:2px solid var(--blue);border-radius:10px;padding:.35rem 1rem;margin:.3rem 0;font-size:1.25rem;font-weight:700}
+.sys div{margin:.15rem 0}
+.sys .n{color:var(--grey);font-weight:400;margin-left:1.2rem;font-size:.9rem}
+.sol{display:inline-block;background:#eaf6ee;border:2px solid var(--ok);border-radius:10px;padding:.2rem .9rem;font-weight:700;font-size:1.2rem;margin:.3rem 0}
+.hl1{color:var(--orange-d)} .hl2{color:var(--purple)} .hl3{color:var(--blue-d)}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.opts figure{margin:0;text-align:center;font-weight:700}
+.qgrid.wide{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.tag{display:inline-block;background:var(--purple);color:#fff;border-radius:6px;padding:.05rem .5rem;font-weight:700;font-size:.8rem;margin-right:.3rem}
+.crumb{font-size:.85rem;color:var(--grey);margin:.2rem 0}
+.crumb a{color:var(--blue-d)}
+@media (max-width:600px){.qgrid.wide{grid-template-columns:1fr}}
+
+.gsvg.bag{max-width:340px;margin:.3rem 0}
+.gsvg.tree{max-width:760px}
+.gsvg.venn{max-width:440px}
+.gsvg.scale{max-width:640px}
+.gsvg .lbbg{fill:#fff;fill-opacity:.92}
+.gsvg .pb{font-weight:700;font-size:13px}
+.gsvg .pbl{stroke:#1f2937;stroke-width:1.4}
+.gsvg .edge{stroke:#5b6573;stroke-width:1.8;fill:none}
+.gsvg .edge.on{stroke:#F47B3F;stroke-width:3.4}
+.gsvg .nd{fill:#fff;stroke:#3F73B8;stroke-width:2}
+.gsvg .nd.on{stroke:#F47B3F;stroke-width:3}
+.gsvg .ndt{font-weight:700;font-size:13px;text-anchor:middle}
+.gsvg .lf{font-weight:700;font-size:14px}
+.gsvg .lfbg{fill:#fff4ec}
+.gsvg .vn{font-weight:700;font-size:20px;text-anchor:middle}
+.gsvg .vnm{font-weight:700;font-size:15px;text-anchor:middle;fill:#3F73B8}
+table.vals td.hl{background:#fff4ec;color:#d9622a;border-color:#F47B3F}
+table.vals td.hl2{background:#efe8f8;color:#8458B3;border-color:#8458B3}
+table.vals td.hdr,table.vals th.hdr{background:#eef3fb;color:#2c5590}
+table.vals td.blank{background:#fff8ec;color:#9a5b00}
+table.sg th,table.sg td{min-width:2.2rem;padding:.12rem .5rem}
+table.sg th.corner{background:var(--blue);color:#fff}
+.lst{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0}
+.lst span{background:#fff;border:2px solid #b7c6dc;border-radius:8px;padding:.1rem .55rem;font-weight:700}
+.lst span.hl{background:#fff4ec;border-color:#F47B3F;color:#d9622a}
+.lst span.hl2{background:#efe8f8;border-color:#8458B3;color:#8458B3}
+.vis{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.cdot{display:inline-block;width:1em;height:1em;border-radius:50%;border:2px solid #333;vertical-align:-.12em;margin-right:.15em}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Bounds <span>Lab</span></h1>
+  <div class="brand" id="brand"></div>
+  <div class="sp"></div>
+  <button class="btn" id="setBtn" type="button">Settings</button>
+</div>
+<div class="panel hide" id="settings" role="dialog" aria-label="Settings">
+  <h3>Settings</h3>
+  <label><input type="checkbox" id="setWatch"> Show the &ldquo;Watch out!&rdquo; tips</label>
+  <label><input type="checkbox" id="setWork"> Show working in Practise answers</label>
+  <button class="btn" id="setClose" type="button">Close</button>
+</div>
+<div class="wrap">
+  <div class="tabs" id="secTabs"></div>
+  <div class="chips" id="levels"></div>
+  <div class="tabs mode" id="modeTabs"></div>
+  <div id="taskRow"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const DEV = !!window.__LOM_DEV;  // test hook only
+/* ---------- shared helpers ---------- */
+const MINUS='−', TIMES='×', DIVS='÷';
+const $=s=>document.querySelector(s);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const P=s=>'<p>'+s+'</p>';
+function make(fn){
+  for(let i=0;i<500;i++){
+    try{const r=fn();if(r)return r;}catch(e){if(DEV)throw e;}
+  }
+  throw new Error('Could not generate an example');
+}
+function chk(c,m){ if(!c){ if(DEV) throw new Error('Check failed: '+m); return false;} return true; }
+const ansBox=s=>'<div class="sol">'+s+'</div>';
+const workBox=lines=>'<div class="work l">'+lines.map(l=>'<div>'+l+'</div>').join('')+'</div>';
+const stp=(t,h)=>({t:t,h:h});
+const sup=e=>'<sup>'+e+'</sup>';
+
+/* ---------- settings ---------- */
+function loadSettings(key,def){
+  const s=Object.assign({},def);
+  try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
+  return s;
+}
+function saveSettings(key,s){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}}
+const BRANDING = true;           // set to false for an unbranded school/TES copy
+const settings=loadSettings('boundslab.settings',{watch:true,work:true});
+const saveS=()=>saveSettings('boundslab.settings',settings);
+
+/* ---------- numbers: all values are multiples of a power of ten, shown exactly ---------- */
+const clean=x=>Number(x.toFixed(9));
+const grp=s=>s.replace(/^(-?)(\d+)/,(m,sg,ip)=>sg+(ip.length>=5?ip.replace(/\B(?=(\d{3})+(?!\d))/g,' '):ip));
+const nf=(x,pl)=>grp(clean(x).toFixed(pl));                      // fixed number of decimal places
+const sg=x=>{const v=Number(x.toPrecision(6));return grp(String(v));}; // up to 6 sig figs, no trailing zeros
+const roundSF=(x,k)=>Number(x.toPrecision(k));
+const log10=u=>Math.round(Math.log10(u));
+const COLNAME={'-4':'ten-thousandths','-3':'thousandths','-2':'hundredths','-1':'tenths','0':'units','1':'tens','2':'hundreds','3':'thousands','4':'ten-thousands','5':'hundred-thousands'};
+
+// a measurement: value v given to a degree of accuracy u (a power of ten)
+function mk(v,u,o){
+  o=o||{};
+  const k=log10(u),pl=Math.max(0,-k),bp=Math.max(0,1-k);
+  const q={v,u,k,pl,bp,mode:o.mode||'round',unit:o.unit||'',sym:o.sym||'x',name:o.name||'',sf:o.sf};
+  q.lb=clean(v-(q.mode==='trunc'?0:u/2));
+  q.ub=clean(v+(q.mode==='trunc'?u:u/2));
+  q.vs=nf(v,pl);q.lbs=nf(q.lb,bp);q.ubs=nf(q.ub,bp);
+  return q;
+}
+const uTxt=q=>q.unit?' '+q.unit:'';
+function accPhrase(q){
+  if(q.sf)return q.sf+' significant figure'+(q.sf>1?'s':'');
+  if(q.u<1){const d=-q.k;return d+' decimal place'+(d>1?'s':'');}
+  if(q.u===1)return 'the nearest '+(q.word||'whole number');
+  return 'the nearest '+grp(String(q.u))+uTxt(q);
+}
+function randVal(u,lo,hi){
+  const n=rnd(Math.ceil(lo/u-1e-9),Math.floor(hi/u+1e-9));
+  return clean(n*u);
+}
+
+/* ---------- graphics: the error interval on a number line ---------- */
+function bndLine(q){
+  const W=620,H=140,y=70,xl=140,xr=480,xm=(xl+xr)/2,trunc=q.mode==='trunc';
+  let s='<svg class="gsvg scale" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="number line showing the lower and upper bound">';
+  s+='<line x1="30" y1="'+y+'" x2="'+(W-30)+'" y2="'+y+'" stroke="#8a94a4" stroke-width="2"/>';
+  s+='<line x1="'+xl+'" y1="'+y+'" x2="'+xr+'" y2="'+y+'" stroke="#F47B3F" stroke-width="6" stroke-linecap="round"/>';
+  s+='<circle cx="'+xl+'" cy="'+y+'" r="9" fill="#F47B3F" stroke="#fff" stroke-width="2"/>';
+  s+='<circle cx="'+xr+'" cy="'+y+'" r="9" fill="#fff" stroke="#F47B3F" stroke-width="3.5"/>';
+  const t=(x,yy,txt,o)=>'<text x="'+x+'" y="'+yy+'" text-anchor="middle" style="'+(o||'font-weight:700;font-size:16px')+'">'+txt+'</text>';
+  s+=t(xl,y-20,'included','font-size:13px;fill:#5b6573')+t(xr,y-20,'not included','font-size:13px;fill:#5b6573');
+  s+=t(xl,y+34,q.lbs+'')+t(xr,y+34,q.ubs+'');
+  s+=t(xl,y+54,'lower bound','font-size:12px;fill:#d9622a')+t(xr,y+54,'upper bound','font-size:12px;fill:#d9622a');
+  if(!trunc){
+    s+='<line x1="'+xm+'" y1="'+(y-9)+'" x2="'+xm+'" y2="'+(y+9)+'" stroke="#1f2937" stroke-width="3"/>';
+    s+=t(xm,y-20,q.vs+'','font-weight:700;font-size:16px;fill:#2c5590');
+  }
+  return s+'</svg>';
+}
+
+/* ================= Section 1: finding bounds ================= */
+const CTX=[
+  {n:'The length of a corridor',nn:'length',a:'m',w:'metre'},
+  {n:'The mass of a parcel',nn:'mass',a:'kg',w:'kilogram'},
+  {n:'The distance from Worcester to a village',nn:'distance',a:'km',w:'kilometre'},
+  {n:'The capacity of a jug',nn:'capacity',a:'ml',w:'millilitre'},
+  {n:'The time taken to run a race',nn:'time',a:'seconds',w:'second'},
+  {n:'The height of a tree',nn:'height',a:'m',w:'metre'},
+  {n:'The attendance at a match',nn:'attendance',a:'',w:'whole number',cnt:true},
+  {n:'The number of visitors to a museum',nn:'number of visitors',a:'',w:'whole number',cnt:true}
+];
+const VARS=['x','m','t','d','h','w'];
+
+function genFind(L,mode){
+  const trunc=mode==='trunc';
+  let u,v,sf;
+  if(L===1){
+    u=pick([1,1,10,100,1000]);
+    v=u===1?rnd(12,98):(u===10?10*rnd(5,98):(u===100?100*rnd(5,98):1000*rnd(2,95)));
+  }else if(L===2){
+    u=pick([0.1,0.01]);
+    v=u===0.1?randVal(0.1,1.2,99.8):randVal(0.01,1.2,9.99);
+    if(u===0.1&&Math.round(v*10)%10===0&&Math.random()<.7)v=clean(v+0.1);
+  }else{
+    sf=pick([1,2,2,3]);const e=rnd(-3,5);
+    let d=String(rnd(1,9));
+    for(let i=1;i<sf;i++)d+=String(i===sf-1?rnd(1,9):rnd(0,9));
+    if(e-sf+1<-4)return null;
+    u=Math.pow(10,e-sf+1);v=clean(Number(d)*u);
+  }
+  let ctx=pick(CTX);
+  if(u<1||(sf&&u<1))ctx=pick(CTX.filter(c=>!c.cnt));
+  const x=pick(VARS);
+  const q=mk(v,u,{mode,unit:ctx.a,word:ctx.w,sf,sym:x});
+  q.word=ctx.w;
+  const how=(trunc?'truncated to ':'correct to ')+accPhrase(q);
+  const stmt=P(ctx.n+' is <b>'+q.vs+uTxt(q)+'</b>, '+how+'.');
+  const wantInt=L===3||(L===2&&Math.random()<.5);
+  const intv='<b>'+q.lbs+' ≤ '+x+' &lt; '+q.ubs+'</b>';
+  const ask=wantInt?P('Write down the error interval for the actual '+ctx.nn+', <b>'+x+'</b>'+(ctx.a?' '+ctx.a:'')+'.'):P('Write down the lower bound and the upper bound of the '+ctx.nn+'.');
+  const fin=wantInt?ansBox(q.lbs+' ≤ '+x+' &lt; '+q.ubs):ansBox('lower bound = '+q.lbs+'<br>upper bound = '+q.ubs);
+  if(!chk(q.lb<q.ub&&q.lb>=0,'find'))return null;
+  {const f=x=>{const r=Number((x/u).toFixed(6));return (trunc?Math.floor(r+1e-9):Math.round(r))*u;},eps=u*1e-6;
+   if(!chk(close(f(q.lb),v)&&close(f(q.ub-eps),v)&&!close(f(q.ub),v),'bounds round-trip'))return null;}
+  // step 1: degree of accuracy
+  let s1;
+  if(sf){
+    const last=String(Math.round(v/u));
+    s1=stp('Find the degree of accuracy',P('Look at the <b>last significant figure</b> of '+q.vs+'. It is in the <b>'+COLNAME[q.k]+'</b> column.')+workBox(['degree of accuracy = <b>'+nf(u,q.pl)+'</b>'])+(trunc?'':''));
+  }else if(q.u<1){
+    s1=stp('Find the degree of accuracy',P('<b>'+(-q.k)+' decimal place'+(-q.k>1?'s':'')+'</b> means the nearest <b>'+nf(u,q.pl)+'</b>.')+workBox(['degree of accuracy = <b>'+nf(u,q.pl)+'</b>']));
+  }else{
+    s1=stp('Find the degree of accuracy',P('The value is '+(trunc?'truncated':'rounded')+' to '+accPhrase(q)+'.')+workBox(['degree of accuracy = <b>'+grp(String(u))+'</b>']));
+  }
+  const steps=[s1];
+  if(!trunc){
+    const half=clean(u/2),hp=Math.max(0,1-q.k);
+    steps.push(stp('Halve it',P('The true value could be up to <b>half</b> a degree of accuracy either side.')+workBox([nf(u,q.pl)+' '+DIVS+' 2 = <b>'+nf(half,hp)+'</b>'])));
+    steps.push(stp('Subtract and add',workBox(['lower bound = '+q.vs+' '+MINUS+' '+nf(half,hp)+' = <b>'+q.lbs+'</b>','upper bound = '+q.vs+' + '+nf(half,hp)+' = <b>'+q.ubs+'</b>'])));
+  }else{
+    steps.push(stp('The lower bound is the number itself',P('Truncating just <b>chops off</b> the digits, so the true value cannot be smaller than <b>'+q.vs+'</b>.')+workBox(['lower bound = <b>'+q.lbs+'</b>'])));
+    steps.push(stp('Add the whole degree of accuracy',P('The true value could be anything up to the next step. Not half: the <b>whole</b> degree of accuracy.')+workBox(['upper bound = '+q.vs+' + '+nf(u,q.pl)+' = <b>'+q.ubs+'</b>'])));
+  }
+  steps.push(stp('Show it on a number line',bndLine(q)+P('The lower bound <b>is</b> included. The upper bound is <b>not</b> included, because that value would '+(trunc?'truncate to the next number up.':'round up to the next number.'))+workBox(['error interval:&nbsp; '+q.lbs+' ≤ '+x+' &lt; '+q.ubs])+fin));
+  return {q:stmt+ask,steps,fin:fin+bndLine(q),key:'f'+mode+q.vs+u+x+wantInt,tmpl:trunc?'Truncated values':'Rounded values'};
+}
+
+/* ================= Section 2: calculating with bounds ================= */
+const mkTable=(qs,withVal)=>'<table class="vals"><tr><th>Measurement</th><th>Lower bound</th><th>Upper bound</th></tr>'+qs.map(q=>'<tr><th>'+q.label+'</th><td>'+q.lbs+'</td><td>'+q.ubs+'</td></tr>').join('')+'</table>';
+const fd=x=>sg(x);
+const close=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function corners(qs,fn){
+  let mn=Infinity,mx=-Infinity;
+  for(let m=0;m<(1<<qs.length);m++){
+    const vals=qs.map((q,i)=>(m>>i)&1?q.ub:q.lb);
+    const r=fn.apply(null,vals);if(r<mn)mn=r;if(r>mx)mx=r;
+  }
+  return {mn,mx};
+}
+const describe=q=>'<b>'+q.sym+' = '+q.vs+uTxt(q)+'</b>, to '+(q.u<1?accPhrase(q):accPhrase(q))+'.';
+function mkq(sym,unit,u,lo,hi,word){
+  const v=randVal(u,lo,hi),q=mk(v,u,{sym,unit,word});q.word=word;
+  q.label=sym+' = '+q.vs+uTxt(q);
+  return q;
+}
+const phr=q=>{
+  // "to the nearest 10 mm" or "to 1 decimal place"
+  if(q.u<1)return 'to '+accPhrase(q);
+  if(q.u===1)return 'to the nearest '+(q.word||'whole number');
+  return 'to the nearest '+grp(String(q.u))+uTxt(q);
+};
+const desc=(q,nm)=>(nm||q.sym)+' = <b>'+q.vs+uTxt(q)+'</b>, '+phr(q);
+
+function genAddSub(L){
+  const op=pick(['usum','lsum','udiff','ldiff']);
+  const isSum=op==='usum'||op==='lsum',upper=op[0]==='u';
+  let a,b,intro,qsAsk,unit='';
+  if(L===1){
+    const u=pick([1,10,10,100]);unit=pick(['mm','cm','g','ml']);
+    const lo=u===1?12:u*8,hi=u===1?98:u*90;
+    a=mkq('a',unit,u,lo,hi,{mm:'millimetre',cm:'centimetre',g:'gram',ml:'millilitre'}[unit]);
+    b=mkq('b',unit,u,lo,hi,{mm:'millimetre',cm:'centimetre',g:'gram',ml:'millilitre'}[unit]);
+    intro=P(desc(a)+'.<br>'+desc(b)+'.');
+  }else if(L===2){
+    const ua=pick([0.1,0.01]),ub=pick([0.1,0.01]);unit=pick(['m','kg','seconds','litres']);
+    a=mkq('a',unit,ua,2,40);b=mkq('b',unit,ub,1,25);
+    intro=P(desc(a)+'.<br>'+desc(b)+'.');
+  }else{
+    return genAddSubCtx();
+  }
+  if(!isSum&&a.v-b.v<2*Math.max(a.u,b.u)){const t=a;a=b;b=t;a.sym='a';b.sym='b';a.label=a.sym+' = '+a.vs+uTxt(a);b.label=b.sym+' = '+b.vs+uTxt(b);intro=P(desc(a)+'.<br>'+desc(b)+'.');}
+  if(!isSum&&a.v-b.v<2*Math.max(a.u,b.u))return null;
+  const expr=isSum?'a + b':'a '+MINUS+' b';
+  const res=isSum?(upper?a.ub+b.ub:a.lb+b.lb):(upper?a.ub-b.lb:a.lb-b.ub);
+  {const c=corners([a,b],isSum?((x,y)=>x+y):((x,y)=>x-y));if(!chk(close(res,upper?c.mx:c.mn),'addsub corners'))return null;}
+  const rp=Math.max(a.bp,b.bp),resS=nf(res,rp);
+  const ask=P('Work out the <b>'+(upper?'upper':'lower')+' bound</b> of <b>'+expr+'</b>.');
+  const rule=isSum?(upper?'For the <b>biggest</b> total, use the <b>upper</b> bound of both.':'For the <b>smallest</b> total, use the <b>lower</b> bound of both.'):(upper?'For the <b>biggest</b> difference, take the <b>biggest</b> a and take away the <b>smallest</b> b: upper bound of a, lower bound of b.':'For the <b>smallest</b> difference, take the <b>smallest</b> a and take away the <b>biggest</b> b: lower bound of a, upper bound of b.');
+  const calc=isSum?(upper?a.ubs+' + '+b.ubs:a.lbs+' + '+b.lbs):(upper?a.ubs+' '+MINUS+' '+b.lbs:a.lbs+' '+MINUS+' '+b.ubs);
+  const steps=[
+    stp('Write down the bounds of a and b',mkTable([a,b])),
+    stp('Choose which bounds to use',P(rule)),
+    stp('Calculate',workBox([(upper?'upper':'lower')+' bound of '+expr+' = '+calc+' = <b>'+resS+uTxt(a)+'</b>'])+ansBox(resS+uTxt(a)))
+  ];
+  return {q:intro+ask,steps,fin:ansBox(resS+uTxt(a)),key:'as'+L+op+a.vs+b.vs+a.u+b.u,tmpl:(isSum?'Sums':'Differences')+': '+(upper?'upper bound':'lower bound')};
+}
+function genAddSubCtx(){
+  const kind=pick(['parcels','plank','perim']);
+  if(kind==='parcels'){
+    const u=pick([0.1,0.01,1]);const a=mkq('a','kg',u,2,30,'kilogram'),b=mkq('b','kg',u,2,30,'kilogram');
+    const upper=Math.random()<.5,res=upper?a.ub+b.ub:a.lb+b.lb,rp=a.bp,rs=nf(res,rp);
+    return {q:P('A parcel has mass <b>'+a.vs+' kg</b> and another has mass <b>'+b.vs+' kg</b>, each '+phr(a)+'.')+P('Work out the <b>'+(upper?'upper':'lower')+' bound</b> for the total mass of the two parcels.'),steps:[
+      stp('Write down the bounds of each parcel',mkTable([a,b])),
+      stp('Choose which bounds to use',P('The total is '+(upper?'as <b>big</b> as possible':'as <b>small</b> as possible')+' when both parcels are at their '+(upper?'<b>upper</b>':'<b>lower</b>')+' bounds.')),
+      stp('Add them',workBox([(upper?a.ubs+' + '+b.ubs:a.lbs+' + '+b.lbs)+' = <b>'+rs+' kg</b>'])+ansBox(rs+' kg'))
+    ],fin:ansBox(rs+' kg'),key:'asc1'+a.vs+b.vs+upper,tmpl:'Total mass'};
+  }
+  if(kind==='plank'){
+    const u=pick([1,10]),unit='cm';
+    const a=mkq('a',unit,u,u===1?120:200,u===1?290:900,'centimetre'),b=mkq('b',unit,u,u===1?20:30,u===1?90:150,'centimetre');
+    if(a.v-b.v<4*u)return null;
+    const upper=Math.random()<.5,res=upper?a.ub-b.lb:a.lb-b.ub,rs=nf(res,a.bp);
+    return {q:P('A plank is <b>'+a.vs+' cm</b> long, '+phr(a)+'. A piece <b>'+b.vs+' cm</b> long, '+phr(b)+', is cut off the end.')+P('Work out the <b>'+(upper?'greatest':'least')+' possible length</b> of the plank that is left.'),steps:[
+      stp('Write down the bounds',mkTable([{label:'plank',lbs:a.lbs,ubs:a.ubs},{label:'piece cut off',lbs:b.lbs,ubs:b.ubs}])),
+      stp('Choose which bounds to use',P('Length left = plank '+MINUS+' piece. '+(upper?'The <b>most</b> is left when the plank is as <b>long</b> as possible and the piece is as <b>short</b> as possible.':'The <b>least</b> is left when the plank is as <b>short</b> as possible and the piece is as <b>long</b> as possible.'))),
+      stp('Subtract',workBox([(upper?a.ubs+' '+MINUS+' '+b.lbs:a.lbs+' '+MINUS+' '+b.ubs)+' = <b>'+rs+' cm</b>'])+ansBox(rs+' cm'))
+    ],fin:ansBox(rs+' cm'),key:'asc2'+a.vs+b.vs+upper,tmpl:'Length left over'};
+  }
+  const u=pick([0.1,1]);
+  const a=mkq('L','cm',u,8,40,'centimetre'),b=mkq('w','cm',u,4,25,'centimetre');
+  const upper=Math.random()<.5,res=2*(upper?a.ub+b.ub:a.lb+b.lb),rs=nf(res,a.bp);
+  return {q:P('A rectangle has length <b>'+a.vs+' cm</b> and width <b>'+b.vs+' cm</b>, each '+phr(a)+'.')+P('Work out the <b>'+(upper?'upper':'lower')+' bound</b> for the perimeter of the rectangle.'),steps:[
+    stp('Write down the bounds',mkTable([a,b])),
+    stp('Choose which bounds to use',P('Perimeter = 2 '+TIMES+' (length + width). It is '+(upper?'biggest':'smallest')+' when both lengths are at their '+(upper?'<b>upper</b>':'<b>lower</b>')+' bounds.')),
+    stp('Calculate',workBox(['2 '+TIMES+' ('+(upper?a.ubs+' + '+b.ubs:a.lbs+' + '+b.lbs)+') = 2 '+TIMES+' '+nf(upper?a.ub+b.ub:a.lb+b.lb,a.bp)+' = <b>'+rs+' cm</b>'])+ansBox(rs+' cm'))
+  ],fin:ansBox(rs+' cm'),key:'asc3'+a.vs+b.vs+upper,tmpl:'Perimeter'};
+}
+
+function genMulDiv(L){
+  const upper=Math.random()<.5;
+  if(L===1){
+    const u=pick([1,1,0.1]),unit='cm';
+    const l=mkq('L',unit,u,u===1?12:4,u===1?98:30,'centimetre');
+    const w=mkq('w',unit,u,u===1?8:3,u===1?60:20,'centimetre');
+    const res=upper?l.ub*w.ub:l.lb*w.lb;
+    {const c=corners([l,w],(x,y)=>x*y);if(!chk(close(res,upper?c.mx:c.mn),'area corners'))return null;}
+    const rs=nf(res,l.bp*2);
+    return {q:P('A rectangle has length <b>'+l.vs+' cm</b> and width <b>'+w.vs+' cm</b>, each '+phr(l)+'.')+P('Work out the <b>'+(upper?'upper':'lower')+' bound</b> for the area of the rectangle.'),steps:[
+      stp('Write down the bounds',mkTable([l,w])),
+      stp('Choose which bounds to use',P('Area = length '+TIMES+' width. The area is '+(upper?'biggest':'smallest')+' when <b>both</b> are at their '+(upper?'<b>upper</b>':'<b>lower</b>')+' bounds.')),
+      stp('Multiply',workBox([(upper?l.ubs+' '+TIMES+' '+w.ubs:l.lbs+' '+TIMES+' '+w.lbs)+' = <b>'+rs+' cm'+sup(2)+'</b>'])+ansBox(rs+' cm'+sup(2)))
+    ],fin:ansBox(rs+' cm'+sup(2)),key:'md1'+l.vs+w.vs+upper,tmpl:'Area of a rectangle: '+(upper?'upper bound':'lower bound')};
+  }
+  // division contexts
+  const kind=L===2?pick(['plain','speed']):pick(['speed','density','pressure']);
+  let a,b,fa,fb,name,unitR,intro,fml,topN,botN;
+  if(kind==='plain'){
+    const ua=pick([1,10]),ub=pick([0.1,1]);
+    a=mkq('a','',ua,ua===1?20:200,ua===1?95:900);b=mkq('b','',ub,ub===1?4:2,ub===1?19:9.9);
+    intro=P(desc(a)+'.<br>'+desc(b)+'.');fml='a '+DIVS+' b';name='a '+DIVS+' b';unitR='';
+  }else if(kind==='speed'){
+    a=mkq('d','km',pick([1,10]),40,300,'kilometre');b=mkq('t','hours',pick([0.1,0.01]),1.2,6.5);
+    intro=P('A car travels <b>'+a.vs+' km</b>, '+phr(a)+', in <b>'+b.vs+' hours</b>, '+phr(b)+'.');fml='speed = distance '+DIVS+' time';name='speed';unitR=' km/h';
+  }else if(kind==='density'){
+    a=mkq('m','g',pick([10,1]),120,900,'gram');b=mkq('V','cm³',1,12,95,'cm³');
+    a.word='gram';b.word='cm³';
+    intro=P('A metal block has mass <b>'+a.vs+' g</b>, '+phr(a)+', and volume <b>'+b.vs+' cm³</b>, '+phr(b)+'.');fml='density = mass '+DIVS+' volume';name='density';unitR=' g/cm³';
+  }else{
+    a=mkq('F','N',pick([10,1]),120,900,'newton');b=mkq('A','m²',pick([0.1,0.01]),1.2,9.9);
+    a.word='newton';
+    intro=P('A force of <b>'+a.vs+' N</b>, '+phr(a)+', acts on an area of <b>'+b.vs+' m²</b>, '+phr(b)+'.');fml='pressure = force '+DIVS+' area';name='pressure';unitR=' N/m²';
+  }
+  const resf=upper?a.ub/b.lb:a.lb/b.ub;
+  {const c=corners([a,b],(x,y)=>x/y);if(!chk(close(resf,upper?c.mx:c.mn),'muldiv corners'))return null;}
+  if(!chk(isFinite(resf)&&resf>0,'md'))return null;
+  const ask=P('Work out the <b>'+(upper?'upper':'lower')+' bound</b> for the '+name+'.');
+  const rule=upper?'The answer is <b>biggest</b> when the top is as <b>big</b> as possible and the bottom is as <b>small</b> as possible: <b>upper ÷ lower</b>.':'The answer is <b>smallest</b> when the top is as <b>small</b> as possible and the bottom is as <b>big</b> as possible: <b>lower ÷ upper</b>.';
+  const top=upper?a.ubs:a.lbs,bot=upper?b.lbs:b.ubs;
+  const approx=Number(resf.toPrecision(5));
+  const steps=[
+    stp('Write down the bounds',mkTable([a,b])),
+    stp('Choose which bounds to use',(kind==='plain'?'':P(fml+'.'))+P(rule)),
+    stp('Divide',P('Keep at least <b>4 significant figures</b>: do not round too soon.')+workBox([top+' '+DIVS+' '+bot+' = <b>'+sg(resf)+(close(Number(resf.toPrecision(6)),resf)?'':'…')+unitR+'</b>'])+ansBox(String(approx)+unitR+(close(approx,resf)?'':' (to 5 s.f.)')))
+  ];
+  return {q:intro+ask,steps,fin:ansBox(String(approx)+unitR+(close(approx,resf)?'':' (to 5 s.f.)')),key:'md'+L+kind+a.vs+b.vs+upper,tmpl:name.charAt(0).toUpperCase()+name.slice(1)+': '+(upper?'upper bound':'lower bound')};
+}
+
+/* ---- suitable accuracy ---- */
+const EXPRS={
+  speed:{n:2,ctx:()=>{const d=mkq('d','km',pick([1,10]),60,450,'kilometre'),t=mkq('t','hours',pick([0.1,0.01]),1.2,7.5);return {qs:[d,t],intro:'A train travels <b>'+d.vs+' km</b>, '+phr(d)+', in <b>'+t.vs+' hours</b>, '+phr(t)+'.',name:'average speed',unit:' km/h',fml:'speed = distance '+DIVS+' time'};},lb:q=>q[0].lb/q[1].ub,ub:q=>q[0].ub/q[1].lb,op:'q'},
+  density:{n:2,ctx:()=>{const m=mkq('m','g',pick([1,10]),120,950,'gram'),v=mkq('V','cm³',1,12,95,'cm³');return {qs:[m,v],intro:'A metal block has mass <b>'+m.vs+' g</b>, '+phr(m)+', and volume <b>'+v.vs+' cm³</b>, '+phr(v)+'.',name:'density',unit:' g/cm³',fml:'density = mass '+DIVS+' volume'};},lb:q=>q[0].lb/q[1].ub,ub:q=>q[0].ub/q[1].lb,op:'q'},
+  area:{n:2,ctx:()=>{const l=mkq('L','cm',pick([1,0.1]),8,60,'centimetre'),w=mkq('w','cm',pick([1,0.1]),5,45,'centimetre');return {qs:[l,w],intro:'A rectangle has length <b>'+l.vs+' cm</b> and width <b>'+w.vs+' cm</b>, each '+phr(l)+'.',name:'area',unit:' cm²',fml:'area = length '+TIMES+' width'};},lb:q=>q[0].lb*q[1].lb,ub:q=>q[0].ub*q[1].ub,op:'p'},
+  volume:{n:3,ctx:()=>{const l=mkq('L','cm',1,8,40,'centimetre'),w=mkq('w','cm',1,5,30,'centimetre'),h=mkq('h','cm',1,4,25,'centimetre');return {qs:[l,w,h],intro:'A cuboid has length <b>'+l.vs+' cm</b>, width <b>'+w.vs+' cm</b> and height <b>'+h.vs+' cm</b>, each '+phr(l)+'.',name:'volume',unit:' cm³',fml:'volume = length '+TIMES+' width '+TIMES+' height'};},lb:q=>q[0].lb*q[1].lb*q[2].lb,ub:q=>q[0].ub*q[1].ub*q[2].ub,op:'p'},
+  mix:{n:3,ctx:()=>{const m1=mkq('m','g',10,120,900,'gram'),m2=mkq('n','g',10,120,900,'gram'),v=mkq('V','cm³',1,40,200,'cm³');return {qs:[m1,m2,v],intro:'Two blocks have masses <b>'+m1.vs+' g</b> and <b>'+m2.vs+' g</b>, each '+phr(m1)+'. Together they have volume <b>'+v.vs+' cm³</b>, '+phr(v)+'.',name:'density of the two blocks together',unit:' g/cm³',fml:'density = (m + n) '+DIVS+' V'};},lb:q=>(q[0].lb+q[1].lb)/q[2].ub,ub:q=>(q[0].ub+q[1].ub)/q[2].lb,op:'m'}
+};
+function stable(x){
+  for(let k=1;k<=6;k++){if(roundSF(x*(1+1e-7),k)!==roundSF(x*(1-1e-7),k))return false;}
+  return true;
+}
+function genAcc(L){
+  const kinds=L===1?['speed','density','area']:(L===2?['speed','density','area','speed']:['volume','mix']);
+  const key=pick(kinds),E=EXPRS[key],c=E.ctx(),qs=c.qs;
+  const lb=E.lb(qs),ub=E.ub(qs);
+  {const f=E.n===2?(E.op==='q'?((x,y)=>x/y):((x,y)=>x*y)):(E.op==='m'?((x,y,z)=>(x+y)/z):((x,y,z)=>x*y*z));const c=corners(qs,f);if(!chk(close(lb,c.mn)&&close(ub,c.mx),'acc corners'))return null;}
+  if(!(isFinite(lb)&&lb>0&&ub>lb)||!stable(lb)||!stable(ub))return null;
+  let k=0;
+  for(let j=1;j<=6;j++){if(roundSF(lb,j)===roundSF(ub,j))k=j;else break;}
+  if(k<1||k>3)return null;
+  for(let j=k+1;j<=6;j++)if(roundSF(lb,j)===roundSF(ub,j))return null;
+  const ans=roundSF(lb,k),ansS=sg(ans);
+  const rows=[];
+  for(let j=1;j<=k+1;j++){const a=roundSF(lb,j),b=roundSF(ub,j);rows.push('<tr><th>'+j+'</th><td>'+sg(a)+'</td><td>'+sg(b)+'</td><td>'+(a===b?'<span class="tick">✓ same</span>':'✗ different')+'</td></tr>');}
+  const tbl='<table class="vals"><tr><th>s.f.</th><th>Lower bound</th><th>Upper bound</th><th></th></tr>'+rows.join('')+'</table>';
+  const ubLine=E.n===2?(E.op==='q'?qs[0].ubs+' '+DIVS+' '+qs[1].lbs:qs[0].ubs+' '+TIMES+' '+qs[1].ubs):(E.op==='m'?'('+qs[0].ubs+' + '+qs[1].ubs+') '+DIVS+' '+qs[2].lbs:qs[0].ubs+' '+TIMES+' '+qs[1].ubs+' '+TIMES+' '+qs[2].ubs);
+  const lbLine=E.n===2?(E.op==='q'?qs[0].lbs+' '+DIVS+' '+qs[1].ubs:qs[0].lbs+' '+TIMES+' '+qs[1].lbs):(E.op==='m'?'('+qs[0].lbs+' + '+qs[1].lbs+') '+DIVS+' '+qs[2].ubs:qs[0].lbs+' '+TIMES+' '+qs[1].lbs+' '+TIMES+' '+qs[2].lbs);
+  const ruleTxt=E.op==='q'?'For a quotient: the <b>upper</b> bound uses upper ÷ lower, the <b>lower</b> bound uses lower ÷ upper.':(E.op==='p'?'For a product: the <b>upper</b> bound uses all the upper bounds, the <b>lower</b> bound uses all the lower bounds.':'Top: add the upper bounds for the upper bound (lower bounds for the lower bound). Bottom: the opposite way round.');
+  const steps=[
+    stp('Write down the bounds of each measurement',mkTable(qs)),
+    stp('Find the upper and lower bounds of the '+c.name,P(c.fml+'.')+P(ruleTxt)+workBox(['upper bound = '+ubLine+' = <b>'+sg(ub)+'</b>','lower bound = '+lbLine+' = <b>'+sg(lb)+'</b>'])),
+    stp('Round both bounds to more and more significant figures',P('Keep going until the two bounds <b>stop agreeing</b>.')+tbl),
+    stp('Write the answer and the reason',P('Both bounds round to <b>'+ansS+'</b> at '+k+' significant figure'+(k>1?'s':'')+', but they are different at '+(k+1)+'. So the answer can only be given to <b>'+k+' s.f.</b>')+ansBox(c.name+' = '+ansS+c.unit+' (to '+k+' s.f.)'))
+  ];
+  const q=P(c.intro)+P('(a) Work out the <b>upper bound</b> and the <b>lower bound</b> for the '+c.name+'.')+P('(b) Use your answers to write the '+c.name+' to a suitable degree of accuracy. Give a reason.');
+  const fin=ansBox('upper bound = '+sg(ub)+'<br>lower bound = '+sg(lb)+'<br>'+c.name+' = '+ansS+c.unit+' (to '+k+' s.f.), because both bounds round to '+ansS+' to '+k+' s.f.');
+  return {q,steps,fin,key:'ac'+key+qs.map(z=>z.vs).join(','),tmpl:c.name.charAt(0).toUpperCase()+c.name.slice(1)};
+}
+
+/* ================= Bounds Lab: sections, rendering, events ================= */
+const SECS=[['find','Finding bounds'],['calc','Calculating with bounds']];
+const TASKS={
+  find:[['round','Rounded values'],['trunc','Truncated values']],
+  calc:[['addsub','Adding and subtracting'],['muldiv','Multiplying and dividing'],['acc','Suitable accuracy']]
+};
+const LEVELS={
+  round:[{id:1,lab:'Nearest 10, 100, 1000'},{id:2,lab:'Decimal places'},{id:3,lab:'Significant figures'},{id:0,lab:'Mixed'}],
+  trunc:[{id:1,lab:'Whole numbers'},{id:2,lab:'Decimal places'},{id:3,lab:'Significant figures'},{id:0,lab:'Mixed'}],
+  addsub:[{id:1,lab:'Whole numbers'},{id:2,lab:'Decimals'},{id:3,lab:'In context'},{id:0,lab:'Mixed'}],
+  muldiv:[{id:1,lab:'Area'},{id:2,lab:'Dividing'},{id:3,lab:'Speed, density, pressure'},{id:0,lab:'Mixed'}],
+  acc:[{id:1,lab:'Two measurements'},{id:2,lab:'More awkward numbers'},{id:3,lab:'Three measurements'},{id:0,lab:'Mixed'}]
+};
+const WATCH={
+  round:['Halve the degree of accuracy, then <b>subtract</b> and <b>add</b>.','The lower bound is included (≤). The upper bound is <b>not</b> (<).','For significant figures, find the <b>column</b> of the last significant figure first.'],
+  trunc:['Truncated numbers are <b>chopped</b>, not rounded: the true value is <b>at least</b> the number given.','Add the <b>whole</b> degree of accuracy, not half.','The upper bound is still <b>not</b> included.'],
+  addsub:['Write out <b>all</b> the bounds before you start.','Biggest total: both <b>upper</b> bounds. Smallest difference: <b>lower</b> bound of the first and <b>upper</b> bound of the second.','Check the answer makes sense next to the original numbers.'],
+  muldiv:['Product: upper × upper for the biggest, lower × lower for the smallest.','Quotient: biggest = <b>upper ÷ lower</b>, smallest = <b>lower ÷ upper</b>.','Keep at least <b>4 significant figures</b> in your working.'],
+  acc:['Round both bounds to <b>more and more</b> significant figures until they stop agreeing.','Only give as many significant figures as <b>both</b> bounds agree on.','Always give a <b>reason</b> for the accuracy you choose.']
+};
+
+const state={sec:'find',task:{find:'round',calc:'addsub'},lvl:{},mode:'teach',step:1,ex:null,qs:[],shown:{}};
+Object.keys(LEVELS).forEach(k=>state.lvl[k]=1);
+const curTask=()=>state.task[state.sec];
+
+function genEx(task,lvl){
+  const Ls=LEVELS[task],L=lvl===0?pick(Ls.filter(l=>l.id!==0)).id:lvl;
+  const tmpl=Ls.find(l=>l.id===L).lab;
+  const G={round:()=>genFind(L,'round'),trunc:()=>genFind(L,'trunc'),addsub:()=>genAddSub(L),muldiv:()=>genMulDiv(L),acc:()=>genAcc(L)}[task];
+  const ex=make(G);
+  ex.tmpl=ex.tmpl&&ex.tmpl!==tmpl?ex.tmpl+': '+tmpl:tmpl;
+  ex.task=task;
+  return ex;
+}
+function newEx(){const t=curTask();state.ex=genEx(t,state.lvl[t]);state.step=1;}
+function resetPractise(){
+  const t=curTask(),seen={},qs=[];let guard=0;
+  while(qs.length<6&&guard++<80){const e=genEx(t,state.lvl[t]);if(seen[e.key])continue;seen[e.key]=1;qs.push(e);}
+  state.qs=qs;state.shown={};
+}
+
+/* ---------- rendering ---------- */
+function stepsHtml(steps,n){
+  return steps.slice(0,n).map((s,i)=>'<div class="step'+(n<999&&i===n-1?' cur':'')+'"><h3><span class="num">'+(i+1)+'</span>'+s.t+'</h3>'+s.h+'</div>').join('');
+}
+function watchOut(){
+  if(!settings.watch)return '';
+  return '<details class="watch"><summary>Watch out!</summary><ul>'+WATCH[curTask()].map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+}
+function related(){return '';}
+function renderChrome(){
+  $('#brand').textContent=BRANDING?'LoadsOfMaths':'';
+  $('#secTabs').innerHTML=SECS.map(s=>'<button class="tab'+(state.sec===s[0]?' on':'')+'" data-sec="'+s[0]+'">'+s[1]+'</button>').join('');
+  $('#taskRow').innerHTML='<div class="chips">'+TASKS[state.sec].map(t=>'<button class="chip'+(curTask()===t[0]?' on':'')+'" data-task="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  $('#levels').innerHTML='<span class="lab">Level:</span>'+LEVELS[curTask()].map(l=>'<button class="chip'+(state.lvl[curTask()]===l.id?' on':'')+'" data-lvl="'+l.id+'">'+l.lab+'</button>').join('');
+  $('#modeTabs').innerHTML=[['teach','Teach it'],['practise','Practise it']].map(m=>'<button class="tab'+(state.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>').join('');
+}
+function renderTeach(){
+  const ex=state.ex,steps=ex.steps;
+  if(state.step>steps.length)state.step=steps.length;
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+ex.tmpl+'</span><span style="flex:1"></span><button class="btn pri" id="newEx">New example</button></div>'+ex.q+'</div>';
+  h+='<div id="steps">'+stepsHtml(steps,state.step)+'</div>';
+  h+='<div class="nav"><button class="btn" id="back"'+(state.step<=1?' disabled':'')+'>Back</button><button class="btn pri" id="next"'+(state.step>=steps.length?' disabled':'')+'>Next step</button>'+
+    '<span class="prog">Step '+state.step+' of '+steps.length+'</span><span style="flex:1"></span><button class="btn" id="showAll">Show all</button><button class="btn" id="restart">Restart</button></div>'+watchOut()+related();
+  $('#view').innerHTML=h;
+}
+function renderPractise(){
+  if(!state.qs.length)resetPractise();
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+TASKS[state.sec].find(t=>t[0]===curTask())[1]+'</span><span style="flex:1"></span><button class="btn pri" id="newQs">New questions</button><button class="btn" id="revAll">Reveal all</button><button class="btn" id="hideAll">Hide all</button></div></div>';
+  const wide=state.qs.some(q=>q.wide);
+  h+='<div class="qgrid'+(wide?' wide':'')+'">';
+  state.qs.forEach((ex,i)=>{
+    h+='<div class="qc"><h4>'+(i+1)+'</h4><div class="typ">'+ex.tmpl+'</div>'+(ex.qp||ex.q)+
+      '<button class="btn" data-rev="'+i+'">'+(state.shown[i]?'Hide answer':'Reveal answer')+'</button>'+
+      (state.shown[i]?'<div class="ans">'+ex.fin+(settings.work?'<details class="own"><summary>Show working</summary>'+stepsHtml(ex.psteps||ex.steps,999)+'</details>':'')+'</div>':'')+'</div>';
+  });
+  $('#view').innerHTML=h+'</div>'+watchOut()+related();
+}
+function render(){renderChrome();if(state.mode==='teach')renderTeach();else renderPractise();}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sec){state.sec=t.dataset.sec;newEx();state.qs=[];render();return;}
+  if(t.dataset.task){state.task[state.sec]=t.dataset.task;newEx();state.qs=[];render();return;}
+  if(t.dataset.lvl!==undefined){state.lvl[curTask()]=+t.dataset.lvl;newEx();state.qs=[];render();return;}
+  if(t.dataset.mode){state.mode=t.dataset.mode;if(state.mode==='practise'&&!state.qs.length)resetPractise();render();return;}
+  if(t.dataset.rev!==undefined){const i=+t.dataset.rev;state.shown[i]=!state.shown[i];render();return;}
+  switch(t.id){
+    case 'newEx':newEx();render();break;
+    case 'next':state.step++;render();{const c=document.querySelector('.step.cur');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});}break;
+    case 'back':state.step=Math.max(1,state.step-1);render();break;
+    case 'showAll':state.step=9999;render();break;
+    case 'restart':state.step=1;render();break;
+    case 'newQs':resetPractise();render();break;
+    case 'revAll':state.qs.forEach((q,i)=>state.shown[i]=true);render();break;
+    case 'hideAll':state.shown={};render();break;
+    case 'setBtn':$('#settings').classList.toggle('hide');break;
+    case 'setClose':$('#settings').classList.add('hide');break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(state.mode!=='teach')return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){const b=$('#next');if(b&&!b.disabled){b.click();e.preventDefault();}}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){const b=$('#back');if(b&&!b.disabled){b.click();e.preventDefault();}}
+});
+[['setWatch','watch'],['setWork','work']].forEach(([id,k])=>{
+  $('#'+id).checked=settings[k];
+  $('#'+id).addEventListener('change',e=>{settings[k]=e.target.checked;saveS();render();});
+});
+if(DEV){window.__s=window.__bl={genEx,state,SECS,TASKS,LEVELS,render,resetPractise,newEx};}
+newEx();render();
+
+})();
+</script>
+</body>
+</html>
