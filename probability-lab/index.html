@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Probability from single events and biased spinners to sample spaces, tree diagrams and conditional probability.">
+<title>Probability Lab</title>
+<style>
+:root{
+  --orange:#F47B3F; --orange-d:#d9622a; --blue:#3F73B8; --blue-d:#2c5590; --grey:#5b6573;
+  --purple:#8458B3; --ink:#1f2937; --card:#fffdf7; --bg:#e4ecf6; --ok:#2f8f5b;
+  --head-font:"Super Bouncer","Anak Orang","Baloo 2","Trebuchet MS","Segoe UI Rounded",system-ui,sans-serif;
+  --body-font:"Anak Orang","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.05vw + 10px,21px)}
+body{margin:0;font-family:var(--body-font);color:var(--ink);background:
+  repeating-linear-gradient(90deg,#e6edf7 0 46px,#dde7f3 46px 48px),var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{background:var(--blue);color:#fff;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;border-bottom:5px solid var(--orange)}
+.top h1{margin:0;font-family:var(--head-font);font-size:1.7rem;letter-spacing:.02em;font-weight:700}
+.top h1 span{color:#ffd9c4}
+.brand{font-size:.8rem;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top .sp{flex:1}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:.3rem .9rem;font-weight:700}
+.btn:hover{background:#eef4fc}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.btn.pri:hover{background:var(--orange-d)}
+.top .btn{border-color:#fff;background:transparent;color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.wrap{max-width:1100px;margin:0 auto;padding:.8rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}
+.tab{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.4rem 1rem;border-radius:10px 10px 4px 4px;font-weight:700}
+.tab.on{background:var(--blue);color:#fff}
+.tabs.mode .tab.on{background:var(--orange);border-color:var(--orange-d)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.3rem 0}
+.chips .lab{font-weight:700;color:var(--grey);margin-right:.2rem}
+.chip{border:2px solid #b7c6dc;background:#fff;color:var(--ink);padding:.2rem .7rem;border-radius:999px}
+.chip.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.card{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0;box-shadow:0 2px 0 rgba(63,115,184,.12)}
+.tmpl{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:.1rem .6rem;font-weight:700;font-size:.85rem}
+.q{font-weight:700;margin:.3rem 0}
+.big{font-size:1.5rem;font-weight:700;margin:.4rem 0}
+.big.ctr{text-align:center}
+.ka{color:var(--orange-d)} .kb{color:var(--purple)} .kc{color:var(--blue)}
+.ka,.kb,.kc{font-weight:700}
+/* tickets */
+.tk{background:#fff;border:2px solid var(--blue);border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(63,115,184,.3);
+  text-align:center;font-weight:700;font-size:clamp(1rem,3vw,1.5rem);padding:.3rem .1rem;margin:0 .2rem}
+.tk.zero{border-style:dashed;background:#eef3fb;color:var(--blue-d)}
+.tk.new{border-color:var(--orange);background:#fff4ec}
+.tk.big{font-size:1.5rem}
+.tkrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0}
+.tkrow .tk{min-width:3rem;padding:.35rem .6rem;margin:0}
+.tkrow .dots{font-weight:700;color:var(--grey);font-size:1.4rem}
+table{border-collapse:separate}
+.ddwrap{overflow-x:auto;margin:.3rem 0}
+.dd,.gt{width:100%;table-layout:fixed;border-spacing:0 3px}
+.dd col.lab,.gt col.lab{width:3.4rem}
+.dd th,.gt th{font-size:.75rem;color:var(--grey);text-align:left;font-weight:700;padding-right:.2rem}
+.dd td,.gt td{text-align:center;padding:0}
+.dd .rn td,.gt .rn td{font-weight:700;color:var(--grey);font-size:.9rem}
+.df{display:inline-block;min-width:2.4rem;border-radius:999px;padding:.05rem .45rem;font-weight:700;font-size:clamp(.85rem,2.4vw,1.15rem)}
+.df.d1{background:#efe8f8;color:var(--purple);border:2px solid var(--purple)}
+.df.d2{background:#fde9dd;color:var(--orange-d);border:2px solid var(--orange)}
+.df.zero{background:#eef3fb;border-style:dashed}
+.df.new{background:#fff;}
+.gt td{font-weight:700;font-size:clamp(.95rem,2.8vw,1.35rem);padding:.2rem 0}
+.gt tr.hl td{background:#fff4ec;color:var(--orange-d);border-radius:6px}
+.gt tr.rem td{background:#efe8f8;color:var(--purple);border-radius:6px}
+.gt tr.seqr td{background:#fff;border:2px solid var(--blue);border-radius:6px}
+.gt tr.mid td{color:var(--grey)}
+/* steps */
+.step{border-left:6px solid #c9d6e8;background:#fff;border-radius:6px 12px 12px 6px;padding:.5rem .9rem;margin:.55rem 0;opacity:.78}
+.step.cur{border-left-color:var(--orange);opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.step h3{margin:0 0 .25rem;font-size:1.05rem;color:var(--blue-d);font-family:var(--head-font)}
+.step .num{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;text-align:center;line-height:1.6rem;margin-right:.4rem;font-size:.9rem}
+.step.cur .num{background:var(--orange)}
+.step p{margin:.3rem 0}
+.work{background:#f4f7fc;border:1px dashed var(--blue);border-radius:8px;padding:.35rem .7rem;margin:.3rem 0;font-size:1.15rem;font-weight:700}
+.chk{color:var(--ink)} .tick{color:var(--ok);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.nav .prog{font-weight:700;color:var(--grey)}
+.ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.watch{margin:.6rem 0;background:#fff8ec;border:2px solid #f0c27b;border-radius:10px;padding:.3rem .8rem}
+details.watch summary{cursor:pointer;font-weight:700;color:#9a5b00}
+details.watch ul{margin:.3rem 0 .3rem 1rem;padding:0}
+details.own{margin:.4rem 0}
+details.own summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.own form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0}
+.own input{width:4.2rem;font:inherit;padding:.2rem .4rem;border:2px solid #b7c6dc;border-radius:8px}
+.own .err{color:#b3261e;font-weight:700}
+/* calculator */
+.calc{background:#cfd9c4;border:3px solid #444;border-radius:6px;padding:.4rem .7rem;margin:.4rem 0;font-family:"Courier New",monospace;font-weight:700;font-size:1.15rem;color:#222;max-width:26rem}
+kbd{background:#333;color:#fff;border-radius:5px;padding:.05rem .45rem;font-family:inherit;font-size:.9em}
+/* practise */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:.7rem}
+.qc{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.7rem .9rem}
+.qc h4{margin:0 0 .3rem;color:var(--orange-d);font-family:var(--head-font);font-size:1.1rem}
+.qc .typ{font-size:.75rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em}
+.ans{margin-top:.5rem;background:#eef7f1;border-left:6px solid var(--ok);border-radius:6px;padding:.4rem .7rem}
+.ans p{margin:.25rem 0}
+.ans .final{font-size:1.25rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--grey)}
+.panel{position:fixed;right:.8rem;top:3.6rem;z-index:10;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:.7rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw}
+.panel h3{margin:.1rem 0 .4rem}
+.panel label{display:block;margin:.3rem 0}
+.hide{display:none}
+@media (max-width:600px){
+  .top h1{font-size:1.35rem} .brand{display:none}
+  .wrap{padding:.5rem} .card{padding:.6rem .7rem}
+  .dd col.lab,.gt col.lab{width:2.6rem}
+  .tk{margin:0 .08rem}
+}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.gsvg{width:100%;max-width:560px;height:auto;display:block;margin:.4rem auto;background:#fff;border:2px solid #c9d6e8;border-radius:10px}
+.gsvg.sm{max-width:240px;margin:.2rem}
+.gsvg text{font-family:var(--body-font);font-size:13px;fill:#1f2937}
+.gsvg .tl{font-size:12px;fill:#5b6573}
+.gsvg .ax{stroke:#1f2937;stroke-width:1.8}
+.gsvg .gl{stroke:#dfe6f1;stroke-width:1}
+.gsvg .gl.maj{stroke:#bccadf}
+.gsvg .lbl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+table.vals{border-collapse:collapse;margin:.35rem 0;font-weight:700}
+table.vals th,table.vals td{border:2px solid #b7c6dc;padding:.15rem .7rem;text-align:center;min-width:3rem}
+table.vals th{background:#eef3fb;color:var(--blue-d)}
+.work.l{text-align:left}
+.work .lab{color:var(--grey);font-weight:700;margin-right:.5rem}
+.work div{margin:.1rem 0}
+.sys{display:inline-block;background:#f4f7fc;border:2px solid var(--blue);border-radius:10px;padding:.35rem 1rem;margin:.3rem 0;font-size:1.25rem;font-weight:700}
+.sys div{margin:.15rem 0}
+.sys .n{color:var(--grey);font-weight:400;margin-left:1.2rem;font-size:.9rem}
+.sol{display:inline-block;background:#eaf6ee;border:2px solid var(--ok);border-radius:10px;padding:.2rem .9rem;font-weight:700;font-size:1.2rem;margin:.3rem 0}
+.hl1{color:var(--orange-d)} .hl2{color:var(--purple)} .hl3{color:var(--blue-d)}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.opts figure{margin:0;text-align:center;font-weight:700}
+.qgrid.wide{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.tag{display:inline-block;background:var(--purple);color:#fff;border-radius:6px;padding:.05rem .5rem;font-weight:700;font-size:.8rem;margin-right:.3rem}
+.crumb{font-size:.85rem;color:var(--grey);margin:.2rem 0}
+.crumb a{color:var(--blue-d)}
+@media (max-width:600px){.qgrid.wide{grid-template-columns:1fr}}
+
+.gsvg.bag{max-width:340px;margin:.3rem 0}
+.gsvg.tree{max-width:760px}
+.gsvg.venn{max-width:440px}
+.gsvg.scale{max-width:640px}
+.gsvg .lbbg{fill:#fff;fill-opacity:.92}
+.gsvg .pb{font-weight:700;font-size:13px}
+.gsvg .pbl{stroke:#1f2937;stroke-width:1.4}
+.gsvg .edge{stroke:#5b6573;stroke-width:1.8;fill:none}
+.gsvg .edge.on{stroke:#F47B3F;stroke-width:3.4}
+.gsvg .nd{fill:#fff;stroke:#3F73B8;stroke-width:2}
+.gsvg .nd.on{stroke:#F47B3F;stroke-width:3}
+.gsvg .ndt{font-weight:700;font-size:13px;text-anchor:middle}
+.gsvg .lf{font-weight:700;font-size:14px}
+.gsvg .lfbg{fill:#fff4ec}
+.gsvg .vn{font-weight:700;font-size:20px;text-anchor:middle}
+.gsvg .vnm{font-weight:700;font-size:15px;text-anchor:middle;fill:#3F73B8}
+table.vals td.hl{background:#fff4ec;color:#d9622a;border-color:#F47B3F}
+table.vals td.hl2{background:#efe8f8;color:#8458B3;border-color:#8458B3}
+table.vals td.hdr,table.vals th.hdr{background:#eef3fb;color:#2c5590}
+table.vals td.blank{background:#fff8ec;color:#9a5b00}
+table.sg th,table.sg td{min-width:2.2rem;padding:.12rem .5rem}
+table.sg th.corner{background:var(--blue);color:#fff}
+.lst{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0}
+.lst span{background:#fff;border:2px solid #b7c6dc;border-radius:8px;padding:.1rem .55rem;font-weight:700}
+.lst span.hl{background:#fff4ec;border-color:#F47B3F;color:#d9622a}
+.lst span.hl2{background:#efe8f8;border-color:#8458B3;color:#8458B3}
+.vis{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.cdot{display:inline-block;width:1em;height:1em;border-radius:50%;border:2px solid #333;vertical-align:-.12em;margin-right:.15em}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Probability <span>Lab</span></h1>
+  <div class="brand" id="brand"></div>
+  <div class="sp"></div>
+  <button class="btn" id="setBtn" type="button">Settings</button>
+</div>
+<div class="panel hide" id="settings" role="dialog" aria-label="Settings">
+  <h3>Settings</h3>
+  <label><input type="checkbox" id="setWatch"> Show the &ldquo;Watch out!&rdquo; tips</label>
+  <label><input type="checkbox" id="setWork"> Show working in Practise answers</label>
+  <button class="btn" id="setClose" type="button">Close</button>
+</div>
+<div class="wrap">
+  <div class="tabs" id="secTabs"></div>
+  <div class="chips" id="levels"></div>
+  <div class="tabs mode" id="modeTabs"></div>
+  <div id="taskRow"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const DEV = !!window.__LOM_DEV;  // test hook only
+/* ---------- shared helpers ---------- */
+const MINUS='−', TIMES='×', DIVS='÷';
+const $=s=>document.querySelector(s);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const num=n=>n<0?MINUS+(-n):String(n);
+const P=s=>'<p>'+s+'</p>';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const art=n=>(n===8||n===11||n===18)?'an':'a';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function make(fn){
+  for(let i=0;i<500;i++){
+    try{const r=fn();if(r)return r;}catch(e){if(DEV)throw e;}
+  }
+  throw new Error('Could not generate an example');
+}
+function chk(c,m){ if(!c){ if(DEV) throw new Error('Check failed: '+m); return false;} return true; }
+
+/* ---------- fractions ---------- */
+const R=(n,d=1)=>{ if(d<0){n=-n;d=-d;} const g=gcd(n,d)||1; return {n:n/g,d:d/g}; };
+const rAdd=(a,b)=>R(a.n*b.d+b.n*a.d,a.d*b.d);
+const rSub=(a,b)=>R(a.n*b.d-b.n*a.d,a.d*b.d);
+const rMul=(a,b)=>R(a.n*b.n,a.d*b.d);
+const rVal=a=>a.n/a.d;
+const rEq=(a,b)=>a.n===b.n&&a.d===b.d;
+const frHtml=(n,d)=>'<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>';
+const rHtml=r=>r.d===1?String(r.n):frHtml(r.n,r.d);
+const rawHtml=p=>p.d===1?String(p.n):frHtml(p.n,p.d);
+const dfmt=r=>String(parseFloat((r.n/r.d).toFixed(6)));
+const hfmt=h=>String(parseFloat((h/100).toFixed(2)));         // hundredths -> decimal string
+const pctS=r=>String(parseFloat((100*r.n/r.d).toFixed(4)))+'%';
+const fh=(p,dec)=>dec?dfmt(p):rawHtml(p);                     // show a probability
+const pAns=(k,n)=>{const g=gcd(k,n);return g>1?frHtml(k,n)+' = '+rHtml(R(k,n)):rHtml(R(k,n));};
+const ansBox=s=>'<div class="sol">'+s+'</div>';
+const workBox=lines=>'<div class="work l">'+lines.map(l=>'<div>'+l+'</div>').join('')+'</div>';
+const stp=(t,h)=>({t:t,h:h});
+const joinAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const joinOr=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a[a.length-1];
+
+/* ---------- settings ---------- */
+function loadSettings(key,def){
+  const s=Object.assign({},def);
+  try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
+  return s;
+}
+function saveSettings(key,s){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}}
+const BRANDING = true;           // set to false for an unbranded school/TES copy
+const settings=loadSettings('probabilitylab.settings',{watch:true,work:true});
+const saveS=()=>saveSettings('probabilitylab.settings',settings);
+
+/* ---------- graphics ---------- */
+const COL={o:'#F47B3F',b:'#3F73B8',p:'#8458B3',g:'#2f8f5b',k:'#1f2937'};
+const COLS={red:'#d64545',blue:'#3F73B8',green:'#3a9a64',yellow:'#f0c23c',white:'#ffffff',purple:'#8458B3',orange:'#F47B3F'};
+const dotH=c=>'<span class="cdot" style="background:'+COLS[c]+'"></span>';
+const f1=n=>Math.round(n*10)/10;
+
+function spinSvg(labels,hl,fills){
+  const n=labels.length,cx=100,cy=108,r=88;
+  let s='<svg class="gsvg sm" viewBox="0 0 200 204" role="img" aria-label="A spinner with '+n+' equal sections">';
+  for(let i=0;i<n;i++){
+    const a0=(-90+i*360/n)*Math.PI/180,a1=(-90+(i+1)*360/n)*Math.PI/180,am=(a0+a1)/2;
+    const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+    const fill=(hl&&hl.has(i))?'#ffd9c4':(fills?COLS[fills[i]]:(i%2?'#eef3fb':'#fffdf7'));
+    s+='<path d="M'+cx+' '+cy+' L'+f1(x0)+' '+f1(y0)+' A'+r+' '+r+' 0 '+(360/n>180?1:0)+' 1 '+f1(x1)+' '+f1(y1)+' Z" fill="'+fill+'" stroke="#1f2937" stroke-width="2"'+((hl&&hl.has(i))?' stroke-dasharray="0"':'')+'/>';
+    const tr=n>8?r*.72:r*.66;
+    if(labels[i]!=='')s+='<text x="'+f1(cx+tr*Math.cos(am))+'" y="'+f1(cy+tr*Math.sin(am)+6)+'" text-anchor="middle" style="font-size:'+(n>8?17:20)+'px;font-weight:700">'+esc(labels[i])+'</text>';
+  }
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="#1f2937"/><polygon points="90,1 110,1 100,22" fill="#F47B3F" stroke="#1f2937" stroke-width="1.5"/></svg>';
+  return s;
+}
+function bagSvg(arr,hl){
+  const per=Math.min(arr.length,9),rows=Math.ceil(arr.length/per);
+  const W=per*30+20,H=rows*30+20;
+  let s='<svg class="gsvg bag" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="A bag of '+arr.length+' counters"><rect x="3" y="3" width="'+(W-6)+'" height="'+(H-6)+'" rx="16" fill="#f6efe2" stroke="#b08d57" stroke-width="3"/>';
+  arr.forEach((c,i)=>{
+    const on=hl&&hl(c);
+    s+='<circle cx="'+(25+(i%per)*30)+'" cy="'+(25+Math.floor(i/per)*30)+'" r="11" fill="'+COLS[c]+'" stroke="'+(on?'#F47B3F':'#333')+'" stroke-width="'+(on?4.5:1.6)+'"/>';
+  });
+  return s+'</svg>';
+}
+function scaleSvg(marks){
+  const W=620,H=124,x0=40,x1=580,y=64,X=v=>x0+v*(x1-x0);
+  let s='<svg class="gsvg scale" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Probability scale from 0 to 1">';
+  s+='<line x1="'+x0+'" y1="'+y+'" x2="'+x1+'" y2="'+y+'" stroke="#1f2937" stroke-width="3"/>';
+  for(let i=0;i<=10;i++){const x=X(i/10),big=(i%5===0);s+='<line x1="'+x+'" y1="'+(y-(big?12:7))+'" x2="'+x+'" y2="'+(y+(big?12:7))+'" stroke="#1f2937" stroke-width="'+(big?3:1.6)+'"/>';}
+  [[0,'0','impossible'],[.5,'0.5','even chance'],[1,'1','certain']].forEach(t=>{
+    s+='<text x="'+X(t[0])+'" y="'+(y+30)+'" text-anchor="middle" style="font-weight:700">'+t[1]+'</text><text class="tl" x="'+X(t[0])+'" y="'+(y+46)+'" text-anchor="middle">'+t[2]+'</text>';
+  });
+  (marks||[]).forEach(m=>{
+    const x=X(m.v);
+    s+='<polygon points="'+(x-8)+','+(y-30)+' '+(x+8)+','+(y-30)+' '+x+','+(y-6)+'" fill="#F47B3F" stroke="#1f2937" stroke-width="1.5"/>';
+    if(m.lab)s+='<text x="'+x+'" y="'+(y-36)+'" text-anchor="middle" style="font-weight:700;font-size:16px">'+esc(m.lab)+'</text>';
+  });
+  return s+'</svg>';
+}
+function vennSvg(v,o){
+  o=o||{};const names=o.names||['A','B'],hl=o.hl||{};
+  let s='<svg class="gsvg venn" viewBox="0 0 440 250" role="img" aria-label="Venn diagram"><rect x="8" y="8" width="424" height="234" rx="6" fill="#fff" stroke="#1f2937" stroke-width="2.5"/>';
+  s+='<circle cx="170" cy="135" r="78" fill="#3F73B8" fill-opacity=".14" stroke="#3F73B8" stroke-width="2.5"/><circle cx="270" cy="135" r="78" fill="#F47B3F" fill-opacity=".14" stroke="#d9622a" stroke-width="2.5"/>';
+  s+='<text class="vnm" x="120" y="42">'+esc(names[0])+'</text><text class="vnm" x="320" y="42" style="fill:#d9622a">'+esc(names[1])+'</text>';
+  [['a',120,145],['ab',220,145],['b',320,145],['out',398,222]].forEach(r=>{
+    const val=v[r[0]];if(val===undefined||val===null)return;
+    if(hl[r[0]])s+='<rect x="'+(r[1]-24)+'" y="'+(r[2]-23)+'" width="48" height="32" rx="8" fill="#ffd9c4"/>';
+    s+='<text class="vn" x="'+r[1]+'" y="'+r[2]+'">'+esc(val)+'</text>';
+  });
+  return s+'</svg>';
+}
+/* a probability label drawn inside an svg: string or {n,d} fraction */
+function svgLab(x,y,lab,bg){
+  if(lab===null||lab===undefined||lab==='')return '';
+  if(typeof lab==='string'){
+    const w=Math.max(28,lab.length*8+10);
+    return (bg!==false?'<rect class="lbbg" x="'+f1(x-w/2)+'" y="'+f1(y-10)+'" width="'+w+'" height="20" rx="4"/>':'')+'<text class="pb" x="'+f1(x)+'" y="'+f1(y+5)+'" text-anchor="middle">'+esc(lab)+'</text>';
+  }
+  const w=Math.max(String(lab.n).length,String(lab.d).length)*9+12;
+  return (bg!==false?'<rect class="lbbg" x="'+f1(x-w/2)+'" y="'+f1(y-16)+'" width="'+w+'" height="31" rx="4"/>':'')+
+    '<text class="pb" x="'+f1(x)+'" y="'+f1(y-4)+'" text-anchor="middle">'+lab.n+'</text><line class="pbl" x1="'+f1(x-w/2+5)+'" y1="'+f1(y)+'" x2="'+f1(x+w/2-5)+'" y2="'+f1(y)+'"/><text class="pb" x="'+f1(x)+'" y="'+f1(y+13)+'" text-anchor="middle">'+lab.d+'</text>';
+}
+/* tree diagram. node: {lab, p, ch[], out, lp}; p / lp are strings or {n,d}. o: {showBr, showLeaf, hl(out)->bool, colW} */
+function treeSvg(root,o){
+  o=o||{};
+  const leaves=[];
+  (function walk(n,d){n.dep=d;if(!n.ch||!n.ch.length){n.li=leaves.length;leaves.push(n);}else n.ch.forEach(c=>walk(c,d+1));})(root,0);
+  const D=Math.max(...leaves.map(l=>l.dep));
+  const rowH=o.rowH||(leaves.length>6?50:52),top=22,left=26,colW=o.colW||(D>=3?118:160),leafW=o.showLeaf?190:96;
+  const W=left+D*colW+leafW,H=top*2+(leaves.length-1)*rowH;
+  (function pos(n){n.x=left+n.dep*colW;if(n.li!==undefined)n.y=top+n.li*rowH;else{n.ch.forEach(pos);n.y=(n.ch[0].y+n.ch[n.ch.length-1].y)/2;}})(root);
+  (function on(n){if(!n.ch||!n.ch.length)n.on=!!(o.hl&&o.hl(n.out));else{n.ch.forEach(on);n.on=n.ch.some(c=>c.on);}})(root);
+  let e='',nd='',lb='',lf='';
+  (function draw(n){
+    (n.ch||[]).forEach(c=>{
+      e+='<line class="edge'+(c.on?' on':'')+'" x1="'+n.x+'" y1="'+n.y+'" x2="'+c.x+'" y2="'+c.y+'"/>';
+      {const tx=n.x+(c.x-n.x)*.66,ty=n.y+(c.y-n.y)*.66;lb+=svgLab(tx,ty,o.showBr?c.p:'?');}
+      nd+='<circle class="nd'+(c.on?' on':'')+'" cx="'+c.x+'" cy="'+c.y+'" r="13"/><text class="ndt" x="'+c.x+'" y="'+(c.y+5)+'">'+esc(c.lab)+'</text>';
+      draw(c);
+    });
+    if(n.li!==undefined){
+      const tx=n.x+22,txt=n.out;
+      if(n.on)lf+='<rect class="lfbg" x="'+(tx-6)+'" y="'+(n.y-17)+'" width="'+(o.showLeaf?170:Math.max(48,txt.length*12+14))+'" height="34" rx="7"/>';
+      lf+='<text class="lf" x="'+tx+'" y="'+(n.y+5)+'">'+esc(txt)+'</text>';
+      if(o.showLeaf)lf+='<text class="pb" x="'+(tx+txt.length*11+10)+'" y="'+(n.y+5)+'">=</text>'+svgLab(tx+txt.length*11+48,n.y,n.lp,false);
+    }
+  })(root);
+  return '<svg class="gsvg tree" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Tree diagram">'+e+lb+'<circle cx="'+root.x+'" cy="'+root.y+'" r="5" fill="#1f2937"/>'+nd+lf+'</svg>';
+}
+/* build a tree. branches(hist)->[{k,p:{n,d}}] ; D stages ; dec=true uses reduced decimals */
+function buildTree(D,branches,dec){
+  function rec(hist,prob){
+    const node={out:hist};
+    if(hist.length<D){
+      node.ch=branches(hist).map(b=>{
+        const pr=dec?rMul(prob,b.p):{n:prob.n*b.p.n,d:prob.d*b.p.d};
+        const c=rec(hist+b.k,pr);c.lab=b.k;c.p=dec?dfmt(b.p):{n:b.p.n,d:b.p.d};c.bp=b.p;return c;
+      });
+    }else{node.pr=prob;}
+    return node;
+  }
+  const root=rec('',dec?R(1,1):{n:1,d:1});
+  (function lab(n){if(n.pr){n.lp=dec?dfmt(n.pr):(n.pr.d===1?String(n.pr.n):{n:n.pr.n,d:n.pr.d});}else n.ch.forEach(lab);})(root);
+  return root;
+}
+const leavesOf=root=>{const a=[];(function w(n){if(n.ch)n.ch.forEach(w);else a.push(n);})(root);return a;};
+/* two-way / probability tables */
+function twTable(rows,cols,cells,o){
+  o=o||{};
+  const nr=rows.length,nc=cols.length;
+  let h='<table class="vals"><tr><th class="hdr"></th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+(o.totals?'<th class="hdr">Total</th>':'')+'</tr>';
+  for(let r=0;r<nr;r++){
+    h+='<tr><th>'+esc(rows[r])+'</th>';
+    for(let c=0;c<nc;c++){
+      const blank=o.blank&&o.blank.some(b=>b[0]===r&&b[1]===c);
+      let cls='';
+      if(blank)cls='blank';
+      if(o.hlRow===r)cls='hl';
+      if(o.hlCol===c)cls=(o.hlRow===r?'hl2':'hl');
+      if(o.hlCell&&o.hlCell[0]===r&&o.hlCell[1]===c)cls='hl2';
+      h+='<td'+(cls?' class="'+cls+'"':'')+'>'+(blank&&!o.reveal?'?':cells[r][c])+'</td>';
+    }
+    if(o.totals)h+='<td class="hdr'+(o.hlRow===r?' hl':'')+'">'+sum(cells[r])+'</td>';
+    h+='</tr>';
+  }
+  if(o.totals){
+    h+='<tr><th class="hdr">Total</th>';
+    for(let c=0;c<nc;c++)h+='<td class="hdr'+(o.hlCol===c?' hl':'')+'">'+sum(cells.map(r=>r[c]))+'</td>';
+    h+='<td class="hdr">'+sum(cells.map(sum))+'</td></tr>';
+  }
+  return h+'</table>';
+}
+const lstHtml=(items,hl,cls2)=>'<div class="lst">'+items.map((x,i)=>'<span'+(hl&&hl(x,i)?' class="hl"':'')+'>'+x+'</span>').join('')+'</div>';
+
+/* ================= Section 1: single events ================= */
+const PR=[2,3,5,7,11,13],SQN=[1,4,9,16,25];
+function numEvents(mx){
+  const k=rnd(2,Math.max(3,mx-2));
+  return [
+    {d:'an even number',t:n=>n%2===0},
+    {d:'an odd number',t:n=>n%2===1},
+    {d:'a prime number',t:n=>PR.includes(n)},
+    {d:'a multiple of 3',t:n=>n%3===0},
+    {d:'a square number',t:n=>SQN.includes(n)},
+    {d:'a factor of 12',t:n=>12%n===0},
+    {d:'a number greater than '+k,t:n=>n>k},
+    {d:'a number less than '+k,t:n=>n<k}
+  ];
+}
+const bagIntro=counts=>'A bag contains '+joinAnd(counts.map(c=>c[1]+' '+c[0]))+' counters. One counter is taken at random.';
+function genFindN(){
+  const b=pick([4,5,8,10,3,6]),a=rnd(1,b-1),N=b*rnd(2,Math.max(2,Math.floor(24/b))+1);
+  const two=shuffle(['red','blue','green','yellow','white','purple']).slice(0,2);
+  const x=a*N/b,y=N-x,askFirst=Math.random()<.5;
+  chk(Number.isInteger(x)&&x>0&&y>0,'findn');
+  const ask=askFirst?two[0]:two[1],ans=askFirst?x:y;
+  return {
+    q:P('A bag contains <b>'+N+'</b> counters. They are '+two[0]+' or '+two[1]+'. The probability of picking a '+two[0]+' counter is <b>'+frHtml(a,b)+'</b>.')+P('How many <b>'+ask+'</b> counters are in the bag?'),
+    steps:[
+      stp('Find the number of '+two[0]+' counters',P('Probability = number of '+two[0]+' counters ÷ total, so')+workBox(['number of '+two[0]+' = '+frHtml(a,b)+' × '+N+' = <b>'+x+'</b>'])),
+      stp('Find the number of '+two[1]+' counters',workBox(['number of '+two[1]+' = '+N+' '+MINUS+' '+x+' = <b>'+y+'</b>'])),
+      stp('Answer the question',ansBox(ask+' counters = '+ans))
+    ],
+    fin:ansBox(ask+' counters = '+ans),key:'fn'+N+a+b+ask,tmpl:'Working back from a probability'
+  };
+}
+function genFair(L){
+  if(L===3&&Math.random()<.3)return genFindN();
+  const kind=L===1?pick(['spin','bag','spin','bag','dice']):pick(['spin','bag','dice','spin']);
+  let items,all,vis,visHl,noun,sub,ev,base,intro;
+  const negate=(L===3);
+  if(kind==='bag'){
+    const cols=shuffle(['red','blue','green','yellow','white','purple','orange']).slice(0,3);
+    let counts;do{counts=cols.map(()=>rnd(1,6));}while(sum(counts)<5||sum(counts)>17);
+    const arr=[];cols.forEach((c,i)=>{for(let j=0;j<counts[i];j++)arr.push(c);});
+    items=shuffle(arr);
+    const cl=cols.map((c,i)=>[c,counts[i]]);
+    const evs=L===2?[{d:pick(cols.slice(0,2).concat([cols[2]])),t:null}]:[];
+    if(L===1){const c=pick(cols);ev={d:c,t:x=>x===c};}
+    else if(L===2){const two=shuffle(cols).slice(0,2);ev={d:two[0]+' or '+two[1],t:x=>x===two[0]||x===two[1]};}
+    else {const c=pick(cols);base={d:c,t:x=>x===c};ev={d:'not '+c,t:x=>x!==c};}
+    intro=bagIntro(cl);noun='counter';
+    all=cl.map(c=>dotH(c[0])+' '+c[1]+' '+c[0]).join(', ');
+    sub='bag';
+    vis=bagSvg(items);visHl=h=>bagSvg(items,x=>h(x));
+  }else{
+    const n=kind==='dice'?6:pick(L===1?[6,8]:[8,10,12]);
+    let vals;
+    if(L===1&&kind==='spin'){do{vals=[];for(let i=0;i<n;i++)vals.push(rnd(1,5));}while(new Set(vals).size<3);}
+    else vals=shuffle(Array.from({length:n},(_,i)=>i+1));
+    if(kind==='dice')vals=[1,2,3,4,5,6];
+    items=vals;
+    if(L===1){const t=pick(vals);ev={d:art(t)+' '+t,t:x=>x===t};}
+    else{
+      const evs=numEvents(n);
+      ev=pick(evs);
+      if(L===3){base=ev;ev={d:'not '+ev.d,t:x=>!base.t(x)};}
+    }
+    sub=kind;
+    intro=kind==='dice'?'A fair six-sided dice is rolled.':'A fair spinner has '+n+' equal sections, numbered as shown. It is spun.';
+    vis=kind==='dice'?'':spinSvg(vals.map(String));
+    visHl=h=>spinSvg(vals.map(String),new Set(vals.map((x,i)=>h(x)?i:-1).filter(i=>i>=0)));
+    noun=kind==='dice'?'dice roll':'spin';
+  }
+  const tot=items.length;
+  const bt=base?base.t:ev.t,favB=items.filter(bt).length,fav=items.filter(ev.t).length;
+  if(!(fav>0&&fav<tot&&favB>0&&favB<tot))return null;
+  const isNum=sub!=='bag';
+  const ask=isNum?'the result is <b>'+ev.d+'</b>':'the counter is <b>'+ev.d+'</b>';
+  const q=P(intro)+(vis?'<div class="vis">'+vis+'</div>':'')+P('Find the probability that '+ask+'.');
+  const steps=[];
+  let listAll;
+  if(isNum){
+    listAll=sub==='dice'?'1, 2, 3, 4, 5, 6':items.join(', ');
+    steps.push(stp('Count all the possible outcomes',P(sub==='dice'?'A dice has six faces, so there are <b>6</b> equally likely outcomes:':'The sections are all the same size, so each is equally likely. There are <b>'+tot+'</b> outcomes:')+lstHtml(items.map(String))+(sub==='dice'?'':'')));
+  }else{
+    steps.push(stp('Count all the possible outcomes',P('Each counter is equally likely to be taken. Count them all:')+workBox([all,'total = '+joinAnd([])+counts2(items)])));
+  }
+  const favItems=items.filter(bt);
+  const hlFn=x=>bt(x);
+  if(!negate){
+    steps.push(stp('Count the outcomes you want',P('We want '+(isNum?'<b>'+ev.d+'</b>':'<b>'+ev.d+'</b>')+'. These outcomes are highlighted:')+
+      (isNum?lstHtml(items.map(String),(x,i)=>hlFn(items[i])):'')+'<div class="vis">'+visHl(hlFn)+'</div>'+P('There are <b>'+fav+'</b> of them.')));
+    steps.push(stp('Write the probability',P('Probability = number you want ÷ total number of outcomes.')+workBox(['P = '+frHtml(fav,tot)+(gcd(fav,tot)>1?' = '+rHtml(R(fav,tot)):'')])+ansBox('probability = '+rHtml(R(fav,tot)))));
+  }else{
+    steps.push(stp('Find the probability of the opposite',P('It is easier to find P('+base.d+') first.')+(isNum?lstHtml(items.map(String),(x,i)=>hlFn(items[i])):'')+'<div class="vis">'+visHl(hlFn)+'</div>'+
+      workBox(['P('+base.d+') = '+frHtml(favB,tot)+(gcd(favB,tot)>1?' = '+rHtml(R(favB,tot)):'')])));
+    steps.push(stp('Subtract from 1',P('The probabilities of an event and its opposite add up to 1.')+workBox(['P('+ev.d+') = 1 '+MINUS+' '+rHtml(R(favB,tot))+' = '+frHtml(tot-favB,tot)+(gcd(tot-favB,tot)>1?' = '+rHtml(R(tot-favB,tot)):'')])+ansBox('probability = '+rHtml(R(fav,tot)))+P('<span class="hint">Check: count the other outcomes directly. There are '+fav+' of them out of '+tot+'.</span>')));
+  }
+  const key=sub+ev.d+items.join('');
+  return {q:q,steps:steps,fin:ansBox('probability = '+pAns(fav,tot)),key:key,tmpl:{spin:'Spinner',bag:'Bag of counters',dice:'Dice'}[sub]};
+}
+function counts2(items){const m={};items.forEach(c=>m[c]=(m[c]||0)+1);const ks=Object.keys(m);return ks.map(k=>m[k]).join(' + ')+' = <b>'+items.length+'</b>';}
+
+/* probability scale */
+function genScale(L){
+  if(L===1){
+    const den=pick([2,4,5,10,20,25,50,8]),nn=rnd(1,den-1);
+    const col=shuffle(['red','blue','green','yellow','white','purple']).slice(0,2);
+    const N=den,a=nn;
+    const r=R(a,den),dec=dfmt(r),pc=pctS(r);
+    return {
+      q:P('A bag has '+N+' counters, '+a+' of them '+col[0]+'. A counter is taken at random.')+P('Write the probability of getting a '+col[0]+' counter as a <b>fraction</b>, a <b>decimal</b> and a <b>percentage</b>.'),
+      steps:[
+        stp('Write it as a fraction',workBox(['P('+col[0]+') = '+frHtml(a,N)+(gcd(a,N)>1?' = '+rHtml(r):'')])),
+        stp('Change to a decimal',P('Divide the top by the bottom.')+workBox([rHtml(r)+' = '+r.n+' '+DIVS+' '+r.d+' = <b>'+dec+'</b>'])),
+        stp('Change to a percentage',P('Multiply the decimal by 100.')+workBox([dec+' '+TIMES+' 100 = <b>'+pc+'</b>'])+ansBox(rHtml(r)+' = '+dec+' = '+pc))
+      ],
+      fin:ansBox(rHtml(r)+' = '+dec+' = '+pc),key:'sc1'+a+N,tmpl:'Fraction, decimal, percentage'
+    };
+  }
+  if(L===2){
+    const kinds=[
+      ()=>{const a=rnd(1,5),d=6;return {t:'a dice shows a number less than '+(a+1),f:a,d:d};},
+      ()=>{const n=pick([5,8,10]),k=rnd(1,n-1);return {t:'a spinner with '+n+' equal sections, '+k+' of them red, lands on red',f:k,d:n};},
+      ()=>{const t=pick([[3,12],[7,20],[9,10],[1,8],[3,5],[2,5],[11,12],[1,3]]);return {t:'a ticket chosen at random wins a prize, when '+t[1]+' tickets are sold and '+t[0]+' of them win',f:t[0],d:t[1]};}
+    ];
+    const k=pick(kinds)(),r=R(k.f,k.d),v=rVal(r);
+    return {
+      q:P('The event: <b>'+k.t+'</b>.')+P('Work out the probability and mark it with an arrow on the probability scale.')+scaleSvg([]),
+      steps:[
+        stp('Find the probability',workBox(['P = '+frHtml(k.f,k.d)+(gcd(k.f,k.d)>1?' = '+rHtml(r):'')])),
+        stp('Change to a decimal',workBox([rHtml(r)+' = '+r.n+' '+DIVS+' '+r.d+' = <b>'+f2(v)+'</b>'])+P('<span class="hint">'+(v<.5?'Less than 0.5, so the arrow goes in the left half: '+(v<.2?'unlikely':'less likely than not')+'.':v>.5?'More than 0.5, so the arrow goes in the right half: '+(v>.8?'very likely':'more likely than not')+'.':'Exactly halfway: an even chance.')+'</span>')),
+        stp('Mark the scale',scaleSvg([{v:v,lab:frText(r)}])+ansBox('probability = '+rHtml(r)+' ≈ '+f2(v)))
+      ],
+      fin:ansBox('probability = '+rHtml(r)+' ≈ '+f2(v))+scaleSvg([{v:v,lab:frText(r)}]),key:'sc2'+k.t,tmpl:'Mark on the scale'
+    };
+  }
+  // L3: order
+  return make(()=>{
+    const vals=[];
+    while(vals.length<3){const h=rnd(1,19)*5;if(!vals.some(v=>v.h===h))vals.push({h:h});}
+    const fm=['frac','dec','pct'];shuffle(fm);
+    vals.forEach((v,i)=>{
+      const r=R(v.h,100);v.r=r;
+      const f=fm[i];
+      v.show=f==='dec'?hfmt(v.h):f==='pct'?v.h+'%':(r.d>25?null:rHtml(r));
+      v.dec=hfmt(v.h);
+    });
+    if(vals.some(v=>v.show===null))return null;
+    vals.forEach((v,i)=>v.L='ABC'[i]);
+    const sorted=vals.slice().sort((a,b)=>a.h-b.h);
+    return {
+      q:P('Three events have these probabilities:')+'<div class="tkrow">'+vals.map(v=>'<span class="tk" style="padding:.3rem .8rem">'+v.L+': '+v.show+'</span>').join('')+'</div>'+P('Write the events in order, from <b>least likely</b> to <b>most likely</b>.'),
+      steps:[
+        stp('Change them all to decimals',P('Then they are easy to compare.')+workBox(vals.map(v=>v.L+': '+v.show+' = <b>'+v.dec+'</b>'))),
+        stp('Put them in order',P('Smallest decimal first.')+workBox([sorted.map(v=>v.L+' ('+v.dec+')').join(' &lt; ')])+scaleSvg(vals.map(v=>({v:v.h/100,lab:v.L})))+ansBox(sorted.map(v=>v.L).join(', ')+'&nbsp; (least to most likely)'))
+      ],
+      fin:ansBox(sorted.map(v=>v.L).join(', ')+'&nbsp; (least to most likely)'),key:'sc3'+vals.map(v=>v.h).join(),tmpl:'Putting probabilities in order'
+    };
+  });
+}
+const f2=v=>String(parseFloat(v.toFixed(2)));
+const frText=r=>r.d===1?String(r.n):r.n+'/'+r.d;
+
+/* biased coins, spinners and dice */
+function probTable(names,cells){
+  return '<table class="vals"><tr><th>Outcome</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr><tr><th>Probability</th>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr></table>';
+}
+function genBiased(L){
+  const ctxs=[
+    {intro:'A biased coin is flipped.',names:['Heads','Tails'],lab:'coin'},
+    {intro:'A biased spinner has coloured sections.',names:['Red','Blue','Green'],lab:'spinner'},
+    {intro:'A biased spinner has coloured sections.',names:['Yellow','Purple','Orange','White'],lab:'spinner'},
+    {intro:'A biased dice can land on 1, 2 or 3 only.',names:['1','2','3'],lab:'dice'}
+  ];
+  if(L===1){
+    const cx=pick(ctxs),n=cx.names.length;
+    const useFrac=Math.random()<.35&&n>=2;
+    if(useFrac){
+      const d=pick([10,20,8,12]);
+      let w;do{w=[];let left=d;for(let i=0;i<n-1;i++){const v=rnd(1,Math.max(1,left-(n-1-i)));w.push(v);left-=v;}w.push(left);}while(w.some(v=>v<1));
+      const mi=rnd(0,n-1),known=w.filter((v,i)=>i!==mi);
+      const cells=w.map((v,i)=>i===mi?'?':rHtml(R(v,d)));
+      const knownSum=sum(known);
+      return {
+        q:P(cx.intro)+probTable(cx.names,cells)+P('Find the missing probability.'),
+        steps:[
+          stp('Probabilities add up to 1',P('Every outcome is in the table, so all the probabilities must add to <b>1</b>.')),
+          stp('Add the known probabilities',workBox([known.map(v=>frHtml(v,d)).join(' + ')+' = '+frHtml(knownSum,d)])),
+          stp('Subtract from 1',workBox(['1 '+MINUS+' '+frHtml(knownSum,d)+' = '+frHtml(d,d)+' '+MINUS+' '+frHtml(knownSum,d)+' = '+frHtml(w[mi],d)+(gcd(w[mi],d)>1?' = '+rHtml(R(w[mi],d)):'')])+ansBox('P('+cx.names[mi]+') = '+rHtml(R(w[mi],d))))
+        ],
+        fin:ansBox('P('+cx.names[mi]+') = '+pAns(w[mi],d)),key:'b1f'+w.join()+mi+cx.names.join(),tmpl:'Missing probability (fractions)'
+      };
+    }
+    let w;do{w=[];let left=100;for(let i=0;i<n-1;i++){const v=rnd(1,Math.max(1,Math.floor((left-(n-1-i)*5)/5)))*5;w.push(Math.min(v,left-(n-1-i)*5));left-=w[i];}w.push(left);}while(w.some(v=>v<5));
+    const mi=rnd(0,n-1),known=w.filter((v,i)=>i!==mi),ks=sum(known);
+    const cells=w.map((v,i)=>i===mi?'?':hfmt(v));
+    return {
+      q:P(cx.intro)+probTable(cx.names,cells)+P('Find the missing probability.'),
+      steps:[
+        stp('Probabilities add up to 1',P('Every outcome is in the table, so all the probabilities must add to <b>1</b>.')),
+        stp('Add the known probabilities',workBox([known.map(hfmt).join(' + ')+' = '+hfmt(ks)])),
+        stp('Subtract from 1',workBox(['1 '+MINUS+' '+hfmt(ks)+' = <b>'+hfmt(w[mi])+'</b>'])+ansBox('P('+cx.names[mi]+') = '+hfmt(w[mi])))
+      ],
+      fin:ansBox('P('+cx.names[mi]+') = '+hfmt(w[mi])),key:'b1d'+w.join()+mi+cx.names.join(),tmpl:'Missing probability (decimals)'
+    };
+  }
+  if(L===2){
+    return make(()=>{
+      const cx=pick(ctxs.slice(1,3)),n=cx.names.length;
+      const xh=rnd(1,8)*5;let cs=[];
+      for(let i=0;i<n-1;i++)cs.push(rnd(1,3));
+      const s=sum(cs),kh=100-s*xh;
+      if(kh<5||kh>70)return null;
+      const kIdx=rnd(0,n-1);
+      const co=cs.slice();co.splice(kIdx,0,0);          // 0 marks the known cell
+      const cells=co.map((c,i)=>i===kIdx?hfmt(kh):(c===1?'x':c+'x'));
+      const eqn=cs.map(c=>c===1?'x':c+'x').join(' + ')+' + '+hfmt(kh)+' = 1';
+      const pick2=co.map((c,i)=>i).filter(i=>i!==kIdx);
+      const ask=pick(pick2);
+      return {
+        q:P(cx.intro+' The probabilities are shown in the table.')+probTable(cx.names,cells)+P('Work out the value of <b>x</b>, then find P('+cx.names[ask]+').'),
+        steps:[
+          stp('Write an equation',P('The probabilities add to 1.')+workBox([eqn])),
+          stp('Collect the x terms',workBox([(s===1?'x':s+'x')+' + '+hfmt(kh)+' = 1',(s===1?'x':s+'x')+' = 1 '+MINUS+' '+hfmt(kh)+' = '+hfmt(100-kh)])),
+          stp('Solve for x',workBox(['x = '+hfmt(100-kh)+' '+DIVS+' '+s+' = <b>'+hfmt(xh)+'</b>'])),
+          stp('Find the probability asked for',workBox([co[ask]===1?'P('+cx.names[ask]+') = x = <b>'+hfmt(xh)+'</b>':'P('+cx.names[ask]+') = '+co[ask]+'x = '+co[ask]+' '+TIMES+' '+hfmt(xh)+' = <b>'+hfmt(co[ask]*xh)+'</b>'])+ansBox('x = '+hfmt(xh)+',&nbsp; P('+cx.names[ask]+') = '+hfmt(co[ask]*xh)))
+        ],
+        fin:ansBox('x = '+hfmt(xh)+',&nbsp; P('+cx.names[ask]+') = '+hfmt(co[ask]*xh)),key:'b2'+cells.join()+ask+cx.names.join(),tmpl:'Using algebra'
+      };
+    });
+  }
+  // L3: expected number
+  return make(()=>{
+    const cx=pick(ctxs),n=cx.names.length,N=pick([100,200,300,400,500,50,150,250]);
+    let w;do{w=[];let left=100;for(let i=0;i<n-1;i++){const v=rnd(1,Math.max(1,Math.floor((left-(n-1-i)*5)/5)))*5;w.push(Math.min(v,left-(n-1-i)*5));left-=w[i];}w.push(left);}while(w.some(v=>v<5));
+    const mi=n>2&&Math.random()<.6?rnd(0,n-1):-1;
+    const ai=mi>=0&&Math.random()<.7?mi:rnd(0,n-1);
+    const exp=N*w[ai]/100;
+    if(!Number.isInteger(exp))return null;
+    const cells=w.map((v,i)=>i===mi?'?':hfmt(v));
+    const steps=[];
+    if(mi>=0){
+      const known=w.filter((v,i)=>i!==mi);
+      steps.push(stp('Find the missing probability',P('The probabilities add up to 1.')+workBox(['P('+cx.names[mi]+') = 1 '+MINUS+' '+known.map(hfmt).join(' '+MINUS+' ')+' = <b>'+hfmt(w[mi])+'</b>'])));
+    }
+    steps.push(stp('Use: expected number = probability × number of trials',workBox(['expected = '+hfmt(w[ai])+' '+TIMES+' '+N+' = <b>'+exp+'</b>'])+ansBox('about '+exp+' times')));
+    const thing=cx.lab==='coin'?'flipped':cx.lab==='dice'?'rolled':'spun';
+    return {
+      q:P(cx.intro)+probTable(cx.names,cells)+P('It is '+thing+' <b>'+N+'</b> times. How many times would you expect <b>'+cx.names[ai].toLowerCase()+'</b>?'),
+      steps:steps,fin:ansBox('about '+exp+' times'),key:'b3'+cells.join()+N+ai+cx.names.join(),tmpl:'Expected number of outcomes'
+    };
+  });
+}
+
+/* relative frequency */
+function genRelF(L){
+  const sets=[
+    {intro:'Aisha spins a spinner and records the colour.',names:['Red','Blue','Green']},
+    {intro:'Tom spins a spinner numbered 1 to 4 and records the number.',names:['1','2','3','4']},
+    {intro:'A drawing pin is dropped and the way it lands is recorded.',names:['Point up','Point down']},
+    {intro:'A biased coin is flipped and the result recorded.',names:['Heads','Tails']}
+  ];
+  if(L<=2){
+    return make(()=>{
+      const cx=pick(sets),n=cx.names.length,N=pick([20,25,40,50,80,100,200]);
+      let fr=[];let left=N;
+      for(let i=0;i<n-1;i++){const v=rnd(1,Math.max(1,left-(n-1-i)));fr.push(Math.min(v,left-(n-1-i)));left-=fr[i];}
+      fr.push(left);
+      if(fr.some(v=>v<1))return null;
+      const ai=rnd(0,n-1),r=R(fr[ai],N);
+      const tbl='<table class="vals"><tr><th>Result</th>'+cx.names.map(x=>'<th>'+x+'</th>').join('')+'</tr><tr><th>Frequency</th>'+fr.map(v=>'<td>'+v+'</td>').join('')+'</tr></table>';
+      const steps=[
+        stp('Find the total number of trials',workBox([fr.join(' + ')+' = <b>'+N+'</b>'])),
+        stp('Relative frequency = frequency ÷ total',workBox(['relative frequency of '+cx.names[ai].toLowerCase()+' = '+frHtml(fr[ai],N)+(gcd(fr[ai],N)>1?' = '+rHtml(r):'')+' = <b>'+dfmt(r)+'</b>']))
+      ];
+      if(L===1)return {q:P(cx.intro)+tbl+P('Work out the relative frequency of <b>'+cx.names[ai].toLowerCase()+'</b>.'),steps:steps,fin:ansBox('relative frequency = '+pAns(fr[ai],N)+' = '+dfmt(r)),key:'r1'+fr.join()+ai+cx.names.join(),tmpl:'Relative frequency'};
+      const fut=N*pick([5,10,20,25]),exp=fr[ai]*fut/N;
+      if(!Number.isInteger(exp)||fut>2000)return null;
+      steps.push(stp('Multiply by the number of future trials',P('Use the relative frequency as the best estimate of the probability.')+workBox(['expected = '+dfmt(r)+' '+TIMES+' '+fut+' = <b>'+exp+'</b>'])+ansBox('about '+exp+' times')));
+      return {q:P(cx.intro)+tbl+P('Use the results to estimate how many times you would get <b>'+cx.names[ai].toLowerCase()+'</b> in <b>'+fut+'</b> trials.'),steps:steps,fin:ansBox('about '+exp+' times'),key:'r2'+fr.join()+ai+fut+cx.names.join(),tmpl:'Estimating from an experiment'};
+    });
+  }
+  return make(()=>{
+    const p=pick(['red','blue','green','yellow']),na=pick([20,30,40,50]),nb=na*pick([10,20,25]),ha=rnd(Math.ceil(na*.3),Math.floor(na*.7)),hb=Math.round(nb*(ha/na)*pick([.9,1.08,.95,1.05]));
+    const names=['Maya','Ben'];
+    if(ha===hb*na/nb)return null;
+    const ra=R(ha,na),rb=R(hb,nb),dec=v=>String(parseFloat(v.toFixed(3)));
+    return {
+      q:P('Two students test a spinner. They record how often it lands on '+p+'.')+'<table class="vals"><tr><th></th><th>Number of spins</th><th>Landed on '+p+'</th></tr><tr><th>'+names[0]+'</th><td>'+na+'</td><td>'+ha+'</td></tr><tr><th>'+names[1]+'</th><td>'+nb+'</td><td>'+hb+'</td></tr></table>'+P('Whose results should be used to estimate the probability of '+p+', and why? Give the estimate as a decimal.'),
+      steps:[
+        stp('Work out both relative frequencies',workBox([names[0]+': '+frHtml(ha,na)+' = '+dec(ha/na),names[1]+': '+frHtml(hb,nb)+' = '+dec(hb/nb)])),
+        stp('Choose the one with more trials',P('The more trials in an experiment, the more reliable the relative frequency is as an estimate of the probability.')+P(names[1]+' did <b>'+nb+'</b> spins, many more than '+names[0]+"'s "+na+'.')+ansBox(names[1]+"'s results, with an estimate of "+dec(hb/nb)))
+      ],
+      fin:ansBox(names[1]+"'s results (more trials), estimate "+dec(hb/nb)),key:'r3'+na+nb+ha+hb+p,tmpl:'Which estimate is better?'
+    };
+  });
+}
+
+/* ================= Section 2: sample spaces ================= */
+const cnt=(o,c)=>o.filter(x=>x===c).length;
+function genList(L){
+  let stages,intro,evs;
+  if(L===1){
+    stages=[['H','T'],['H','T']];intro='Two fair coins are flipped.';
+    evs=[{d:'exactly one head',t:o=>cnt(o,'H')===1},{d:'at least one head',t:o=>cnt(o,'H')>=1},{d:'two tails',t:o=>cnt(o,'T')===2},{d:'the same result on both coins',t:o=>o[0]===o[1]},{d:'at least one tail',t:o=>cnt(o,'T')>=1}];
+  }else if(L===2){
+    const k=pick([3,4,6]);
+    const nums=Array.from({length:k},(_,i)=>String(i+1));
+    stages=[['H','T'],nums];
+    intro='A fair coin is flipped and '+(k===6?'a fair dice is rolled.':'a fair spinner numbered 1 to '+k+' is spun.');
+    const m=rnd(2,k-2);
+    evs=[{d:'a head and an even number',t:o=>o[0]==='H'&&+o[1]%2===0},{d:'a tail and an odd number',t:o=>o[0]==='T'&&+o[1]%2===1},{d:'a head and a number greater than '+m,t:o=>o[0]==='H'&&+o[1]>m},{d:'a tail and a number less than '+(m+1),t:o=>o[0]==='T'&&+o[1]<=m},{d:'a head or a '+k,t:o=>o[0]==='H'||o[1]===String(k)},{d:'a tail or an even number',t:o=>o[0]==='T'||+o[1]%2===0}];
+  }else{
+    const t=Math.random()<.65;
+    if(t){stages=[['H','T'],['H','T'],['H','T']];intro='Three fair coins are flipped.';
+      evs=[{d:'exactly two heads',t:o=>cnt(o,'H')===2},{d:'at least one tail',t:o=>cnt(o,'T')>=1},{d:'all three the same',t:o=>o[0]===o[1]&&o[1]===o[2]},{d:'exactly one tail',t:o=>cnt(o,'T')===1},{d:'at least two heads',t:o=>cnt(o,'H')>=2},{d:'a head on the first coin and a tail on the last coin',t:o=>o[0]==='H'&&o[2]==='T'}];
+    }else{
+      stages=[['A','B','C'],['X','Y'],['1','2']];intro='A menu has a starter (A, B or C), a main course (X or Y) and a drink (1 or 2). A meal is chosen at random, one item from each.';
+      evs=[{d:'a meal that includes A',t:o=>o[0]==='A'},{d:'a meal with main course Y and drink 2',t:o=>o[1]==='Y'&&o[2]==='2'},{d:'a meal that includes B or X',t:o=>o[0]==='B'||o[1]==='X'},{d:'a meal that does not include C',t:o=>o[0]!=='C'}];
+    }
+  }
+  let outs=[[]];
+  stages.forEach(s=>{const n=[];outs.forEach(o=>s.forEach(x=>n.push(o.concat([x]))));outs=n;});
+  const ev=pick(evs),N=outs.length,fav=outs.filter(ev.t).length;
+  if(!(fav>0&&fav<N))return null;
+  const strs=outs.map(o=>o.join(''));
+  const favF=(x,i)=>ev.t(outs[i]);
+  const list=lstHtml(strs);
+  const steps=[
+    stp('List all the outcomes systematically',P('Keep the first item the same while you go through the options for the next, then change the first item.')+list+P('There are <b>'+N+'</b> equally likely outcomes.')),
+    stp('Pick out the outcomes you want',P('We want <b>'+ev.d+'</b>.')+lstHtml(strs,favF)+P('<b>'+fav+'</b> of the '+N+' outcomes match.')),
+    stp('Write the probability',workBox(['P = '+frHtml(fav,N)+(gcd(fav,N)>1?' = '+rHtml(R(fav,N)):'')])+ansBox('probability = '+rHtml(R(fav,N))))
+  ];
+  return {q:P(intro)+P('List all the possible outcomes, then find the probability of getting <b>'+ev.d+'</b>.'),steps:steps,fin:ansBox('probability = '+pAns(fav,N)),qp:null,key:'ls'+intro+ev.d,tmpl:'Listing outcomes'};
+}
+
+const OPS={
+  sum:{f:(a,b)=>a+b,sym:'+',word:'added together',nm:'sum',nmp:'The sum'},
+  prod:{f:(a,b)=>a*b,sym:'×',word:'multiplied together',nm:'product',nmp:'The product'},
+  diff:{f:(a,b)=>Math.abs(a-b),sym:'−',word:'subtracted (the smaller from the larger)',nm:'difference',nmp:'The difference'}
+};
+function gridHtml(A,B,op,hl){
+  let h='<div class="ddwrap"><table class="vals sg"><tr><th class="corner">'+OPS[op].sym+'</th>'+A.map(a=>'<th class="hdr">'+a+'</th>').join('')+'</tr>';
+  B.forEach(b=>{h+='<tr><th class="hdr">'+b+'</th>'+A.map(a=>{const v=OPS[op].f(a,b);return '<td'+(hl&&hl(v,a,b)?' class="hl"':'')+'>'+v+'</td>';}).join('')+'</tr>';});
+  return h+'</table></div>';
+}
+function gridEvents(op,L,A,B){
+  const vals=[];A.forEach(a=>B.forEach(b=>vals.push(OPS[op].f(a,b))));
+  const mx=Math.max(...vals),nm=OPS[op].nm;
+  const eq=()=>{const v=pick(vals);return {d:'the '+nm+' is '+v,t:x=>x===v};};
+  let evs=[];
+  if(L===1)evs=[eq(),eq(),eq()];
+  else{
+    const k=Math.max(2,Math.round(mx*pick([.35,.5,.65,.8])));
+    evs=[{d:'the '+nm+' is even',t:x=>x%2===0},{d:'the '+nm+' is odd',t:x=>x%2===1},{d:'the '+nm+' is greater than '+k,t:x=>x>k},{d:'the '+nm+' is less than '+k,t:x=>x<k},
+      {d:'the '+nm+' is a prime number',t:x=>PR.includes(x)},{d:'the '+nm+' is a multiple of '+pick([3,4,5]),t:null},{d:'the '+nm+' is a square number',t:x=>x>0&&SQN.includes(x)}];
+    const m=+evs[5].d.split(' ').pop();evs[5].t=x=>x>0&&x%m===0;
+    if(op==='diff')evs=evs.concat([{d:'the '+nm+' is zero',t:x=>x===0},{d:'the '+nm+' is at most 1',t:x=>x<=1}]);
+    if(L===3){
+      const lo=Math.max(2,Math.round(mx*.2)),hi=Math.round(mx*.8);
+      evs=evs.concat([{d:'the '+nm+' is less than '+lo+' or greater than '+hi,t:x=>x<lo||x>hi},{d:'the '+nm+' is greater than '+lo+' and less than '+hi,t:x=>x>lo&&x<hi},{d:'both numbers are the same',t:null,both:true}]);
+    }
+  }
+  return evs;
+}
+function genGrid(op,L){
+  let A,B,intro;
+  const die=[1,2,3,4,5,6];
+  if(L<3){A=die;B=die;intro='Two fair dice are rolled and the two numbers are '+OPS[op].word+'.';}
+  else{
+    const setup=pick([[die,[1,2,3,4],'A fair dice is rolled and a fair spinner numbered 1 to 4 is spun.'],[[1,2,3,4,5],[1,2,3,4,5],'Two fair spinners, each numbered 1 to 5, are spun.'],[die,[2,4,6,8],'A fair dice is rolled and a fair spinner numbered 2, 4, 6, 8 is spun.']]);
+    A=setup[0];B=setup[1];intro=setup[2]+' The two numbers are '+OPS[op].word+'.';
+  }
+  const evs=gridEvents(op,L,A,B),ev=pick(evs),f=OPS[op].f;
+  const tst=(v,a,b)=>ev.both?a===b:ev.t(v);
+  const N=A.length*B.length;let fav=0;A.forEach(a=>B.forEach(b=>{if(tst(f(a,b),a,b))fav++;}));
+  if(!(fav>0&&fav<N))return null;
+  const hl=(v,a,b)=>tst(v,a,b);
+  const steps=[
+    stp('Draw a table of all the outcomes',P('Write one number along the top and the other down the side. Each cell shows the '+OPS[op].nm+'.')+gridHtml(A,B,op,null)+P('There are '+A.length+' '+TIMES+' '+B.length+' = <b>'+N+'</b> equally likely outcomes.')),
+    stp('Find the outcomes you want',P('We want the outcomes where <b>'+ev.d+'</b>.')+gridHtml(A,B,op,hl)+P('<b>'+fav+'</b> of the '+N+' cells match.')),
+    stp('Write the probability',workBox(['P = '+frHtml(fav,N)+(gcd(fav,N)>1?' = '+rHtml(R(fav,N)):'')])+ansBox('probability = '+rHtml(R(fav,N))))
+  ];
+  return {q:P(intro)+P('Find the probability that <b>'+ev.d+'</b>.'),steps:steps,fin:ansBox('probability = '+pAns(fav,N))+gridHtml(A,B,op,hl),key:'g'+op+intro+ev.d,tmpl:cap(OPS[op].nm)+'s of two numbers'};
+}
+
+/* ================= Section 3: tree diagrams ================= */
+const IND_CTX=[
+  {s:'heads',f:'tails',sl:'H',fl:'T',intro:p=>'A biased coin lands on heads with probability <b>'+p+'</b>. It is flipped twice.',what:'heads'},
+  {s:'late',f:'on time',sl:'L',fl:'T',intro:p=>'The probability that the school bus is late on any day is <b>'+p+'</b>. Look at two days.',what:'late'},
+  {s:'red',f:'blue',sl:'R',fl:'B',intro:null,what:'red'},
+  {s:'six',f:'not six',sl:'S',fl:'N',intro:p=>'A biased dice lands on six with probability <b>'+p+'</b>. It is rolled twice.',what:'sixes'},
+  {s:'rain',f:'dry',sl:'R',fl:'D',intro:p=>'The probability of rain on any day in a holiday town is <b>'+p+'</b>. Look at two days.',what:'rainy days'}
+];
+function legend(c){return '<span class="hint">'+c.sl+' = '+c.s+',&nbsp; '+c.fl+' = '+c.f+'</span>';}
+function indEvents(D,c){
+  const S=c.sl,F=c.fl;
+  const k=o=>cnt(o.split(''),S);
+  if(D===2)return [
+    {d:'both '+S+' ('+S+S+')',t:o=>o===S+S,m:'path'},
+    {d:'exactly one '+S+' ('+S+F+' or '+F+S+')',t:o=>k(o)===1},
+    {d:'at least one '+S,t:o=>k(o)>=1},
+    {d:'neither '+S+' ('+F+F+')',t:o=>o===F+F},
+    {d:'the same result both times',t:o=>o===S+S||o===F+F}
+  ];
+  return [
+    {d:'exactly two '+S,t:o=>k(o)===2},
+    {d:'exactly one '+S,t:o=>k(o)===1},
+    {d:'at least one '+S,t:o=>k(o)>=1},
+    {d:'all three the same',t:o=>k(o)===0||k(o)===3},
+    {d:'at least two '+S,t:o=>k(o)>=2}
+  ];
+}
+/* shared tree solution: given the tree root, event, text */
+function treeSolve(root,ev,dec,leadSteps,cfg){
+  const lv=leavesOf(root);
+  const fav=lv.filter(l=>ev.t(l.out));
+  chk(fav.length>0&&fav.length<lv.length,'tree event');
+  const tot=dec?lv.reduce((a,l)=>rAdd(a,l.pr),R(0,1)):{n:sum(lv.map(l=>l.pr.n)),d:lv[0].pr.d};
+  chk(dec?rEq(tot,R(1,1)):tot.n===tot.d,'tree sums to 1');
+  const prob=dec?fav.reduce((a,l)=>rAdd(a,l.pr),R(0,1)):{n:sum(fav.map(l=>l.pr.n)),d:fav[0].pr.d};
+  const none=lv.find(l=>l.out===(cfg&&cfg.noneOut));
+  const steps=leadSteps.slice();
+  // multiply step
+  const mulLines=fav.map(l=>{
+    const bs=[];let nd=root;l.out.split('').forEach((ch,i)=>{nd=nd.ch.find(c=>c.lab===ch);bs.push(fh(nd.bp,dec));});
+    return 'P('+l.out+') = '+bs.join(' '+TIMES+' ')+' = <b>'+(dec?dfmt(l.pr):rawHtml(l.pr))+'</b>';
+  });
+  const compl=cfg&&cfg.compl;
+  if(!compl){
+    steps.push(stp('Multiply along the branches for the outcomes you want',P('Highlighted: <b>'+ev.d+'</b>.')+treeSvg(root,{showBr:true,showLeaf:false,hl:ev.t})+workBox(mulLines)));
+    let addLine;
+    if(fav.length===1){addLine='P = '+(dec?dfmt(prob):rawHtml(fav[0].pr))+(dec?'':(gcd(prob.n,prob.d)>1?' = '+rHtml(R(prob.n,prob.d)):''));}
+    else if(dec)addLine='P = '+fav.map(l=>dfmt(l.pr)).join(' + ')+' = <b>'+dfmt(prob)+'</b>';
+    else addLine='P = '+fav.map(l=>rawHtml(l.pr)).join(' + ')+' = '+rawHtml(prob)+(gcd(prob.n,prob.d)>1?' = '+rHtml(R(prob.n,prob.d)):'');
+    steps.push(stp(fav.length===1?'Write the probability':'Add the probabilities of the paths',(fav.length>1?P('The paths are different ways of getting the event, so <b>add</b> them.'):'')+workBox([addLine])+ansBox('probability = '+(dec?dfmt(prob):rHtml(R(prob.n,prob.d))))));
+  }else{
+    // complement: event = at least one, via the opposite path
+    const oth=lv.filter(l=>!ev.t(l.out));
+    const bs=[];let nd=root;oth[0].out.split('').forEach(ch=>{nd=nd.ch.find(c=>c.lab===ch);bs.push(fh(nd.bp,dec));});
+    steps.push(stp('Use the opposite event',P('<b>'+ev.d+'</b> is easier as 1 '+MINUS+' P(the opposite). The opposite is just <b>'+oth[0].out+'</b>.')+treeSvg(root,{showBr:true,showLeaf:false,hl:o=>!ev.t(o)})+workBox(['P('+oth[0].out+') = '+bs.join(' '+TIMES+' ')+' = <b>'+(dec?dfmt(oth[0].pr):rawHtml(oth[0].pr))+'</b>'])));
+    const o=oth[0].pr;
+    steps.push(stp('Subtract from 1',workBox(['P(at least one) = 1 '+MINUS+' '+(dec?dfmt(o):rawHtml(o))+' = <b>'+(dec?dfmt(prob):rawHtml(prob)+(gcd(prob.n,prob.d)>1?' = '+rHtml(R(prob.n,prob.d)):''))+'</b>'])+ansBox('probability = '+(dec?dfmt(prob):rHtml(R(prob.n,prob.d))))));
+  }
+  return {steps:steps,prob:prob,fin:ansBox('probability = '+(dec?dfmt(prob):pAns(prob.n,prob.d)))};
+}
+function genInd(L){
+  const D=L===3?3:2;
+  const dec=L===3||(L===2&&Math.random()<.3);
+  const c0=L===3?pick(IND_CTX.filter(c=>c.intro)):pick(IND_CTX);
+  const c=c0;
+  let p,intro;
+  if(dec){const h=pick([10,20,30,40,60,70,80]);p=R(h,100);}
+  else p=pick([R(1,2),R(1,3),R(1,4),R(2,5),R(3,5),R(1,5),R(2,3),R(3,4),R(1,6),R(1,10),R(3,10)]);
+  let ptxt=dec?dfmt(p):rHtml(p);
+  if(c.intro===null){
+    if(dec)return null;
+    const a=p.n,b=p.d,k=rnd(1,3);
+    // bag with replacement: p = a/b reduced; give counts a*k red, (b-a)*k blue
+    const R1=a*k,B1=(b-a)*k;
+    if(R1+B1>14)return null;
+    intro='A bag contains <b>'+R1+'</b> red and <b>'+B1+'</b> blue counters. A counter is taken at random, its colour noted, and it is <b>put back</b>. Then a second counter is taken.';
+  }else{intro=c.intro(ptxt);if(D===3)intro=intro.replace('twice','three times').replace('two days','three days');}
+  const ev=pick(indEvents(D,c));
+  const q1=1;
+  const q=P(intro)+P('Complete the tree diagram, then find the probability of <b>'+ev.d+'</b>.')+treeSvg(buildTree(D,()=>[{k:c.sl,p:p},{k:c.fl,p:rSub(R(1,1),p)}],dec),{showBr:false})+P(legend(c));
+  const root=buildTree(D,()=>[{k:c.sl,p:p},{k:c.fl,p:rSub(R(1,1),p)}],dec);
+  const lead=[
+    stp('Fill in the branches',P('The probability of '+c.s+' is '+(dec?'<b>'+dfmt(p)+'</b>':'<b>'+rHtml(p)+'</b>')+'. The branches from each point must add to 1, so the probability of '+c.f+' is 1 '+MINUS+' '+(dec?dfmt(p):rHtml(p))+' = <b>'+(dec?dfmt(rSub(R(1,1),p)):rHtml(rSub(R(1,1),p)))+'</b>.')+P('Each time the probabilities are the same: one result does not change the next.')+treeSvg(root,{showBr:true,showLeaf:false}))
+  ];
+  const sol=treeSolve(root,ev,dec,lead,{compl:D===3&&/at least one/.test(ev.d)||(D===2&&ev.d==='at least one '+c.sl&&Math.random()<2)});
+  chk(true,'ok');
+  return {q:q,steps:sol.steps,fin:sol.fin+treeSvg(root,{showBr:true,showLeaf:true,hl:ev.t}),key:'in'+c.sl+ptxt+ev.d+D+intro.length,tmpl:D===3?'Three independent events':'Independent events',wide:true};
+}
+function genDep(L){
+  const cols=shuffle(['red','blue','green','yellow','white']);
+  const ca=cols[0],cb=cols[1];
+  const D=L===3?3:2;
+  let a,b;
+  if(D===2){a=rnd(2,6);b=rnd(2,6);}else{a=rnd(3,5);b=rnd(3,5);}
+  const N=a+b;
+  if(N>10||(D===2&&N<5))return null;
+  const sl=ca[0].toUpperCase(),fl=cb[0].toUpperCase();
+  const branches=h=>{
+    const used=h.length,ra=a-cnt(h.split(''),sl),rb=b-cnt(h.split(''),fl),t=N-used;
+    return [{k:sl,p:{n:ra,d:t}},{k:fl,p:{n:rb,d:t}}].filter(x=>x.p.n>0);
+  };
+  const root=buildTree(D,branches,false);
+  const S=sl,F=fl,k=o=>cnt(o.split(''),S);
+  let evs;
+  if(L===1)evs=[{d:'both counters '+ca+' ('+S+S+')',t:o=>o===S+S},{d:'both counters '+cb+' ('+F+F+')',t:o=>o===F+F}];
+  else if(L===2)evs=[{d:'one of each colour',t:o=>o===S+F||o===F+S},{d:'both counters the same colour',t:o=>o===S+S||o===F+F},{d:'at least one '+ca+' counter',t:o=>k(o)>=1}];
+  else evs=[{d:'exactly two '+ca+' counters',t:o=>k(o)===2},{d:'at least one '+ca+' counter',t:o=>k(o)>=1},{d:'all three counters the same colour',t:o=>k(o)===0||k(o)===3},{d:'exactly one '+cb+' counter',t:o=>k(o)===2}];
+  const ev=pick(evs);
+  const lv=leavesOf(root);
+  if(!lv.some(l=>ev.t(l.out)))return null;
+  if(lv.every(l=>ev.t(l.out)))return null;
+  const nd=D===2?'two':'three';
+  const q=P('A bag contains <b>'+a+'</b> '+ca+' and <b>'+b+'</b> '+cb+' counters. '+(D===2?'Two':'Three')+' counters are taken at random <b>without replacement</b>.')+'<div class="vis">'+bagSvg(shuffle([].concat(Array(a).fill(ca),Array(b).fill(cb))))+'</div>'+P('Draw a tree diagram and find the probability of <b>'+ev.d+'</b>.')+treeSvg(buildTree(D,branches,false),{showBr:false})+P(legend({sl:S,fl:F,s:ca,f:cb}));
+  const lead=[
+    stp('Fill in the branches',P('At the start there are '+N+' counters: '+a+' '+ca+' and '+b+' '+cb+'.')+P('Counters are <b>not replaced</b>, so after each pick there is <b>one fewer counter</b>. The bottom number goes down by 1 each time, and the top number for the colour just taken also goes down by 1.')+treeSvg(root,{showBr:true,showLeaf:false}))
+  ];
+  const wantCompl=/at least one/.test(ev.d);
+  const sol=treeSolve(root,ev,false,lead,{compl:wantCompl&&D===3||wantCompl&&L===2&&false});
+  return {q:q,steps:sol.steps,fin:sol.fin+treeSvg(root,{showBr:true,showLeaf:true,hl:ev.t}),key:'dp'+ca+cb+a+b+ev.d+D,tmpl:D===3?'Three counters, no replacement':'Without replacement',wide:true};
+}
+
+/* ================= Section 4: conditional probability ================= */
+const TW_CTX=[
+  {intro:'A survey asked students how they travel to school.',rows:['Boys','Girls'],rn:['a boy','a girl'],rp:['is a boy','is a girl'],cols:['Walk','Bus','Car'],cp:['walks to school','travels by bus','travels by car']},
+  {intro:'Members of a leisure centre chose their favourite activity.',rows:['Adults','Children'],rn:['an adult','a child'],rp:['is an adult','is a child'],cols:['Swimming','Badminton','Tennis'],cp:['chose swimming','chose badminton','chose tennis']},
+  {intro:'Pupils in Years 10 and 11 were asked about their lunch.',rows:['Year 10','Year 11'],rn:['a Year 10 pupil','a Year 11 pupil'],rp:['is in Year 10','is in Year 11'],cols:['School dinner','Packed lunch'],cp:['has a school dinner','has a packed lunch']},
+  {intro:'People leaving a cinema were asked which film they had watched.',rows:['Under 18','18 or over'],rn:['a person under 18','a person aged 18 or over'],rp:['is under 18','is aged 18 or over'],cols:['Comedy','Action','Drama'],cp:['watched the comedy','watched the action film','watched the drama']}
+];
+function genTable(L){
+  const cx=pick(TW_CTX),nr=2,nc=cx.cols.length;
+  const cells=cx.rows.map(()=>cx.cols.map(()=>rnd(3,18)));
+  const rt=cells.map(sum),ct=cx.cols.map((_,c)=>sum(cells.map(r=>r[c]))),T=sum(rt);
+  const ri=rnd(0,nr-1),ci=rnd(0,nc-1);
+  const frac=(k,n)=>frHtml(k,n)+(gcd(k,n)>1?' = '+rHtml(R(k,n)):'');
+  const base=P(cx.intro);
+  const steps=[];
+  let q,fin,ans;
+  if(L===1){
+    const t=pick(['row','col','joint']);
+    let desc,k,hl={};
+    if(t==='row'){desc='the person is '+cx.rn[ri];k=rt[ri];hl={hlRow:ri};}
+    else if(t==='col'){desc='the person '+cx.cp[ci];k=ct[ci];hl={hlCol:ci};}
+    else{desc='the person is '+cx.rn[ri]+' who '+cx.cp[ci];k=cells[ri][ci];hl={hlCell:[ri,ci]};}
+    q=base+twTable(cx.rows,cx.cols,cells,{})+P('One person is chosen at random. Find the probability that <b>'+desc+'</b>.');
+    steps.push(stp('Add up the totals',P('Add each row and column, and the grand total.')+twTable(cx.rows,cx.cols,cells,{totals:true})+P('There are <b>'+T+'</b> people altogether.')));
+    steps.push(stp('Find the number you want',P('We want '+desc+'. Look at the highlighted '+(t==='joint'?'cell':t==='row'?'row total':'column total')+'.')+twTable(cx.rows,cx.cols,cells,Object.assign({totals:true},hl))+P('<b>'+k+'</b> people.')));
+    steps.push(stp('Write the probability',workBox(['P = '+frac(k,T)])+ansBox('probability = '+rHtml(R(k,T)))));
+    fin=ansBox('probability = '+pAns(k,T));
+    return {q:q,steps:steps,fin:fin,key:'t1'+cx.intro+t+ri+ci+cells.join(),tmpl:'Reading a two-way table',wide:true};
+  }
+  const dir=pick(['rowgiven','colgiven']);
+  let tableQ,blank=null;
+  if(L===3){
+    // blank one cell in each row, in different columns, totals shown
+    const c0=rnd(0,nc-1);let c1;do{c1=rnd(0,nc-1);}while(c1===c0);
+    blank=[[0,c0],[1,c1]];
+  }
+  const opts0=blank?{totals:true,blank:blank}:{};
+  tableQ=twTable(cx.rows,cx.cols,cells,opts0);
+  let given,evt,k,n,hl;
+  if(dir==='rowgiven'){
+    given=cap(cx.rn[ri])+' is chosen at random.';evt='this person '+cx.cp[ci];
+    k=cells[ri][ci];n=rt[ri];hl={hlRow:ri,hlCell:[ri,ci]};
+  }else{
+    given='A person who '+cx.cp[ci]+' is chosen at random.';evt='this person '+cx.rp[ri];
+    k=cells[ri][ci];n=ct[ci];hl={hlCol:ci,hlCell:[ri,ci]};
+  }
+  q=base+(blank?P('Some numbers are missing. The totals are shown.'):'')+tableQ+P(given+' Find the probability that <b>'+evt+'</b>.');
+  if(blank){
+    const lines=blank.map(b=>{const r=b[0],c=b[1];const known=cells[r].filter((_,i)=>i!==c);return cx.rows[r]+': '+rt[r]+' '+MINUS+' '+known.join(' '+MINUS+' ')+' = <b>'+cells[r][c]+'</b>';});
+    steps.push(stp('Fill in the missing numbers',P('Each row adds up to its total, so subtract the numbers you know.')+workBox(lines)+twTable(cx.rows,cx.cols,cells,{totals:true,blank:blank,reveal:true})));
+  }else steps.push(stp('Add up the totals',twTable(cx.rows,cx.cols,cells,{totals:true})+P('<span class="hint">There are '+T+' people altogether.</span>')));
+  steps.push(stp('Only look at the group you are told about',P('The person is '+(dir==='rowgiven'?'<b>'+cx.rn[ri]+'</b>':'<b>someone who '+cx.cp[ci]+'</b>')+', so ignore everybody else. The total for that '+(dir==='rowgiven'?'row':'column')+' becomes the <b>bottom</b> of the fraction.')+twTable(cx.rows,cx.cols,cells,Object.assign({totals:true},{hlRow:dir==='rowgiven'?ri:undefined,hlCol:dir==='colgiven'?ci:undefined}))+workBox(['group size = <b>'+n+'</b>'])));
+  steps.push(stp('Find the number you want inside that group',twTable(cx.rows,cx.cols,cells,Object.assign({totals:true},hl))+P('Count the people in the group where <b>'+evt+'</b>: <b>'+k+'</b> of the '+n+'.')));
+  steps.push(stp('Write the probability',workBox(['P = '+frac(k,n)])+ansBox('probability = '+rHtml(R(k,n)))+P('<span class="hint">Compare: the probability out of everybody would be '+frHtml(k,T)+', which is different.</span>')));
+  return {q:q,steps:steps,fin:ansBox('probability = '+pAns(k,n)),key:'t2'+cx.intro+dir+ri+ci+cells.join()+L,tmpl:L===3?'Missing values, then "given that"':'"Given that…"',wide:true};
+}
+const VN_CTX=[
+  {A:'plays football',B:'plays netball',an:'F',bn:'N',what:'students'},
+  {A:'studies French',B:'studies Spanish',an:'F',bn:'S',what:'students'},
+  {A:'has a dog',B:'has a cat',an:'D',bn:'C',what:'households'},
+  {A:'likes tea',B:'likes coffee',an:'T',bn:'C',what:'people'}
+];
+function genVenn(L){
+  const cx=pick(VN_CTX);
+  const a=rnd(2,14),ab=rnd(2,12),b=rnd(2,14),out=rnd(2,12),N=a+ab+b+out;
+  const v={a:a,ab:ab,b:b,out:out},nA=a+ab,nB=b+ab;
+  const nm=[cx.an,cx.bn];
+  const frac=(k,n)=>frHtml(k,n)+(gcd(k,n)>1?' = '+rHtml(R(k,n)):'');
+  const ver=t=>t.replace(/^plays/,'play').replace(/^studies/,'study').replace(/^has/,'have').replace(/^likes/,'like');
+  const setIntro=P('In a group of <b>'+N+'</b> '+cx.what+', '+nA+' '+ver(cx.A)+' ('+cx.an+') and '+nB+' '+ver(cx.B)+' ('+cx.bn+'). <b>'+ab+'</b> do both.');
+  const given=P('The Venn diagram shows how many of '+N+' '+cx.what+' '+ver(cx.A)+' ('+cx.an+') and '+ver(cx.B)+' ('+cx.bn+').');
+  const venn=(o)=>vennSvg(v,Object.assign({names:nm},o||{}));
+  const steps=[];
+  if(L===1){
+    const evs=[
+      {d:'the one chosen '+cx.A,k:nA,hl:{a:1,ab:1}},
+      {d:'the one chosen '+cx.A.replace(/^(\w+)/,'$1')+' and '+cx.B.replace(/^(plays|studies|has|likes)\s*/,m=>'')+' (both)',k:ab,hl:{ab:1}},
+      {d:'the one chosen is in '+cx.an+', '+cx.bn+' or both',k:a+ab+b,hl:{a:1,ab:1,b:1}},
+      {d:'the one chosen is in neither '+cx.an+' nor '+cx.bn,k:out,hl:{out:1}},
+      {d:'the one chosen is in '+cx.an+' but not '+cx.bn,k:a,hl:{a:1}}
+    ];
+    evs[1].d='the one chosen is in both '+cx.an+' and '+cx.bn;
+    const ev=pick(evs);
+    steps.push(stp('Add up the whole diagram',P('Every number in the diagram is a different group of people. Total:')+venn()+workBox([a+' + '+ab+' + '+b+' + '+out+' = <b>'+N+'</b>'])));
+    steps.push(stp('Find the numbers you want',P('We want <b>'+ev.d+'</b>: the highlighted regions.')+venn({hl:ev.hl})+workBox([Object.keys(ev.hl).map(r=>v[r]).join(' + ')+' = <b>'+ev.k+'</b>'])));
+    steps.push(stp('Write the probability',workBox(['P = '+frac(ev.k,N)])+ansBox('probability = '+rHtml(R(ev.k,N)))));
+    return {q:given+venn()+P('One of them is chosen at random. Find the probability that <b>'+ev.d+'</b>.'),steps:steps,fin:ansBox('probability = '+pAns(ev.k,N))+venn({hl:ev.hl}),key:'v1'+cx.A+ev.d+[a,ab,b,out],tmpl:'Reading a Venn diagram'};
+  }
+  const conds=[
+    {g:'plays B',gd:'the one chosen is in '+cx.bn,w:'also in '+cx.an,n:ab+b,k:ab,hlG:{ab:1,b:1},hlK:{ab:1}},
+    {g:'A',gd:'the one chosen is in '+cx.an,w:'also in '+cx.bn,n:a+ab,k:ab,hlG:{a:1,ab:1},hlK:{ab:1}}
+  ];
+  if(L===2){
+    const c=pick(conds);
+    steps.push(stp('Only look at the group you are told about',P('Given that '+c.gd+', ignore everyone outside that circle. The group is highlighted.')+venn({hl:c.hlG})+workBox([Object.keys(c.hlG).map(r=>v[r]).join(' + ')+' = <b>'+c.n+'</b>'])));
+    steps.push(stp('Find the number you want inside that group',P('How many of those are '+c.w+'?')+venn({hl:c.hlK})+workBox(['<b>'+c.k+'</b>'])));
+    steps.push(stp('Write the probability',workBox(['P = '+frac(c.k,c.n)])+ansBox('probability = '+rHtml(R(c.k,c.n)))));
+    return {q:given+venn()+P('One of them is chosen at random. Given that <b>'+c.gd+'</b>, find the probability that they are <b>'+c.w+'</b>.'),steps:steps,fin:ansBox('probability = '+pAns(c.k,c.n))+venn({hl:c.hlG}),key:'v2'+cx.A+c.g+[a,ab,b,out],tmpl:'Conditional probability from a Venn diagram'};
+  }
+  // L3: build the Venn first, ask about "not"
+  const c3=pick([
+    {gd:'the one chosen is not in '+cx.bn,w:'in '+cx.an,n:a+out,k:a,hlG:{a:1,out:1},hlK:{a:1}},
+    {gd:'the one chosen is not in '+cx.an,w:'in '+cx.bn,n:b+out,k:b,hlG:{b:1,out:1},hlK:{b:1}},
+    {gd:'the one chosen is in '+cx.an,w:'not in '+cx.bn,n:a+ab,k:a,hlG:{a:1,ab:1},hlK:{a:1}}
+  ]);
+  const none=out;
+  steps.push(stp('Start with the overlap',P('<b>'+ab+'</b> are in both, so write '+ab+' in the middle.')+vennSvg({ab:ab},{names:nm,hl:{ab:1}})));
+  steps.push(stp('Find the other regions',workBox([cx.an+' only = '+nA+' '+MINUS+' '+ab+' = <b>'+a+'</b>',cx.bn+' only = '+nB+' '+MINUS+' '+ab+' = <b>'+b+'</b>','in '+cx.an+' or '+cx.bn+' = '+a+' + '+ab+' + '+b+' = '+(a+ab+b),'in neither = '+N+' '+MINUS+' '+(a+ab+b)+' = <b>'+out+'</b>'])+venn()));
+  steps.push(stp('Only look at the group you are told about',P('Given that <b>'+c3.gd+'</b>:')+venn({hl:c3.hlG})+workBox([Object.keys(c3.hlG).map(r=>v[r]).join(' + ')+' = <b>'+c3.n+'</b>'])));
+  steps.push(stp('Write the probability',P('Of those '+c3.n+' people, <b>'+c3.k+'</b> are '+c3.w+'.')+workBox(['P = '+frac(c3.k,c3.n)])+ansBox('probability = '+rHtml(R(c3.k,c3.n)))));
+  return {q:setIntro+P('Draw a Venn diagram. One of them is chosen at random. Given that <b>'+c3.gd+'</b>, find the probability that they are <b>'+c3.w+'</b>.'),steps:steps,fin:ansBox('probability = '+pAns(c3.k,c3.n))+venn({hl:c3.hlG}),key:'v3'+cx.A+c3.gd+[a,ab,b,out],tmpl:'Building a Venn diagram, then "given that"'};
+}
+const CT_CTX=[
+  {a:'it rains',af:'it does not rain',s1:'R',f1:'D',b:'Sam is late',bf:'Sam is on time',s2:'L',f2:'T',intro:(p,u1,u2)=>'The probability that it rains on a school morning is '+p+'. When it rains, the probability that Sam is late is '+u1+'. When it does not rain, the probability that Sam is late is '+u2+'.',who:'it rained'},
+  {a:'Maya revises',af:'Maya does not revise',s1:'V',f1:'N',b:'Maya passes',bf:'Maya fails',s2:'P',f2:'F',intro:(p,u1,u2)=>'The probability that Maya revises for a test is '+p+'. If she revises, the probability that she passes is '+u1+'. If she does not revise, the probability that she passes is '+u2+'.',who:'Maya revised'},
+  {a:'the item is made by machine A',af:'the item is made by machine B',s1:'A',f1:'B',b:'the item is faulty',bf:'the item works',s2:'F',f2:'W',intro:(p,u1,u2)=>'Machine A makes '+Math.round(+p*100)+'% of the items in a factory and machine B makes the rest. The probability that an item from machine A is faulty is '+u1+'. The probability that an item from machine B is faulty is '+u2+'.',who:'the item came from machine A'}
+];
+function genCTree(L){
+  const cx=pick(CT_CTX);
+  const t=rnd(2,8),u1=rnd(1,9),u2=rnd(1,9);
+  if(u1===u2)return null;
+  const p1=R(t,10),q1=R(u1,10),q2=R(u2,10);
+  const branches=h=>h===''?[{k:cx.s1,p:p1},{k:cx.f1,p:rSub(R(1,1),p1)}]:(h===cx.s1?[{k:cx.s2,p:q1},{k:cx.f2,p:rSub(R(1,1),q1)}]:[{k:cx.s2,p:q2},{k:cx.f2,p:rSub(R(1,1),q2)}]);
+  const root=buildTree(2,branches,true);
+  const intro=P(cx.intro(dfmt(p1),dfmt(q1),dfmt(q2)));
+  const legendT=P('<span class="hint">'+cx.s1+' = '+cx.a+',&nbsp; '+cx.f1+' = '+cx.af+',&nbsp; '+cx.s2+' = '+cx.b+',&nbsp; '+cx.f2+' = '+cx.bf+'</span>');
+  const lead=[stp('Draw the tree diagram',P('The second set of branches depends on what happened first, so each has its own probabilities. Each pair of branches adds up to 1.')+treeSvg(root,{showBr:true,showLeaf:false}))];
+  const tree0=treeSvg(buildTree(2,branches,true),{showBr:false});
+  const lv=leavesOf(root),by=o=>lv.find(l=>l.out===o).pr;
+  if(L===1){
+    const ev={d:cx.a+' and '+cx.b,t:o=>o===cx.s1+cx.s2};
+    const sol=treeSolve(root,ev,true,lead);
+    return {q:intro+tree0+legendT+P('Complete the tree diagram, then find the probability that <b>'+ev.d+'</b>.'),steps:sol.steps,fin:sol.fin+treeSvg(root,{showBr:true,showLeaf:true,hl:ev.t}),key:'c1'+cx.s1+t+u1+u2,tmpl:'Tree where the second stage depends on the first',wide:true};
+  }
+  if(L===2){
+    const ev={d:cx.b,t:o=>o[1]===cx.s2};
+    const sol=treeSolve(root,ev,true,lead);
+    return {q:intro+tree0+legendT+P('Complete the tree diagram, then find the probability that <b>'+ev.d+'</b>.'),steps:sol.steps,fin:sol.fin+treeSvg(root,{showBr:true,showLeaf:true,hl:ev.t}),key:'c2'+cx.s1+t+u1+u2,tmpl:'Adding paths on a dependent tree',wide:true};
+  }
+  const pA=by(cx.s1+cx.s2),pB=rAdd(by(cx.s1+cx.s2),by(cx.f1+cx.s2));
+  const h1=Math.round(pA.n*100/pA.d),h2=Math.round(pB.n*100/pB.d),ansR=R(h1,h2);
+  const first=cx.a;
+  const approx=(h1*100)%h2===0?' = '+f2(h1/h2):' ≈ '+f2(h1/h2);
+  const sol1={t:o=>o===cx.s1+cx.s2},sol2={t:o=>o[1]===cx.s2};
+  const lines1=['P('+cx.s1+cx.s2+') = '+dfmt(p1)+' '+TIMES+' '+dfmt(q1)+' = <b>'+dfmt(pA)+'</b>'];
+  const lines2=['P('+cx.s1+cx.s2+') = '+dfmt(pA),'P('+cx.f1+cx.s2+') = '+dfmt(rSub(R(1,1),p1))+' '+TIMES+' '+dfmt(q2)+' = '+dfmt(by(cx.f1+cx.s2)),'P('+cx.b+') = '+dfmt(pA)+' + '+dfmt(by(cx.f1+cx.s2))+' = <b>'+dfmt(pB)+'</b>'];
+  const steps=lead.concat([
+    stp('Probability of both events',P('Multiply along the branch '+cx.s1+' then '+cx.s2+'.')+treeSvg(root,{showBr:true,showLeaf:false,hl:sol1.t})+workBox(lines1)),
+    stp('Probability of the second event',P('<b>'+cap(cx.b)+'</b> can happen after either first result, so add both paths.')+treeSvg(root,{showBr:true,showLeaf:false,hl:sol2.t})+workBox(lines2)),
+    stp('Divide: both ÷ the one you are told about',P('We are told that <b>'+cx.b+'</b>, so that is the whole group. We want the part of it where '+first+'.')+workBox(['P = '+dfmt(pA)+' '+DIVS+' '+dfmt(pB),'= '+frHtml(h1,100)+' '+DIVS+' '+frHtml(h2,100)+' = '+frHtml(h1,h2)+(gcd(h1,h2)>1?' = '+rHtml(ansR):'')+approx])+ansBox('probability = '+rHtml(ansR)+approx))
+  ]);
+  return {q:intro+tree0+legendT+P('Given that <b>'+cx.b+'</b>, find the probability that <b>'+first+'</b>.'),steps:steps,fin:ansBox('probability = '+rHtml(ansR)+approx),key:'c3'+cx.s1+t+u1+u2,tmpl:'"Given that…" using a tree',wide:true};
+}
+
+/* ================= Probability Lab: sections, rendering, events ================= */
+const SECS=[['single','Single events'],['space','Sample spaces'],['tree','Tree diagrams'],['cond','Conditional probability']];
+const TASKS={
+  single:[['fair','Spinners, bags and dice'],['scale','Probability scale'],['biased','Biased outcomes'],['relf','Relative frequency']],
+  space:[['list','Listing outcomes'],['sums','Sums'],['prods','Products'],['diffs','Differences']],
+  tree:[['ind','Independent events'],['dep','Without replacement']],
+  cond:[['table','Two-way tables'],['venn','Venn diagrams'],['ctree','Conditional trees']]
+};
+const LEVELS={
+  fair:[{id:1,lab:'One outcome'},{id:2,lab:'Several outcomes'},{id:3,lab:'Not, and working back'},{id:0,lab:'Mixed'}],
+  scale:[{id:1,lab:'Fraction, decimal, percentage'},{id:2,lab:'Mark on the scale'},{id:3,lab:'Put in order'},{id:0,lab:'Mixed'}],
+  biased:[{id:1,lab:'Missing probability'},{id:2,lab:'Using algebra'},{id:3,lab:'Expected number'},{id:0,lab:'Mixed'}],
+  relf:[{id:1,lab:'Work it out'},{id:2,lab:'Estimate the number'},{id:3,lab:'Which is more reliable?'},{id:0,lab:'Mixed'}],
+  list:[{id:1,lab:'Two coins'},{id:2,lab:'Coin and number'},{id:3,lab:'Three stages'},{id:0,lab:'Mixed'}],
+  sums:[{id:1,lab:'One total'},{id:2,lab:'Types of number'},{id:3,lab:'Other spinners, harder events'},{id:0,lab:'Mixed'}],
+  prods:[{id:1,lab:'One product'},{id:2,lab:'Types of number'},{id:3,lab:'Other spinners, harder events'},{id:0,lab:'Mixed'}],
+  diffs:[{id:1,lab:'One difference'},{id:2,lab:'Types of number'},{id:3,lab:'Other spinners, harder events'},{id:0,lab:'Mixed'}],
+  ind:[{id:1,lab:'Both the same'},{id:2,lab:'Add the paths'},{id:3,lab:'Three events'},{id:0,lab:'Mixed'}],
+  dep:[{id:1,lab:'Two counters, one path'},{id:2,lab:'Two counters, more paths'},{id:3,lab:'Three counters'},{id:0,lab:'Mixed'}],
+  table:[{id:1,lab:'Reading the table'},{id:2,lab:'Given that'},{id:3,lab:'Missing values'},{id:0,lab:'Mixed'}],
+  venn:[{id:1,lab:'Reading the diagram'},{id:2,lab:'Given that'},{id:3,lab:'Build it first'},{id:0,lab:'Mixed'}],
+  ctree:[{id:1,lab:'Both events'},{id:2,lab:'The second event'},{id:3,lab:'Given that'},{id:0,lab:'Mixed'}]
+};
+const WATCH={
+  fair:['Probability = <b>number you want ÷ total number of outcomes</b>.','Every section or counter must be <b>equally likely</b>.','A probability is always between <b>0 and 1</b>. Simplify your fraction.'],
+  scale:['Percentage: multiply the decimal by <b>100</b>.','0 is impossible, 1 is certain, 0.5 is an even chance.','Put every probability in the <b>same form</b> before comparing.'],
+  biased:['All the probabilities add up to <b>1</b>.','Expected number = <b>probability × number of trials</b>.','With <b>x</b> in a table, make an equation first.'],
+  relf:['Relative frequency = <b>frequency ÷ total number of trials</b>.','More trials give a <b>more reliable</b> estimate.','Use the total number of trials, not the number of outcomes.'],
+  list:['List <b>systematically</b>: keep the first the same while the second changes.','Check the count: multiply the number of options at each stage.','Read the question: <b>exactly</b> and <b>at least</b> are different.'],
+  sums:['The table has <b>every</b> combination, so there are 6 '+TIMES+' 6 = 36 for two dice.','Count the cells, not the different totals.','Read the question: is it <b>greater than</b> or <b>greater than or equal to</b>?'],
+  prods:['Check the answers in the table using the times tables.','<b>Odd '+TIMES+' odd</b> is the only way to get an odd product.','Count the cells, not the different products.'],
+  diffs:['Subtract the smaller from the larger so the difference is never negative.','The diagonal of the table is all <b>0</b>.','Count the cells, not the different differences.'],
+  ind:['Branches from the same point add up to <b>1</b>.','<b>Multiply</b> along the branches. <b>Add</b> the paths.','"At least one" is often easier as <b>1 '+MINUS+' P(none)</b>.'],
+  dep:['Without replacement, the <b>bottom number goes down</b> each time.','The top number goes down too, for the colour just taken.','Check your leaf probabilities add up to <b>1</b>.'],
+  table:['"Given that" means you only look at <b>one row or column</b>.','The row or column total is the <b>bottom</b> of the fraction.','P(A given B) is usually <b>not</b> the same as P(B given A).'],
+  venn:['Numbers in the diagram are <b>counts</b>, so the total is the sum of all four regions.','"Given that" shrinks the group: only count the regions inside it.','The overlap is counted in <b>both</b> circles.'],
+  ctree:['The second branches have <b>different probabilities</b> after each first result.','P(A given B) = <b>P(A and B) ÷ P(B)</b>.','P(B) means adding <b>every</b> path that ends with B.']
+};
+const RELATED={};
+
+const state={sec:'single',task:{single:'fair',space:'list',tree:'ind',cond:'table'},lvl:{},mode:'teach',step:1,ex:null,qs:[],shown:{}};
+Object.keys(LEVELS).forEach(k=>state.lvl[k]=1);
+const curTask=()=>state.task[state.sec];
+
+function genEx(task,lvl){
+  const Ls=LEVELS[task],L=lvl===0?pick(Ls.filter(l=>l.id!==0)).id:lvl;
+  const tmpl=Ls.find(l=>l.id===L).lab;
+  let ex;
+  const G={
+    fair:()=>genFair(L),scale:()=>genScale(L),biased:()=>genBiased(L),relf:()=>genRelF(L),
+    list:()=>genList(L),sums:()=>genGrid('sum',L),prods:()=>genGrid('prod',L),diffs:()=>genGrid('diff',L),
+    ind:()=>genInd(L),dep:()=>genDep(L),table:()=>genTable(L),venn:()=>genVenn(L),ctree:()=>genCTree(L)
+  }[task];
+  ex=make(G);
+  ex.tmpl=ex.tmpl&&ex.tmpl!==tmpl?ex.tmpl+': '+tmpl:tmpl;
+  ex.task=task;
+  return ex;
+}
+function newEx(){const t=curTask();state.ex=genEx(t,state.lvl[t]);state.step=1;}
+function resetPractise(){
+  const t=curTask(),seen={},qs=[];let guard=0;
+  while(qs.length<6&&guard++<80){const e=genEx(t,state.lvl[t]);if(seen[e.key])continue;seen[e.key]=1;qs.push(e);}
+  state.qs=qs;state.shown={};
+}
+
+/* ---------- rendering ---------- */
+function stepsHtml(steps,n){
+  return steps.slice(0,n).map((s,i)=>'<div class="step'+(n<999&&i===n-1?' cur':'')+'"><h3><span class="num">'+(i+1)+'</span>'+s.t+'</h3>'+s.h+'</div>').join('');
+}
+function watchOut(){
+  if(!settings.watch)return '';
+  return '<details class="watch"><summary>Watch out!</summary><ul>'+WATCH[curTask()].map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+}
+function related(){
+  const t=curTask();
+  if(t==='ind'||t==='dep')return '<div class="crumb">Related: use the same method in the <b>Conditional trees</b> task.</div>';
+  return '';
+}
+function renderChrome(){
+  $('#brand').textContent=BRANDING?'LoadsOfMaths':'';
+  $('#secTabs').innerHTML=SECS.map(s=>'<button class="tab'+(state.sec===s[0]?' on':'')+'" data-sec="'+s[0]+'">'+s[1]+'</button>').join('');
+  $('#taskRow').innerHTML='<div class="chips">'+TASKS[state.sec].map(t=>'<button class="chip'+(curTask()===t[0]?' on':'')+'" data-task="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  $('#levels').innerHTML='<span class="lab">Level:</span>'+LEVELS[curTask()].map(l=>'<button class="chip'+(state.lvl[curTask()]===l.id?' on':'')+'" data-lvl="'+l.id+'">'+l.lab+'</button>').join('');
+  $('#modeTabs').innerHTML=[['teach','Teach it'],['practise','Practise it']].map(m=>'<button class="tab'+(state.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>').join('');
+}
+function renderTeach(){
+  const ex=state.ex,steps=ex.steps;
+  if(state.step>steps.length)state.step=steps.length;
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+ex.tmpl+'</span><span style="flex:1"></span><button class="btn pri" id="newEx">New example</button></div>'+ex.q+'</div>';
+  h+='<div id="steps">'+stepsHtml(steps,state.step)+'</div>';
+  h+='<div class="nav"><button class="btn" id="back"'+(state.step<=1?' disabled':'')+'>Back</button><button class="btn pri" id="next"'+(state.step>=steps.length?' disabled':'')+'>Next step</button>'+
+    '<span class="prog">Step '+state.step+' of '+steps.length+'</span><span style="flex:1"></span><button class="btn" id="showAll">Show all</button><button class="btn" id="restart">Restart</button></div>'+watchOut()+related();
+  $('#view').innerHTML=h;
+}
+function renderPractise(){
+  if(!state.qs.length)resetPractise();
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+TASKS[state.sec].find(t=>t[0]===curTask())[1]+'</span><span style="flex:1"></span><button class="btn pri" id="newQs">New questions</button><button class="btn" id="revAll">Reveal all</button><button class="btn" id="hideAll">Hide all</button></div></div>';
+  const wide=state.qs.some(q=>q.wide);
+  h+='<div class="qgrid'+(wide?' wide':'')+'">';
+  state.qs.forEach((ex,i)=>{
+    h+='<div class="qc"><h4>'+(i+1)+'</h4><div class="typ">'+ex.tmpl+'</div>'+(ex.qp||ex.q)+
+      '<button class="btn" data-rev="'+i+'">'+(state.shown[i]?'Hide answer':'Reveal answer')+'</button>'+
+      (state.shown[i]?'<div class="ans">'+ex.fin+(settings.work?'<details class="own"><summary>Show working</summary>'+stepsHtml(ex.psteps||ex.steps,999)+'</details>':'')+'</div>':'')+'</div>';
+  });
+  $('#view').innerHTML=h+'</div>'+watchOut()+related();
+}
+function render(){renderChrome();if(state.mode==='teach')renderTeach();else renderPractise();}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sec){state.sec=t.dataset.sec;newEx();state.qs=[];render();return;}
+  if(t.dataset.task){state.task[state.sec]=t.dataset.task;newEx();state.qs=[];render();return;}
+  if(t.dataset.lvl!==undefined){state.lvl[curTask()]=+t.dataset.lvl;newEx();state.qs=[];render();return;}
+  if(t.dataset.mode){state.mode=t.dataset.mode;if(state.mode==='practise'&&!state.qs.length)resetPractise();render();return;}
+  if(t.dataset.rev!==undefined){const i=+t.dataset.rev;state.shown[i]=!state.shown[i];render();return;}
+  switch(t.id){
+    case 'newEx':newEx();render();break;
+    case 'next':state.step++;render();{const c=document.querySelector('.step.cur');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});}break;
+    case 'back':state.step=Math.max(1,state.step-1);render();break;
+    case 'showAll':state.step=9999;render();break;
+    case 'restart':state.step=1;render();break;
+    case 'newQs':resetPractise();render();break;
+    case 'revAll':state.qs.forEach((q,i)=>state.shown[i]=true);render();break;
+    case 'hideAll':state.shown={};render();break;
+    case 'setBtn':$('#settings').classList.toggle('hide');break;
+    case 'setClose':$('#settings').classList.add('hide');break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(state.mode!=='teach')return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){const b=$('#next');if(b&&!b.disabled){b.click();e.preventDefault();}}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){const b=$('#back');if(b&&!b.disabled){b.click();e.preventDefault();}}
+});
+[['setWatch','watch'],['setWork','work']].forEach(([id,k])=>{
+  $('#'+id).checked=settings[k];
+  $('#'+id).addEventListener('change',e=>{settings[k]=e.target.checked;saveS();render();});
+});
+if(DEV){window.__s=window.__pl={genEx,state,SECS,TASKS,LEVELS,render,resetPractise,newEx};}
+newEx();render();
+
+})();
+</script>
+</body>
+</html>
