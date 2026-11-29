@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Straight line graphs, intersections with curves and circles, and real-life graphs.">
+<meta name="description" content="Straight line graphs, plotting quadratics, intersections with curves and circles, and real-life graphs.">
 <title>Graph Lab</title>
 <style>
 :root{
@@ -126,6 +126,10 @@ kbd{background:#333;color:#fff;border-radius:5px;padding:.05rem .45rem;font-fami
 table.vals{border-collapse:collapse;margin:.35rem 0;font-weight:700}
 table.vals th,table.vals td{border:2px solid #b7c6dc;padding:.15rem .7rem;text-align:center;min-width:3rem}
 table.vals th{background:#eef3fb;color:var(--blue-d)}
+.calc{background:#1f2937;color:#e8f1e0;font-family:ui-monospace,Menlo,Consolas,monospace;border-radius:10px;padding:.5rem .9rem;margin:.4rem 0;font-size:1.1rem;line-height:1.55;max-width:26rem;border:3px solid #5b6573}
+.calc i{color:#9aa7b8}
+.tips{margin:.3rem 0 .2rem 1.1rem;padding:0}
+.key{display:inline-block;background:#fff;border:2px solid var(--grey);border-bottom-width:4px;border-radius:7px;padding:0 .45rem;font-weight:700;font-size:.9em}
 .work.l{text-align:left}
 .work .lab{color:var(--grey);font-weight:700;margin-right:.5rem}
 .work div{margin:.1rem 0}
@@ -230,7 +234,7 @@ let gid=0;
 const COL={o:'#F47B3F',b:'#3F73B8',p:'#8458B3',g:'#2f8f5b',k:'#1f2937',r:'#c0392b',grey:'#8a94a4'};
 function graph(o){
   const {xmin,xmax,ymin,ymax}=o;
-  const equal=o.equal!==false, origin=o.origin!==false&&equal;
+  const equal=o.equal!==false, origin=equal?o.origin!==false:o.origin===true;
   const M={l:o.ml!==undefined?o.ml:(origin?30:56),r:o.mr!==undefined?o.mr:18,t:o.mt!==undefined?o.mt:16,b:o.mb!==undefined?o.mb:(origin?30:48)};
   const maxW=o.w||560, maxH=o.h||(equal?560:380);
   let sx,sy;
@@ -295,6 +299,9 @@ function graph(o){
     if(it.t==='pt'){
       s+='<circle cx="'+f(X(it.x))+'" cy="'+f(Y(it.y))+'" r="'+(it.r||5.5)+'" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>';
       if(it.label){const dx=it.dx!==undefined?it.dx:8,dy=it.dy!==undefined?it.dy:-9;s+='<text class="lbl" x="'+f(X(it.x)+dx)+'" y="'+f(Y(it.y)+dy)+'" fill="'+col+'" style="fill:'+col+'" text-anchor="'+(it.anchor||'start')+'">'+it.label+'</text>';}
+    }else if(it.t==='ring'){
+      s+='<circle cx="'+f(X(it.x))+'" cy="'+f(Y(it.y))+'" r="'+(it.r||12)+'" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-dasharray="4 3"/>';
+      if(it.label)s+='<text class="lbl" x="'+f(X(it.x)+(it.dx||0))+'" y="'+f(Y(it.y)+(it.dy||0))+'" style="fill:'+col+'" text-anchor="'+(it.anchor||'start')+'">'+it.label+'</text>';
     }else if(it.t==='text'){
       s+='<text class="lbl" x="'+f(X(it.x)+(it.dx||0))+'" y="'+f(Y(it.y)+(it.dy||0))+'" style="fill:'+col+';'+(it.size?'font-size:'+it.size+'px;':'')+'" text-anchor="'+(it.anchor||'start')+'">'+it.s+'</text>';
     }
@@ -964,10 +971,64 @@ function genContEx(level){
   return ex;
 }
 
+
+/* ---------- plotting quadratics ---------- */
+function genPlotQ(level){
+  return make(()=>{
+    let a=1,b=0,c=nz(-5,5),x0,x1;
+    if(level===1){x0=-3;x1=3;}
+    else{
+      if(level===3){a=-1;b=nz(-3,3);c=rnd(0,5);}
+      else{b=nz(-4,4);c=rnd(-5,3);}
+      const cx=Math.round(-b/(2*a));x0=cx-3;x1=cx+3;
+    }
+    const f=x=>a*x*x+b*x+c;
+    const xs=[],ys=[];for(let x=x0;x<=x1;x++){xs.push(x);ys.push(f(x));}
+    if(Math.max.apply(null,ys)-Math.min.apply(null,ys)>20)return null;
+    return {lvl:level,a,b,c,xs,ys,f};
+  });
+}
+const quadExpr=(G,v)=>poly([[G.a,v+'²'],[G.b,v],[G.c,'']]);
+function pqWin(G){
+  const lo=Math.min(0,Math.min.apply(null,G.ys)),hi=Math.max(0,Math.max.apply(null,G.ys));
+  return {xmin:G.xs[0]-1,xmax:G.xs[G.xs.length-1]+1,ymin:Math.floor(lo)-1,ymax:Math.ceil(hi)+1,equal:false,origin:true,w:560,h:460,gx:1,gy:1};
+}
+function pqG(G,items){return graph(Object.assign({},pqWin(G),{items:items||[],alt:'grid for plotting a quadratic graph'}));}
+const pqPts=G=>G.xs.map((x,i)=>({t:'pt',x,y:G.ys[i],col:COL.k,r:5}));
+function pqTable(G,show){
+  return '<table class="vals"><tr><th>x</th>'+G.xs.map(x=>'<td>'+num(x)+'</td>').join('')+'</tr><tr><th>y</th>'+G.ys.map(y=>'<td>'+(show?num(y):'&nbsp;&nbsp;')+'</td>').join('')+'</tr></table>';
+}
+function pqSteps(G){
+  const eq='y = '+quadExpr(G,'x'),n=G.xs.length,k=Math.floor((n-1)/2);
+  const axisX=-G.b/(2*G.a);
+  const steps=[];
+  steps.push({t:'Set up Table Mode on your calculator',h:
+    P('Your calculator can work out every y-value for you. Press <span class="key">MENU</span> and choose <b>Table</b> (on some calculators it is <span class="key">MODE</span> then <b>Table</b>).')+
+    P('Type the rule using the <span class="key">X</span> key, then press <span class="key">=</span>. Leave <b>g(X)</b> blank by pressing <span class="key">=</span> again. Then enter the start, end and step.')+
+    '<div class="calc"><div>f(X) = '+quadExpr(G,'X')+'</div><div>g(X) = <i>(blank)</i></div><div>Start? '+num(G.xs[0])+'</div><div>End? '+num(G.xs[n-1])+'</div><div>Step? 1</div></div>'+
+    P('Press <span class="key">=</span> and the table of x and y-values appears.')});
+  const mid=G.xs[Math.min(n-1,k+1)],my=G.ys[Math.min(n-1,k+1)];
+  steps.push({t:'Copy the y-values into your table',h:
+    pqTable(G,true)+
+    P('Check one value by hand so you know you typed the rule correctly. For <b>x = '+num(mid)+'</b>:')+
+    workBox(['y = '+(G.a===-1?MINUS:'')+br(mid)+'²'+(G.b?' '+(G.b<0?MINUS:'+')+' '+Math.abs(G.b)+' '+TIMES+' '+br(mid):'')+(G.c?' '+(G.c<0?MINUS:'+')+' '+Math.abs(G.c):'')+' = <b>'+num(my)+'</b> <span class="tick">✓</span>'])});
+  steps.push({t:'Plot the points',h:P('Plot each pair as a coordinate <b>(x, y)</b>. Use a sharp pencil and mark each point with a small cross.')+pqG(G,pqPts(G))});
+  const nx=G.xs[k+1],ny=G.ys[k+1];
+  steps.push({t:'Join the points with a smooth curve',h:
+    P('Draw <b>one smooth curve</b> through the points. <b>Always look ahead to the next point</b>: keep your eyes on where the pencil is going, not on the tip.')+
+    pqG(G,[{t:'fn',f:G.f,x0:G.xs[0],x1:G.xs[k],col:COL.o,w:2.8}].concat(pqPts(G),[{t:'ring',x:nx,y:ny,col:COL.o,r:12,label:'look ahead',dx:14,dy:(G.a<0?16:-14)}]))+
+    '<ul class="tips"><li>Do <b>not</b> join the points with a ruler.</li><li>Do not draw lots of little straight lines or go over the curve again and again.</li><li>Turn the paper so your hand moves in a comfortable direction.</li></ul>'});
+  steps.push({t:'Check the curve',h:
+    P('The curve is smooth with a <b>rounded</b> turning point, never pointed. It is symmetrical about <b>x = '+num(axisX)+'</b> (dashed). If one point is off the curve, recheck its y-value.')+
+    pqG(G,[{t:'vline',x:axisX,col:COL.p,dash:true,w:1.8},{t:'fn',f:G.f,x0:G.xs[0],x1:G.xs[n-1],col:COL.o,w:2.8}].concat(pqPts(G)))});
+  return steps;
+}
+
 /* ================= Graph Lab: sections, rendering, events ================= */
-const SECS=[['lines','Straight lines'],['inter','Intersections'],['real','Real-life graphs']];
+const SECS=[['lines','Straight lines'],['quad','Quadratics'],['inter','Intersections'],['real','Real-life graphs']];
 const TASKS={
   lines:[['grad','Gradient'],['eqn','Equation of a line'],['draw','Draw a line'],['twopts','Through two points'],['parperp','Parallel and perpendicular']],
+  quad:[['plotq','Plot a quadratic']],
   inter:[['ll','Line and line'],['lq','Line and quadratic'],['lc','Line and circle']],
   real:[['dist','Distance–time'],['speed','Speed–time'],['conv','Conversion'],['cost','Cost'],['cont','Containers']]
 };
@@ -977,6 +1038,7 @@ const LEVELS={
   draw:[{id:1,lab:'y = mx + c'},{id:2,lab:'Negative and fractions'},{id:3,lab:'ax + by = c'},{id:0,lab:'Mixed'}],
   twopts:[{id:1,lab:'Positive whole gradient'},{id:2,lab:'Negative or fractional'},{id:0,lab:'Mixed'}],
   parperp:[{id:1,lab:'Parallel'},{id:2,lab:'Perpendicular'},{id:3,lab:'Fractional gradients'},{id:0,lab:'Mixed'}],
+  plotq:[{id:1,lab:'y = x² + c'},{id:2,lab:'y = x² + bx + c'},{id:3,lab:'Negative x² (∩ shape)'},{id:0,lab:'Mixed'}],
   ll:[{id:1,lab:'Positive coordinates'},{id:2,lab:'Any quadrant'},{id:3,lab:'Includes parallel lines'},{id:0,lab:'Mixed'}],
   lq:[{id:1,lab:'Solve = 0'},{id:2,lab:'Solve = a number'},{id:3,lab:'Solve = a line'},{id:0,lab:'Mixed'}],
   lc:[{id:1,lab:'Equation from graph'},{id:2,lab:'Horizontal and vertical lines'},{id:3,lab:'Diagonal lines'},{id:0,lab:'Mixed'}],
@@ -992,6 +1054,7 @@ const WATCH={
   draw:['Plot <b>three</b> points: if they are not in a straight line, check your table.','Extend the line across the whole grid with a ruler.','For ax + by = c, find where the line crosses each axis.'],
   twopts:['Gradient = difference in y ÷ difference in x, <b>in the same order</b> on top and bottom.','Use brackets with negative numbers.','Check using the second point.'],
   parperp:['Parallel lines have the <b>same</b> gradient.','Perpendicular: flip the fraction and <b>change the sign</b>.','Use the given point to find <b>c</b>: do not reuse the old c.'],
+  plotq:['Use <b>Table Mode</b> but still check one value by hand.','Plot every point before you draw the curve.','Draw <b>one smooth curve</b>: no ruler, no straight bits, and a <b>rounded</b> turning point.'],
   ll:['Read <b>x first</b>, then y.','Check the point in both equations.','Parallel lines have the same gradient and never meet.'],
   lq:['Solving <i>x</i>² + … = 0 means looking at the <b>x-axis</b>.','Solving an equation that equals a number: draw a <b>horizontal line</b> at that height.','Give the <b>x-values</b> only, unless asked for coordinates.'],
   lc:['A circle centred on the origin is <b>x² + y² = r²</b>: square the radius.','Read each intersection as (x, y).','A line can meet a circle at 0, 1 (tangent) or 2 points.'],
@@ -1003,7 +1066,7 @@ const WATCH={
 };
 const RELATED={inter:1,lines:0};
 
-const state={sec:'lines',task:{lines:'grad',inter:'ll',real:'dist'},lvl:{},mode:'teach',step:1,ex:null,qs:[],shown:{}};
+const state={sec:'lines',task:{lines:'grad',quad:'plotq',inter:'ll',real:'dist'},lvl:{},mode:'teach',step:1,ex:null,qs:[],shown:{}};
 Object.keys(LEVELS).forEach(k=>state.lvl[k]=1);
 const curTask=()=>state.task[state.sec];
 
@@ -1018,6 +1081,7 @@ function genEx(task,lvl){
     case 'draw':{const G=genDraw(L),Ld=drawLine(G);ex={q:graphQ('Draw the graph of <b>'+drawEq(G)+'</b>.',lineG(W8,[])),steps:drawSteps(G),fin:ansBox(drawEq(G))+lineG(W8,[{t:'line',m:Ld.m,c:Ld.c,col:COL.o}].concat(gdots(G.pts))),wide:true,key:drawEq(G)};break;}
     case 'twopts':{const G=genTwo(L);ex={q:P('Find the equation of the straight line through the points <b>A '+pt(G.P[0],G.P[1])+'</b> and <b>B '+pt(G.Q[0],G.Q[1])+'</b>.'),steps:twoSteps(G),fin:ansBox(lineEq(G.m,G.c)),key:pt(G.P[0],G.P[1])+pt(G.Q[0],G.Q[1])};break;}
     case 'parperp':{const G=genPP(L),par=G.kind==='par';ex={q:P('The line <b>L</b> has equation <b>'+lineEq(G.m,G.c)+'</b>.')+P('Find the equation of the line that is <b>'+(par?'parallel':'perpendicular')+'</b> to L and passes through <b>A '+pt(G.A[0],G.A[1])+'</b>.'),steps:ppSteps(G),fin:ansBox(lineEq(G.m2,G.c2)),key:lineEq(G.m,G.c)+G.kind+G.A};break;}
+    case 'plotq':{const G=genPlotQ(L),eq='y = '+quadExpr(G,'x'),fx=G.xs[0],lx=G.xs[G.xs.length-1];ex={q:P('Complete the table of values for <b>'+eq+'</b> for values of x from <b>'+num(fx)+'</b> to <b>'+num(lx)+'</b>. Use Table Mode on your calculator.')+pqTable(G,false)+P('Then draw the graph of <b>'+eq+'</b>.')+pqG(G,[]),steps:pqSteps(G),fin:pqTable(G,true)+pqG(G,[{t:"fn",f:G.f,x0:fx,x1:lx,col:COL.o,w:2.8}].concat(pqPts(G))),wide:true,key:eq};break;}
     case 'll':{const G=genLL(L);ex={q:graphQ('Use the graph to solve the simultaneous equations <b>'+lineEq(G.L[0].m,G.L[0].c)+'</b> and <b>'+lineEq(G.L[1].m,G.L[1].c)+'</b>.'+(L===3?' If there is no solution, say why.':''),llGraph(G,false)),steps:llSteps(G),fin:G.par?ansBox('No solution: the lines are parallel'):ansBox('x = '+num(G.x)+',&nbsp; y = '+num(G.y))+llGraph(G,true),wide:true,key:G.L[0].c+','+G.L[1].c+G.L[0].m+G.L[1].m};break;}
     case 'lq':{const G=genLQ(L);ex={q:lqPrompt(G)+lqG(G,false),steps:lqSteps(G),fin:ansBox('x = '+num(G.xs[0])+'&nbsp; or &nbsp;x = '+num(G.xs[1]))+lqG(G,true),wide:true,key:G.b+','+G.c+','+G.k+G.m+G.xs};break;}
     case 'lc':{const G=genLC(L);ex={q:lcPrompt(G)+lcG(G,false),steps:lcSteps(G),fin:ansBox(lcAns(G))+lcG(G,true),wide:true,key:G.lvl+','+G.r2+','+(G.k||'')+(G.m||'')+(G.kind||'')};break;}

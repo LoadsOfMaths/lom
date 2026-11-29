@@ -1049,13 +1049,51 @@ function genCTree(L){
   return {q:intro+tree0+legendT+P('Given that <b>'+cx.b+'</b>, find the probability that <b>'+first+'</b>.'),steps:steps,fin:ansBox('probability = '+rHtml(ansR)+approx),key:'c3'+cx.s1+t+u1+u2,tmpl:'"Given that…" using a tree',wide:true};
 }
 
+/* P(B given A) on a two-stage tree */
+function genCGiven(L){
+  if(L===3)return genCTree(3);
+  const cx=pick(CT_CTX);
+  const t=rnd(2,8),u1=rnd(1,9),u2=rnd(1,9);
+  if(u1===u2)return null;
+  const p1=R(t,10),q1=R(u1,10),q2=R(u2,10);
+  const branches=h=>h===''?[{k:cx.s1,p:p1},{k:cx.f1,p:rSub(R(1,1),p1)}]:(h===cx.s1?[{k:cx.s2,p:q1},{k:cx.f2,p:rSub(R(1,1),q1)}]:[{k:cx.s2,p:q2},{k:cx.f2,p:rSub(R(1,1),q2)}]);
+  const root=buildTree(2,branches,true);
+  const intro=P(cx.intro(dfmt(p1),dfmt(q1),dfmt(q2)));
+  const legendT=P('<span class="hint">'+cx.s1+' = '+cx.a+',&nbsp; '+cx.f1+' = '+cx.af+',&nbsp; '+cx.s2+' = '+cx.b+',&nbsp; '+cx.f2+' = '+cx.bf+'</span>');
+  const first=pick([0,1]),second=pick([0,1]);
+  const A={k:first?cx.f1:cx.s1,d:first?cx.af:cx.a,p:first?rSub(R(1,1),p1):p1};
+  const B={k:second?cx.f2:cx.s2,d:second?cx.bf:cx.b};
+  const qq=first?q2:q1;                       // P(second branch is s2 | A)
+  const pBgA=second?rSub(R(1,1),qq):qq;       // P(B | A)
+  const sym='P('+B.k+' | '+A.k+')';
+  const hlA=o=>o[0]===A.k,hlAB=o=>o===A.k+B.k;
+  if(L===1){
+    const lead=[stp('Draw the tree diagram',P('The second set of branches depends on what happened first, so each has its own probabilities. Each pair of branches adds up to 1.')+treeSvg(root,{showBr:true,showLeaf:false}))];
+    const steps=lead.concat([
+      stp('Start on the branch you are told about',P('We are told <b>'+A.d+'</b> (<b>'+A.k+'</b>). That has already happened, so only the branches that follow <b>'+A.k+'</b> matter.')+treeSvg(root,{showBr:true,showLeaf:false,hl:hlA})),
+      stp('Read the second branch',P('We want <b>'+B.d+'</b> (<b>'+B.k+'</b>) after <b>'+A.k+'</b>. The answer is written on that branch. Do <b>not</b> multiply by P('+A.k+'): it is already given.')+treeSvg(root,{showBr:true,showLeaf:false,hl:hlAB})+workBox([sym+' = <b>'+dfmt(pBgA)+'</b>'])+ansBox('probability = '+dfmt(pBgA)))
+    ]);
+    return {q:intro+treeSvg(buildTree(2,branches,true),{showBr:false})+legendT+P('Complete the tree diagram, then find the probability that <b>'+B.d+'</b> given that <b>'+A.d+'</b>. In symbols, find <b>'+sym+'</b>.'),steps:steps,fin:ansBox('probability = '+dfmt(pBgA))+treeSvg(root,{showBr:true,showLeaf:false,hl:hlAB}),key:'g1'+cx.s1+t+u1+u2+A.k+B.k,tmpl:'Reading P(B | A) from the tree',wide:true};
+  }
+  // L2: from P(A) and P(A and B)
+  const pA=A.p,pAB=rMul(pA,pBgA),hA=Math.round(rVal(pA)*100),hAB=Math.round(rVal(pAB)*100);
+  const q=P('Two events are connected. The probability that <b>'+A.d+'</b> is <b>'+dfmt(pA)+'</b>. The probability that <b>'+A.d+'</b> <b>and</b> <b>'+B.d+'</b> is <b>'+dfmt(pAB)+'</b>.')+P('Find the probability that <b>'+B.d+'</b> given that <b>'+A.d+'</b>. In symbols, find <b>P('+B.k+' | '+A.k+')</b>.');
+  const steps=[
+    stp('Find the group you are told about',P('"Given that <b>'+A.d+'</b>" means we only look at the cases where <b>'+A.k+'</b> happens. Its probability goes on the <b>bottom</b> of the fraction.')+workBox(['bottom = P('+A.k+') = <b>'+dfmt(pA)+'</b>'])),
+    stp('Find the part of that group where B also happens',P('We want the cases that are in <b>'+A.k+'</b> and also <b>'+B.k+'</b>. That is P('+A.k+' and '+B.k+'), which goes on the <b>top</b>.')+workBox(['top = P('+A.k+' and '+B.k+') = <b>'+dfmt(pAB)+'</b>'])),
+    stp('Divide: both ÷ the one you are told about',P('P(B | A) = P(A and B) '+DIVS+' P(A)')+workBox([sym+' = '+dfmt(pAB)+' '+DIVS+' '+dfmt(pA),'= '+hAB+' '+DIVS+' '+hA+' = '+frHtml(hAB,hA)+(gcd(hAB,hA)>1?' = '+rHtml(R(hAB,hA)):'')+' = <b>'+dfmt(pBgA)+'</b>'])+ansBox('probability = '+dfmt(pBgA))),
+    stp('Check on a tree',P('This is the number on the <b>'+B.k+'</b> branch after <b>'+A.k+'</b>.')+treeSvg(root,{showBr:true,showLeaf:false,hl:hlAB}))
+  ];
+  return {q:q,steps:steps,fin:ansBox('probability = '+dfmt(pBgA)),key:'g2'+cx.s1+t+u1+u2+A.k+B.k,tmpl:'Finding P(B | A) from P(A and B)',wide:false};
+}
+
 /* ================= Probability Lab: sections, rendering, events ================= */
 const SECS=[['single','Single events'],['space','Sample spaces'],['tree','Tree diagrams'],['cond','Conditional probability']];
 const TASKS={
   single:[['fair','Spinners, bags and dice'],['scale','Probability scale'],['biased','Biased outcomes'],['relf','Relative frequency']],
   space:[['list','Listing outcomes'],['sums','Sums'],['prods','Products'],['diffs','Differences']],
   tree:[['ind','Independent events'],['dep','Without replacement']],
-  cond:[['table','Two-way tables'],['venn','Venn diagrams'],['ctree','Conditional trees']]
+  cond:[['table','Two-way tables'],['venn','Venn diagrams'],['cgiven','Conditional trees'],['ctree','Two-event trees']]
 };
 const LEVELS={
   fair:[{id:1,lab:'One outcome'},{id:2,lab:'Several outcomes'},{id:3,lab:'Not, and working back'},{id:0,lab:'Mixed'}],
@@ -1070,7 +1108,8 @@ const LEVELS={
   dep:[{id:1,lab:'Two counters, one path'},{id:2,lab:'Two counters, more paths'},{id:3,lab:'Three counters'},{id:0,lab:'Mixed'}],
   table:[{id:1,lab:'Reading the table'},{id:2,lab:'Given that'},{id:3,lab:'Missing values'},{id:0,lab:'Mixed'}],
   venn:[{id:1,lab:'Reading the diagram'},{id:2,lab:'Given that'},{id:3,lab:'Build it first'},{id:0,lab:'Mixed'}],
-  ctree:[{id:1,lab:'Both events'},{id:2,lab:'The second event'},{id:3,lab:'Given that'},{id:0,lab:'Mixed'}]
+  cgiven:[{id:1,lab:'B given A: read the tree'},{id:2,lab:'B given A: from A and B'},{id:3,lab:'A given B'},{id:0,lab:'Mixed'}],
+  ctree:[{id:1,lab:'Both events'},{id:2,lab:'The second event'},{id:0,lab:'Mixed'}]
 };
 const WATCH={
   fair:['Probability = <b>number you want ÷ total number of outcomes</b>.','Every section or counter must be <b>equally likely</b>.','A probability is always between <b>0 and 1</b>. Simplify your fraction.'],
@@ -1085,7 +1124,8 @@ const WATCH={
   dep:['Without replacement, the <b>bottom number goes down</b> each time.','The top number goes down too, for the colour just taken.','Check your leaf probabilities add up to <b>1</b>.'],
   table:['"Given that" means you only look at <b>one row or column</b>.','The row or column total is the <b>bottom</b> of the fraction.','P(A given B) is usually <b>not</b> the same as P(B given A).'],
   venn:['Numbers in the diagram are <b>counts</b>, so the total is the sum of all four regions.','"Given that" shrinks the group: only count the regions inside it.','The overlap is counted in <b>both</b> circles.'],
-  ctree:['The second branches have <b>different probabilities</b> after each first result.','P(A given B) = <b>P(A and B) ÷ P(B)</b>.','P(B) means adding <b>every</b> path that ends with B.']
+  cgiven:['"B given A" means A has <b>already happened</b>: start on the A branch and do not multiply by P(A).','P(B | A) = <b>P(A and B) ÷ P(A)</b>.','P(B | A) is usually <b>not</b> the same as P(A | B): the one you are told about goes on the <b>bottom</b>.'],
+  ctree:['The second branches have <b>different probabilities</b> after each first result.','Multiply <b>along</b> the branches for "and".','P(B) means adding <b>every</b> path that ends with B.']
 };
 const RELATED={};
 
@@ -1100,7 +1140,7 @@ function genEx(task,lvl){
   const G={
     fair:()=>genFair(L),scale:()=>genScale(L),biased:()=>genBiased(L),relf:()=>genRelF(L),
     list:()=>genList(L),sums:()=>genGrid('sum',L),prods:()=>genGrid('prod',L),diffs:()=>genGrid('diff',L),
-    ind:()=>genInd(L),dep:()=>genDep(L),table:()=>genTable(L),venn:()=>genVenn(L),ctree:()=>genCTree(L)
+    ind:()=>genInd(L),dep:()=>genDep(L),table:()=>genTable(L),venn:()=>genVenn(L),ctree:()=>genCTree(L),cgiven:()=>genCGiven(L)
   }[task];
   ex=make(G);
   ex.tmpl=ex.tmpl&&ex.tmpl!==tmpl?ex.tmpl+': '+tmpl:tmpl;
@@ -1124,7 +1164,7 @@ function watchOut(){
 }
 function related(){
   const t=curTask();
-  if(t==='ind'||t==='dep')return '<div class="crumb">Related: use the same method in the <b>Conditional trees</b> task.</div>';
+  if(t==='ind'||t==='dep')return '<div class="crumb">Related: use the same method in the <b>Conditional trees</b> task, where you find P(B | A).</div>';
   return '';
 }
 function renderChrome(){
