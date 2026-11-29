@@ -93,8 +93,8 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Transformation Lab | `transformation-lab/` |
 | Triangle Tangle | `triangle-tangle/` |
 | Trio | `trio/` |
-| Vector Lab | `vector-lab/` |
 | Units, Tens and Hundreds | `units-tens-hundreds/` |
+| Vector Lab | `vector-lab/` |
 | Venn Diagrams | `venn-diagrams/` |
 | Whack-A-Prime | `whack-a-prime/` |
 | Whale Watching | `whale-watching/` |
