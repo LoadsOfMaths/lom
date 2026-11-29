@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Vectors: translations, notation, column vectors, expressing vectors in terms of a and b, proofs of parallel lines and collinear points, and the Vector Racetrack game.">
+<title>Vector Lab</title>
+<style>
+:root{
+  --orange:#F47B3F; --orange-d:#d9622a; --blue:#3F73B8; --blue-d:#2c5590; --grey:#5b6573;
+  --purple:#8458B3; --ink:#1f2937; --card:#fffdf7; --bg:#e4ecf6; --ok:#2f8f5b;
+  --head-font:"Super Bouncer","Anak Orang","Baloo 2","Trebuchet MS","Segoe UI Rounded",system-ui,sans-serif;
+  --body-font:"Anak Orang","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.05vw + 10px,21px)}
+body{margin:0;font-family:var(--body-font);color:var(--ink);background:
+  repeating-linear-gradient(90deg,#e6edf7 0 46px,#dde7f3 46px 48px),var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{background:var(--blue);color:#fff;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;border-bottom:5px solid var(--orange)}
+.top h1{margin:0;font-family:var(--head-font);font-size:1.7rem;letter-spacing:.02em;font-weight:700}
+.top h1 span{color:#ffd9c4}
+.brand{font-size:.8rem;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top .sp{flex:1}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:.3rem .9rem;font-weight:700}
+.btn:hover{background:#eef4fc}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.btn.pri:hover{background:var(--orange-d)}
+.top .btn{border-color:#fff;background:transparent;color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.wrap{max-width:1100px;margin:0 auto;padding:.8rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}
+.tab{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.4rem 1rem;border-radius:10px 10px 4px 4px;font-weight:700}
+.tab.on{background:var(--blue);color:#fff}
+.tabs.mode .tab.on{background:var(--orange);border-color:var(--orange-d)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.3rem 0}
+.chips .lab{font-weight:700;color:var(--grey);margin-right:.2rem}
+.chip{border:2px solid #b7c6dc;background:#fff;color:var(--ink);padding:.2rem .7rem;border-radius:999px}
+.chip.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.card{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0;box-shadow:0 2px 0 rgba(63,115,184,.12)}
+.tmpl{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:.1rem .6rem;font-weight:700;font-size:.85rem}
+.q{font-weight:700;margin:.3rem 0}
+.big{font-size:1.5rem;font-weight:700;margin:.4rem 0}
+.big.ctr{text-align:center}
+.ka{color:var(--orange-d)} .kb{color:var(--purple)} .kc{color:var(--blue)}
+.ka,.kb,.kc{font-weight:700}
+/* tickets */
+.tk{background:#fff;border:2px solid var(--blue);border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(63,115,184,.3);
+  text-align:center;font-weight:700;font-size:clamp(1rem,3vw,1.5rem);padding:.3rem .1rem;margin:0 .2rem}
+.tk.zero{border-style:dashed;background:#eef3fb;color:var(--blue-d)}
+.tk.new{border-color:var(--orange);background:#fff4ec}
+.tk.big{font-size:1.5rem}
+.tkrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0}
+.tkrow .tk{min-width:3rem;padding:.35rem .6rem;margin:0}
+.tkrow .dots{font-weight:700;color:var(--grey);font-size:1.4rem}
+table{border-collapse:separate}
+.ddwrap{overflow-x:auto;margin:.3rem 0}
+.dd,.gt{width:100%;table-layout:fixed;border-spacing:0 3px}
+.dd col.lab,.gt col.lab{width:3.4rem}
+.dd th,.gt th{font-size:.75rem;color:var(--grey);text-align:left;font-weight:700;padding-right:.2rem}
+.dd td,.gt td{text-align:center;padding:0}
+.dd .rn td,.gt .rn td{font-weight:700;color:var(--grey);font-size:.9rem}
+.df{display:inline-block;min-width:2.4rem;border-radius:999px;padding:.05rem .45rem;font-weight:700;font-size:clamp(.85rem,2.4vw,1.15rem)}
+.df.d1{background:#efe8f8;color:var(--purple);border:2px solid var(--purple)}
+.df.d2{background:#fde9dd;color:var(--orange-d);border:2px solid var(--orange)}
+.df.zero{background:#eef3fb;border-style:dashed}
+.df.new{background:#fff;}
+.gt td{font-weight:700;font-size:clamp(.95rem,2.8vw,1.35rem);padding:.2rem 0}
+.gt tr.hl td{background:#fff4ec;color:var(--orange-d);border-radius:6px}
+.gt tr.rem td{background:#efe8f8;color:var(--purple);border-radius:6px}
+.gt tr.seqr td{background:#fff;border:2px solid var(--blue);border-radius:6px}
+.gt tr.mid td{color:var(--grey)}
+/* steps */
+.step{border-left:6px solid #c9d6e8;background:#fff;border-radius:6px 12px 12px 6px;padding:.5rem .9rem;margin:.55rem 0;opacity:.78}
+.step.cur{border-left-color:var(--orange);opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.step h3{margin:0 0 .25rem;font-size:1.05rem;color:var(--blue-d);font-family:var(--head-font)}
+.step .num{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;text-align:center;line-height:1.6rem;margin-right:.4rem;font-size:.9rem}
+.step.cur .num{background:var(--orange)}
+.step p{margin:.3rem 0}
+.work{background:#f4f7fc;border:1px dashed var(--blue);border-radius:8px;padding:.35rem .7rem;margin:.3rem 0;font-size:1.15rem;font-weight:700}
+.chk{color:var(--ink)} .tick{color:var(--ok);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.nav .prog{font-weight:700;color:var(--grey)}
+.ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.watch{margin:.6rem 0;background:#fff8ec;border:2px solid #f0c27b;border-radius:10px;padding:.3rem .8rem}
+details.watch summary{cursor:pointer;font-weight:700;color:#9a5b00}
+details.watch ul{margin:.3rem 0 .3rem 1rem;padding:0}
+details.own{margin:.4rem 0}
+details.own summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.own form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0}
+.own input{width:4.2rem;font:inherit;padding:.2rem .4rem;border:2px solid #b7c6dc;border-radius:8px}
+.own .err{color:#b3261e;font-weight:700}
+/* calculator */
+.calc{background:#cfd9c4;border:3px solid #444;border-radius:6px;padding:.4rem .7rem;margin:.4rem 0;font-family:"Courier New",monospace;font-weight:700;font-size:1.15rem;color:#222;max-width:26rem}
+kbd{background:#333;color:#fff;border-radius:5px;padding:.05rem .45rem;font-family:inherit;font-size:.9em}
+/* practise */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:.7rem}
+.qc{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.7rem .9rem}
+.qc h4{margin:0 0 .3rem;color:var(--orange-d);font-family:var(--head-font);font-size:1.1rem}
+.qc .typ{font-size:.75rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em}
+.ans{margin-top:.5rem;background:#eef7f1;border-left:6px solid var(--ok);border-radius:6px;padding:.4rem .7rem}
+.ans p{margin:.25rem 0}
+.ans .final{font-size:1.25rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--grey)}
+.panel{position:fixed;right:.8rem;top:3.6rem;z-index:10;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:.7rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw}
+.panel h3{margin:.1rem 0 .4rem}
+.panel label{display:block;margin:.3rem 0}
+.hide{display:none}
+@media (max-width:600px){
+  .top h1{font-size:1.35rem} .brand{display:none}
+  .wrap{padding:.5rem} .card{padding:.6rem .7rem}
+  .dd col.lab,.gt col.lab{width:2.6rem}
+  .tk{margin:0 .08rem}
+}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.gsvg{width:100%;max-width:560px;height:auto;display:block;margin:.4rem auto;background:#fff;border:2px solid #c9d6e8;border-radius:10px}
+.gsvg.sm{max-width:240px;margin:.2rem}
+.gsvg text{font-family:var(--body-font);font-size:13px;fill:#1f2937}
+.gsvg .tl{font-size:12px;fill:#5b6573}
+.gsvg .ax{stroke:#1f2937;stroke-width:1.8}
+.gsvg .gl{stroke:#dfe6f1;stroke-width:1}
+.gsvg .gl.maj{stroke:#bccadf}
+.gsvg .lbl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+table.vals{border-collapse:collapse;margin:.35rem 0;font-weight:700}
+table.vals th,table.vals td{border:2px solid #b7c6dc;padding:.15rem .7rem;text-align:center;min-width:3rem}
+table.vals th{background:#eef3fb;color:var(--blue-d)}
+.work.l{text-align:left}
+.work .lab{color:var(--grey);font-weight:700;margin-right:.5rem}
+.work div{margin:.1rem 0}
+.sys{display:inline-block;background:#f4f7fc;border:2px solid var(--blue);border-radius:10px;padding:.35rem 1rem;margin:.3rem 0;font-size:1.25rem;font-weight:700}
+.sys div{margin:.15rem 0}
+.sys .n{color:var(--grey);font-weight:400;margin-left:1.2rem;font-size:.9rem}
+.sol{display:inline-block;background:#eaf6ee;border:2px solid var(--ok);border-radius:10px;padding:.2rem .9rem;font-weight:700;font-size:1.2rem;margin:.3rem 0}
+.hl1{color:var(--orange-d)} .hl2{color:var(--purple)} .hl3{color:var(--blue-d)}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.opts figure{margin:0;text-align:center;font-weight:700}
+.qgrid.wide{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.tag{display:inline-block;background:var(--purple);color:#fff;border-radius:6px;padding:.05rem .5rem;font-weight:700;font-size:.8rem;margin-right:.3rem}
+.crumb{font-size:.85rem;color:var(--grey);margin:.2rem 0}
+.crumb a{color:var(--blue-d)}
+@media (max-width:600px){.qgrid.wide{grid-template-columns:1fr}}
+.vb{font-weight:700;text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:.09em}
+.ar{position:relative;display:inline-block;margin-top:.45em;line-height:1.05;font-weight:600;letter-spacing:.02em}
+.ar::before{content:"";position:absolute;left:0;right:.04em;top:-.2em;border-top:1.6px solid currentColor}
+.ar::after{content:"";position:absolute;right:0;top:-.2em;width:.3em;height:.3em;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:translateY(-50%) rotate(45deg) scale(.92)}
+.vec{display:inline-flex;flex-direction:column;border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px;padding:0 .4rem;vertical-align:middle;line-height:1.15;text-align:center;font-weight:700;margin:0 .15rem}
+.vgs{max-width:520px}
+.dgs{max-width:480px}
+.gsvg .lbl{font-size:15px}
+.bad{color:#b3261e}.tick{color:var(--ok)}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:.8rem;align-items:start}
+@media (max-width:900px){.rgrid{grid-template-columns:1fr}}
+.rbar .ctl{margin:.25rem 0}
+.rbar .lab{font-weight:700;color:var(--grey)}
+.rw{max-width:760px;margin:.3rem 0}
+.rsvg{width:100%;height:auto;display:block;border:3px solid #6b8f5a;border-radius:10px;user-select:none}
+.rwork{background:#f4f7fc;border:1px dashed var(--blue);border-radius:8px;padding:.4rem .7rem;margin:.5rem 0;font-size:1rem;line-height:1.7}
+.pst{margin:.3rem 0}
+.dot{display:inline-block;width:.9rem;height:.9rem;border-radius:50%;margin-right:.4rem;vertical-align:-.1rem}
+.bh{margin:.1rem 0 .4rem;font-family:var(--head-font);font-size:1.1rem;color:var(--blue-d)}
+.togs{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin:.4rem 0}
+.tg{font-weight:700;color:var(--grey);cursor:pointer}
+.tg input{width:1.1rem;height:1.1rem;vertical-align:-.15rem;accent-color:var(--orange)}
+.msg{margin-top:.3rem}.msg:empty{display:none}
+details.note{background:#eef4fc;border-color:#a9c0e0}details.note summary{color:var(--blue-d)}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Vector <span>Lab</span></h1>
+  <div class="brand" id="brand"></div>
+  <div class="sp"></div>
+  <button class="btn" id="setBtn" type="button">Settings</button>
+</div>
+<div class="panel hide" id="settings" role="dialog" aria-label="Settings">
+  <h3>Settings</h3>
+  <label><input type="checkbox" id="setWatch"> Show the &ldquo;Watch out!&rdquo; tips</label>
+  <label><input type="checkbox" id="setWork"> Show working in Practise answers</label>
+  <label><input type="checkbox" id="setNote"> Show the notation guide</label>
+  <button class="btn" id="setClose" type="button">Close</button>
+</div>
+<div class="wrap">
+  <div class="tabs" id="secTabs"></div>
+  <div class="chips" id="levels"></div>
+  <div class="tabs mode" id="modeTabs"></div>
+  <div id="taskRow"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const DEV = !!window.__LOM_DEV;  // test hook only
+/* ---------- shared helpers ---------- */
+const MINUS='−', TIMES='×', DIVS='÷';
+const $=s=>document.querySelector(s);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(lo,hi)=>{let v;do{v=rnd(lo,hi);}while(v===0);return v;};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const num=n=>n<0?MINUS+(-n):String(n);
+const br=n=>n<0?'('+num(n)+')':String(n);
+const P=s=>'<p>'+s+'</p>';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const sq=n=>n*n;
+const isSq=n=>n>=0&&Number.isInteger(Math.sqrt(n));
+function make(fn){
+  for(let i=0;i<500;i++){
+    try{const r=fn();if(r)return r;}catch(e){if(DEV)throw e;}
+  }
+  throw new Error('Could not generate an example');
+}
+function chk(c,m){ if(!c){ if(DEV) throw new Error('Check failed: '+m); return false;} return true; }
+
+/* ---------- fractions ---------- */
+const R=(n,d=1)=>{ if(d<0){n=-n;d=-d;} const g=gcd(n,d)||1; return {n:n/g,d:d/g}; };
+const rAdd=(a,b)=>R(a.n*b.d+b.n*a.d,a.d*b.d);
+const rSub=(a,b)=>R(a.n*b.d-b.n*a.d,a.d*b.d);
+const rMul=(a,b)=>R(a.n*b.n,a.d*b.d);
+const rDiv=(a,b)=>R(a.n*b.d,a.d*b.n);
+const rNeg=a=>R(-a.n,a.d);
+const rVal=a=>a.n/a.d;
+const rInt=a=>a.d===1;
+const rEq=(a,b)=>a.n===b.n&&a.d===b.d;
+const frHtml=(n,d)=>'<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>';
+const rHtml=r=>r.d===1?num(r.n):(r.n<0?MINUS:'')+frHtml(Math.abs(r.n),r.d);
+const rTxt=r=>r.d===1?num(r.n):num(r.n)+'/'+r.d;
+
+/* ---------- algebra strings ---------- */
+// terms: [[coef,'x'],[coef,'y'],[coef,'']] ; coef is a number or a fraction object
+function poly(ts){
+  let out='';
+  ts.forEach(([c,v])=>{
+    const f=typeof c==='number'?R(c):c;
+    if(f.n===0)return;
+    const neg=f.n<0, m=R(Math.abs(f.n),f.d);
+    let body;
+    if(v){ body=(m.n===1&&m.d===1)?v:(m.d===1?String(m.n)+v:frHtml(m.n,m.d)+v); }
+    else body=m.d===1?String(m.n):frHtml(m.n,m.d);
+    out+=out?(neg?' '+MINUS+' ':' + ')+body:(neg?MINUS:'')+body;
+  });
+  return out||'0';
+}
+const eq2=(a,b,c)=>poly([[a,'x'],[b,'y']])+' = '+num(c);        // ax + by = c
+const lineEq=(m,c)=>'y = '+poly([[m,'x'],[c,'']]);               // y = mx + c  (m may be fraction)
+const rr=(a,b)=>a===undefined?R(0):R(a,b===undefined?1:b);
+
+/* ---------- graphs (SVG) ---------- */
+let gid=0;
+const COL={o:'#F47B3F',b:'#3F73B8',p:'#8458B3',g:'#2f8f5b',k:'#1f2937',r:'#c0392b',grey:'#8a94a4'};
+function graph(o){
+  const {xmin,xmax,ymin,ymax}=o;
+  const equal=o.equal!==false, origin=o.origin!==false&&equal;
+  const M={l:o.ml!==undefined?o.ml:(origin?30:56),r:o.mr!==undefined?o.mr:18,t:o.mt!==undefined?o.mt:16,b:o.mb!==undefined?o.mb:(origin?30:48)};
+  const maxW=o.w||560, maxH=o.h||(equal?560:380);
+  let sx,sy;
+  if(equal){const s=Math.min((maxW-M.l-M.r)/(xmax-xmin),(maxH-M.t-M.b)/(ymax-ymin));sx=sy=s;}
+  else{sx=(maxW-M.l-M.r)/(xmax-xmin);sy=(maxH-M.t-M.b)/(ymax-ymin);}
+  const PW=sx*(xmax-xmin),PH=sy*(ymax-ymin),W=PW+M.l+M.r,H=PH+M.t+M.b;
+  const X=x=>M.l+(x-xmin)*sx, Y=y=>M.t+(ymax-y)*sy;
+  const gx=o.gx||1, gy=o.gy||1;
+  const lx=o.lx||(((xmax-xmin)/gx>16)?2*gx:gx), ly=o.ly||(((ymax-ymin)/gy>16)?2*gy:gy);
+  const id='c'+(++gid);
+  const f=n=>Math.round(n*100)/100;
+  let s='<svg class="gsvg'+(o.cls?' '+o.cls:'')+'" viewBox="0 0 '+f(W)+' '+f(H)+'" role="img" aria-label="'+esc(o.alt||'graph')+'">';
+  s+='<defs><clipPath id="'+id+'"><rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'"/></clipPath></defs>';
+  if(o.bare){
+    s+='<rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'" fill="none"/>';
+  }else{
+    // gridlines
+    for(let x=Math.ceil(xmin/gx-1e-9)*gx;x<=xmax+1e-9;x+=gx){const maj=Math.abs(x/lx-Math.round(x/lx))<1e-9;s+='<line class="gl'+(maj?' maj':'')+'" x1="'+f(X(x))+'" y1="'+f(M.t)+'" x2="'+f(X(x))+'" y2="'+f(M.t+PH)+'"/>';}
+    for(let y=Math.ceil(ymin/gy-1e-9)*gy;y<=ymax+1e-9;y+=gy){const maj=Math.abs(y/ly-Math.round(y/ly))<1e-9;s+='<line class="gl'+(maj?' maj':'')+'" x1="'+f(M.l)+'" y1="'+f(Y(y))+'" x2="'+f(M.l+PW)+'" y2="'+f(Y(y))+'"/>';}
+  }
+  // axes and labels
+  if(origin){
+    const ax=Math.min(Math.max(0,xmin),xmax), ay=Math.min(Math.max(0,ymin),ymax);
+    s+='<line class="ax" x1="'+f(M.l)+'" y1="'+f(Y(ay))+'" x2="'+f(M.l+PW)+'" y2="'+f(Y(ay))+'"/><line class="ax" x1="'+f(X(ax))+'" y1="'+f(M.t)+'" x2="'+f(X(ax))+'" y2="'+f(M.t+PH)+'"/>';
+    if(!o.bare){
+      for(let x=Math.ceil(xmin/lx-1e-9)*lx;x<=xmax+1e-9;x+=lx){if(Math.abs(x)<1e-9)continue;s+='<text class="tl" x="'+f(X(x))+'" y="'+f(Y(ay)+15)+'" text-anchor="middle">'+num(f(x))+'</text>';}
+      for(let y=Math.ceil(ymin/ly-1e-9)*ly;y<=ymax+1e-9;y+=ly){if(Math.abs(y)<1e-9)continue;s+='<text class="tl" x="'+f(X(ax)-5)+'" y="'+f(Y(y)+4)+'" text-anchor="end">'+num(f(y))+'</text>';}
+      s+='<text class="tl" x="'+f(X(ax)-5)+'" y="'+f(Y(ay)+14)+'" text-anchor="end">0</text>';
+    }
+    s+='<text x="'+f(M.l+PW-2)+'" y="'+f(Y(ay)-6)+'" text-anchor="end" font-style="italic">'+(o.xl||'x')+'</text><text x="'+f(X(ax)+7)+'" y="'+f(M.t+12)+'" font-style="italic">'+(o.yl||'y')+'</text>';
+  }else{
+    s+='<rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'" fill="none" class="ax" style="stroke-width:1.8"/>';
+    if(!o.bare){
+      for(let x=Math.ceil(xmin/lx-1e-9)*lx;x<=xmax+1e-9;x+=lx)s+='<text class="tl" x="'+f(X(x))+'" y="'+f(M.t+PH+16)+'" text-anchor="middle">'+num(f(x))+'</text>';
+      for(let y=Math.ceil(ymin/ly-1e-9)*ly;y<=ymax+1e-9;y+=ly)s+='<text class="tl" x="'+f(M.l-6)+'" y="'+f(Y(y)+4)+'" text-anchor="end">'+num(f(y))+'</text>';
+    }
+    if(o.xlab)s+='<text x="'+f(M.l+PW/2)+'" y="'+f(H-6)+'" text-anchor="middle" font-weight="700">'+esc(o.xlab)+'</text>';
+    if(o.ylab)s+='<text transform="translate(14,'+f(M.t+PH/2)+') rotate(-90)" text-anchor="middle" font-weight="700">'+esc(o.ylab)+'</text>';
+  }
+  // items
+  s+='<g clip-path="url(#'+id+')">';
+  const after=[];
+  (o.items||[]).forEach(it=>{
+    const col=it.col||COL.b, w=it.w||2.6, dash=it.dash?' stroke-dasharray="6 5"':'';
+    if(it.t==='line'){ // y = m x + c  (m numeric)
+      const x0=xmin-1,x1=xmax+1; s+='<line x1="'+f(X(x0))+'" y1="'+f(Y(it.m*x0+it.c))+'" x2="'+f(X(x1))+'" y2="'+f(Y(it.m*x1+it.c))+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+' stroke-linecap="round"/>';
+    }else if(it.t==='vline'){
+      s+='<line x1="'+f(X(it.x))+'" y1="'+f(M.t-5)+'" x2="'+f(X(it.x))+'" y2="'+f(M.t+PH+5)+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+'/>';
+    }else if(it.t==='fn'){
+      const a=it.x0!==undefined?it.x0:xmin,b=it.x1!==undefined?it.x1:xmax,N=it.n||240;let d='';
+      for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;d+=(i?'L':'M')+f(X(x))+' '+f(Y(it.f(x)))+' ';}
+      s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"'+dash+' stroke-linejoin="round"/>';
+    }else if(it.t==='circle'){
+      s+='<ellipse cx="'+f(X(it.cx||0))+'" cy="'+f(Y(it.cy||0))+'" rx="'+f(it.r*sx)+'" ry="'+f(it.r*sy)+'" fill="'+(it.fill||'none')+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+'/>';
+    }else if(it.t==='poly'){
+      s+='<polyline points="'+it.pts.map(p=>f(X(p[0]))+','+f(Y(p[1]))).join(' ')+'" fill="'+(it.fill||'none')+'" stroke="'+(it.fill&&!it.col?'none':col)+'" stroke-width="'+w+'"'+dash+' stroke-linejoin="round" stroke-linecap="round"/>';
+    }else after.push(it);
+  });
+  s+='</g>';
+  after.forEach(it=>{
+    const col=it.col||COL.k;
+    if(it.t==='pt'){
+      s+='<circle cx="'+f(X(it.x))+'" cy="'+f(Y(it.y))+'" r="'+(it.r||5.5)+'" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>';
+      if(it.label){const dx=it.dx!==undefined?it.dx:8,dy=it.dy!==undefined?it.dy:-9;s+='<text class="lbl" x="'+f(X(it.x)+dx)+'" y="'+f(Y(it.y)+dy)+'" fill="'+col+'" style="fill:'+col+'" text-anchor="'+(it.anchor||'start')+'">'+it.label+'</text>';}
+    }else if(it.t==='text'){
+      s+='<text class="lbl" x="'+f(X(it.x)+(it.dx||0))+'" y="'+f(Y(it.y)+(it.dy||0))+'" style="fill:'+col+';'+(it.size?'font-size:'+it.size+'px;':'')+'" text-anchor="'+(it.anchor||'start')+'">'+it.s+'</text>';
+    }
+  });
+  return s+'</svg>';
+}
+// choose a spot on y=mx+c that lies inside the window, for a label
+function labelSpot(m,c,win,prefer){
+  const {xmin,xmax,ymin,ymax}=win;
+  const xs=[];for(let i=0;i<=40;i++)xs.push(prefer!==undefined?prefer+(i%2?1:-1)*Math.ceil(i/2)*(xmax-xmin)/40:xmax-0.6-i*(xmax-xmin)/40);
+  for(const x of xs){const y=m*x+c;if(x>xmin+0.3&&x<xmax-0.3&&y>ymin+0.6&&y<ymax-0.6)return [x,y];}
+  return [(xmin+xmax)/2,m*(xmin+xmax)/2+c];
+}
+function lineItems(m,c,col,text,win,prefer){
+  const out=[{t:'line',m,c,col}];
+  if(text){const [x,y]=labelSpot(m,c,win,prefer);out.push({t:'text',x,y,s:text,col,dx:-4,dy:-9,anchor:'end'});}
+  return out;
+}
+const eqPlain=(m,c)=>'y = '+poly([[m,'x'],[c,'']]);
+
+/* ---------- quadratics ---------- */
+function factorStr(r){ return r===0?'x':'(x '+(r<0?'+ '+(-r):MINUS+' '+r)+')'; }
+function rootFactors(r1,r2){
+  if(r1===r2) return r1===0?'x²':factorStr(r1)+'²';
+  return factorStr(r1)+factorStr(r2);
+}
+// monic x^2 + Bx + C written from two integer roots
+const monicFrom=(r1,r2)=>({B:-(r1+r2),C:r1*r2});
+const f2=n=>{const v=Math.round(n*100)/100;return (v<0?MINUS:'')+Math.abs(v).toFixed(2);};
+
+/* ---------- settings ---------- */
+function loadSettings(key,def){
+  const s=Object.assign({},def);
+  try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
+  return s;
+}
+function saveSettings(key,s){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}}
+
+/* ================= Vector Lab: shared helpers and column-vector exercises ================= */
+const BRANDING = true;           // set to false for an unbranded school/TES copy
+const vb=s=>'<span class="vb">'+s+'</span>';            // underlined bold: the handwritten convention
+const ar=s=>'<span class="ar">'+s+'</span>';            // arrow notation, e.g. AB
+const tx=s=>String(s).replace(/<[^>]+>/g,'');                // plain text for SVG labels
+const ansBox=s=>'<div class="sol">'+s+'</div>';
+const cv=(x,y)=>'<span class="vec"><span>'+num(x)+'</span><span>'+num(y)+'</span></span>';
+const pt=(x,y)=>'('+num(x)+', '+num(y)+')';
+const wk=(...ls)=>'<div class="work l">'+ls.map(l=>'<div>'+l+'</div>').join('')+'</div>';
+const S=(t,h)=>({t,h});
+const toR=x=>typeof x==='number'?R(x):x;
+
+/* linear combination of the base vectors a and b with rational coefficients */
+function lin(ca,cb,A,B){
+  A=A||'a';B=B||'b';ca=toR(ca);cb=toR(cb);
+  let out='';
+  [[ca,A],[cb,B]].forEach(([c,v])=>{
+    if(c.n===0)return;
+    const neg=c.n<0,m=R(Math.abs(c.n),c.d);
+    const body=((m.n===1&&m.d===1)?'':(m.d===1?String(m.n):frHtml(m.n,m.d)))+vb(v);
+    out+=out?(neg?' '+MINUS+' ':' + ')+body:(neg?MINUS:'')+body;
+  });
+  return out||vb('0');
+}
+const surd=n=>{let k=1,m=n;for(let f=Math.floor(Math.sqrt(n));f>1;f--){if(n%(f*f)===0){k=f;m=n/(f*f);break;}}
+  return m===1?String(k):(k===1?'':String(k))+'√'+m;};
+
+/* ---------- grid graph with arrows ---------- */
+let vgid=0;
+function vgrid(o){
+  const {xmin,xmax,ymin,ymax}=o,U=o.u||28,M=24,id='vg'+(++vgid);
+  const W=(xmax-xmin)*U+2*M,H=(ymax-ymin)*U+2*M;
+  const X=x=>M+(x-xmin)*U,Y=y=>M+(ymax-y)*U,f=n=>Math.round(n*10)/10;
+  const cols={};let ci=0;
+  const mk=c=>{if(!(c in cols))cols[c]=ci++;return id+'m'+cols[c];};
+  let body='';
+  const items=o.items||[];
+  items.forEach(it=>{
+    if(it.t==='poly'){
+      body+='<polygon points="'+it.pts.map(p=>f(X(p[0]))+','+f(Y(p[1]))).join(' ')+'" fill="'+(it.fill||'none')+'" stroke="'+it.col+'" stroke-width="2.4" stroke-linejoin="round"'+(it.dash?' stroke-dasharray="6 4"':'')+'/>';
+      if(it.lab){const cx=it.pts.reduce((a,p)=>a+p[0],0)/it.pts.length,cy=it.pts.reduce((a,p)=>a+p[1],0)/it.pts.length;
+        body+='<text class="lbl" x="'+f(X(cx))+'" y="'+f(Y(cy)+5)+'" text-anchor="middle" fill="'+it.col+'" style="font-size:18px">'+it.lab+'</text>';}
+    }else if(it.t==='arr'){
+      const w=it.w||2.8;
+      body+='<line x1="'+f(X(it.a[0]))+'" y1="'+f(Y(it.a[1]))+'" x2="'+f(X(it.b[0]))+'" y2="'+f(Y(it.b[1]))+'" stroke="'+it.col+'" stroke-width="'+w+'"'+(it.dash?' stroke-dasharray="6 4"':'')+' marker-end="url(#'+mk(it.col)+')"/>';
+      if(it.lab){
+        const mx=(it.a[0]+it.b[0])/2,my=(it.a[1]+it.b[1])/2,dx=it.b[0]-it.a[0],dy=it.b[1]-it.a[1],L=Math.hypot(dx,dy)||1;
+        const s=it.side||1,ox=-dy/L*s*14,oy=dx/L*s*14;   // screen offset perpendicular (y flipped)
+        body+='<text class="lbl" x="'+f(X(mx)+ox)+'" y="'+f(Y(my)-oy+5)+'" text-anchor="middle" fill="'+it.col+'"'+(it.vec?' text-decoration="underline"':'')+'>'+tx(it.lab)+'</text>';
+      }
+    }else if(it.t==='pt'){
+      body+='<circle cx="'+f(X(it.p[0]))+'" cy="'+f(Y(it.p[1]))+'" r="4" fill="'+(it.col||COL.k)+'"/>';
+      if(it.lab)body+='<text class="lbl" x="'+f(X(it.p[0])+(it.dx||8))+'" y="'+f(Y(it.p[1])+(it.dy||-8))+'" fill="'+(it.col||COL.k)+'">'+tx(it.lab)+'</text>';
+    }
+  });
+  let s='<svg class="gsvg vgs'+(o.cls?' '+o.cls:'')+'" viewBox="0 0 '+f(W)+' '+f(H)+'" role="img" aria-label="'+esc(o.alt||'grid')+'">';
+  s+='<defs><clipPath id="'+id+'c"><rect x="'+M+'" y="'+M+'" width="'+(W-2*M)+'" height="'+(H-2*M)+'"/></clipPath>';
+  Object.keys(cols).forEach(c=>{s+='<marker id="'+id+'m'+cols[c]+'" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="'+c+'"/></marker>';});
+  s+='</defs><rect x="'+M+'" y="'+M+'" width="'+(W-2*M)+'" height="'+(H-2*M)+'" fill="#fff"/>';
+  for(let x=xmin;x<=xmax;x++)s+='<line class="gl" x1="'+X(x)+'" y1="'+M+'" x2="'+X(x)+'" y2="'+(H-M)+'"/>';
+  for(let y=ymin;y<=ymax;y++)s+='<line class="gl" x1="'+M+'" y1="'+Y(y)+'" x2="'+(W-M)+'" y2="'+Y(y)+'"/>';
+  if(xmin<=0&&xmax>=0)s+='<line class="ax" x1="'+X(0)+'" y1="'+M+'" x2="'+X(0)+'" y2="'+(H-M)+'"/>';
+  if(ymin<=0&&ymax>=0)s+='<line class="ax" x1="'+M+'" y1="'+Y(0)+'" x2="'+(W-M)+'" y2="'+Y(0)+'"/>';
+  const ax0=ymin<=0&&ymax>=0?Y(0):H-M, ay0=xmin<=0&&xmax>=0?X(0):M;
+  for(let x=xmin;x<=xmax;x++){if(x===0&&xmin<=0)continue;s+='<text class="tl" x="'+X(x)+'" y="'+(ax0+14)+'" text-anchor="middle">'+num(x)+'</text>';}
+  for(let y=ymin;y<=ymax;y++){if(y===0&&ymin<=0)continue;s+='<text class="tl" x="'+(ay0-5)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+num(y)+'</text>';}
+  s+='<g clip-path="url(#'+id+'c)">'+body+'</g></svg>';
+  return s;
+}
+const polyI=(pts,col,fill,lab,dash)=>({t:'poly',pts,col,fill,lab,dash});
+const arrI=(a,b,col,lab,o)=>Object.assign({t:'arr',a,b,col,lab},o||{});
+const ptI=(p,lab,col,o)=>Object.assign({t:'pt',p,lab,col},o||{});
+const TRIS=[[[0,0],[3,0],[0,2]],[[0,0],[3,1],[1,2]],[[0,0],[2,0],[3,2]],[[0,0],[3,0],[1,3]],[[0,0],[2,1],[0,3]],[[0,0],[1,0],[2,2]]];
+const ORI=[(x,y)=>[x,y],(x,y)=>[-x,y],(x,y)=>[x,-y],(x,y)=>[-x,-y],(x,y)=>[y,x],(x,y)=>[-y,x],(x,y)=>[y,-x],(x,y)=>[-y,-x]];
+const within=(pts,r)=>pts.every(p=>Math.abs(p[0])<=r&&Math.abs(p[1])<=r);
+const addv=(pts,v)=>pts.map(p=>[p[0]+v[0],p[1]+v[1]]);
+function randTri(){const t=pick(TRIS),o=pick(ORI),ox=rnd(-6,3),oy=rnd(-6,3);
+  return t.map(p=>o(p[0],p[1])).map(p=>[p[0]+ox,p[1]+oy]);}
+const NAMES='ABC';
+const ptList=(pts,suf)=>pts.map((p,i)=>NAMES[i]+(suf||'')+' '+pt(p[0],p[1])).join(', ');
+const sgn=n=>n>0?'right':'left', sgnY=n=>n>0?'up':'down';
+
+/* ---------- Translations ---------- */
+function genTrans(L){
+  const WRAP=(txt,g)=>P(txt)+g;
+  const rng={xmin:-9,xmax:9,ymin:-9,ymax:9,u:26};
+  if(L===1){
+    return make(()=>{
+      const T=randTri(),v=[rnd(-6,6),rnd(-6,6)];
+      if(!v[0]&&!v[1]||Math.abs(v[0])+Math.abs(v[1])<2)return null;
+      const Q=addv(T,v);if(!within(T,8)||!within(Q,8))return null;
+      const base=[polyI(T,COL.b,'rgba(63,115,184,.25)','P'),polyI(Q,COL.o,'rgba(244,123,63,.25)','Q')];
+      const g=vgrid(Object.assign({items:base,alt:'shape P and shape Q'},rng));
+      const gs=vgrid(Object.assign({items:base.concat([arrI(T[0],Q[0],COL.k,null,{dash:true}),ptI(T[0],'A',COL.b),ptI(Q[0],'A′',COL.o)])},rng));
+      const gAll=vgrid(Object.assign({items:base.concat(T.map((p,i)=>arrI(p,Q[i],COL.k,null,{dash:true,w:2})))},rng));
+      const [a,b]=v;
+      return {tmpl:'Describe the translation',key:T+'|'+v,wide:true,
+        q:WRAP('Describe fully the translation that maps shape <b class="kc">P</b> onto shape <b class="ka">Q</b>. Give your answer as a column vector.',g),
+        steps:[
+          S('Choose a vertex and its image','<p>Look at one corner of P and where it ends up on Q.</p><p>A '+pt(T[0][0],T[0][1])+' moves to A′ '+pt(Q[0][0],Q[0][1])+'.</p>'+gs),
+          S('Count the movement','<p>Across (x): '+(a===0?'no movement':Math.abs(a)+' '+sgn(a))+'. Up or down (y): '+(b===0?'no movement':Math.abs(b)+' '+sgnY(b))+'.</p><p>Right and up are <b>positive</b>. Left and down are <b>negative</b>.</p>'+wk('x: '+num(Q[0][0])+' − '+br(T[0][0])+' = '+num(a),'y: '+num(Q[0][1])+' − '+br(T[0][1])+' = '+num(b))),
+          S('Write it as a column vector','<p>The top number is the movement in the <b>x</b> direction. The bottom number is the movement in the <b>y</b> direction.</p><p>We can name a translation vector with a letter. In writing, underline it: '+vb('t')+' = '+cv(a,b)+'.</p>'),
+          S('Check with another vertex','<p>B '+pt(T[1][0],T[1][1])+' + '+cv(a,b)+' = '+pt(T[1][0]+a,T[1][1]+b)+', which is B′. ✓</p>'+gAll)
+        ],
+        fin:ansBox('Translation by '+cv(a,b))};
+    });
+  }
+  if(L===2){
+    return make(()=>{
+      const T=randTri(),v=[rnd(-6,6),rnd(-6,6)];
+      if(!v[0]&&!v[1]||Math.abs(v[0])+Math.abs(v[1])<2)return null;
+      const Q=addv(T,v);if(!within(T,8)||!within(Q,8))return null;
+      const [a,b]=v;
+      const gq=vgrid(Object.assign({items:[polyI(T,COL.b,'rgba(63,115,184,.25)','P')],alt:'shape P'},rng));
+      const ga=vgrid(Object.assign({items:[polyI(T,COL.b,'rgba(63,115,184,.25)','P'),polyI(Q,COL.o,'rgba(244,123,63,.25)','P′')].concat(T.map((p,i)=>arrI(p,Q[i],COL.k,null,{dash:true,w:2})))},rng));
+      return {tmpl:'Find the image',key:T+'|'+v,wide:true,
+        q:WRAP('Triangle <b>ABC</b> has vertices '+ptList(T)+'.<br>It is translated by the vector '+vb('t')+' = '+cv(a,b)+'. Write the coordinates of the image A′B′C′.',gq),
+        steps:[
+          S('Read the vector','<p>'+vb('t')+' = '+cv(a,b)+' means move <b>'+(a===0?'0':Math.abs(a)+' '+sgn(a))+'</b> and <b>'+(b===0?'0':Math.abs(b)+' '+sgnY(b))+'</b>.</p><p>Every point is moved by the same vector.</p>'),
+          S('Add the vector to each point','<p>(x, y) + '+cv(a,b)+' = (x + '+br(a)+', y + '+br(b)+')</p>'+wk(...T.map((p,i)=>NAMES[i]+'′ = '+pt(p[0],p[1])+' + '+cv(a,b)+' = '+pt(p[0]+a,p[1]+b)))),
+          S('Check','<p>The shape has not changed size or direction, it has only moved.</p>'+ga)],
+        fin:ansBox(Q.map((p,i)=>NAMES[i]+'′ '+pt(p[0],p[1])).join(',&nbsp; '))+ga};
+    });
+  }
+  // level 3: combined and inverse
+  return make(()=>{
+    const T=randTri(),v=[rnd(-4,4),rnd(-4,4)],w=[rnd(-4,4),rnd(-4,4)];
+    if((!v[0]&&!v[1])||(!w[0]&&!w[1]))return null;
+    const s=[v[0]+w[0],v[1]+w[1]];if(!s[0]&&!s[1])return null;
+    const M1=addv(T,v),Q=addv(M1,w);if(!within(T,8)||!within(M1,8)||!within(Q,8))return null;
+    const g1=vgrid(Object.assign({items:[polyI(T,COL.b,'rgba(63,115,184,.25)','P')],alt:'shape P'},rng));
+    const g=vgrid(Object.assign({items:[polyI(T,COL.b,'rgba(63,115,184,.25)','P'),polyI(M1,COL.grey,'none','P′',true),polyI(Q,COL.o,'rgba(244,123,63,.25)','P″'),
+      arrI(T[0],M1[0],COL.p,vb('v')),arrI(M1[0],Q[0],COL.g,vb('w')),arrI(T[0],Q[0],COL.k,'single',{dash:true,side:-1})],alt:'two translations'},rng));
+    return {tmpl:'Combined and inverse',key:T+'|'+v+'|'+w,wide:true,
+      q:WRAP('Shape <b>P</b> is translated by '+vb('v')+' = '+cv(v[0],v[1])+' and then by '+vb('w')+' = '+cv(w[0],w[1])+'.<br>(a) Write the single translation that does the same job.<br>(b) Write the translation that takes the final shape back to P.',g1),
+      steps:[
+        S('Do the two translations one after the other','<p>The overall movement is the sum of the vectors: '+vb('v')+' + '+vb('w')+'.</p>'),
+        S('(a) Add the vectors','<p>Add the tops, then add the bottoms.</p>'+wk(vb('v')+' + '+vb('w')+' = '+cv(v[0],v[1])+' + '+cv(w[0],w[1])+' = '+cv(s[0],s[1]))+g),
+        S('(b) Reverse it','<p>To go back, move the same distance in the opposite direction. Change the sign of each number.</p>'+wk(MINUS+'('+vb('v')+' + '+vb('w')+') = '+MINUS+cv(s[0],s[1])+' = '+cv(-s[0],-s[1])))],
+      fin:ansBox('(a) '+cv(s[0],s[1])+'&nbsp;&nbsp; (b) '+cv(-s[0],-s[1]))};
+  });
+}
+
+/* ---------- Notation ---------- */
+function genNotation(L){
+  const rng={xmin:-8,xmax:8,ymin:-8,ymax:8,u:28};
+  if(L===1){
+    return make(()=>{
+      const A=[rnd(-6,6),rnd(-6,6)],B=[rnd(-6,6),rnd(-6,6)];
+      const d=[B[0]-A[0],B[1]-A[1]];if(Math.abs(d[0])+Math.abs(d[1])<3)return null;
+      const g0=vgrid(Object.assign({items:[ptI(A,'A',COL.b),ptI(B,'B',COL.o)]},rng));
+      const g=vgrid(Object.assign({items:[arrI(A,B,COL.k,null),ptI(A,'A',COL.b),ptI(B,'B',COL.o)]},rng));
+      return {tmpl:'Vector from two points',key:A+'|'+B,wide:true,
+        q:P('A is the point '+pt(A[0],A[1])+' and B is the point '+pt(B[0],B[1])+'. Write '+ar('AB')+' as a column vector.')+g0,
+        steps:[
+          S('What does '+ar('AB')+' mean?','<p>'+ar('AB')+' is the vector (the journey) <b>from A to B</b>. The arrow shows the direction.</p>'+g),
+          S('Find the movement','<p>Subtract the coordinates: <b>end point − start point</b>.</p>'+wk('x: '+num(B[0])+' − '+br(A[0])+' = '+num(d[0]),'y: '+num(B[1])+' − '+br(A[1])+' = '+num(d[1]))),
+          S('Write the column vector','<p>'+ar('AB')+' = '+cv(d[0],d[1])+'</p>')],
+        fin:ansBox(ar('AB')+' = '+cv(d[0],d[1]))+g};
+    });
+  }
+  if(L===2){
+    return make(()=>{
+      const d=[rnd(-5,5),rnd(-5,5)];if(Math.abs(d[0])+Math.abs(d[1])<3)return null;
+      const ks=[2,3,-1,-2,3,-3];const k=pick(ks);
+      if(Math.abs(d[0]*k)>9||Math.abs(d[1]*k)>9)return null;
+      const half=d[0]%2===0&&d[1]%2===0&&Math.random()<.4;
+      const kk=half?R(1,2):R(k);
+      const kv=[d[0]*kk.n/kk.d,d[1]*kk.n/kk.d];
+      const kt=half?frHtml(1,2):num(k);
+      return {tmpl:'Reverse and multiples',key:d+'|'+kt,
+        q:P(ar('AB')+' = '+cv(d[0],d[1])+'.')+P('Write down (a) '+ar('BA')+'&nbsp;&nbsp; (b) '+kt+ar('AB')),
+        steps:[
+          S('(a) Reverse the journey','<p>'+ar('BA')+' goes from B back to A, so it is the opposite of '+ar('AB')+'.</p>'+wk(ar('BA')+' = '+MINUS+ar('AB')+' = '+MINUS+cv(d[0],d[1])+' = '+cv(-d[0],-d[1]))),
+          S('(b) Multiply every component','<p>'+kt+ar('AB')+' is '+(half?'half as long':(Math.abs(k)+' times as long'))+(k<0&&!half?' and points the other way':'')+'. Multiply the top and bottom by '+kt+'.</p>'+wk(kt+' × '+cv(d[0],d[1])+' = '+cv(kv[0],kv[1])))],
+        fin:ansBox('(a) '+cv(-d[0],-d[1])+'&nbsp;&nbsp; (b) '+cv(kv[0],kv[1]))};
+    });
+  }
+  return make(()=>{
+    const a=[rnd(-6,6),rnd(-6,6)],b=[rnd(-6,6),rnd(-6,6)];
+    const d=[b[0]-a[0],b[1]-a[1]];if(Math.abs(d[0])+Math.abs(d[1])<3||(!a[0]&&!a[1])||(!b[0]&&!b[1]))return null;
+    const g=vgrid(Object.assign({items:[arrI([0,0],a,COL.p,vb('a'),{vec:true}),arrI([0,0],b,COL.o,vb('b'),{vec:true,side:-1}),arrI(a,b,COL.k,null,{dash:true}),ptI([0,0],'O',COL.k,{dx:-14,dy:14}),ptI(a,'A',COL.p),ptI(b,'B',COL.o)]},rng));
+    const g0=vgrid(Object.assign({items:[ptI([0,0],'O',COL.k,{dx:-14,dy:14}),ptI(a,'A',COL.p),ptI(b,'B',COL.o)]},rng));
+    return {tmpl:'Position vectors',key:a+'|'+b,wide:true,
+      q:P('O is the origin. '+ar('OA')+' = '+vb('a')+' = '+cv(a[0],a[1])+' and '+ar('OB')+' = '+vb('b')+' = '+cv(b[0],b[1])+'.')+P('Find '+ar('AB')+' in terms of '+vb('a')+' and '+vb('b')+', and as a column vector.')+g0,
+      steps:[
+        S('Go from A to B by way of O','<p>Instead of going straight, travel A → O → B.</p>'+wk(ar('AB')+' = '+ar('AO')+' + '+ar('OB'))+g),
+        S('Replace each part','<p>'+ar('AO')+' is the <b>reverse</b> of '+ar('OA')+', so '+ar('AO')+' = '+MINUS+vb('a')+'.</p>'+wk(ar('AB')+' = '+MINUS+vb('a')+' + '+vb('b')+' = '+vb('b')+' '+MINUS+' '+vb('a'))),
+        S('Use the column vectors','<p>'+vb('b')+' '+MINUS+' '+vb('a')+' = '+cv(b[0],b[1])+' '+MINUS+' '+cv(a[0],a[1])+' = '+cv(d[0],d[1])+'</p>')],
+      fin:ansBox(ar('AB')+' = '+vb('b')+' '+MINUS+' '+vb('a')+' = '+cv(d[0],d[1]))+g};
+  });
+}
+
+/* ---------- Arithmetic and magnitude ---------- */
+function genArith(L){
+  const rng={xmin:-9,xmax:9,ymin:-9,ymax:9,u:26};
+  if(L===1){
+    return make(()=>{
+      const a=[rnd(-5,5),rnd(-5,5)],b=[rnd(-5,5),rnd(-5,5)];
+      if((!a[0]&&!a[1])||(!b[0]&&!b[1]))return null;
+      const s=[a[0]+b[0],a[1]+b[1]],d=[a[0]-b[0],a[1]-b[1]];
+      if(Math.abs(s[0])>9||Math.abs(s[1])>9)return null;
+      const g=vgrid(Object.assign({items:[arrI([0,0],a,COL.p,vb('a'),{vec:true}),arrI(a,s,COL.o,vb('b'),{vec:true}),arrI([0,0],s,COL.k,vb('a')+' + '+vb('b'),{vec:true,dash:true,side:-1})],alt:'adding vectors'},rng));
+      return {tmpl:'Add and subtract',key:a+'|'+b,wide:true,
+        q:P(vb('a')+' = '+cv(a[0],a[1])+' and '+vb('b')+' = '+cv(b[0],b[1])+'.')+P('Work out (a) '+vb('a')+' + '+vb('b')+'&nbsp;&nbsp; (b) '+vb('a')+' '+MINUS+' '+vb('b')),
+        steps:[
+          S('(a) Add','<p>Add the top numbers and add the bottom numbers.</p>'+wk(vb('a')+' + '+vb('b')+' = '+cv(a[0],a[1])+' + '+cv(b[0],b[1])+' = '+cv(s[0],s[1]))+'<p>On a diagram, put the vectors <b>nose to tail</b>: the sum is the single vector from the start to the end.</p>'+g),
+          S('(b) Subtract','<p>Subtract the top numbers and subtract the bottom numbers. Take care with negatives.</p>'+wk(vb('a')+' '+MINUS+' '+vb('b')+' = '+cv(a[0],a[1])+' '+MINUS+' '+cv(b[0],b[1])+' = '+cv(d[0],d[1])))],
+        fin:ansBox('(a) '+cv(s[0],s[1])+'&nbsp;&nbsp; (b) '+cv(d[0],d[1]))};
+    });
+  }
+  if(L===2){
+    return make(()=>{
+      const a=[rnd(-4,4),rnd(-4,4)],b=[rnd(-4,4),rnd(-4,4)];
+      if((!a[0]&&!a[1])||(!b[0]&&!b[1]))return null;
+      const m=pick([2,3,-1,-2,4,-3]),n=pick([2,3,-1,-2,3,-3]);if(m===n)return null;
+      const A=[m*a[0],m*a[1]],B=[n*b[0],n*b[1]],T=[A[0]+B[0],A[1]+B[1]];
+      const mt=(c,v)=>(c===1?'':c===-1?MINUS:num(c))+vb(v);
+      const expr=mt(m,'a')+(n<0?' '+MINUS+' '+(n===-1?'':(-n))+vb('b'):' + '+(n===1?'':n)+vb('b'));
+      return {tmpl:'Multiples of vectors',key:a+'|'+b+'|'+m+n,
+        q:P(vb('a')+' = '+cv(a[0],a[1])+' and '+vb('b')+' = '+cv(b[0],b[1])+'.')+P('Work out '+expr+'.'),
+        steps:[
+          S('Multiply each vector first','<p>Multiply both numbers in the column by the scalar.</p>'+wk(num(m)+vb('a')+' = '+num(m)+' × '+cv(a[0],a[1])+' = '+cv(A[0],A[1]),num(n)+vb('b')+' = '+num(n)+' × '+cv(b[0],b[1])+' = '+cv(B[0],B[1]))),
+          S('Then add','<p>'+cv(A[0],A[1])+' + '+cv(B[0],B[1])+' = '+cv(T[0],T[1])+'</p>')],
+        fin:ansBox(expr+' = '+cv(T[0],T[1]))};
+    });
+  }
+  return make(()=>{
+    const trip=Math.random()<.5?pick([[3,4],[5,12],[6,8],[8,15],[4,3],[12,5]]):[rnd(1,6),rnd(1,6)];
+    const sx=pick([-1,1]),sy=pick([-1,1]);
+    const v=[trip[0]*sx,trip[1]*sy],n=v[0]*v[0]+v[1]*v[1];
+    if(n>200)return null;
+    const sq=Number.isInteger(Math.sqrt(n));
+    const g=vgrid(Object.assign({items:[arrI([0,0],v,COL.o,vb('v'),{vec:true}),arrI([0,0],[v[0],0],COL.grey,Math.abs(v[0]),{dash:true,w:2}),arrI([v[0],0],v,COL.grey,Math.abs(v[1]),{dash:true,w:2})],alt:'right-angled triangle'},{xmin:-9,xmax:9,ymin:-9,ymax:9,u:20}));
+    return {tmpl:'Magnitude',key:v+'',wide:true,
+      q:P(vb('v')+' = '+cv(v[0],v[1])+'. Find the magnitude (length) of '+vb('v')+', written |'+vb('v')+'|. Give '+(sq?'your answer exactly':'an exact answer as a surd, simplified if possible')+'.'),
+      steps:[
+        S('Make a right-angled triangle','<p>The column gives the across and the up (or down) movement. These are the two short sides. The length of the vector is the hypotenuse.</p>'+g),
+        S('Use Pythagoras','<p>Ignore the signs: squares are positive.</p>'+wk('|'+vb('v')+'|² = '+br(v[0])+'² + '+br(v[1])+'² = '+(v[0]*v[0])+' + '+(v[1]*v[1])+' = '+n)),
+        S('Square root','<p>|'+vb('v')+'| = √'+n+(sq?' = '+Math.sqrt(n):(surd(n)!==('√'+n)?' = '+surd(n):''))+'</p>')],
+      fin:ansBox('|'+vb('v')+'| = '+(sq?Math.sqrt(n):surd(n)))};
+  });
+}
+
+/* ================= Vector Lab: diagrams, expressing vectors, proofs ================= */
+const P2=(a,b)=>({a:toR(a),b:toR(b)});
+const pAdd=(p,q)=>P2(rAdd(p.a,q.a),rAdd(p.b,q.b));
+const pSub=(p,q)=>P2(rSub(p.a,q.a),rSub(p.b,q.b));
+const pMul=(k,p)=>P2(rMul(toR(k),p.a),rMul(toR(k),p.b));
+const pEq=(p,q)=>rEq(p.a,q.a)&&rEq(p.b,q.b);
+const pLin=p=>lin(p.a,p.b);
+const nTerms=p=>(p.a.n!==0?1:0)+(p.b.n!==0?1:0);
+const paren=p=>(nTerms(p)>1||p.a.n<0||p.b.n<0)?'('+pLin(p)+')':pLin(p);
+const half=R(1,2);
+const ZERO=P2(0,0),EA=P2(1,0),EB=P2(0,1);
+const fr=r=>r.d===1?String(r.n):frHtml(r.n,r.d);                // a positive fraction or integer
+const rat=(m,n)=>m+' : '+n;
+const KT=r=>r.d===1?num(r.n):(r.n<0?MINUS:'')+frHtml(Math.abs(r.n),r.d);
+
+/* ---- drawing a diagram built from the base vectors ---- */
+function numPos(D,p){const A=D.base.a,B=D.base.b,a=rVal(p.a),b=rVal(p.b);return [a*A[0]+b*B[0],a*A[1]+b*B[1]];}
+let dgid=0;
+function dgm(D,o){
+  o=o||{};
+  const id='dg'+(++dgid),names=Object.keys(D.pts),pos={};
+  names.forEach(n=>pos[n]=numPos(D,D.pts[n]));
+  const xs=names.map(n=>pos[n][0]),ys=names.map(n=>pos[n][1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const W=460,H=o.h||330,pad=44,sc=Math.min((W-2*pad)/Math.max(x1-x0,.01),(H-2*pad)/Math.max(y1-y0,.01),70);
+  const ox=(W-sc*(x1-x0))/2-x0*sc,oy=(H+sc*(y1-y0))/2+y0*sc;
+  const X=p=>ox+p[0]*sc,Y=p=>oy-p[1]*sc,f=n=>Math.round(n*10)/10;
+  const cx=xs.reduce((a,b)=>a+b,0)/xs.length,cy=ys.reduce((a,b)=>a+b,0)/ys.length;
+  let s='<svg class="gsvg dgs" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="vector diagram"><defs>';
+  const cols=[COL.p,COL.o,COL.k,COL.g,COL.r];
+  cols.forEach((c,i)=>{s+='<marker id="'+id+'m'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="'+c+'"/></marker>';});
+  s+='</defs>';
+  (D.edges||[]).forEach(e=>{
+    const a=pos[e[0]],b=pos[e[1]];
+    s+='<line x1="'+f(X(a))+'" y1="'+f(Y(a))+'" x2="'+f(X(b))+'" y2="'+f(Y(b))+'" stroke="'+(e[2]?'#8a94a4':'#1f2937')+'" stroke-width="'+(e[2]?1.6:2.4)+'"'+(e[2]?' stroke-dasharray="5 4"':'')+'/>';
+  });
+  const arrow=(a,b,ci,lab,side)=>{
+    const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,tt=side==='dash'?.5:.3,mx=a[0]+dx*tt,my=a[1]+dy*tt;
+    // shorten slightly so the arrowhead sits before the point
+    let t='<line x1="'+f(X(a))+'" y1="'+f(Y(a))+'" x2="'+f(X(b))+'" y2="'+f(Y(b))+'" stroke="'+cols[ci]+'" stroke-width="3.2" marker-end="url(#'+id+'m'+ci+')"'+(side==='dash'?' stroke-dasharray="7 5"':'')+'/>';
+    if(lab){const sd=side===-1?-1:1,ox2=-dy/L*sd*16,oy2=dx/L*sd*16;
+      t+='<text class="lbl" x="'+f(X([mx,my])+ox2)+'" y="'+f(Y([mx,my])-oy2+5)+'" text-anchor="middle" fill="'+cols[ci]+'" text-decoration="underline" style="font-size:17px">'+tx(lab)+'</text>';}
+    return t;};
+  (D.arrows||[]).forEach(a=>{s+=arrow(pos[a[0]],pos[a[1]],a[3]||0,a[2],a[4]);});
+  (o.extra||[]).forEach(a=>{s+=arrow(pos[a[0]],pos[a[1]],a[3]||3,a[2],'dash');});
+  names.forEach(n=>{
+    const p=pos[n];let dx=p[0]-cx,dy=-(p[1]-cy);const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+    const sp=D.small&&D.small.indexOf(n)>=0;
+    s+='<circle cx="'+f(X(p))+'" cy="'+f(Y(p))+'" r="'+(sp?3.5:4.5)+'" fill="#1f2937"/>';
+    s+='<text class="lbl" x="'+f(X(p)+dx*17)+'" y="'+f(Y(p)+dy*17+6)+'" text-anchor="middle" style="font-size:17px">'+n+'</text>';
+  });
+  s+='</svg>';
+  return s;
+}
+function newBase(){
+  for(;;){const a=[5,rnd(-1,1)],b=[rnd(0,2),rnd(3,4)];if(a[0]*b[1]-a[1]*b[0]>6)return {a,b};}
+}
+const arrOA=(P,Q,lab,ci)=>[P,Q,vb(lab),ci];
+
+/* ---- templates ---- */
+const RATIOS=[[1,2],[2,1],[1,3],[3,1],[2,3],[3,2],[1,4],[3,4]];
+function mid(P,Q){return pMul(half,pAdd(P,Q));}
+function tPar(v){
+  const D={base:newBase(),origin:'O',pts:{O:ZERO,A:EA,C:P2(1,1),B:EB},edges:[['O','A'],['A','C'],['C','B'],['B','O']],
+    arrows:[arrOA('O','A','a',0),arrOA('O','B','b',1)],
+    givens:['<b>OACB</b> is a parallelogram.',ar('OA')+' = '+vb('a')+' and '+ar('OB')+' = '+vb('b')+'.'],whys:[],order:[]};
+  let pairs;
+  if(v===0)pairs=[['A','B'],['B','A'],['O','C'],['C','O'],['B','C'],['C','A'],['A','C'],['C','B']];
+  else if(v===1){D.pts.M=P2(half,half);D.edges.push(['O','C',1],['A','B',1]);D.givens.push('<b>M</b> is the midpoint of <b>OC</b>.');
+    D.whys.push(['M',ar('OM')+' = '+'½'+ar('OC')+' = ½('+pLin(P2(1,1))+') = '+pLin(D.pts.M)]);pairs=[['A','M'],['M','B'],['M','A'],['B','M']];}
+  else{D.pts.M=P2(1,half);D.givens.push('<b>M</b> is the midpoint of <b>AC</b>.');
+    D.whys.push(['M',ar('OM')+' = '+ar('OA')+' + '+ar('AM')+' = '+vb('a')+' + ½'+ar('AC')+' = '+vb('a')+' + ½'+vb('b')+' = '+pLin(D.pts.M)]);pairs=[['O','M'],['M','O'],['B','M'],['M','B']];}
+  D.pairs=pairs;D.small=['M'];return D;
+}
+function tTri(v){
+  const D={base:newBase(),origin:'O',pts:{O:ZERO,A:EA,B:EB},edges:[['O','A'],['A','B'],['B','O']],
+    arrows:[arrOA('O','A','a',0),arrOA('O','B','b',1)],
+    givens:['<b>OAB</b> is a triangle.',ar('OA')+' = '+vb('a')+' and '+ar('OB')+' = '+vb('b')+'.'],whys:[]};
+  if(v===0){
+    D.pts.M=mid(EA,EB);D.pts.N=pMul(half,EA);
+    D.givens.push('<b>M</b> is the midpoint of <b>AB</b> and <b>N</b> is the midpoint of <b>OA</b>.');
+    D.whys.push(['M',ar('OM')+' = '+ar('OA')+' + ½'+ar('AB')+' = '+vb('a')+' + ½('+pLin(P2(-1,1))+') = '+pLin(D.pts.M)]);
+    D.whys.push(['N',ar('ON')+' = ½'+ar('OA')+' = '+pLin(D.pts.N)]);
+    D.pairs=[['O','M'],['M','O'],['N','M'],['M','N'],['N','B'],['B','N'],['A','M']];
+  }else{
+    D.pts.M=pMul(half,EB);D.pts.N=mid(EA,EB);
+    D.givens.push('<b>M</b> is the midpoint of <b>OB</b> and <b>N</b> is the midpoint of <b>AB</b>.');
+    D.whys.push(['M',ar('OM')+' = ½'+ar('OB')+' = '+pLin(D.pts.M)]);
+    D.whys.push(['N',ar('ON')+' = '+ar('OA')+' + ½'+ar('AB')+' = '+vb('a')+' + ½('+pLin(P2(-1,1))+') = '+pLin(D.pts.N)]);
+    D.pairs=[['M','N'],['N','M'],['A','M'],['M','A'],['O','N'],['N','O']];
+  }
+  D.small=['M','N'];return D;
+}
+function onAB(m,n){return pAdd(EA,pMul(R(m,m+n),P2(-1,1)));}
+function tRatio(withQ){
+  const [m,n]=pick(RATIOS);
+  const D={base:newBase(),origin:'O',pts:{O:ZERO,A:EA,B:EB},edges:[['O','A'],['A','B'],['B','O']],
+    arrows:[arrOA('O','A','a',0),arrOA('O','B','b',1)],
+    givens:['<b>OAB</b> is a triangle.',ar('OA')+' = '+vb('a')+' and '+ar('OB')+' = '+vb('b')+'.'],whys:[]};
+  const Pp=onAB(m,n);D.pts.P=Pp;
+  D.givens.push('<b>P</b> is the point on <b>AB</b> such that <b>AP : PB = '+rat(m,n)+'</b>.');
+  D.whys.push(['P','<b>AP : PB = '+rat(m,n)+'</b>, so '+ar('AP')+' = '+fr(R(m,m+n))+ar('AB')+'.',
+    ar('OP')+' = '+ar('OA')+' + '+ar('AP')+' = '+vb('a')+' + '+fr(R(m,m+n))+'('+pLin(P2(-1,1))+') = '+pLin(Pp)]);
+  D.pairs=[['O','P'],['P','O'],['A','P'],['P','B'],['B','P']];
+  if(withQ){
+    const [p,q]=pick(RATIOS.filter(r=>r[0]!==m||r[1]!==n));
+    D.pts.Q=pMul(R(p,p+q),EA);
+    D.givens.push('<b>Q</b> is the point on <b>OA</b> such that <b>OQ : QA = '+rat(p,q)+'</b>.');
+    D.whys.push(['Q','<b>OQ : QA = '+rat(p,q)+'</b>, so '+ar('OQ')+' = '+fr(R(p,p+q))+ar('OA')+' = '+pLin(D.pts.Q)+'.']);
+    D.pairs=[['P','Q'],['Q','P'],['Q','B'],['B','Q'],['P','Q'],['Q','P']];
+  }
+  D.small=['P','Q'];return D;
+}
+function tHex(){
+  const s=2.6;
+  const D={base:{a:[s,0],b:[s/2,s*Math.sqrt(3)/2]},origin:'A',pts:{A:ZERO,B:EA,C:P2(1,1),D:P2(0,2),E:P2(-1,2),F:P2(-1,1)},
+    edges:[['A','B'],['B','C'],['C','D'],['D','E'],['E','F'],['F','A']],
+    arrows:[['A','B',vb('a'),0],['B','C',vb('b'),1]],
+    givens:['<b>ABCDEF</b> is a regular hexagon.',ar('AB')+' = '+vb('a')+' and '+ar('BC')+' = '+vb('b')+'.'],whys:[]};
+  D.hex=true;
+  D.whys.push(['C',ar('AC')+' = '+ar('AB')+' + '+ar('BC')+' = '+pLin(P2(1,1))]);
+  D.whys.push(['D','In a regular hexagon, <b>AD</b> is parallel to <b>BC</b> and twice as long, so '+ar('AD')+' = '+pLin(D.pts.D)+'.']);
+  D.whys.push(['F','Similarly <b>FC</b> is parallel to <b>AB</b> and twice as long, so '+ar('FC')+' = 2'+vb('a')+'. Then '+ar('AF')+' = '+ar('AC')+' + '+ar('CF')+' = ('+pLin(P2(1,1))+') '+MINUS+' 2'+vb('a')+' = '+pLin(D.pts.F)+'.']);
+  D.whys.push(['E','<b>DE</b> is parallel to <b>AB</b> but in the opposite direction, so '+ar('DE')+' = '+MINUS+vb('a')+'. Then '+ar('AE')+' = '+ar('AD')+' + '+ar('DE')+' = '+pLin(D.pts.E)+'.']);
+  D.pairs=[['C','D'],['D','E'],['B','E'],['E','B'],['F','D'],['A','E'],['F','C'],['D','F'],['E','C']];
+  return D;
+}
+function tTrap(withM){
+  const x=pick([2,3,4,5]),y=pick([1,2,3].filter(t=>t<x));
+  const D={base:newBase(),origin:'O',pts:{O:ZERO,A:P2(x,0),B:P2(y,1),C:EB},edges:[['O','A'],['A','B'],['B','C'],['C','O']],
+    arrows:[['O','A',x+vb('a'),0],['O','C',vb('b'),1]],
+    givens:['<b>OABC</b> is a trapezium with <b>CB</b> parallel to <b>OA</b>.',ar('OA')+' = '+(x)+vb('a')+', '+ar('OC')+' = '+vb('b')+' and '+ar('CB')+' = '+(y===1?'':y)+vb('a')+'.'],whys:[]};
+  D.whys.push(['B',ar('OB')+' = '+ar('OC')+' + '+ar('CB')+' = '+pLin(D.pts.B)]);
+  D.pairs=[['A','B'],['B','A'],['A','C'],['C','A'],['O','B']];
+  if(withM){
+    D.pts.M=mid(D.pts.A,D.pts.B);D.givens.push('<b>M</b> is the midpoint of <b>AB</b>.');
+    D.whys.push(['M',ar('AB')+' = '+ar('AO')+' + '+ar('OB')+' = '+pLin(pSub(D.pts.B,D.pts.A)),ar('OM')+' = '+ar('OA')+' + ½'+ar('AB')+' = '+pLin(D.pts.M)]);
+    D.pairs=[['O','M'],['M','O'],['C','M'],['M','C'],['M','B'],['B','M']];D.small=['M'];
+  }
+  D.trapX=x;D.trapY=y;return D;
+}
+
+/* ---- the journey steps ---- */
+function journeySteps(D,Pn,Qn){
+  const O=D.origin,p=D.pts[Pn],q=D.pts[Qn],r=pSub(q,p),steps=[];
+  if(D.whys.length){
+    steps.push(S('What we know','<p>Work out the position vector of each extra point from '+O+'.</p>'+D.whys.map(w=>wk(...w.slice(1))).join('')));
+  }
+  if(Pn===O){
+    steps.push(S('Position vector','<p>'+ar(O+Qn)+' goes from '+O+' straight to '+Qn+'. It is already a position vector.</p>'+wk(ar(O+Qn)+' = '+pLin(q))));
+  }else if(Qn===O){
+    steps.push(S('Reverse a position vector','<p>'+ar(Pn+O)+' is the reverse of '+ar(O+Pn)+'.</p>'+wk(ar(Pn+O)+' = '+MINUS+ar(O+Pn)+' = '+MINUS+paren(p)+' = '+pLin(r))));
+  }else{
+    steps.push(S('Plan a journey','<p>Go from '+Pn+' to '+Qn+' <b>by way of '+O+'</b>.</p>'+wk(ar(Pn+Qn)+' = '+ar(Pn+O)+' + '+ar(O+Qn))));
+    steps.push(S('Replace each part','<p>'+ar(Pn+O)+' is the reverse of '+ar(O+Pn)+', so it has the opposite sign.</p>'+wk(ar(Pn+Qn)+' = '+MINUS+ar(O+Pn)+' + '+ar(O+Qn),'= '+MINUS+paren(p)+' + '+paren(q))));
+    steps.push(S('Simplify','<p>Collect the '+vb('a')+' terms and the '+vb('b')+' terms.</p>'+wk(ar(Pn+Qn)+' = '+pLin(r))));
+  }
+  return steps;
+}
+function genExpress(L){
+  const tmplNames=['','Parallelogram','Midpoints','Ratios','Hexagon and trapezium'];
+  const lv=L;
+  let D,name;
+  const makers={
+    1:()=>tPar(0),
+    2:()=>pick([()=>tPar(1),()=>tPar(2),()=>tTri(0),()=>tTri(1)])(),
+    3:()=>tRatio(Math.random()<.45),
+    4:()=>pick([()=>tHex(),()=>tTrap(false),()=>tTrap(true)])()
+  };
+  D=makers[lv]();
+  const pair=pick(D.pairs),Pn=pair[0],Qn=pair[1];
+  const r=pSub(D.pts[Qn],D.pts[Pn]);
+  // numerical check of the drawing
+  const A=numPos(D,D.pts[Pn]),B=numPos(D,D.pts[Qn]),vv=numPos(D,r);
+  chk(Math.abs(B[0]-A[0]-vv[0])<1e-9&&Math.abs(B[1]-A[1]-vv[1])<1e-9,'diagram check');
+  const gq=dgm(D,{extra:[[Pn,Qn,null,3]]});
+  const ga=dgm(D,{extra:[[Pn,Qn,null,3]]});
+  const letters=ar(Pn+Qn);
+  return {tmpl:tmplNames[lv],key:lv+Pn+Qn+JSON.stringify(D.givens)+(D.trapX||''),wide:true,
+    q:'<p>'+D.givens.join(' ')+'</p>'+gq+'<p>Find '+letters+' in terms of '+vb('a')+' and '+vb('b')+'. Give your answer in its simplest form.</p>',
+    steps:journeySteps(D,Pn,Qn),
+    fin:ansBox(letters+' = '+pLin(r))+ga};
+}
+
+/* ---- proofs: parallel ---- */
+function genPar(L){
+  if(L===1){
+    return make(()=>{
+      const p=rnd(-3,3),q=rnd(-3,3);if((!p&&!q)||gcd(p,q)!==1)return null;
+      const k1=pick([-4,-3,-2,2,3,4,6]),k2=pick([-4,-3,-2,-1,1,2,3,5]);
+      if(k1===k2||Math.abs(k1*p)>12||Math.abs(k1*q)>12)return null;
+      const PQ=P2(k1*p,k1*q),RS=P2(k2*p,k2*q),br0=P2(p,q),ratio=R(k1,k2);
+      const f1=r=>r;
+      return {tmpl:'Parallel vectors',key:p+','+q+','+k1+','+k2,
+        q:P(ar('PQ')+' = '+pLin(PQ)+'&nbsp; and &nbsp;'+ar('RS')+' = '+pLin(RS)+'.')+P('Show that <b>PQ</b> and <b>RS</b> are parallel, and compare their lengths.'),
+        steps:[
+          S('Factorise each vector','<p>Take out the common factor so that both vectors have the same bracket.</p>'+wk(ar('PQ')+' = '+(k1===1?'':(k1===-1?MINUS:num(k1)))+'('+pLin(br0)+')',ar('RS')+' = '+(k2===1?'':(k2===-1?MINUS:num(k2)))+'('+pLin(br0)+')')),
+          S('Compare','<p>The brackets match, so each vector is a <b>multiple</b> of '+pLin(br0)+'.</p>'+wk(ar('PQ')+' = '+KT(ratio)+ar('RS'))),
+          S('Conclude','<p>One vector is a scalar multiple of the other, so they have the <b>same direction</b> (or exactly opposite): <b>PQ</b> is parallel to <b>RS</b>.</p><p>PQ is '+(ratio.n<0?'in the opposite direction and ':'')+fr(R(Math.abs(ratio.n),ratio.d))+' times as long as RS.</p>')],
+        fin:ansBox(ar('PQ')+' = '+KT(ratio)+ar('RS')+', so PQ ∥ RS')};
+    });
+  }
+  if(L===4){
+    return make(()=>{
+      const D=tTrap(false),x=D.trapX,y=D.trapY;
+      D.pts.N=pMul(half,EB);D.pts.M=P2(R(x+y,2),half);D.small=['M','N'];
+      D.givens.push('<b>M</b> is the midpoint of <b>AB</b> and <b>N</b> is the midpoint of <b>OC</b>.');
+      D.edges.push(['N','M',1]);
+      const NM=pSub(D.pts.M,D.pts.N);
+      chk(pEq(NM,pMul(R(x+y,2*x),D.pts.A)),'NM par OA');
+      const g=dgm(D,{});
+      return {tmpl:'Trapezium midpoints',key:'trap'+x+y,wide:true,
+        q:'<p>'+D.givens.join(' ')+'</p>'+g+'<p>Show that <b>NM</b> is parallel to <b>OA</b>.</p>',
+        steps:[
+          S('Find '+ar('AB'),'<p>Go from A to B by way of O.</p>'+wk(ar('AB')+' = '+ar('AO')+' + '+ar('OB')+' = '+MINUS+x+vb('a')+' + ('+pLin(D.pts.B)+') = '+pLin(pSub(D.pts.B,D.pts.A)))),
+          S('Find '+ar('OM')+' and '+ar('ON'),'<p>M is halfway along AB and N is halfway along OC.</p>'+wk(ar('OM')+' = '+ar('OA')+' + ½'+ar('AB')+' = '+x+vb('a')+' + ½('+pLin(pSub(D.pts.B,D.pts.A))+') = '+pLin(D.pts.M),ar('ON')+' = ½'+ar('OC')+' = '+pLin(D.pts.N))),
+          S('Find '+ar('NM'),wk(ar('NM')+' = '+ar('NO')+' + '+ar('OM')+' = '+MINUS+'('+pLin(D.pts.N)+') + ('+pLin(D.pts.M)+') = '+pLin(NM))),
+          S('Compare with '+ar('OA'),'<p>'+ar('OA')+' = '+x+vb('a')+', and '+ar('NM')+' = '+fr(R(x+y,2))+vb('a')+'.</p>'+wk(ar('NM')+' = '+fr(R(x+y,2*x))+ar('OA'))+'<p>So <b>NM</b> is parallel to <b>OA</b>.</p>')],
+        fin:ansBox(ar('NM')+' = '+fr(R(x+y,2*x))+ar('OA')+', so NM ∥ OA')+g};
+    });
+  }
+  // levels 2 and 3: line parallel to AB cutting two sides in the same ratio
+  const ratio=L===3||Math.random()<.5;
+  let m,n,k;
+  if(L===2&&!ratio){m=1;n=1;}else [m,n]=pick(RATIOS);
+  k=R(m,m+n);
+  const D={base:newBase(),origin:'O',pts:{O:ZERO,A:EA,B:EB,M:pMul(k,EA),N:pMul(k,EB)},edges:[['O','A'],['A','B'],['B','O'],['M','N',1]],
+    arrows:[arrOA('O','A','a',0),arrOA('O','B','b',1)],small:['M','N'],
+    givens:['<b>OAB</b> is a triangle. '+ar('OA')+' = '+vb('a')+' and '+ar('OB')+' = '+vb('b')+'.']};
+  let how;
+  if(m===1&&n===1)how='<b>M</b> is the midpoint of <b>OA</b> and <b>N</b> is the midpoint of <b>OB</b>.';
+  else if(L===2)how='<b>M</b> is on <b>OA</b> with '+ar('OM')+' = '+fr(k)+ar('OA')+', and <b>N</b> is on <b>OB</b> with '+ar('ON')+' = '+fr(k)+ar('OB')+'.';
+  else how='<b>M</b> is on <b>OA</b> and <b>N</b> is on <b>OB</b> with <b>OM : MA = ON : NB = '+rat(m,n)+'</b>.';
+  const MN=pSub(D.pts.N,D.pts.M),AB=pSub(EB,EA),g=dgm(D,{});
+  chk(pEq(MN,pMul(k,AB)),'MN = k AB');
+  return {tmpl:L===2?'Lines in a triangle':'Ratios in a triangle',key:'par'+m+n+L,wide:true,
+    q:'<p>'+D.givens[0]+' '+how+'</p>'+g+'<p>Show that <b>MN</b> is parallel to <b>AB</b>.</p>',
+    steps:[
+      S('Find '+ar('OM')+' and '+ar('ON'),(L===3?'<p>OM : MA = '+rat(m,n)+', so OM is '+fr(k)+' of OA. The same is true for ON.</p>':'')+wk(ar('OM')+' = '+fr(k)+vb('a'),ar('ON')+' = '+fr(k)+vb('b'))),
+      S('Find '+ar('MN'),'<p>Go from M to N by way of O.</p>'+wk(ar('MN')+' = '+ar('MO')+' + '+ar('ON')+' = '+MINUS+fr(k)+vb('a')+' + '+fr(k)+vb('b'),'= '+fr(k)+'('+pLin(AB)+')')),
+      S('Find '+ar('AB'),wk(ar('AB')+' = '+ar('AO')+' + '+ar('OB')+' = '+pLin(AB))),
+      S('Compare','<p>'+ar('MN')+' = '+fr(k)+'('+pLin(AB)+') and '+ar('AB')+' = '+pLin(AB)+'.</p>'+wk(ar('MN')+' = '+fr(k)+ar('AB'))+'<p>So <b>MN</b> is parallel to <b>AB</b>, and '+fr(k)+' of its length.</p>')],
+    fin:ansBox(ar('MN')+' = '+fr(k)+ar('AB')+', so MN ∥ AB')+g};
+}
+
+/* ---- proofs: collinear ---- */
+function genCol(L){
+  const D0=()=>({base:newBase(),origin:'O',arrows:[arrOA('O','A','a',0),arrOA('O','B','b',1)]});
+  if(L===1){
+    return make(()=>{
+      const s=[rnd(-3,3),rnd(-3,3)],d=[rnd(-3,3),rnd(-3,3)];
+      if((!d[0]&&!d[1])||gcd(d[0],d[1])!==1)return null;
+      const k=pick([2,3,-1,-2,R(1,2)]),kk=toR(k);
+      if(kk.d!==1){ /* use half only with even d: scale d */ return null; }
+      const Pp=P2(s[0],s[1]),Qp=P2(s[0]+d[0],s[1]+d[1]),Rp=P2(s[0]+d[0]+kk.n*d[0],s[1]+d[1]+kk.n*d[1]);
+      if(pEq(Rp,Qp)||pEq(Rp,Pp))return null;
+      const PQ=pSub(Qp,Pp),QR=pSub(Rp,Qp);
+      chk(pEq(QR,pMul(kk,PQ)),'QR = k PQ');
+      const D=Object.assign(D0(),{pts:{O:ZERO,A:EA,B:EB,P:Pp,Q:Qp,R:Rp},edges:[['P','Q',1],['Q','R',1]],small:['P','Q','R']});
+      const xs=Object.values(D.pts).map(p=>numPos(D,p));
+      const g=dgm(D,{});
+      return {tmpl:'Position vectors',key:'col1'+s+d+kk.n,wide:true,
+        q:P(ar('OA')+' = '+vb('a')+' and '+ar('OB')+' = '+vb('b')+'.')+P(ar('OP')+' = '+pLin(Pp)+', &nbsp;'+ar('OQ')+' = '+pLin(Qp)+' &nbsp;and&nbsp; '+ar('OR')+' = '+pLin(Rp)+'.')+P('Show that <b>P</b>, <b>Q</b> and <b>R</b> lie on a straight line.'),
+        steps:[
+          S('Find '+ar('PQ'),wk(ar('PQ')+' = '+ar('PO')+' + '+ar('OQ')+' = '+MINUS+'('+pLin(Pp)+') + ('+pLin(Qp)+')',ar('PQ')+' = '+pLin(PQ))),
+          S('Find '+ar('QR'),wk(ar('QR')+' = '+ar('QO')+' + '+ar('OR')+' = '+MINUS+'('+pLin(Qp)+') + ('+pLin(Rp)+')',ar('QR')+' = '+pLin(QR))),
+          S('Compare','<p>'+ar('QR')+' is a multiple of '+ar('PQ')+'.</p>'+wk(ar('QR')+' = '+num(kk.n)+ar('PQ'))),
+          S('Conclude','<p>The vectors are parallel, <b>and</b> they share the point Q. So P, Q and R lie on the same straight line (they are <b>collinear</b>).</p>'+g)],
+        fin:ansBox(ar('QR')+' = '+num(kk.n)+ar('PQ')+' and Q is common, so P, Q, R are collinear')};
+    });
+  }
+  if(L===2&&Math.random()<.5){
+    // diagonals of a parallelogram
+    const D=tPar(1);D.givens=[ar('OA')+' = '+vb('a')+', '+ar('OB')+' = '+vb('b')+' and <b>OACB</b> is a parallelogram. <b>M</b> is the midpoint of <b>OC</b>.'];
+    const AM=pSub(D.pts.M,EA),MB=pSub(EB,D.pts.M);chk(pEq(AM,MB),'AM = MB');
+    const g=dgm(D,{});
+    return {tmpl:'Diagonals of a parallelogram',key:'col2a',wide:true,
+      q:'<p>'+D.givens[0]+'</p>'+g+'<p>Show that <b>A</b>, <b>M</b> and <b>B</b> lie on a straight line.</p>',
+      steps:[
+        S('Find '+ar('OM'),wk(ar('OC')+' = '+pLin(P2(1,1)),ar('OM')+' = ½'+ar('OC')+' = '+pLin(D.pts.M))),
+        S('Find '+ar('AM'),wk(ar('AM')+' = '+ar('AO')+' + '+ar('OM')+' = '+MINUS+vb('a')+' + ('+pLin(D.pts.M)+') = '+pLin(AM))),
+        S('Find '+ar('MB'),wk(ar('MB')+' = '+ar('MO')+' + '+ar('OB')+' = '+MINUS+'('+pLin(D.pts.M)+') + '+vb('b')+' = '+pLin(MB))),
+        S('Compare and conclude','<p>'+ar('AM')+' = '+ar('MB')+'. They are parallel and share the point M, so A, M and B are collinear. M is also the midpoint of AB.</p>'+g)],
+      fin:ansBox(ar('AM')+' = '+ar('MB')+', so A, M, B are collinear')+g};
+  }
+  if(L===2){
+    // trapezium: midpoints of the legs and of a diagonal
+    const D=tTrap(false),x=D.trapX,y=D.trapY;
+    D.pts.N=pMul(half,EB);D.pts.M=P2(R(x+y,2),half);D.pts.X=P2(R(y,2),half);D.small=['M','N','X'];
+    D.givens.push('<b>N</b>, <b>X</b> and <b>M</b> are the midpoints of <b>OC</b>, <b>OB</b> and <b>AB</b>.');
+    D.edges.push(['O','B',1]);
+    const NX=pSub(D.pts.X,D.pts.N),NM=pSub(D.pts.M,D.pts.N);
+    chk(pEq(NM,pMul(R(x+y,y),NX)),'NM = k NX');
+    const g=dgm(D,{});
+    return {tmpl:'Midpoints in a trapezium',key:'col2b'+x+y,wide:true,
+      q:'<p>'+D.givens.join(' ')+'</p>'+g+'<p>Show that <b>N</b>, <b>X</b> and <b>M</b> are collinear.</p>',
+      steps:[
+        S('Position vectors','<p>Work out each midpoint from O.</p>'+wk(ar('ON')+' = ½'+ar('OC')+' = '+pLin(D.pts.N),ar('OX')+' = ½'+ar('OB')+' = ½('+pLin(D.pts.B)+') = '+pLin(D.pts.X),ar('OM')+' = '+ar('OA')+' + ½'+ar('AB')+' = '+pLin(D.pts.M))),
+        S('Find '+ar('NX'),wk(ar('NX')+' = '+ar('NO')+' + '+ar('OX')+' = '+MINUS+'('+pLin(D.pts.N)+') + ('+pLin(D.pts.X)+') = '+pLin(NX))),
+        S('Find '+ar('NM'),wk(ar('NM')+' = '+ar('NO')+' + '+ar('OM')+' = '+MINUS+'('+pLin(D.pts.N)+') + ('+pLin(D.pts.M)+') = '+pLin(NM))),
+        S('Compare and conclude','<p>'+ar('NM')+' = '+fr(R(x+y,y))+ar('NX')+'. The vectors are parallel and share the point N, so N, X and M are collinear.</p>'+g)],
+      fin:ansBox(ar('NM')+' = '+fr(R(x+y,y))+ar('NX')+', so N, X, M are collinear')+g};
+  }
+  // level 3: P on AB with ratio, Q on the extension of AB
+  const [m,n]=pick(RATIOS);
+  const kq=pick([R(2),R(3),R(3,2),R(5,2)]);
+  const D=Object.assign(D0(),{pts:{O:ZERO,A:EA,B:EB},edges:[['O','A'],['A','B'],['B','O']]});
+  const AB=P2(-1,1),Pp=onAB(m,n),Qp=pAdd(EA,pMul(kq,AB));
+  D.pts.P=Pp;D.pts.Q=Qp;D.small=['P','Q'];D.edges.push(['B','Q',1]);
+  const PB=pSub(EB,Pp),BQ=pSub(Qp,EB);
+  const fAP=R(m,m+n),fPB=R(n,m+n),kBQ=rSub(kq,R(1)),ratio=rDiv(fPB,kBQ);
+  chk(pEq(PB,pMul(ratio,BQ)),'PB = k BQ');
+  const g=dgm(D,{});
+  return {tmpl:'Points on a line',key:'col3'+m+n+kq.n+kq.d,wide:true,
+    q:'<p><b>OAB</b> is a triangle. '+ar('OA')+' = '+vb('a')+' and '+ar('OB')+' = '+vb('b')+'. <b>P</b> is on <b>AB</b> with <b>AP : PB = '+rat(m,n)+'</b>. <b>Q</b> is the point such that '+ar('AQ')+' = '+fr(kq)+ar('AB')+'.</p>'+g+'<p>Show that <b>P</b>, <b>B</b> and <b>Q</b> are collinear.</p>',
+    steps:[
+      S('Find '+ar('AB'),wk(ar('AB')+' = '+ar('AO')+' + '+ar('OB')+' = '+pLin(AB))),
+      S('Find '+ar('PB'),'<p>AP : PB = '+rat(m,n)+', so PB is '+fr(fPB)+' of AB.</p>'+wk(ar('PB')+' = '+fr(fPB)+ar('AB')+' = '+fr(fPB)+'('+pLin(AB)+')')),
+      S('Find '+ar('BQ'),'<p>Go from B to Q by way of A.</p>'+wk(ar('BQ')+' = '+ar('BA')+' + '+ar('AQ')+' = '+MINUS+ar('AB')+' + '+fr(kq)+ar('AB')+' = '+fr(kBQ)+ar('AB'))),
+      S('Compare and conclude','<p>Both '+ar('PB')+' and '+ar('BQ')+' are multiples of '+ar('AB')+'.</p>'+wk(ar('PB')+' = '+fr(fPB)+ar('AB'),ar('BQ')+' = '+fr(kBQ)+ar('AB'),ar('PB')+' = '+fr(ratio)+ar('BQ'))+'<p>The vectors are parallel and share the point B, so P, B and Q are collinear.</p>'+g)],
+    fin:ansBox(ar('PB')+' = '+fr(ratio)+ar('BQ')+', so P, B, Q are collinear')+g};
+}
+
+/* ================= Vector Racetrack ================= */
+const TRACKS=[
+  {name:'Warm-up',W:30,H:17,hw:2.3,line:[[2,4],[22,4],[22,14]]},
+  {name:'S-bend',W:30,H:19,hw:2.2,line:[[2,3],[26,3],[26,9],[4,9],[4,15],[26,15]]},
+  {name:'Switchback',W:30,H:20,hw:1.8,line:[[2,2],[27,2],[27,8],[3,8],[3,14],[27,14],[27,17]]}
+];
+const VMAX=4,CPX=24;
+const distSeg=(px,py,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy;let t=L2?((px-a[0])*dx+(py-a[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));
+  return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy));};
+function buildTrack(def){
+  const {W,H,hw,line}=def,road=[],kind=[];
+  for(let y=0;y<H;y++){road.push([]);kind.push([]);for(let x=0;x<W;x++){
+    let d=1e9;for(let i=0;i<line.length-1;i++)d=Math.min(d,distSeg(x,y,line[i],line[i+1]));
+    road[y].push(d<=hw+1e-9);kind[y].push('');}}
+  const p0=line[0],p1=line[1],pe=line[line.length-1],pd=line[line.length-2];
+  const start=[],fin=[];
+  const sv=p0[0]===p1[0]; // first segment vertical?
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(!road[y][x])continue;
+    if(sv?(y===p0[1]):(x===p0[0])){kind[y][x]='S';start.push([x,y]);}
+    const ev=pe[0]===pd[0];
+    if(ev?(y===pe[1]):(x===pe[0])){kind[y][x]='F';fin.push([x,y]);}
+  }
+  start.sort((a,b)=>a[sv?0:1]-b[sv?0:1]);
+  return {def,W,H,road,kind,start,fin};
+}
+/* check a straight move; returns {ok,finish} */
+function moveCheck(T,x,y,vx,vy){
+  const n=Math.max(1,Math.max(Math.abs(vx),Math.abs(vy))*8);
+  for(let i=1;i<=n;i++){
+    const cx=Math.round(x+vx*i/n),cy=Math.round(y+vy*i/n);
+    if(cx<0||cy<0||cx>=T.W||cy>=T.H||!T.road[cy][cx])return {ok:false,finish:false};
+    if(T.kind[cy][cx]==='F')return {ok:true,finish:true};
+  }
+  return {ok:true,finish:false};
+}
+const ACCS=[];for(let ax=-1;ax<=1;ax++)for(let ay=-1;ay<=1;ay++)ACCS.push([ax,ay]);
+/* breadth-first search: fewest moves to the finish from a state. returns {moves, first:[ax,ay]} */
+function bfs(T,x,y,vx,vy){
+  const W=T.W,H=T.H,SZ=W*H*81,dist=new Int16Array(SZ).fill(-1),first=new Int8Array(SZ).fill(-1);
+  const key=(x,y,vx,vy)=>((y*W+x)*81)+((vx+VMAX)*9+(vy+VMAX));
+  const q=[[x,y,vx,vy]];dist[key(x,y,vx,vy)]=0;
+  for(let h=0;h<q.length;h++){
+    const [cx,cy,cvx,cvy]=q[h],k0=key(cx,cy,cvx,cvy),d0=dist[k0];
+    for(let ai=0;ai<9;ai++){
+      const nvx=cvx+ACCS[ai][0],nvy=cvy+ACCS[ai][1];
+      if(Math.abs(nvx)>VMAX||Math.abs(nvy)>VMAX)continue;
+      const r=moveCheck(T,cx,cy,nvx,nvy);if(!r.ok)continue;
+      const f=d0===0?ai:first[k0];
+      if(r.finish)return {moves:d0+1,first:ACCS[f]};
+      const nx=cx+nvx,ny=cy+nvy,k=key(nx,ny,nvx,nvy);
+      if(dist[k]>=0)continue;
+      dist[k]=d0+1;first[k]=f;q.push([nx,ny,nvx,nvy]);
+    }
+  }
+  return null;
+}
+
+const RG={track:0,mode:'solo',cpu:'Medium',T:null,players:[],turn:0,over:false,winner:-1,msg:'',par:null,hover:null,showSafe:true,last:null,busy:false};
+const PCOL=['#c0392b','#3F73B8'];
+function raceNew(){
+  const T=buildTrack(TRACKS[RG.track]);RG.T=T;RG.over=false;RG.winner=-1;RG.turn=0;RG.msg='';RG.hover=null;RG.last=null;RG.busy=false;
+  const S0=T.start,n=S0.length;
+  const mk=(i,name,ai)=>({name,ai,x:S0[i][0],y:S0[i][1],vx:0,vy:0,trail:[[S0[i][0],S0[i][1]]],moves:0,crashes:0,done:false,col:PCOL[0]});
+  if(RG.mode==='solo'){RG.players=[mk(Math.floor(n/2),'You',false)];}
+  else{
+    const i1=Math.max(0,Math.floor(n/2)-1),i2=Math.min(n-1,i1+2);
+    RG.players=[mk(i1,'Player 1',false),mk(i2,RG.mode==='cpu'?'Computer':'Player 2',RG.mode==='cpu')];
+    RG.players[1].col=PCOL[1];
+  }
+  const p=RG.players[0],b=bfs(T,p.x,p.y,0,0);RG.par=b?b.moves:null;
+  if(RG.players[RG.turn].ai)scheduleAI();
+}
+const cur=()=>RG.players[RG.turn];
+function occupied(x,y,except){return RG.players.some((p,i)=>i!==except&&!p.done&&p.x===x&&p.y===y);}
+function candidates(p,idx){
+  return ACCS.map(a=>{
+    const nvx=p.vx+a[0],nvy=p.vy+a[1],nx=p.x+nvx,ny=p.y+nvy;
+    const r=moveCheck(RG.T,p.x,p.y,nvx,nvy);
+    return {a,nv:[nvx,nvy],to:[nx,ny],ok:r.ok,finish:r.finish,blocked:r.ok&&!r.finish&&occupied(nx,ny,idx)};
+  });
+}
+function doMove(a){
+  const p=cur(),idx=RG.turn,c=candidates(p,idx).find(c=>c.a[0]===a[0]&&c.a[1]===a[1]);
+  if(!c||RG.over)return;
+  if(c.blocked){RG.msg='Another car is on that square.';return;}
+  RG.last={p:idx,from:[p.x,p.y],v:[p.vx,p.vy],a:a.slice(),nv:c.nv,to:c.to,crash:!c.ok};
+  p.moves++;
+  if(!c.ok){
+    p.crashes++;p.vx=0;p.vy=0;
+    RG.msg='<b class="bad">Crash!</b> '+p.name+' goes back to the last square and the velocity is reset to '+cv(0,0)+'.';
+  }else{
+    p.vx=c.nv[0];p.vy=c.nv[1];p.x=c.to[0];p.y=c.to[1];p.trail.push([p.x,p.y]);
+    RG.msg='';
+    if(c.finish){p.done=true;RG.over=true;RG.winner=idx;
+      RG.msg='<b class="tick">'+p.name+(p.name==='You'?' finished':' wins')+' in '+p.moves+' moves!</b>'+(RG.players.length===1&&RG.par?' The fewest possible is '+RG.par+'.':'');
+      RG.hover=null;return;}
+  }
+  RG.hover=null;
+  RG.turn=(RG.turn+1)%RG.players.length;
+}
+function aiChoose(p,idx){
+  const cs=candidates(p,idx).filter(c=>!c.blocked);
+  const good=cs.filter(c=>c.ok);
+  if(!good.length)return cs.length?cs[0].a:[0,0];
+  const lvl=RG.cpu,err=lvl==='Hard'?0:lvl==='Medium'?.25:.55;
+  if(Math.random()<err){
+    // choose a random safe move, preferring ones that keep moving
+    return pick(good).a;
+  }
+  const b=bfs(RG.T,p.x,p.y,p.vx,p.vy);
+  if(b){const c=good.find(c=>c.a[0]===b.first[0]&&c.a[1]===b.first[1]);if(c)return c.a;}
+  return pick(good).a;
+}
+function scheduleAI(){
+  RG.busy=true;
+  setTimeout(()=>{
+    if(RG.over||!cur().ai){RG.busy=false;return;}
+    const a=aiChoose(cur(),RG.turn);doMove(a);RG.busy=false;raceRender();
+    if(!RG.over&&cur().ai&&RG.players.length>1&&RG.players.every((q,i)=>i===RG.turn||!q.ai))scheduleAI();
+  },DEV?0:750);
+}
+
+/* ---- rendering ---- */
+function raceSvg(){
+  const T=RG.T,C=CPX,W=T.W*C,H=T.H*C,X=x=>x*C+C/2,Y=y=>(T.H-1-y)*C+C/2,f=n=>Math.round(n*10)/10;
+  let s='<svg class="rsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Racetrack"><rect width="'+W+'" height="'+H+'" fill="#b9d79f"/>';
+  for(let y=0;y<T.H;y++)for(let x=0;x<T.W;x++){
+    if(!T.road[y][x])continue;
+    const k=T.kind[y][x],rx=x*C,ry=(T.H-1-y)*C;
+    if(k==='F'){s+='<rect x="'+rx+'" y="'+ry+'" width="'+C+'" height="'+C+'" fill="#fff"/><rect x="'+rx+'" y="'+ry+'" width="'+C/2+'" height="'+C/2+'" fill="#111"/><rect x="'+(rx+C/2)+'" y="'+(ry+C/2)+'" width="'+C/2+'" height="'+C/2+'" fill="#111"/>';}
+    else s+='<rect x="'+rx+'" y="'+ry+'" width="'+C+'" height="'+C+'" fill="'+(k==='S'?'#fff1b8':'#d9dde4')+'"/>';
+  }
+  // grid dots
+  for(let y=0;y<T.H;y++)for(let x=0;x<T.W;x++)if(T.road[y][x]&&T.kind[y][x]!=='F')s+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="1.6" fill="#9aa3b2"/>';
+  // trails
+  RG.players.forEach(p=>{
+    s+='<polyline points="'+p.trail.map(t=>f(X(t[0]))+','+f(Y(t[1]))).join(' ')+'" fill="none" stroke="'+p.col+'" stroke-width="2.6" stroke-linejoin="round" opacity=".85"/>';
+    p.trail.forEach(t=>{s+='<circle cx="'+f(X(t[0]))+'" cy="'+f(Y(t[1]))+'" r="3.2" fill="'+p.col+'"/>';});
+  });
+  const p=RG.over?null:cur();
+  if(p&&!p.ai){
+    const cs=candidates(p,RG.turn);
+    // velocity arrow to the 'coasting' point
+    const cx=p.x+p.vx,cy=p.y+p.vy;
+    if(p.vx||p.vy)s+='<line x1="'+X(p.x)+'" y1="'+Y(p.y)+'" x2="'+X(cx)+'" y2="'+Y(cy)+'" stroke="#1f2937" stroke-width="2" stroke-dasharray="4 4"/>';
+    s+='<rect x="'+f(X(cx)-1.5*C)+'" y="'+f(Y(cy)-1.5*C)+'" width="'+3*C+'" height="'+3*C+'" fill="none" stroke="#1f2937" stroke-width="1.2" stroke-dasharray="3 4" opacity=".6"/>';
+    cs.forEach(c=>{
+      const inb=c.to[0]>=0&&c.to[1]>=0&&c.to[0]<T.W&&c.to[1]<T.H;
+      if(!inb)return;
+      const col=c.blocked?'#8a94a4':(c.ok?(RG.showSafe?'#2f8f5b':'#3F73B8'):(RG.showSafe?'#c0392b':'#3F73B8'));
+      const hov=RG.hover&&RG.hover[0]===c.a[0]&&RG.hover[1]===c.a[1];
+      s+='<g class="cand" data-ax="'+c.a[0]+'" data-ay="'+c.a[1]+'" ><circle cx="'+X(c.to[0])+'" cy="'+Y(c.to[1])+'" r="'+(hov?10:8)+'" fill="'+(hov?col:'rgba(255,255,255,.6)')+'" stroke="'+col+'" stroke-width="2.4"/>';
+      if(!c.ok&&RG.showSafe&&!c.blocked)s+='<path d="M'+(X(c.to[0])-4)+' '+(Y(c.to[1])-4)+' l8 8 m0 -8 l-8 8" stroke="'+col+'" stroke-width="2"/>';
+      s+='</g>';
+    });
+    if(RG.hover){
+      const c=cs.find(c=>c.a[0]===RG.hover[0]&&c.a[1]===RG.hover[1]);
+      if(c)s+='<line x1="'+X(p.x)+'" y1="'+Y(p.y)+'" x2="'+X(c.to[0])+'" y2="'+Y(c.to[1])+'" stroke="'+p.col+'" stroke-width="3.2"/>';
+    }
+  }
+  RG.players.forEach((q,i)=>{
+    s+='<circle cx="'+X(q.x)+'" cy="'+Y(q.y)+'" r="9.5" fill="'+q.col+'" stroke="#fff" stroke-width="2.6"/><text x="'+X(q.x)+'" y="'+(Y(q.y)+4.5)+'" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#fff">'+(RG.players.length>1?(i+1):'')+'</text>';
+  });
+  return s+'</svg>';
+}
+function workHtml(){
+  const p=cur();
+  let c=null;
+  if(!RG.over&&p&&!p.ai&&RG.hover)c=candidates(p,RG.turn).find(c=>c.a[0]===RG.hover[0]&&c.a[1]===RG.hover[1]);
+  const L=RG.last;
+  let h='';
+  if(c){
+    h+='<div class="rwork"><div>Velocity '+vb('v')+' = '+cv(p.vx,p.vy)+'</div><div>Acceleration '+vb('a')+' = '+cv(c.a[0],c.a[1])+'</div>'+
+       '<div>New velocity = '+vb('v')+' + '+vb('a')+' = '+cv(p.vx,p.vy)+' + '+cv(c.a[0],c.a[1])+' = '+cv(c.nv[0],c.nv[1])+'</div>'+
+       '<div>New position = '+pt(p.x,p.y)+' + '+cv(c.nv[0],c.nv[1])+' = '+pt(c.to[0],c.to[1])+'</div>'+
+       (c.ok?'':'<div class="bad"><b>That move crashes.</b></div>')+'</div>';
+  }else if(L){
+    const q=RG.players[L.p];
+    h+='<div class="rwork"><div><b>'+q.name+'</b> last move:</div><div>'+vb('v')+' = '+cv(L.v[0],L.v[1])+', &nbsp;'+vb('a')+' = '+cv(L.a[0],L.a[1])+'</div><div>New velocity = '+cv(L.nv[0],L.nv[1])+'</div><div>'+(L.crash?'<span class="bad">crashed</span>':'Moved to '+pt(L.to[0],L.to[1]))+'</div></div>';
+  }else h+='<div class="rwork hint">Move your pointer over a circle to see the vector working. Click a circle to move there.</div>';
+  return h;
+}
+function raceHtml(){
+  const T=RG.T;
+  let h='<div class="rgrid"><div class="rl">';
+  h+='<div class="card rbar"><div class="ctl"><span class="lab">Track:</span>'+TRACKS.map((t,i)=>'<button class="chip'+(RG.track===i?' on':'')+'" data-rtrack="'+i+'">'+t.name+'</button>').join('')+
+     '<span style="flex:1"></span><button class="btn pri" data-race="new">New race</button></div>'+
+     '<div class="ctl"><span class="lab">Players:</span>'+[['solo','Solo'],['two','Two players'],['cpu','Against the computer']].map(m=>'<button class="chip'+(RG.mode===m[0]?' on':'')+'" data-rmode="'+m[0]+'">'+m[1]+'</button>').join('')+
+     (RG.mode==='cpu'?'<span class="lab">Computer:</span>'+['Easy','Medium','Hard'].map(l=>'<button class="chip'+(RG.cpu===l?' on':'')+'" data-rcpu="'+l+'">'+l+'</button>').join(''):'')+'</div></div>';
+  h+='<div id="rsvgwrap" class="svgwrap rw">'+raceSvg()+'</div>';
+  h+='<div class="togs"><label class="tg"><input type="checkbox" data-race="safe"'+(RG.showSafe?' checked':'')+'> Show which squares crash</label></div></div>';
+  h+='<div class="rr">';
+  const p=cur();
+  h+='<div class="card"><h3 class="bh">'+(RG.over?'Race over':(RG.players.length>1?'Turn: '+p.name:'Your turn'))+'</h3>';
+  RG.players.forEach((q,i)=>{h+='<div class="pst"><span class="dot" style="background:'+q.col+'"></span><b>'+q.name+'</b>: velocity '+cv(q.vx,q.vy)+', moves '+q.moves+(q.crashes?', crashes '+q.crashes:'')+'</div>';});
+  if(RG.players.length===1&&RG.par)h+='<p class="hint">Fewest possible moves for this track: '+RG.par+'.</p>';
+  h+='<div id="rmsg" class="msg">'+RG.msg+'</div><div id="rwork">'+workHtml()+'</div></div>';
+  h+='<details class="watch" open><summary>How to move</summary><ul>'+
+    '<li>Each car has a <b>velocity</b> '+vb('v')+', a column vector. At the start it is '+cv(0,0)+'.</li>'+
+    '<li>Each turn you add an <b>acceleration</b> '+vb('a')+': each part is '+MINUS+'1, 0 or 1. That gives 9 choices.</li>'+
+    '<li><b>New velocity = '+vb('v')+' + '+vb('a')+'.</b> Then move by the new velocity: new position = old position + new velocity.</li>'+
+    '<li>Leave the road and you <b>crash</b>: you go back and your velocity is reset to '+cv(0,0)+'.</li>'+
+    '<li>Cross the chequered line first to win.</li></ul></details>';
+  h+='</div></div>';
+  return h;
+}
+function raceRender(){
+  const v=$('#view');if(!v||!v.querySelector('.rgrid')){return;}
+  v.innerHTML=raceHtml();
+}
+function raceCell(e){
+  const svg=document.querySelector('#rsvgwrap svg');if(!svg)return null;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+  const q=pt.matrixTransform(svg.getScreenCTM().inverse()),T=RG.T;
+  return [Math.floor(q.x/CPX),T.H-1-Math.floor(q.y/CPX)];
+}
+function candAt(cell){
+  if(!cell||RG.over||!cur()||cur().ai)return null;
+  return candidates(cur(),RG.turn).find(c=>c.to[0]===cell[0]&&c.to[1]===cell[1])||null;
+}
+document.addEventListener('click',e=>{
+  const v=$('#view');if(!v||!v.querySelector('.rgrid'))return;
+  if(e.target.closest('#rsvgwrap')){
+    const c=candAt(raceCell(e));
+    if(c&&!RG.busy){doMove(c.a);raceRender();if(!RG.over&&cur().ai)scheduleAI();}
+    return;
+  }
+  const t=e.target.closest('[data-rtrack],[data-rmode],[data-rcpu],[data-race]');if(!t)return;
+  if(t.dataset.rtrack!==undefined){RG.track=+t.dataset.rtrack;raceNew();raceRender();}
+  else if(t.dataset.rmode){RG.mode=t.dataset.rmode;raceNew();raceRender();}
+  else if(t.dataset.rcpu){RG.cpu=t.dataset.rcpu;raceRender();}
+  else if(t.dataset.race==='new'){raceNew();raceRender();}
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.race==='safe'){RG.showSafe=e.target.checked;raceRender();}
+});
+document.addEventListener('mousemove',e=>{
+  if(!e.target.closest||!e.target.closest('#rsvgwrap'))return;
+  const c=candAt(raceCell(e)),h=c?c.a:null;
+  const same=(!h&&!RG.hover)||(h&&RG.hover&&h[0]===RG.hover[0]&&h[1]===RG.hover[1]);
+  if(same)return;
+  RG.hover=h;
+  const w=$('#rsvgwrap');if(w)w.innerHTML=raceSvg();const k=$('#rwork');if(k)k.innerHTML=workHtml();
+});
+
+/* ================= Vector Lab: sections, rendering, events ================= */
+const SECS=[['vec','Vectors'],['dia','Diagrams'],['proof','Proofs'],['race','Racetrack']];
+const TASKS={
+  vec:[['trans','Translations'],['notation','Notation'],['arith','Arithmetic and magnitude']],
+  dia:[['express','In terms of a and b']],
+  proof:[['par','Show lines are parallel'],['col','Show points are collinear']],
+  race:[]
+};
+const LEVELS={
+  trans:[{id:1,lab:'Describe the translation'},{id:2,lab:'Find the image'},{id:3,lab:'Combined and inverse'},{id:0,lab:'Mixed'}],
+  notation:[{id:1,lab:'Vector from two points'},{id:2,lab:'Reverse and multiples'},{id:3,lab:'Position vectors'},{id:0,lab:'Mixed'}],
+  arith:[{id:1,lab:'Add and subtract'},{id:2,lab:'Multiples'},{id:3,lab:'Magnitude'},{id:0,lab:'Mixed'}],
+  express:[{id:1,lab:'Parallelogram'},{id:2,lab:'Midpoints'},{id:3,lab:'Ratios'},{id:4,lab:'Hexagon and trapezium'},{id:0,lab:'Mixed'}],
+  par:[{id:1,lab:'Parallel vectors'},{id:2,lab:'Midpoint lines'},{id:3,lab:'Ratios'},{id:4,lab:'Trapezium'},{id:0,lab:'Mixed'}],
+  col:[{id:1,lab:'Position vectors'},{id:2,lab:'Midpoints'},{id:3,lab:'Points on a line'},{id:0,lab:'Mixed'}]
+};
+const WATCH={
+  trans:['Right and up are <b>positive</b>; left and down are <b>negative</b>.','The <b>top</b> number is across (x), the <b>bottom</b> number is up and down (y).','To undo a translation, <b>change the sign</b> of both numbers.'],
+  notation:['<b>AB</b> goes <b>from A to B</b>: end point <b>minus</b> start point.','<b>BA</b> is the <b>reverse</b> of <b>AB</b>: change the signs.','Multiply <b>both</b> parts of a column vector by a scalar.'],
+  arith:['Add (or subtract) the tops, then the bottoms.','Take care subtracting a negative: '+MINUS+'3 '+MINUS+' ('+MINUS+'2) = '+MINUS+'1.','Magnitude: square the parts (signs vanish), add, then square root.'],
+  express:['<b>Reversing</b> a vector changes its sign: <b>AO</b> = '+MINUS+'<b>OA</b>.','A journey can go <b>via O</b>: <b>AB</b> = <b>AO</b> + <b>OB</b>.','Collect <b>a</b> terms and <b>b</b> terms separately.'],
+  par:['Parallel vectors are <b>multiples</b> of each other.','Factorise so that the brackets <b>match</b>.','Say the conclusion in words: “so MN is parallel to AB”.'],
+  col:['Find <b>two</b> vectors that share a point, such as <b>PQ</b> and <b>QR</b>.','They must be <b>multiples</b> of each other <b>and</b> share a point.','Always finish with a sentence: “so P, Q and R are collinear”.']
+};
+const settings=loadSettings('lom-vector-lab',{watch:true,work:true,note:true});
+const saveS=()=>saveSettings('lom-vector-lab',settings);
+const state={sec:'vec',task:{vec:'trans',dia:'express',proof:'par',race:''},lvl:{},mode:'teach',step:1,ex:null,qs:[],shown:{}};
+Object.keys(LEVELS).forEach(k=>state.lvl[k]=1);
+const curTask=()=>state.task[state.sec];
+
+function genEx(task,lvl){
+  const Ls=LEVELS[task],L=lvl===0?pick(Ls.filter(l=>l.id!==0)).id:lvl;
+  const tmpl=Ls.find(l=>l.id===L).lab;
+  let ex;
+  switch(task){
+    case 'trans':ex=genTrans(L);break;
+    case 'notation':ex=genNotation(L);break;
+    case 'arith':ex=genArith(L);break;
+    case 'express':ex=genExpress(L);break;
+    case 'par':ex=genPar(L);break;
+    default:ex=genCol(L);
+  }
+  ex.tmpl=ex.tmpl&&ex.tmpl!==tmpl?tmpl+': '+ex.tmpl:tmpl;ex.task=task;
+  return ex;
+}
+function newEx(){const t=curTask();if(!t)return;state.ex=genEx(t,state.lvl[t]);state.step=1;}
+function resetPractise(){
+  const t=curTask(),seen={},qs=[];let guard=0;
+  while(qs.length<6&&guard++<80){const e=genEx(t,state.lvl[t]);if(seen[e.key])continue;seen[e.key]=1;qs.push(e);}
+  state.qs=qs;state.shown={};
+}
+function stepsHtml(steps,n){
+  return steps.slice(0,n).map((s,i)=>'<div class="step'+(n<999&&i===n-1?' cur':'')+'"><h3><span class="num">'+(i+1)+'</span>'+s.t+'</h3>'+s.h+'</div>').join('');
+}
+function watchOut(){
+  if(!settings.watch||!WATCH[curTask()])return '';
+  return '<details class="watch"><summary>Watch out!</summary><ul>'+WATCH[curTask()].map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+}
+function noteGuide(){
+  if(!settings.note)return '';
+  return '<details class="watch note"><summary>Notation guide</summary><ul>'+
+    '<li>A vector named by one letter is printed in <b>bold</b>. When you write it by hand, <b>underline</b> it: '+vb('a')+'.</li>'+
+    '<li>A vector between two points uses <b>arrow notation</b>: '+ar('AB')+' is the vector from A to B.</li>'+
+    '<li>A <b>column vector</b> gives the movement across (top) and up (bottom): '+cv(3,2)+'.</li>'+
+    '<li>'+ar('BA')+' = '+MINUS+ar('AB')+'. The magnitude (length) is written |'+vb('a')+'| or |'+ar('AB')+'|.</li></ul></details>';
+}
+function renderChrome(){
+  $('#brand').textContent=BRANDING?'LoadsOfMaths':'';
+  $('#secTabs').innerHTML=SECS.map(s=>'<button class="tab'+(state.sec===s[0]?' on':'')+'" data-sec="'+s[0]+'">'+s[1]+'</button>').join('');
+  const race=state.sec==='race',ts=TASKS[state.sec];
+  $('#taskRow').innerHTML=!race&&ts.length>1?'<div class="chips">'+ts.map(t=>'<button class="chip'+(curTask()===t[0]?' on':'')+'" data-task="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>':'';
+  $('#levels').innerHTML=race?'':'<span class="lab">Level:</span>'+LEVELS[curTask()].map(l=>'<button class="chip'+(state.lvl[curTask()]===l.id?' on':'')+'" data-lvl="'+l.id+'">'+l.lab+'</button>').join('');
+  $('#modeTabs').innerHTML=race?'':[['teach','Teach it'],['practise','Practise it']].map(m=>'<button class="tab'+(state.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>').join('');
+}
+function renderTeach(){
+  const ex=state.ex,steps=ex.steps;
+  if(state.step>steps.length)state.step=steps.length;
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+ex.tmpl+'</span><span style="flex:1"></span><button class="btn pri" id="newEx">New example</button></div>'+ex.q+'</div>';
+  h+='<div id="steps">'+stepsHtml(steps,state.step)+'</div>';
+  h+='<div class="nav"><button class="btn" id="back"'+(state.step<=1?' disabled':'')+'>Back</button><button class="btn pri" id="next"'+(state.step>=steps.length?' disabled':'')+'>Next step</button>'+
+    '<span class="prog">Step '+state.step+' of '+steps.length+'</span><span style="flex:1"></span><button class="btn" id="showAll">Show all</button><button class="btn" id="restart">Restart</button></div>'+watchOut()+noteGuide();
+  $('#view').innerHTML=h;
+}
+function renderPractise(){
+  if(!state.qs.length)resetPractise();
+  const lab=(TASKS[state.sec].find(t=>t[0]===curTask())||[0,''])[1];
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+lab+'</span><span style="flex:1"></span><button class="btn pri" id="newQs">New questions</button><button class="btn" id="revAll">Reveal all</button><button class="btn" id="hideAll">Hide all</button></div></div>';
+  const wide=state.qs.some(q=>q.wide);
+  h+='<div class="qgrid'+(wide?' wide':'')+'">';
+  state.qs.forEach((ex,i)=>{
+    h+='<div class="qc"><h4>'+(i+1)+'</h4><div class="typ">'+ex.tmpl+'</div>'+ex.q+
+      '<button class="btn" data-rev="'+i+'">'+(state.shown[i]?'Hide answer':'Reveal answer')+'</button>'+
+      (state.shown[i]?'<div class="ans">'+ex.fin+(settings.work?'<details class="own"><summary>Show working</summary>'+stepsHtml(ex.steps,999)+'</details>':'')+'</div>':'')+'</div>';
+  });
+  $('#view').innerHTML=h+'</div>'+watchOut()+noteGuide();
+}
+function render(){
+  renderChrome();
+  if(state.sec==='race'){if(!RG.T)raceNew();$('#view').innerHTML=raceHtml();return;}
+  if(state.mode==='teach'){if(!state.ex)newEx();renderTeach();}else renderPractise();
+}
+function openSec(s){state.sec=s;state.qs=[];if(s!=='race')newEx();render();}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sec){openSec(t.dataset.sec);return;}
+  if(t.dataset.task){state.task[state.sec]=t.dataset.task;newEx();state.qs=[];render();return;}
+  if(t.dataset.lvl!==undefined){state.lvl[curTask()]=+t.dataset.lvl;newEx();state.qs=[];render();return;}
+  if(t.dataset.mode){state.mode=t.dataset.mode;if(state.mode==='practise'&&!state.qs.length)resetPractise();render();return;}
+  if(t.dataset.rev!==undefined){const i=+t.dataset.rev;state.shown[i]=!state.shown[i];render();return;}
+  switch(t.id){
+    case 'newEx':newEx();render();break;
+    case 'next':state.step++;render();{const c=document.querySelector('.step.cur');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});}break;
+    case 'back':state.step=Math.max(1,state.step-1);render();break;
+    case 'showAll':state.step=9999;render();break;
+    case 'restart':state.step=1;render();break;
+    case 'newQs':resetPractise();render();break;
+    case 'revAll':state.qs.forEach((q,i)=>state.shown[i]=true);render();break;
+    case 'hideAll':state.shown={};render();break;
+    case 'setBtn':$('#settings').classList.toggle('hide');break;
+    case 'setClose':$('#settings').classList.add('hide');break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(state.sec==='race'||state.mode!=='teach')return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){const b=$('#next');if(b&&!b.disabled){b.click();e.preventDefault();}}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){const b=$('#back');if(b&&!b.disabled){b.click();e.preventDefault();}}
+});
+[['setWatch','watch'],['setWork','work'],['setNote','note']].forEach(([id,k])=>{
+  $('#'+id).checked=settings[k];
+  $('#'+id).addEventListener('change',e=>{settings[k]=e.target.checked;saveS();render();});
+});
+if(DEV){window.__vl={genEx,state,SECS,TASKS,LEVELS,render,resetPractise,newEx,RG,raceNew,doMove,candidates,bfs,buildTrack,scheduleAI,aiChoose,TRACKS,cur:()=>cur(),moveCheck};}
+newEx();render();
+
+})();
+</script>
+</body>
+</html>
