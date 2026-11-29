@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratio Mode – LoadsOfMaths</title>
+<style>
+:root{--orange:#f28c1b;--grey:#6b7280;--blue:#1769d6;--ink:#1b2a41;--bg:#f3f6fb;--ok:#1a9a4a;--bad:#d64545;--card:#fff;--line:#d8e0ee}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.45}
+header{background:#fff;border-bottom:4px solid var(--blue);padding:.6rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.5rem}
+.logo{font-weight:800;font-size:.95rem;letter-spacing:.2px;font-family:"Super Bouncer","Trebuchet MS",sans-serif}
+.logo .l{color:var(--orange)}.logo .o{color:var(--grey)}.logo .m{color:var(--blue)}
+h1{margin:0;font-family:"Super Bouncer","Trebuchet MS",sans-serif;font-size:2rem;color:var(--blue);line-height:1}
+h1 span{color:var(--orange)}
+nav{margin-left:auto;display:flex;gap:.5rem}
+nav button{font:inherit;font-weight:700;padding:.5rem 1.2rem;border-radius:999px;border:3px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+nav button.on{background:var(--blue);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:1rem 1.2rem;margin-bottom:1rem;box-shadow:0 2px 0 rgba(23,105,214,.07)}
+.card h2{margin:.1rem 0 .5rem;font-family:"Super Bouncer","Trebuchet MS",sans-serif;color:var(--blue);font-size:1.4rem}
+.card h3{margin:.6rem 0 .3rem;color:var(--orange)}
+.card h4{margin:.2rem 0 .3rem;color:var(--blue)}
+button.btn{font:inherit;font-weight:700;padding:.55rem 1.3rem;border-radius:12px;border:none;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 3px 0 #0e4a9a}
+button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0e4a9a}
+button.btn.alt{background:#fff;color:var(--blue);border:3px solid var(--blue);box-shadow:none}
+button.btn.go{background:var(--orange);box-shadow:0 3px 0 #b8630a}
+button.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:760px){.two{grid-template-columns:1fr}body{font-size:17px}h1{font-size:1.6rem}nav{margin-left:0}}
+/* template */
+.tmpl{display:flex;align-items:flex-end;justify-content:center;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}
+.cell{min-width:5.4rem;text-align:center;background:#fff;border:3px solid var(--blue);border-radius:14px;padding:.25rem .5rem .45rem}
+.cell small{display:block;font-weight:800;color:var(--blue);font-size:.95rem}
+.cell b{display:block;font-size:2rem;line-height:1.15;min-height:2.3rem}
+.cell em{display:block;font-size:.78rem;color:var(--grey);font-style:normal;max-width:8.5rem;margin:0 auto;line-height:1.15}
+.cell.x{border-color:var(--orange);background:#fff6ea}
+.cell.x small{color:var(--orange)}
+.cell input{width:7rem;font:inherit;font-size:1.6rem;font-weight:700;text-align:center;border:2px solid var(--orange);border-radius:8px;padding:.1rem;background:#fff}
+.sep{font-size:2.2rem;font-weight:800;align-self:center;padding-bottom:.6rem}
+.tname{font-family:"Courier New",monospace;font-weight:700;background:#eef3fb;border-radius:8px;padding:.05rem .45rem;white-space:nowrap}
+/* topics */
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{font:inherit;font-size:.9rem;font-weight:700;padding:.4rem .8rem;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{border-color:var(--blue);background:#e6f0ff;color:var(--blue)}
+.chip.cur{border-color:var(--orange);background:#fff1de;color:#a55400}
+/* teach */
+.qtext{font-size:1.25rem;margin:.3rem 0}
+.step{display:none;border-left:6px solid var(--blue);background:#f7faff;border-radius:0 12px 12px 0;padding:.5rem .9rem;margin:.6rem 0}
+.step.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.note{background:#fff6ea;border-left:6px solid var(--orange);border-radius:0 12px 12px 0;padding:.45rem .9rem;margin:.5rem 0}
+.good{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+.big{font-size:1.5rem;font-weight:800}
+details{margin:.4rem 0}summary{cursor:pointer;color:var(--blue);font-weight:700}
+.formula{font-family:"Courier New",monospace;background:#eef3fb;border-radius:8px;padding:.15rem .5rem;display:inline-block}
+ul.tight{margin:.3rem 0 .3rem 1.2rem;padding:0}
+/* practise */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.6rem 0}
+@media(max-width:600px){.pick{grid-template-columns:1fr}}
+.pickbtn{font:inherit;border:4px solid var(--blue);background:#fff;border-radius:16px;padding:.8rem;cursor:pointer;text-align:center}
+.pickbtn:hover{background:#eef5ff}
+.pickbtn .tn{font-family:"Courier New",monospace;font-size:1.5rem;font-weight:800;color:var(--blue)}
+.pickbtn .nick{font-weight:800;color:var(--orange);font-size:1.2rem}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.hint{background:#eef3fb;border-radius:10px;padding:.35rem .7rem;margin:.4rem 0}
+.fb{min-height:1.5rem;margin-top:.5rem}
+.prog{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.5rem}
+.dot{width:1.1rem;height:1.1rem;border-radius:50%;background:#dbe3f1;border:2px solid #fff;box-shadow:0 0 0 1px #c3cee3}
+.dot.ok{background:var(--ok)}.dot.meh{background:var(--orange)}.dot.no{background:var(--bad)}.dot.now{box-shadow:0 0 0 3px var(--blue)}
+table.res{border-collapse:collapse;width:100%;font-size:.9rem}
+table.res td,table.res th{border-bottom:1px solid var(--line);padding:.3rem .4rem;text-align:left;vertical-align:top}
+footer{text-align:center;color:var(--grey);font-size:.8rem;padding:.5rem 1rem 1.5rem}
+.hidden{display:none}
+label.sw{display:flex;align-items:center;gap:.5rem;cursor:pointer}
+label.sw input{width:1.3rem;height:1.3rem}
+label.setk{font-size:.85rem;color:var(--grey);margin-left:auto}
+label.setk+nav{margin-left:0}
+select{font:inherit;padding:.25rem .4rem;border-radius:8px;border:2px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="l">loads</span><span class="o">of</span><span class="m">maths</span><span class="o">.co.uk</span></div>
+  <h1>Ratio <span>Mode</span></h1>
+  <label class="setk">Calculator key: <select id="optEq" onchange="setEq(this.value)"><option value="EXE">EXE</option><option value="=">=</option></select></label>
+  <nav>
+    <button id="tabT" class="on" onclick="showTab('teach')">Teach it</button>
+    <button id="tabP" onclick="showTab('practise')">Practise it</button>
+  </nav>
+</header>
+
+<main id="teach">
+  <div class="card">
+    <h2>Your calculator can solve all of these</h2>
+    <p>Most GCSE scientific calculators have a <b>Ratio</b> mode (look for it in the calculator's MENU). It gives you two templates. You type in three numbers and it works out the fourth, <b>X</b> when you press <b class="eqk">EXE</b>. Any question where two quantities go up and down <b>together</b> can use it.</p>
+    <div class="two">
+      <div>
+        <h3>Template ABC</h3>
+        <div class="tname">A : B = C : X</div>
+        <div id="schABC"></div>
+        <p>You know A, B and C. <b>X is in the second position</b> of the second ratio.</p>
+      </div>
+      <div>
+        <h3>Template ABD</h3>
+        <div class="tname">A : B = X : D</div>
+        <div id="schABD"></div>
+        <p>You know A, B and D. <b>X is in the first position</b> of the second ratio.</p>
+      </div>
+    </div>
+    <div class="note">
+      <b>Choosing the template: three rules</b>
+      <ul class="tight">
+        <li><b>A : B is the complete pair</b> &ndash; the one where you know both quantities. It goes first.</li>
+        <li><b>Like with like.</b> The same kind of quantity must be in the same position in both ratios (e.g. items first, price second &ndash; both times).</li>
+        <li><b>Where does X sit?</b> First position &rarr; <b>ABD</b>. Second position &rarr; <b>ABC</b>.</li>
+      </ul>
+      Not sure which way round to write it? Either way works: if you swap the order in <i>both</i> ratios, you simply swap templates.
+    </div>
+    <details>
+      <summary>Try the templates yourself</summary>
+      <div id="tryBox"></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Worked examples</h2>
+    <div class="chips" id="exChips"></div>
+  </div>
+  <div class="card" id="exBody"></div>
+
+  <div class="card">
+    <details>
+    <summary style="font-family:'Super Bouncer','Trebuchet MS',sans-serif;font-size:1.4rem">Watch out: when Ratio Mode does not work</summary>
+    <ul class="tight">
+      <li><b>Only for direct proportion</b> (double one quantity, double the other). Not for inverse proportion, such as more workers taking fewer days.</li>
+      <li><b>Areas and volumes of enlarged shapes</b> do not scale like lengths (scale factor squared or cubed). Use it for lengths only.</li>
+      <li><b>Fixed charges.</b> &ldquo;&pound;30 to hire plus &pound;5 a day&rdquo; is not in proportion.</li>
+      <li><b>Same units on both sides</b>, and only round at the very end.</li>
+      <li><b>Always sense-check.</b> If you are enlarging, X should get bigger. If the best-buy pack is bigger, it should cost more.</li>
+    </ul>
+    </details>
+  </div>
+</main>
+
+<main id="practise" class="hidden"><div id="prView"></div></main>
+
+<footer>Ratio Mode &middot; LoadsOfMaths &middot; Exchange rates and prices in this app are made up for practice.</footer>
+
+<script>
+"use strict";
+/* ================= core helpers ================= */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const clean=n=>Number(Number(n).toPrecision(12));
+const m2=x=>Math.round((x+1e-9)*100)/100;
+const r1dp=(a,b)=>Math.round((a+Math.random()*(b-a))*10)/10;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const rdp=(x,dp)=>{const f=Math.pow(10,dp);return Math.round((x+(x>=0?1:-1)*1e-9)*f)/f;};
+function plain(n){let s=String(clean(n));if(/e/i.test(s))s=clean(n).toFixed(12).replace(/0+$/,'').replace(/\.$/,'');return s;}
+function fnum(n,dp){
+  n=clean(n);let s;
+  if(dp==null){s=String(n);if(/e/i.test(s))s=n.toFixed(12).replace(/0+$/,'').replace(/\.$/,'');}
+  else s=n.toFixed(dp);
+  let neg=s[0]==='-';if(neg)s=s.slice(1);
+  let [i,d]=s.split('.');
+  if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (neg?'−':'')+i+(d?'.'+d:'');
+}
+const gbp=x=>'£'+(Number.isInteger(clean(x))?fnum(x,0):fnum(x,2));
+
+/* ================= ratio model =================
+ part = {tmpl:'ABC'|'ABD', A,B,K, r1:[cap A,cap B], r2:[cap slot1,cap slot2], pre,suf,dp,money,nearest,pairNote,note}
+ ABC: A:B = K:X     ABD: A:B = X:K                                               */
+function part(tmpl,A,B,K,r1,r2,o){return Object.assign({tmpl,A,B,K,r1,r2},o||{});}
+const solve=p=>clean(p.tmpl==='ABC'?p.B*p.K/p.A:p.A*p.K/p.B);
+function flip(p){const q=Object.assign({},p);q.tmpl=p.tmpl==='ABC'?'ABD':'ABC';q.A=p.B;q.B=p.A;q.r1=[p.r1[1],p.r1[0]];q.r2=[p.r2[1],p.r2[0]];return q;}
+function autoDp(p,maxd){const x=solve(p);for(let d=0;d<=maxd;d++){if(Math.abs(x-rdp(x,d))<1e-7){p.dp=d;return p;}}p.dp=maxd;return p;}
+function ansVal(p){const x=solve(p);if(p.money)return rdp(x,2);return p.dp==null?x:rdp(x,p.dp);}
+function ansText(p){
+  const v=ansVal(p);let s;
+  if(p.money)s=Number.isInteger(clean(v))?fnum(v,0):fnum(v,2);
+  else s=fnum(v,p.dp==null?null:p.dp);
+  return (p.pre||'')+s+(p.suf||'');
+}
+function needsRound(p){const x=solve(p);if(p.money)return Math.abs(x-rdp(x,2))>1e-7;return p.dp!=null&&Math.abs(x-rdp(x,p.dp))>1e-7;}
+function roundNote(p){
+  if(!needsRound(p))return '';
+  if(p.money)return 'Give your answer to the nearest penny.';
+  if(p.dp===0)return 'Give your answer to the nearest '+(p.nearest||'whole number')+'.';
+  return 'Give your answer to '+p.dp+' decimal place'+(p.dp>1?'s':'')+'.';
+}
+const tname=t=>t==='ABC'?'A : B = C : X':'A : B = X : D';
+function xslot(p){return p.tmpl==='ABC'?1:0;}
+function whyText(p){
+  const xs=xslot(p),pos=xs?'second':'first';
+  return 'You are finding the <b>'+esc(p.r2[xs])+'</b>. The matching quantity in the complete pair is the <b>'+esc(p.r1[xs])+'</b>, which is in the <b>'+pos+'</b> position. Like goes with like, so X must go in the <b>'+pos+'</b> position of the second ratio: <span class="tname">'+tname(p.tmpl)+'</span> is template <b>'+p.tmpl+'</b>.';
+}
+function setupText(p){return esc(p.r1[0])+' : '+esc(p.r1[1])+' = '+esc(p.r2[0])+' : '+esc(p.r2[1]);}
+function formulaText(p){
+  return p.tmpl==='ABC'?'X = B × C ÷ A = '+plain(p.B)+' × '+plain(p.K)+' ÷ '+plain(p.A):'X = A × D ÷ B = '+plain(p.A)+' × '+plain(p.K)+' ÷ '+plain(p.B);
+}
+function tmplHTML(p,o){
+  o=o||{};
+  const L=p.tmpl==='ABC'?['A','B','C','X']:['A','B','X','D'];
+  const val={A:plain(p.A),B:plain(p.B)};val[p.tmpl==='ABC'?'C':'D']=plain(p.K);
+  const cap={A:p.r1[0],B:p.r1[1]};
+  if(p.tmpl==='ABC'){cap.C=p.r2[0];cap.X=p.r2[1];}else{cap.X=p.r2[0];cap.D=p.r2[1];}
+  const cell=l=>{
+    const inner=l==='X'?(o.x!=null?o.x:'?'):(o.letters?'&nbsp;':esc(val[l]));
+    return '<div class="cell '+(l==='X'?'x':'')+'"><small>'+l+'</small><b>'+inner+'</b>'+(o.nocap?'':'<em>'+esc(cap[l])+'</em>')+'</div>';
+  };
+  return '<div class="tmpl">'+cell(L[0])+'<span class="sep">:</span>'+cell(L[1])+'<span class="sep">=</span>'+cell(L[2])+'<span class="sep">:</span>'+cell(L[3])+'</div>';
+}
+function schematic(t){return tmplHTML(part(t,0,0,0,['',''],['','']),{letters:true,nocap:true});}
+
+let EQ='EXE';
+try{const v=localStorage.getItem('ratioModeKey');if(v==='=')EQ='=';}catch(e){}
+function setEq(v){EQ=v==='='?'=':'EXE';try{localStorage.setItem('ratioModeKey',EQ);}catch(e){}
+  document.querySelectorAll('.eqk').forEach(e=>e.textContent=EQ);renderEx();}
+/* ================= TEACH data ================= */
+const TEACH=[
+{key:'pie',icon:'🥧',title:'Pie charts',
+ q:'36 pupils chose their favourite sport and 24 of them chose football. What angle shows football on a pie chart?  (The classic way: 24/36 = x/360.)',
+ parts:[part('ABD',24,36,360,['frequency','total'],['angle','full circle'],{suf:'°',dp:0,
+   pairNote:'24 chose football out of 36 pupils altogether, so <b>24 : 36</b> is the complete pair.',
+   note:'Sense check: 24 out of 36 is two-thirds, and two-thirds of 360° is 240°.'})]},
+{key:'buy',icon:'🛒',title:'Best buys',
+ q:'15 biscuits cost £2.20. A bigger pack holds 24 biscuits. At the same rate, what should 24 biscuits cost?',
+ parts:[part('ABC',15,2.2,24,['biscuits','price'],['biscuits','price'],{money:1,pre:'£',
+   pairNote:'You know the price of 15 biscuits, so <b>15 : 2.20</b> is the complete pair.',
+   note:'Sense check: 24 biscuits is more than 15, so it should cost more than £2.20. Now compare: if the 24-pack is really priced at £3.40, that is cheaper than £3.52, so the 24-pack is the better buy.'})]},
+{key:'similar',icon:'📐',title:'Similar shapes',
+ q:'A shape is enlarged so that a length of 2.3 cm becomes 3.7 cm. What would a length of 5.6 cm become? (1 d.p.)',
+ parts:[part('ABC',2.3,3.7,5.6,['original','enlarged'],['original','enlarged'],{suf:' cm',dp:1,
+   pairNote:'2.3 cm became 3.7 cm, so <b>2.3 : 3.7</b> is the complete pair.',
+   note:'Sense check: the scale factor is about 1.6, and 5.6 × 1.6 is about 9. It got bigger, as an enlargement should.'})]},
+{key:'mean',icon:'⚖️',title:'Combined means',
+ q:'10 girls have a mean age of 14. 16 boys have a mean age of 20. Find the mean age of all 26 children. (An idea from a forum user: a mean is just “the total for 1 person”.)',
+ parts:[
+  part('ABC',1,14,10,['girl','age (mean)'],['girls','total age'],{suf:' years',dp:0,label:'Step (a)',q:'Total age of the 10 girls.',pairNote:'A mean is the total for <b>1</b> person, so <b>1 : 14</b> is the complete pair.'}),
+  part('ABC',1,20,16,['boy','age (mean)'],['boys','total age'],{suf:' years',dp:0,label:'Step (b)',q:'Total age of the 16 boys.',pairNote:'Same idea: <b>1 : 20</b> is the complete pair.'}),
+  part('ABC',26,460,1,['children','total age'],['child','mean age'],{suf:' years',dp:2,label:'Step (c)',q:'Together the total is 140 + 320 = 460 years for 26 children. Find the mean age (2 d.p.).',pairNote:'<b>26 : 460</b> is the complete pair: 26 children, 460 years in total.',
+   note:'Honest note: Ratio Mode is only multiplying and dividing here (you could do 460 ÷ 26 directly), but one method covers the whole topic.'})
+ ]},
+{key:'units',icon:'📏',title:'Metric conversions',
+ q:'Two conversions that catch people out: areas and volumes.',
+ parts:[
+  part('ABC',1,10000,4.8,['m²','cm²'],['m²','cm²'],{suf:' cm²',dp:null,label:'Part (a)',q:'Convert 4.8 m² into cm².',pairNote:'1 m² = 100 × 100 = 10 000 cm², so <b>1 : 10 000</b> is the complete pair.',note:'Remember: 1 m² is 10 000 cm², not 100 cm².'}),
+  part('ABD',1,1000000,2600000,['m³','cm³'],['m³','cm³'],{suf:' m³',dp:null,label:'Part (b)',q:'Convert 2 600 000 cm³ into m³.',pairNote:'1 m³ = 100 × 100 × 100 = 1 000 000 cm³, so <b>1 : 1 000 000</b> is the complete pair.',note:'Same pair as before, but now X is in the first position, so the template changes.'})
+ ]},
+{key:'currency',icon:'💷',title:'Currency',
+ q:'The exchange rate is £1 = €1.16. Notice that the same rate gives a different template depending on the direction.',
+ parts:[
+  part('ABC',1,1.16,250,['pounds','euros'],['pounds','euros'],{pre:'€',dp:null,label:'Part (a)',q:'How many euros is £250 worth?',pairNote:'The rate itself is the complete pair: <b>1 : 1.16</b>.'}),
+  part('ABD',1,1.16,348,['pounds','euros'],['pounds','euros'],{money:1,pre:'£',label:'Part (b)',q:'How many pounds is €348 worth?',pairNote:'Same rate, same pair: <b>1 : 1.16</b>.',note:'Sense check: euros are worth less than pounds, so the number of pounds should be smaller than 348.'})
+ ]},
+{key:'bill',icon:'🧾',title:'Sharing a bill',
+ q:'A restaurant bill for 8 friends comes to £132. It is shared equally. How much do 3 of the friends pay between them?',
+ parts:[part('ABC',8,132,3,['people','bill'],['people','amount'],{money:1,pre:'£',
+   pairNote:'All 8 friends pay £132 in total, so <b>8 : 132</b> is the complete pair.',
+   note:'Sense check: 3 is less than half of 8, so they should pay less than half of £132.'})]},
+{key:'share',icon:'💰',title:'Splitting an inheritance',
+ q:'An inheritance is shared between Ann and Bob in the ratio 3 : 5, so there are 8 equal parts altogether.',
+ parts:[
+  part('ABD',5,8,24000,["Bob's parts",'total parts'],['Bob’s share','total money'],{money:1,pre:'£',label:'Part (a)',q:'The inheritance is £24 000. How much does Bob get?',pairNote:'Bob has 5 of the 8 parts: <b>5 : 8</b> is the complete pair.'}),
+  part('ABC',3,8,1800,["Ann's parts",'total parts'],['Ann’s share','total money'],{money:1,pre:'£',label:'Part (b)',q:'In a different will with the same ratio, Ann gets £1 800. How much was the inheritance?',pairNote:'Ann has 3 of the 8 parts: <b>3 : 8</b> is the complete pair.',note:'Same pair of quantities, but X is the total money now, in the second position.'})
+ ]},
+{key:'recipe',icon:'🧁',title:'Recipes',
+ q:'A recipe for 6 people uses 350 g of flour. How much flour is needed for 15 people?',
+ parts:[part('ABC',6,350,15,['people','flour (g)'],['people','flour (g)'],{suf:' g',dp:0,
+   pairNote:'<b>6 : 350</b> is the complete pair: 6 people need 350 g.',
+   note:'Sense check: 15 people is two and a half times as many, so 2.5 × 350 = 875 g.'})]},
+{key:'map',icon:'🗺️',title:'Maps and scale',
+ q:'On an Ordnance Survey map with scale 1 : 25 000, 1 cm on the map is 0.25 km in real life.',
+ parts:[
+  part('ABC',1,0.25,6.8,['map (cm)','real (km)'],['map (cm)','real (km)'],{suf:' km',dp:null,label:'Part (a)',q:'Two churches are 6.8 cm apart on the map. How far apart are they in real life?',pairNote:'The scale itself is the complete pair: <b>1 : 0.25</b>.'}),
+  part('ABD',1,0.25,4.5,['map (cm)','real (km)'],['map (cm)','real (km)'],{suf:' cm',dp:0,label:'Part (b)',q:'A footpath is 4.5 km long. How long is it on the map?',pairNote:'Same scale, same pair: <b>1 : 0.25</b>.',note:'Sense check: 1 cm is only 0.25 km, so a 4.5 km path needs lots of centimetres.'})
+ ]},
+{key:'percent',icon:'%',title:'Percentages',
+ q:'Percentages are just ratios out of 100.',
+ parts:[
+  part('ABC',100,240,35,['percent','amount'],['percent','amount'],{pre:'£',money:1,label:'Part (a)',q:'Find 35% of £240.',pairNote:'100% of £240 is the whole amount, so <b>100 : 240</b> is the complete pair.'}),
+  part('ABC',85,51,100,['percent','price'],['percent','original price'],{pre:'£',money:1,label:'Part (b)',q:'In a sale everything is 15% off. A coat costs £51 in the sale. What was its original price?',pairNote:'The sale price is 85% of the original (100 − 15), and it costs £51, so <b>85 : 51</b> is the complete pair.',note:'Reverse percentages in one go, with no dividing by 0.85 to remember.'})
+ ]},
+{key:'sampling',icon:'🐟',title:'Sampling',
+ q:'A team tags 40 fish in a lake and releases them. Later they catch 60 fish and find that 8 of them are tagged. Estimate how many fish are in the lake.',
+ parts:[part('ABC',8,60,40,['tagged','total'],['tagged','total'],{dp:0,suf:' fish',
+   pairNote:'In the new catch, 8 of the 60 fish are tagged: <b>8 : 60</b> is the complete pair.',
+   note:'The idea: the fraction of tagged fish in the catch should match the fraction of tagged fish in the whole lake (40 out of X).'})]}
+];
+
+/* ================= TEACH UI ================= */
+let tIdx=0,tStep=0;
+function renderChips(){
+  $('#exChips').innerHTML=TEACH.map((e,i)=>'<button class="chip '+(i===tIdx?'cur':'')+'" onclick="pickEx('+i+')">'+e.icon+' '+esc(e.title)+'</button>').join('');
+}
+function pickEx(i){tIdx=i;tStep=0;renderChips();renderEx();}
+function stepNext(){const tot=TEACH[tIdx].parts.length*4;if(tStep<tot)tStep++;renderEx();}
+function stepAll(){tStep=TEACH[tIdx].parts.length*4;renderEx();}
+function stepReset(){tStep=0;renderEx();}
+function renderEx(){
+  const ex=TEACH[tIdx],tot=ex.parts.length*4;
+  let h='<h2>'+ex.icon+' '+esc(ex.title)+'</h2><p class="qtext">'+ex.q+'</p>';
+  ex.parts.forEach((p,i)=>{
+    const b=i*4;
+    if(ex.parts.length>1&&tStep>b)h+='<h3>'+esc(p.label)+'</h3><p class="qtext">'+p.q+'</p>';
+    else if(ex.parts.length>1&&tStep===b)h+='<h3>'+esc(p.label)+'</h3><p class="qtext">'+p.q+'</p>';
+    h+='<div class="step '+(tStep>b?'on':'')+'"><h4>1 &middot; Find the complete pair (A : B)</h4><p>'+(p.pairNote||'')+' The known pair is <b>'+esc(plain(p.A))+'</b> ('+esc(p.r1[0])+') and <b>'+esc(plain(p.B))+'</b> ('+esc(p.r1[1])+'). These always go in the <b>A</b> and <b>B</b> boxes.</p></div>';
+    h+='<div class="step '+(tStep>b+1?'on':'')+'"><h4>2 &middot; Where does X sit? Choose the template</h4><p>'+whyText(p)+'</p>'+tmplHTML(p,{letters:true,nocap:false})+'</div>';
+    h+='<div class="step '+(tStep>b+2?'on':'')+'"><h4>3 &middot; Key it in</h4><p>Open Ratio Mode, choose <span class="tname">'+tname(p.tmpl)+'</span> and type in the three numbers:</p>'+tmplHTML(p)+'</div>';
+    h+='<div class="step '+(tStep>b+3?'on':'')+'"><h4>4 &middot; Press '+EQ+' and read X</h4>'+tmplHTML(p,{x:esc(fnum(ansVal(p),p.money?(Number.isInteger(clean(ansVal(p)))?0:2):p.dp))})+
+      '<p class="big good">'+esc(ansText(p))+'</p>'+(needsRound(p)?'<p>(The calculator shows '+esc(plain(clean(solve(p))))+'; rounded to '+(p.money?'the nearest penny':(p.dp===0?'a whole number':p.dp+' d.p.'))+'.)</p>':'')+
+      (p.note?'<div class="note">'+p.note+'</div>':'')+
+      '<details><summary>Other way round?</summary>'+altText(p)+'</details></div>';
+  });
+  if(tStep>=tot&&ex.after)h+='<div class="note">'+ex.after+'</div>';
+  h+='<div class="row" style="margin-top:.8rem"><button class="btn go" onclick="stepNext()" '+(tStep>=tot?'disabled':'')+'>Next step &#9656;</button><button class="btn alt" onclick="stepAll()">Show all steps</button><button class="btn alt" onclick="stepReset()">Start again</button></div>';
+  $('#exBody').innerHTML=h;
+}
+function altText(p){
+  const a=flip(p);
+  return '<p>If you wrote <b>'+esc(p.r1[1])+'</b> first instead, X would be in the '+(a.tmpl==='ABC'?'second':'first')+' position, so you would use <b>'+a.tmpl+'</b>: <span class="tname">'+tname(a.tmpl)+'</span></p>'+tmplHTML(a)+'<p>Same X. Pick one order and stick to it in both ratios.</p>';
+}
+/* try-it box */
+let tryT='ABD',tryV={A:'24',B:'36',K:'360'};
+function renderTry(){
+  const abc=tryT==='ABC';
+  const inp=k=>'<input inputmode="decimal" autocomplete="off" data-k="'+k+'" value="'+esc(tryV[k])+'" oninput="tryIn(this)">';
+  const c=(l,inner,x)=>'<div class="cell '+(x?'x':'')+'"><small>'+l+'</small>'+inner+'</div>';
+  const xc=c('X','<b id="tryX">?</b>',true);
+  const cells=abc?[c('A',inp('A')),c('B',inp('B')),c('C',inp('K')),xc]:[c('A',inp('A')),c('B',inp('B')),xc,c('D',inp('K'))];
+  $('#tryBox').innerHTML='<div class="row"><button class="chip '+(abc?'':'on')+'" onclick="tryT=\'ABD\';renderTry()">A : B = X : D</button><button class="chip '+(abc?'on':'')+'" onclick="tryT=\'ABC\';renderTry()">A : B = C : X</button></div>'+
+   '<div class="tmpl">'+cells[0]+'<span class="sep">:</span>'+cells[1]+'<span class="sep">=</span>'+cells[2]+'<span class="sep">:</span>'+cells[3]+'</div>';
+  tryCalc();
+}
+function tryIn(el){tryV[el.dataset.k]=el.value;tryCalc();}
+function tryCalc(){
+  const a=parseFloat(tryV.A),b=parseFloat(tryV.B),k=parseFloat(tryV.K);
+  let out='?';
+  if(isFinite(a)&&isFinite(b)&&isFinite(k)&&a!==0&&b!==0){const x=tryT==='ABC'?b*k/a:a*k/b;out=plain(Number(x.toPrecision(10)));}
+  $('#tryX').textContent=out;
+}
+
+/* ================= PRACTISE generators ================= */
+const GEN={};
+GEN.pie=()=>{
+  const ctxs=[['how they travel to school','the bus'],['their favourite sport','netball'],['their favourite pet','dogs'],['what they have for lunch','school dinners'],['their favourite subject','maths'],['their favourite music','pop']];
+  const [ctx,opt]=P(ctxs);
+  let T,f,t=0;
+  do{T=P([24,30,36,40,45,48,60,72,90,120,150,180,200]);f=R(2,T-1);t++;}while((360*f)%T!==0&&t<60);
+  if((360*f)%T!==0){T=60;f=R(2,59);}
+  const a=360*f/T;
+  const v=R(0,3);let q,p;
+  if(v===0){q=T+' pupils were asked about '+ctx+'. '+f+' of them chose '+opt+'. What angle should be used for '+opt+' on a pie chart?';p=part('ABD',f,T,360,['frequency','total'],['angle','full circle'],{suf:'°',dp:0});}
+  else if(v===1){q='A pie chart shows '+ctx+' for '+T+' pupils. The sector for '+opt+' has an angle of '+a+'°. How many pupils chose '+opt+'?';p=part('ABD',a,360,T,['angle','full circle'],['frequency','total'],{suf:' pupils',dp:0});}
+  else if(v===2){q='In a pie chart about '+ctx+', the sector for '+opt+' has angle '+a+'° and stands for '+f+' pupils. How many pupils were asked altogether?';p=part('ABD',f,a,360,['frequency','angle'],['total','full circle'],{suf:' pupils',dp:0});}
+  else{let g;do{g=R(2,T-1);}while(g===f);q='On a pie chart, '+f+' pupils are shown by a sector of '+a+'°. What angle would show '+g+' pupils?';p=part('ABC',f,a,g,['frequency','angle'],['frequency','angle'],{suf:'°'});autoDp(p,1);}
+  return {q,p};
+};
+GEN.buy=()=>{
+  const item=P(['pens','biscuits','stickers','pencils','bread rolls','balloons','sweets']);
+  const u=P([6,7,8,9,12,14,15,18,22,35]),n1=P([10,12,15,20,25,30]);
+  let n2;do{n2=P([8,12,16,18,24,32,36,40,50,60]);}while(n2===n1);
+  const p1=m2(n1*u/100),p2=m2(n2*u/100);
+  if(R(0,1))return {q:n1+' '+item+' cost '+gbp(p1)+'. At the same rate, how much would '+n2+' '+item+' cost?',p:part('ABC',n1,p1,n2,['items','price'],['items','price'],{money:1,pre:'£'})};
+  return {q:n1+' '+item+' cost '+gbp(p1)+'. At the same rate, how many '+item+' could you buy for '+gbp(p2)+'?',p:part('ABD',n1,p1,p2,['items','price'],['items','price'],{suf:' '+item,dp:0})};
+};
+GEN.similar=()=>{
+  const a=r1dp(2,9);let b;do{b=r1dp(a*1.3,a*3.4);}while(Math.abs(b-a)<0.5);
+  const c=r1dp(2,14);
+  const th=P(['triangles','rectangles','pentagons','kites','model boats']);
+  if(R(0,1))return {q:'Two similar '+th+'. A length of '+a+' cm on the small shape matches '+b+' cm on the large shape. Another length on the small shape is '+c+' cm. Find the matching length on the large shape.',p:part('ABC',a,b,c,['small shape','large shape'],['small shape','large shape'],{suf:' cm',dp:1})};
+  return {q:'Two similar '+th+'. A length of '+a+' cm on the small shape matches '+b+' cm on the large shape. Another length on the large shape is '+c+' cm. Find the matching length on the small shape.',p:part('ABD',a,b,c,['small shape','large shape'],['small shape','large shape'],{suf:' cm',dp:1})};
+};
+GEN.mean=()=>{
+  const C=P([
+    {noun:'pupils',one:'pupil',mean:'mean mass',total:'total mass',suf:' kg',lo:38,hi:68},
+    {noun:'people',one:'person',mean:'mean age',total:'total age',suf:' years',lo:12,hi:60},
+    {noun:'plants',one:'plant',mean:'mean height',total:'total height',suf:' cm',lo:8,hi:60},
+    {noun:'students',one:'student',mean:'mean mark',total:'total mark',suf:' marks',lo:40,hi:90}]);
+  const n=R(8,30),m=r1dp(C.lo,C.hi);const T=Math.round(m*n);
+  const pn='A mean is the total for just 1, so 1 : mean is a complete pair.';
+  const v=R(0,2);
+  if(v===0){const tot=m2(m*n);return {q:'The '+C.mean+' of '+n+' '+C.noun+' is '+m+C.suf.replace(/^ marks$/,' marks')+'. What is the '+C.total+'?',p:part('ABC',1,m,n,[C.one,C.mean],[C.noun,C.total],{suf:C.suf,dp:1,pairNote:pn})};}
+  if(v===1){const p=part('ABC',n,T,1,[C.noun,C.total],[C.one,C.mean],{suf:C.suf});autoDp(p,1);return {q:n+' '+C.noun+' have a '+C.total+' of '+T+C.suf+'. What is their '+C.mean+'?',p};}
+  const tot=m2(m*n);
+  return {q:'The '+C.mean+' of some '+C.noun+' is '+m+C.suf+' and their '+C.total+' is '+fnum(tot,Number.isInteger(clean(tot))?0:(Math.abs(tot*10-Math.round(tot*10))<1e-7?1:2))+C.suf+'. How many '+C.noun+' are there?',p:part('ABD',1,m,tot,[C.one,C.mean],[C.noun,C.total],{suf:' '+C.noun,dp:0,pairNote:pn})};
+};
+const UNITS=[
+ {u1:'km',u2:'m',a:1,b:1000},{u1:'m',u2:'cm',a:1,b:100},{u1:'cm',u2:'mm',a:1,b:10},{u1:'m',u2:'mm',a:1,b:1000},
+ {u1:'kg',u2:'g',a:1,b:1000},{u1:'tonnes',u2:'kg',a:1,b:1000},{u1:'litres',u2:'ml',a:1,b:1000},
+ {u1:'m²',u2:'cm²',a:1,b:10000,show:1},{u1:'cm²',u2:'mm²',a:1,b:100,show:1},{u1:'m³',u2:'cm³',a:1,b:1000000,show:1},{u1:'cm³',u2:'mm³',a:1,b:1000,show:1},{u1:'litres',u2:'cm³',a:1,b:1000,show:1},
+ {u1:'miles',u2:'km',a:5,b:8,show:1,ap:1},{u1:'kg',u2:'pounds',a:1,b:2.2,show:1,ap:1},{u1:'gallons',u2:'litres',a:1,b:4.5,show:1,ap:1},{u1:'inches',u2:'cm',a:1,b:2.5,show:1,ap:1},{u1:'feet',u2:'cm',a:1,b:30,show:1,ap:1}];
+GEN.units=()=>{
+  const U=P(UNITS);const st=U.show?' (Use '+U.a+' '+U.u1+(U.ap?' ≈ ':' = ')+fnum(U.b)+' '+U.u2+'.)':'';
+  const fwd=R(0,1);
+  if(fwd){
+    const k=R(11,999);const v=U.a===1?clean(k/P([1,10])):U.a*R(2,60);
+    return {q:'Convert '+fnum(v)+' '+U.u1+' into '+U.u2+'.'+st,p:part('ABC',U.a,U.b,v,[U.u1,U.u2],[U.u1,U.u2],{suf:' '+U.u2,dp:null})};
+  }
+  const k=R(2,99);const v=clean(k*U.b/(U.a===1?P([1,10]):1));
+  return {q:'Convert '+fnum(v)+' '+U.u2+' into '+U.u1+'.'+st,p:part('ABD',U.a,U.b,v,[U.u1,U.u2],[U.u1,U.u2],{suf:' '+U.u1,dp:null})};
+};
+const CUR=[
+ {name:'euros',pre:'€',suf:'',rates:[1.15,1.16,1.18],dp:2},
+ {name:'yen',pre:'¥',suf:'',rates:[185,190,195],dp:0},
+ {name:'Polish złoty',pre:'',suf:' zł',rates:[5,5.05,5.1],dp:2},
+ {name:'Swiss francs',pre:'CHF ',suf:'',rates:[1.1,1.12,1.14],dp:2},
+ {name:'Norwegian krone',pre:'',suf:' kr',rates:[13.1,13.4,13.6],dp:2}];
+GEN.currency=()=>{
+  const c=P(CUR),rate=P(c.rates);
+  const cf=x=>c.pre+(Number.isInteger(clean(x))?fnum(x,0):fnum(x,c.dp))+c.suf;
+  const rs='£1 = '+cf(rate);
+  const v=R(0,2);
+  if(v===0){const g=P([40,75,85,120,150,250,300,500]);return {q:'The exchange rate is '+rs+'. How much is '+gbp(g)+' worth in '+c.name+'?',p:part('ABC',1,rate,g,['pounds',c.name],['pounds',c.name],{pre:c.pre,suf:c.suf,dp:c.dp})};}
+  if(v===1){const g=P([40,75,85,120,150,250,300,500]);const f=rdp(g*rate,c.dp);return {q:'The exchange rate is '+rs+'. How many pounds is '+cf(f)+' worth?',p:part('ABD',1,rate,f,['pounds',c.name],['pounds',c.name],{money:1,pre:'£'})};}
+  const f=c.dp===0?R(5,90)*100:R(15,180)+P([0,0.5,0.25,0.75,0.99]);
+  return {q:'The exchange rate is '+rs+'. A souvenir costs '+cf(f)+'. How much is that in pounds?',p:part('ABD',1,rate,f,['pounds',c.name],['pounds',c.name],{money:1,pre:'£'})};
+};
+GEN.bill=()=>{
+  const n=R(3,10),pp=R(9,32)+P([0,0.5,0.25,0.75]),T=m2(n*pp);
+  if(R(0,1)){const m=R(1,n-1);return {q:'A restaurant bill comes to '+gbp(T)+' and is split equally between '+n+' friends. How much do '+m+' of them pay between them?',p:part('ABC',n,T,m,['people','bill'],['people','amount'],{money:1,pre:'£'})};}
+  return {q:'A bill of '+gbp(T)+' is shared equally and each person pays '+gbp(pp)+'. How many people are there?',p:part('ABD',1,pp,T,['person','their share'],['people','total bill'],{suf:' people',dp:0})};
+};
+GEN.share=()=>{
+  const names=['Amelia','Oliver','Isla','Harry','Freya','Jack','Poppy','Alfie','Ava','George','Grace','Archie'].sort(()=>Math.random()-0.5);
+  const rp=R(0,1)?[R(2,7),R(2,9)]:[R(1,5),R(2,6),R(2,7)];
+  if(rp.length===2&&rp[0]===rp[1])rp[1]++;
+  const S=rp.reduce((a,b)=>a+b,0),u=P([50,100,125,200,250,300,500,750,1000]),T=S*u;
+  const what=P(['An inheritance','A lottery prize','Prize money','Profits']);
+  const who=names.slice(0,rp.length),k=R(0,rp.length-1),ratio=rp.join(' : ');
+  const v=R(0,2);
+  const list=who.length===2?who[0]+' and '+who[1]:who[0]+', '+who[1]+' and '+who[2];
+  if(v===0)return {q:what+' of '+gbp(T)+' is shared between '+list+' in the ratio '+ratio+'. How much does '+who[k]+' get?',p:part('ABD',rp[k],S,T,[who[k]+'’s parts','total parts'],['share','total money'],{money:1,pre:'£'})};
+  if(v===1)return {q:what+' is shared between '+list+' in the ratio '+ratio+'. '+who[k]+' receives '+gbp(rp[k]*u)+'. How much was shared out altogether?',p:part('ABC',rp[k],S,rp[k]*u,[who[k]+'’s parts','total parts'],['share','total money'],{money:1,pre:'£'})};
+  const j=(k+1)%rp.length;
+  return {q:what+' is shared between '+list+' in the ratio '+ratio+'. '+who[k]+' receives '+gbp(rp[k]*u)+'. How much does '+who[j]+' receive?',p:part('ABC',rp[k],rp[j],rp[k]*u,[who[k]+'’s parts',who[j]+'’s parts'],[who[k]+'’s share',who[j]+'’s share'],{money:1,pre:'£'})};
+};
+GEN.recipe=()=>{
+  const F=P([['scones','flour','g','gram'],['flapjacks','oats','g','gram'],['shortbread','butter','g','gram'],['pancakes','milk','ml','millilitre'],['crumble','flour','g','gram'],['sponge cake','sugar','g','gram']]);
+  const n1=P([4,6,8,12]);let n2;do{n2=P([2,3,5,7,9,10,15,20]);}while(n2===n1);
+  const neat=R(0,1);const u=P([25,30,40,45,50,60,75]);
+  const a1=neat?n1*u:P([150,200,250,300,350,400,450,500]);
+  if(neat&&R(0,1)){const D=n2*u;return {q:'A recipe for '+n1+' portions of '+F[0]+' uses '+a1+' '+F[2]+' of '+F[1]+'. You have '+D+' '+F[2]+' of '+F[1]+'. How many portions can you make?',p:part('ABD',n1,a1,D,['portions',F[1]],['portions',F[1]],{suf:' portions',dp:0})};}
+  return {q:'A recipe for '+n1+' portions of '+F[0]+' uses '+a1+' '+F[2]+' of '+F[1]+'. How much '+F[1]+' is needed for '+n2+' portions?',p:part('ABC',n1,a1,n2,['portions',F[1]],['portions',F[1]],{suf:' '+F[2],dp:0,nearest:F[3]})};
+};
+GEN.map=()=>{
+  const s=P([0.25,0.5,1,2,2.5,5,10]);
+  const sc=s===0.25?'On an Ordnance Survey map with scale 1 : 25 000 (1 cm on the map is 0.25 km in real life)':s===0.5?'On an Ordnance Survey map with scale 1 : 50 000 (1 cm on the map is 0.5 km in real life)':'On a map, 1 cm represents '+s+' km';
+  if(R(0,1)){let c,t=0;do{c=R(20,160)/10;t++;}while(Math.abs(c*s*100-Math.round(c*s*100))>1e-6&&t<100);
+    const p=part('ABC',1,s,c,['map (cm)','real life (km)'],['map (cm)','real life (km)'],{suf:' km'});autoDp(p,2);
+    return {q:sc+', two churches are '+c+' cm apart. How far apart are they in real life?',p};}
+  const d=R(20,200)/10;const p=part('ABD',1,s,d,['map (cm)','real life (km)'],['map (cm)','real life (km)'],{suf:' cm'});autoDp(p,2);
+  return {q:sc+'. A footpath is '+d+' km long in real life. How long is it on the map?',p};
+};
+GEN.percent=()=>{
+  const v=R(0,3);
+  if(v===0){const T=P([60,80,120,150,240,350,420,640]),pc=P([5,10,15,20,35,45,60,75]);return {q:'Find '+pc+'% of '+gbp(T)+'.',p:part('ABC',100,T,pc,['percent','amount'],['percent','amount'],{money:1,pre:'£'})};}
+  if(v===1){const n=P([40,45,64,80,120,150,36,24,25,60,75]),k=R(3,n-1);const p=part('ABC',n,100,k,['whole','percent'],['part','percent'],{suf:'%'});autoDp(p,1);return {q:'In a test '+k+' marks out of '+n+' are scored. Write this as a percentage.',p};}
+  if(v===2){const O=P([40,60,80,120,150,200,250,320]),pc=P([10,15,20,25,30,40]);
+    if(R(0,1)){const s=m2(O*(100-pc)/100);return {q:'In a sale, all prices are reduced by '+pc+'%. A coat costs '+gbp(s)+' in the sale. What was its original price?',p:part('ABC',100-pc,s,100,['percent','price'],['percent','original price'],{money:1,pre:'£'})};}
+    const s=m2(O*(100+pc)/100);return {q:'A shop raises its prices by '+pc+'%. A bag now costs '+gbp(s)+'. What did it cost before the rise?',p:part('ABC',100+pc,s,100,['percent','price'],['percent','original price'],{money:1,pre:'£'})};}
+  const pc=P([5,8,10,12,15,20,24,25,30]),T=P([200,400,500,600,800,1000,1200]),y=T*pc/100;
+  return {q:y+' pupils are in Year 11. That is '+pc+'% of all the pupils in the school. How many pupils are there altogether?',p:part('ABD',y,pc,100,['pupils','percent'],['pupils','percent'],{suf:' pupils',dp:0})};
+};
+GEN.sampling=()=>{
+  if(R(0,1)){
+    const an=P(['fish','ducks','frogs']),Tt=P([20,30,40,50,60,80]),s=P([30,40,50,60,80,100]);
+    let k;
+    if(R(0,1)){const ds=[];for(let d=3;d<=12;d++)if(d<s&&(s*Tt)%d===0)ds.push(d);k=ds.length?P(ds):R(3,12);}else k=R(3,12);
+    return {q:Tt+' '+an+' in a lake are caught, tagged and put back. Later, '+s+' '+an+' are caught and '+k+' of them are tagged. Estimate how many '+an+' are in the lake.',p:part('ABC',k,s,Tt,['tagged in the catch','size of the catch'],['tagged in total','whole population'],{suf:' '+an,dp:0})};
+  }
+  let N,n,G,X,t=0;
+  do{N=P([800,1000,1200,1500,1800]);n=P([40,50,60,75,100]);X=R(3,20);G=X*N/n;t++;}while(!Number.isInteger(clean(G))&&t<200);
+  if(!Number.isInteger(clean(G))){N=1200;n=60;X=8;G=160;}
+  return {q:'A school has '+fnum(N)+' pupils. A stratified sample of '+n+' pupils is taken. There are '+G+' pupils in Year 9. How many Year 9 pupils should be in the sample?',p:part('ABC',N,n,G,['pupils in school','pupils in sample'],['Year 9 pupils','Year 9 in sample'],{suf:' pupils',dp:0})};
+};
+const CATS=[['pie','Pie charts','🥧'],['buy','Best buys','🛒'],['similar','Similar shapes','📐'],['mean','Combined means','⚖️'],['units','Units','📏'],['currency','Currency','💷'],['bill','Sharing a bill','🧾'],['share','Sharing in a ratio','💰'],['recipe','Recipes','🧁'],['map','Maps and scale','🗺️'],['percent','Percentages','%'],['sampling','Sampling','🐟']];
+function makeQ(cat){
+  const g=GEN[cat]();let p=g.p;
+  if(Math.random()<0.5)p=flip(p);
+  return {cat,q:g.q,p};
+}
+
+/* ================= PRACTISE UI ================= */
+const pr={topics:new Set(CATS.map(c=>c[0])),guided:true,n:10,qs:[],i:0,res:[],cur:null};
+function showTab(t){
+  $('#teach').classList.toggle('hidden',t!=='teach');$('#practise').classList.toggle('hidden',t!=='practise');
+  $('#tabT').classList.toggle('on',t==='teach');$('#tabP').classList.toggle('on',t==='practise');
+  if(t==='practise'&&!pr.qs.length)prSetup();
+}
+function prSetup(){
+  pr.qs=[];pr.res=[];pr.i=0;
+  const chips=CATS.map(c=>'<button class="chip '+(pr.topics.has(c[0])?'on':'')+'" onclick="prTopic(\''+c[0]+'\')">'+c[2]+' '+c[1]+'</button>').join('');
+  $('#prView').innerHTML='<div class="card"><h2>Practise it</h2><p>Each question: <b>choose the template</b>, then use your own calculator&rsquo;s Ratio Mode and <b>type in X</b>.</p>'+
+   '<h3>Topics</h3><div class="chips">'+chips+'</div><div class="row" style="margin-top:.5rem"><button class="btn alt" onclick="prAll(true)">All</button><button class="btn alt" onclick="prAll(false)">None</button></div>'+
+   '<h3>Settings</h3><div class="row"><label class="sw"><input type="checkbox" id="optGuided" '+(pr.guided?'checked':'')+' onchange="pr.guided=this.checked"> Show me the order to write the ratios in (hint)</label>'+
+   '<label>Questions: <select id="optN" onchange="pr.n=+this.value">'+[5,10,15,20].map(n=>'<option '+(n===pr.n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
+   '<p style="font-size:.85rem;color:var(--grey)">With the hint on, only one template is right for the order shown. With it off, either template is accepted &ndash; you decide which order to write the ratios in, and the app shows you the matching numbers.</p>'+
+   '<div class="row"><button class="btn go" onclick="prStart()">Start &#9656;</button></div></div>';
+}
+function prTopic(k){if(pr.topics.has(k))pr.topics.delete(k);else pr.topics.add(k);prSetup();}
+function prAll(on){pr.topics=on?new Set(CATS.map(c=>c[0])):new Set();prSetup();}
+function prStart(){
+  const pool=[...pr.topics];if(!pool.length){alert('Choose at least one topic.');return;}
+  pr.qs=[];let last=null;
+  for(let i=0;i<pr.n;i++){let c;let t=0;do{c=P(pool);t++;}while(c===last&&pool.length>1&&t<20);last=c;pr.qs.push(makeQ(c));}
+  pr.i=0;pr.res=[];prShow();
+}
+function prDots(){return '<div class="prog">'+pr.qs.map((q,i)=>{const r=pr.res[i];return '<span class="dot '+(r?(r.shown?'no':(r.first?'ok':'meh')):'')+' '+(i===pr.i?'now':'')+'"></span>';}).join('')+'</div>';}
+function catName(k){const c=CATS.find(x=>x[0]===k);return c?c[2]+' '+c[1]:k;}
+function prShow(){
+  const Q=pr.qs[pr.i];
+  pr.cur={Q,layout:null,slips:0,tries:0,done:false,pickMsg:''};
+  const p=Q.p;
+  $('#prView').innerHTML='<div class="card">'+prDots()+'<div style="color:var(--grey);font-size:.85rem">Question '+(pr.i+1)+' of '+pr.qs.length+' &middot; '+catName(Q.cat)+'</div>'+
+   '<p class="qtext">'+esc(Q.q)+' '+esc(roundNote(p))+'</p>'+
+   (pr.guided?'<div class="hint">Write the ratios in this order: <b>'+setupText(p)+'</b></div>':'')+
+   '<h3 id="pickHead">Which template?</h3><div class="pick" id="pickArea">'+pickBtn('ABC','C')+pickBtn('ABD','D')+'</div>'+
+   '<div id="ansArea"></div><div class="fb" id="fb"></div></div>';
+}
+function pickBtn(t){return '<button class="pickbtn" onclick="prPick(\''+t+'\')"><div class="nick">'+t+'</div><div class="tn">'+tname(t)+'</div>'+schematic(t)+'</button>';}
+function prPick(t){
+  const c=pr.cur;if(c.done)return;const nat=c.Q.p;
+  if(t===nat.tmpl){c.layout=nat;c.pickMsg='<span class="good">Yes!</span> '+whyText(nat);}
+  else if(!pr.guided){c.layout=flip(nat);c.pickMsg='<span class="good">That works too.</span> You have put <b>'+esc(nat.r1[1])+'</b> first, so X is in the '+(c.layout.tmpl==='ABC'?'second':'first')+' position and the template is <b>'+t+'</b>. The numbers below are in the right boxes for that order.';}
+  else{c.slips++;const b=$('#pickArea');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#fb').innerHTML='<span class="bad">Not that one.</span> '+whyText(nat);return;}
+  $('#pickArea').classList.add('hidden');$('#pickHead').classList.add('hidden');
+  $('#fb').innerHTML='';
+  $('#ansArea').innerHTML='<div class="note">'+c.pickMsg+'</div>'+tmplHTML(c.layout,{x:'<input id="xin" inputmode="decimal" autocomplete="off" onkeydown="if(event.key===\'Enter\')prCheck()">'})+
+   '<div class="row" style="justify-content:center"><button class="btn go" onclick="prCheck()">Check</button><button class="btn alt" onclick="prReveal()">Show answer</button></div>'+
+   '<p style="text-align:center;font-size:.85rem;color:var(--grey)">Key the three numbers into your calculator, then type the answer for X.</p>';
+  const x=$('#xin');if(x)x.focus();
+}
+function parseAns(s){const t=String(s).replace(/[^0-9.\-eE]/g,'');if(!t||!/[0-9]/.test(t))return NaN;return parseFloat(t);}
+function prCheck(){
+  const c=pr.cur;if(c.done||!c.layout)return;
+  const v=parseAns($('#xin').value);const p=c.Q.p;
+  if(!isFinite(v)){$('#fb').innerHTML='<span class="bad">Type a number for X.</span>';return;}
+  const x=solve(p),want=ansVal(p);let ok;
+  if(p.money)ok=Math.abs(v-want)<1e-9||Math.abs(v-x)<0.005*0.999;
+  else if(p.dp==null)ok=Math.abs(v-x)<=1e-6*Math.max(1,Math.abs(x));
+  else ok=Math.abs(v-want)<1e-9||Math.abs(v-x)<0.5*Math.pow(10,-p.dp)*0.999;
+  if(ok){prDone(false);return;}
+  c.tries++;
+  const L=c.layout,wrong=L.tmpl==='ABC'?L.A*L.K/L.B:L.B*L.K/L.A;
+  let msg='<span class="bad">Not quite.</span> ';
+  if(Math.abs(v-wrong)<=1e-6*Math.max(1,Math.abs(wrong)))msg+='That looks like the answer you would get from the <i>other</i> template. Check where X sits.';
+  else if(c.tries===1)msg+='Check the numbers are in the right boxes, then have another go.';
+  else msg+='Have another look'+(needsRound(p)?' (and check how you should round)':'')+', or press <b>Show answer</b>.';
+  $('#fb').innerHTML=msg;$('#xin').select();
+}
+function prReveal(){if(pr.cur.done)return;prDone(true);}
+function prDone(shown){
+  const c=pr.cur,p=c.Q.p;c.done=true;
+  const first=!shown&&c.tries===0&&c.slips===0;
+  pr.res[pr.i]={q:c.Q.q,cat:c.Q.cat,ans:ansText(p),ok:!shown,first,shown,tmplFirst:c.slips===0};
+  const L=c.layout;
+  $('#ansArea').innerHTML='<div class="note">'+c.pickMsg+'</div>'+tmplHTML(L,{x:esc(fnum(ansVal(p),p.money?(Number.isInteger(clean(ansVal(p)))?0:2):p.dp))});
+  const last=pr.i===pr.qs.length-1;
+  $('#fb').innerHTML=(shown?'<span class="bad">The answer is</span> ':'<span class="good">Correct!</span> ')+'<span class="big">'+esc(ansText(p))+'</span>'+
+   '<p><span class="formula">'+esc(formulaText(L))+'</span>'+(needsRound(p)?' &nbsp;(calculator shows '+esc(plain(solve(p)))+')':'')+'</p>'+
+   '<div class="row"><button class="btn go" id="nextBtn" onclick="'+(last?'prEnd()':'prNext()')+'">'+(last?'See results':'Next question')+' &#9656;</button></div>';
+  const b=$('#nextBtn');if(b)b.focus();
+}
+function prNext(){pr.i++;prShow();}
+function prEnd(){
+  const ok=pr.res.filter(r=>r.ok).length,first=pr.res.filter(r=>r.first).length,n=pr.qs.length;
+  $('#prView').innerHTML='<div class="card"><h2>Results</h2>'+prDots()+'<p class="big">'+ok+' / '+n+' correct <span style="font-size:1rem;color:var(--grey)">('+first+' right first time)</span></p>'+
+   '<table class="res"><tr><th>#</th><th>Topic</th><th>Question</th><th>Answer</th></tr>'+pr.res.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+catName(r.cat)+'</td><td>'+esc(r.q)+'</td><td><b>'+esc(r.ans)+'</b> '+(r.shown?'<span class="bad">✗</span>':(r.first?'<span class="good">✓</span>':'<span style="color:var(--orange);font-weight:800">✓ (retry)</span>'))+'</td></tr>').join('')+'</table>'+
+   '<div class="row" style="margin-top:.8rem"><button class="btn go" onclick="prStart()">Same settings again</button><button class="btn alt" onclick="prSetup()">Change settings</button></div></div>';
+}
+
+/* ================= self test (open with ?selftest) ================= */
+function selfTest(){
+  const out=[];let bad=0,tot=0;const seen={};
+  for(let i=0;i<4000;i++){
+    for(const c of CATS){
+      let Q;try{Q=makeQ(c[0]);}catch(e){bad++;out.push('THROW '+c[0]+': '+e.message);continue;}
+      tot++;const p=Q.p,x=solve(p),f=flip(p);
+      const issues=[];
+      if(!isFinite(x)||x<=0)issues.push('bad x '+x);
+      if(Math.abs(solve(f)-x)>1e-9*Math.max(1,Math.abs(x)))issues.push('flip mismatch');
+      if(/NaN|undefined|Infinity/.test(Q.q+ansText(p)))issues.push('text junk');
+      if(p.dp!=null&&p.dp>3)issues.push('dp '+p.dp);
+      if(p.dp==null&&!p.money){const s=plain(x);if(s.length>12)issues.push('long exact '+s);}
+      if(issues.length){bad++;if(bad<25)out.push(c[0]+': '+issues.join(',')+' | '+Q.q+' | '+p.tmpl+' '+[p.A,p.B,p.K]+' -> '+x);}
+      seen[c[0]]=seen[c[0]]||{};seen[c[0]][p.tmpl]=(seen[c[0]][p.tmpl]||0)+1;
+    }
+  }
+  out.unshift('TOTAL '+tot+' BAD '+bad);
+  out.push(JSON.stringify(seen));
+  for(const c of CATS){const Q=makeQ(c[0]);out.push('['+c[0]+'] '+Q.q+' '+roundNote(Q.p)+' => '+Q.p.tmpl+' '+setupText(Q.p)+' | '+[Q.p.A,Q.p.B,Q.p.K]+' = '+ansText(Q.p));}
+  /* teach examples */
+  TEACH.forEach(e=>e.parts.forEach(p=>out.push('TEACH '+e.key+': '+p.tmpl+' '+[p.A,p.B,p.K]+' -> '+ansText(p))));
+  const pre=document.createElement('pre');pre.id='selftest';pre.textContent=out.join('\n');document.body.appendChild(pre);
+}
+
+/* ================= init ================= */
+$('#schABC').innerHTML=schematic('ABC');$('#schABD').innerHTML=schematic('ABD');
+$('#optEq').value=EQ;document.querySelectorAll('.eqk').forEach(e=>e.textContent=EQ);
+renderChips();renderEx();renderTry();
+if(/selftest/.test(location.search))selfTest();
+</script>
+</body>
+</html>
