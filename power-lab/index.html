@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Indices, standard form and surds: index laws, negative and fractional indices, calculating with standard form, simplifying, expanding and rationalising surds.">
+<title>Power Lab</title>
+<style>
+:root{
+  --orange:#F47B3F; --orange-d:#d9622a; --blue:#3F73B8; --blue-d:#2c5590; --grey:#5b6573;
+  --purple:#8458B3; --ink:#1f2937; --card:#fffdf7; --bg:#e4ecf6; --ok:#2f8f5b;
+  --head-font:"Super Bouncer","Anak Orang","Baloo 2","Trebuchet MS","Segoe UI Rounded",system-ui,sans-serif;
+  --body-font:"Anak Orang","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.05vw + 10px,21px)}
+body{margin:0;font-family:var(--body-font);color:var(--ink);background:
+  repeating-linear-gradient(90deg,#e6edf7 0 46px,#dde7f3 46px 48px),var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{background:var(--blue);color:#fff;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;border-bottom:5px solid var(--orange)}
+.top h1{margin:0;font-family:var(--head-font);font-size:1.7rem;letter-spacing:.02em;font-weight:700}
+.top h1 span{color:#ffd9c4}
+.brand{font-size:.8rem;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top .sp{flex:1}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:.3rem .9rem;font-weight:700}
+.btn:hover{background:#eef4fc}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.btn.pri:hover{background:var(--orange-d)}
+.top .btn{border-color:#fff;background:transparent;color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.wrap{max-width:1100px;margin:0 auto;padding:.8rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}
+.tab{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.4rem 1rem;border-radius:10px 10px 4px 4px;font-weight:700}
+.tab.on{background:var(--blue);color:#fff}
+.tabs.mode .tab.on{background:var(--orange);border-color:var(--orange-d)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.3rem 0}
+.chips .lab{font-weight:700;color:var(--grey);margin-right:.2rem}
+.chip{border:2px solid #b7c6dc;background:#fff;color:var(--ink);padding:.2rem .7rem;border-radius:999px}
+.chip.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.card{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0;box-shadow:0 2px 0 rgba(63,115,184,.12)}
+.tmpl{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:.1rem .6rem;font-weight:700;font-size:.85rem}
+.q{font-weight:700;margin:.3rem 0}
+.big{font-size:1.5rem;font-weight:700;margin:.4rem 0}
+.big.ctr{text-align:center}
+.ka{color:var(--orange-d)} .kb{color:var(--purple)} .kc{color:var(--blue)}
+.ka,.kb,.kc{font-weight:700}
+/* tickets */
+.tk{background:#fff;border:2px solid var(--blue);border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(63,115,184,.3);
+  text-align:center;font-weight:700;font-size:clamp(1rem,3vw,1.5rem);padding:.3rem .1rem;margin:0 .2rem}
+.tk.zero{border-style:dashed;background:#eef3fb;color:var(--blue-d)}
+.tk.new{border-color:var(--orange);background:#fff4ec}
+.tk.big{font-size:1.5rem}
+.tkrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0}
+.tkrow .tk{min-width:3rem;padding:.35rem .6rem;margin:0}
+.tkrow .dots{font-weight:700;color:var(--grey);font-size:1.4rem}
+table{border-collapse:separate}
+.ddwrap{overflow-x:auto;margin:.3rem 0}
+.dd,.gt{width:100%;table-layout:fixed;border-spacing:0 3px}
+.dd col.lab,.gt col.lab{width:3.4rem}
+.dd th,.gt th{font-size:.75rem;color:var(--grey);text-align:left;font-weight:700;padding-right:.2rem}
+.dd td,.gt td{text-align:center;padding:0}
+.dd .rn td,.gt .rn td{font-weight:700;color:var(--grey);font-size:.9rem}
+.df{display:inline-block;min-width:2.4rem;border-radius:999px;padding:.05rem .45rem;font-weight:700;font-size:clamp(.85rem,2.4vw,1.15rem)}
+.df.d1{background:#efe8f8;color:var(--purple);border:2px solid var(--purple)}
+.df.d2{background:#fde9dd;color:var(--orange-d);border:2px solid var(--orange)}
+.df.zero{background:#eef3fb;border-style:dashed}
+.df.new{background:#fff;}
+.gt td{font-weight:700;font-size:clamp(.95rem,2.8vw,1.35rem);padding:.2rem 0}
+.gt tr.hl td{background:#fff4ec;color:var(--orange-d);border-radius:6px}
+.gt tr.rem td{background:#efe8f8;color:var(--purple);border-radius:6px}
+.gt tr.seqr td{background:#fff;border:2px solid var(--blue);border-radius:6px}
+.gt tr.mid td{color:var(--grey)}
+/* steps */
+.step{border-left:6px solid #c9d6e8;background:#fff;border-radius:6px 12px 12px 6px;padding:.5rem .9rem;margin:.55rem 0;opacity:.78}
+.step.cur{border-left-color:var(--orange);opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.step h3{margin:0 0 .25rem;font-size:1.05rem;color:var(--blue-d);font-family:var(--head-font)}
+.step .num{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;text-align:center;line-height:1.6rem;margin-right:.4rem;font-size:.9rem}
+.step.cur .num{background:var(--orange)}
+.step p{margin:.3rem 0}
+.work{background:#f4f7fc;border:1px dashed var(--blue);border-radius:8px;padding:.35rem .7rem;margin:.3rem 0;font-size:1.15rem;font-weight:700}
+.chk{color:var(--ink)} .tick{color:var(--ok);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.nav .prog{font-weight:700;color:var(--grey)}
+.ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.watch{margin:.6rem 0;background:#fff8ec;border:2px solid #f0c27b;border-radius:10px;padding:.3rem .8rem}
+details.watch summary{cursor:pointer;font-weight:700;color:#9a5b00}
+details.watch ul{margin:.3rem 0 .3rem 1rem;padding:0}
+details.own{margin:.4rem 0}
+details.own summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.own form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0}
+.own input{width:4.2rem;font:inherit;padding:.2rem .4rem;border:2px solid #b7c6dc;border-radius:8px}
+.own .err{color:#b3261e;font-weight:700}
+/* calculator */
+.calc{background:#cfd9c4;border:3px solid #444;border-radius:6px;padding:.4rem .7rem;margin:.4rem 0;font-family:"Courier New",monospace;font-weight:700;font-size:1.15rem;color:#222;max-width:26rem}
+kbd{background:#333;color:#fff;border-radius:5px;padding:.05rem .45rem;font-family:inherit;font-size:.9em}
+/* practise */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:.7rem}
+.qc{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.7rem .9rem}
+.qc h4{margin:0 0 .3rem;color:var(--orange-d);font-family:var(--head-font);font-size:1.1rem}
+.qc .typ{font-size:.75rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em}
+.ans{margin-top:.5rem;background:#eef7f1;border-left:6px solid var(--ok);border-radius:6px;padding:.4rem .7rem}
+.ans p{margin:.25rem 0}
+.ans .final{font-size:1.25rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--grey)}
+.panel{position:fixed;right:.8rem;top:3.6rem;z-index:10;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:.7rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw}
+.panel h3{margin:.1rem 0 .4rem}
+.panel label{display:block;margin:.3rem 0}
+.hide{display:none}
+@media (max-width:600px){
+  .top h1{font-size:1.35rem} .brand{display:none}
+  .wrap{padding:.5rem} .card{padding:.6rem .7rem}
+  .dd col.lab,.gt col.lab{width:2.6rem}
+  .tk{margin:0 .08rem}
+}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.gsvg{width:100%;max-width:560px;height:auto;display:block;margin:.4rem auto;background:#fff;border:2px solid #c9d6e8;border-radius:10px}
+.gsvg.sm{max-width:240px;margin:.2rem}
+.gsvg text{font-family:var(--body-font);font-size:13px;fill:#1f2937}
+.gsvg .tl{font-size:12px;fill:#5b6573}
+.gsvg .ax{stroke:#1f2937;stroke-width:1.8}
+.gsvg .gl{stroke:#dfe6f1;stroke-width:1}
+.gsvg .gl.maj{stroke:#bccadf}
+.gsvg .lbl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+table.vals{border-collapse:collapse;margin:.35rem 0;font-weight:700}
+table.vals th,table.vals td{border:2px solid #b7c6dc;padding:.15rem .7rem;text-align:center;min-width:3rem}
+table.vals th{background:#eef3fb;color:var(--blue-d)}
+.work.l{text-align:left}
+.work .lab{color:var(--grey);font-weight:700;margin-right:.5rem}
+.work div{margin:.1rem 0}
+.sys{display:inline-block;background:#f4f7fc;border:2px solid var(--blue);border-radius:10px;padding:.35rem 1rem;margin:.3rem 0;font-size:1.25rem;font-weight:700}
+.sys div{margin:.15rem 0}
+.sys .n{color:var(--grey);font-weight:400;margin-left:1.2rem;font-size:.9rem}
+.sol{display:inline-block;background:#eaf6ee;border:2px solid var(--ok);border-radius:10px;padding:.2rem .9rem;font-weight:700;font-size:1.2rem;margin:.3rem 0}
+.hl1{color:var(--orange-d)} .hl2{color:var(--purple)} .hl3{color:var(--blue-d)}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.opts figure{margin:0;text-align:center;font-weight:700}
+.qgrid.wide{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.tag{display:inline-block;background:var(--purple);color:#fff;border-radius:6px;padding:.05rem .5rem;font-weight:700;font-size:.8rem;margin-right:.3rem}
+.crumb{font-size:.85rem;color:var(--grey);margin:.2rem 0}
+.crumb a{color:var(--blue-d)}
+@media (max-width:600px){.qgrid.wide{grid-template-columns:1fr}}
+
+.gsvg.bag{max-width:340px;margin:.3rem 0}
+.gsvg.tree{max-width:760px}
+.gsvg.venn{max-width:440px}
+.gsvg.scale{max-width:640px}
+.gsvg .lbbg{fill:#fff;fill-opacity:.92}
+.gsvg .pb{font-weight:700;font-size:13px}
+.gsvg .pbl{stroke:#1f2937;stroke-width:1.4}
+.gsvg .edge{stroke:#5b6573;stroke-width:1.8;fill:none}
+.gsvg .edge.on{stroke:#F47B3F;stroke-width:3.4}
+.gsvg .nd{fill:#fff;stroke:#3F73B8;stroke-width:2}
+.gsvg .nd.on{stroke:#F47B3F;stroke-width:3}
+.gsvg .ndt{font-weight:700;font-size:13px;text-anchor:middle}
+.gsvg .lf{font-weight:700;font-size:14px}
+.gsvg .lfbg{fill:#fff4ec}
+.gsvg .vn{font-weight:700;font-size:20px;text-anchor:middle}
+.gsvg .vnm{font-weight:700;font-size:15px;text-anchor:middle;fill:#3F73B8}
+table.vals td.hl{background:#fff4ec;color:#d9622a;border-color:#F47B3F}
+table.vals td.hl2{background:#efe8f8;color:#8458B3;border-color:#8458B3}
+table.vals td.hdr,table.vals th.hdr{background:#eef3fb;color:#2c5590}
+table.vals td.blank{background:#fff8ec;color:#9a5b00}
+table.sg th,table.sg td{min-width:2.2rem;padding:.12rem .5rem}
+table.sg th.corner{background:var(--blue);color:#fff}
+.lst{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0}
+.lst span{background:#fff;border:2px solid #b7c6dc;border-radius:8px;padding:.1rem .55rem;font-weight:700}
+.lst span.hl{background:#fff4ec;border-color:#F47B3F;color:#d9622a}
+.lst span.hl2{background:#efe8f8;border-color:#8458B3;color:#8458B3}
+.vis{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.cdot{display:inline-block;width:1em;height:1em;border-radius:50%;border:2px solid #333;vertical-align:-.12em;margin-right:.15em}
+.ov{border-top:2px solid currentColor;padding:0 .12em;margin-left:1px}
+sup{font-size:.72em;line-height:0;vertical-align:baseline;position:relative;top:-.55em}
+sup .fr{font-size:1em;line-height:1.1;vertical-align:middle}
+.key{display:inline-block;background:#fff;border:2px solid var(--grey);border-bottom-width:4px;border-radius:7px;padding:0 .45rem;font-weight:700;font-size:.85em;line-height:1.3}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Power <span>Lab</span></h1>
+  <div class="brand" id="brand"></div>
+  <div class="sp"></div>
+  <button class="btn" id="setBtn" type="button">Settings</button>
+</div>
+<div class="panel hide" id="settings" role="dialog" aria-label="Settings">
+  <h3>Settings</h3>
+  <label><input type="checkbox" id="setWatch"> Show the &ldquo;Watch out!&rdquo; tips</label>
+  <label><input type="checkbox" id="setWork"> Show working in Practise answers</label>
+  <button class="btn" id="setClose" type="button">Close</button>
+</div>
+<div class="wrap">
+  <div class="tabs" id="secTabs"></div>
+  <div class="chips" id="levels"></div>
+  <div class="tabs mode" id="modeTabs"></div>
+  <div id="taskRow"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const DEV = !!window.__LOM_DEV;  // test hook only
+/* ---------- shared helpers ---------- */
+const MINUS='−', TIMES='×', DIVS='÷';
+const $=s=>document.querySelector(s);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const num=n=>n<0?MINUS+(-n):String(n);
+const br=n=>n<0?'('+num(n)+')':String(n);
+const P=s=>'<p>'+s+'</p>';
+function make(fn){
+  for(let i=0;i<500;i++){
+    try{const r=fn();if(r)return r;}catch(e){if(DEV)throw e;}
+  }
+  throw new Error('Could not generate an example');
+}
+function chk(c,m){ if(!c){ if(DEV) throw new Error('Check failed: '+m); return false;} return true; }
+const close=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+
+/* ---------- fractions and layout ---------- */
+const R=(n,d=1)=>{ if(d<0){n=-n;d=-d;} const g=gcd(n,d)||1; return {n:n/g,d:d/g}; };
+const frHtml=(n,d)=>'<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>';
+const rHtml=r=>r.d===1?num(r.n):(r.n<0?MINUS:'')+frHtml(Math.abs(r.n),r.d);
+const ansBox=s=>'<div class="sol">'+s+'</div>';
+const workBox=lines=>'<div class="work l">'+lines.map(l=>'<div>'+l+'</div>').join('')+'</div>';
+const stp=(t,h)=>({t:t,h:h});
+const sup=e=>'<sup>'+(typeof e==='number'?num(e):(typeof e==='object'?rHtml(e):e))+'</sup>';
+const pw=(b,e)=>b+sup(e);
+const p10=e=>pw('10',e);
+const rad=n=>'√<span class="ov">'+n+'</span>';
+const rootOf=(r,b)=>(r===2?'√':r===3?'∛':'∜')+'<span class="ov">'+b+'</span>';
+const KEY=s=>'<span class="key">'+s+'</span>';
+
+/* ---------- settings ---------- */
+function loadSettings(key,def){
+  const s=Object.assign({},def);
+  try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
+  return s;
+}
+function saveSettings(key,s){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}}
+const BRANDING = true;           // set to false for an unbranded school/TES copy
+const settings=loadSettings('powerlab.settings',{watch:true,work:true});
+const saveS=()=>saveSettings('powerlab.settings',settings);
+
+/* ================= Section 1: indices ================= */
+const VARS=['x','y','a','m','n','p','t'];
+function tm(c,v,e){ if(e===0)return String(c); return (c===1?'':String(c))+v+(e===1?'':sup(e)); }
+const rep=(v,k)=>Array(k).fill(v).join(TIMES);
+
+function genLaws(L){
+  const v=pick(VARS), z=1.3, pv=e=>Math.pow(z,e);
+  if(L===1){
+    const op=pick(['mul','div']);
+    let m=rnd(2,9),n=rnd(2,7);
+    if(op==='div'&&m<=n)m=n+rnd(1,4);
+    const r=op==='mul'?m+n:m-n;
+    if(!chk(close(op==='mul'?pv(m)*pv(n):pv(m)/pv(n),pv(r)),'laws1'))return null;
+    const q=tm(1,v,m)+' '+(op==='mul'?TIMES:DIVS)+' '+tm(1,v,n);
+    const steps=[];
+    if(op==='mul'&&m<=5&&n<=5)steps.push(stp('Why does it work?',P('Write each power out in full.')+workBox([q+' = ('+rep(v,m)+') '+TIMES+' ('+rep(v,n)+')','= '+rep(v,m+n)+' = <b>'+tm(1,v,r)+'</b>'])+P('<span class="hint">There are '+m+' + '+n+' = '+(m+n)+' letters multiplied together.</span>')));
+    steps.push(stp('Spot the rule',P('The bases are the same (<b>'+v+'</b>), so use the index laws on the powers.')+P(op==='mul'?'Multiplying: <b>add</b> the powers.':'Dividing: <b>subtract</b> the powers.')));
+    steps.push(stp('Work out the new power',workBox([q+' = '+pw(v,m+' '+(op==='mul'?'+':MINUS)+' '+n),'= <b>'+tm(1,v,r)+'</b>'])+ansBox(tm(1,v,r))));
+    return {q:P('Simplify <b>'+q+'</b>.'),steps,fin:ansBox(tm(1,v,r)),key:'l1'+v+m+n+op,tmpl:'Multiplying and dividing powers'};
+  }
+  if(L===2){
+    const kind=pick(['pp','ppm','ppd']);
+    const m=rnd(2,5),n=rnd(2,4),mn=m*n;
+    const p=kind==='ppd'?rnd(1,mn-1):rnd(2,6);
+    const br0='('+tm(1,v,m)+')'+sup(n);
+    let q=br0,r=mn;
+    if(kind==='ppm'){q=br0+' '+TIMES+' '+tm(1,v,p);r=mn+p;}
+    if(kind==='ppd'){q=br0+' '+DIVS+' '+tm(1,v,p);r=mn-p;}
+    const val=kind==='pp'?Math.pow(pv(m),n):kind==='ppm'?Math.pow(pv(m),n)*pv(p):Math.pow(pv(m),n)/pv(p);
+    if(!chk(close(val,pv(r)),'laws2'))return null;
+    const steps=[stp('Deal with the bracket first',P('A power of a power: <b>multiply</b> the powers.')+workBox([br0+' = '+pw(v,m+' '+TIMES+' '+n)+' = <b>'+tm(1,v,mn)+'</b>'])+(kind==='pp'?ansBox(tm(1,v,mn)):''))];
+    if(kind!=='pp'){
+      const mul=kind==='ppm';
+      steps.push(stp(mul?'Now multiply':'Now divide',P(mul?'Same base, so <b>add</b> the powers.':'Same base, so <b>subtract</b> the powers.')+workBox([tm(1,v,mn)+' '+(mul?TIMES:DIVS)+' '+tm(1,v,p)+' = '+pw(v,mn+' '+(mul?'+':MINUS)+' '+p),'= <b>'+tm(1,v,r)+'</b>'])+ansBox(tm(1,v,r))));
+    }
+    return {q:P('Simplify <b>'+q+'</b>.'),steps,fin:ansBox(tm(1,v,r)),key:'l2'+v+m+n+kind+p,tmpl:'Powers of powers'};
+  }
+  const kind=pick(['mul','div','pow']);
+  if(kind==='mul'){
+    const c1=rnd(2,6),c2=rnd(2,6),m=rnd(1,7),n=rnd(1,6);
+    const q=tm(c1,v,m)+' '+TIMES+' '+tm(c2,v,n);
+    if(!chk(close(c1*pv(m)*c2*pv(n),c1*c2*pv(m+n)),'laws3m'))return null;
+    const ans=tm(c1*c2,v,m+n);
+    return {q:P('Simplify <b>'+q+'</b>.'),steps:[
+      stp('Multiply the numbers',workBox([c1+' '+TIMES+' '+c2+' = <b>'+(c1*c2)+'</b>'])),
+      stp('Add the powers of '+v,workBox([tm(1,v,m)+' '+TIMES+' '+tm(1,v,n)+' = '+pw(v,m+' + '+n)+' = <b>'+tm(1,v,m+n)+'</b>'])),
+      stp('Put the two parts together',ansBox(ans))
+    ],fin:ansBox(ans),key:'l3m'+v+c1+c2+m+n,tmpl:'Numbers and powers together'};
+  }
+  if(kind==='div'){
+    const c2=rnd(2,5),k=rnd(2,6),c1=c2*k,m=rnd(2,9),n=rnd(1,m-1);
+    const q=tm(c1,v,m)+' '+DIVS+' '+tm(c2,v,n);
+    if(!chk(close(c1*pv(m)/(c2*pv(n)),k*pv(m-n)),'laws3d'))return null;
+    const ans=tm(k,v,m-n);
+    return {q:P('Simplify <b>'+q+'</b>.'),steps:[
+      stp('Divide the numbers',workBox([c1+' '+DIVS+' '+c2+' = <b>'+k+'</b>'])),
+      stp('Subtract the powers of '+v,workBox([tm(1,v,m)+' '+DIVS+' '+tm(1,v,n)+' = '+pw(v,m+' '+MINUS+' '+n)+' = <b>'+tm(1,v,m-n)+'</b>'])),
+      stp('Put the two parts together',ansBox(ans))
+    ],fin:ansBox(ans),key:'l3d'+v+c1+c2+m+n,tmpl:'Numbers and powers together'};
+  }
+  const c=rnd(2,4),m=rnd(2,4),n=rnd(2,3);
+  const q='('+tm(c,v,m)+')'+sup(n);
+  if(!chk(close(Math.pow(c*pv(m),n),Math.pow(c,n)*pv(m*n)),'laws3p'))return null;
+  const ans=tm(Math.pow(c,n),v,m*n);
+  return {q:P('Simplify <b>'+q+'</b>.'),steps:[
+    stp('Raise every part of the bracket to the power',P('The number <b>and</b> the letter are both raised to the power '+n+'.')+workBox([q+' = '+pw(c,n)+' '+TIMES+' '+pw('('+tm(1,v,m)+')',n)])),
+    stp('Work each part out',workBox([pw(c,n)+' = <b>'+Math.pow(c,n)+'</b>','('+tm(1,v,m)+')'+sup(n)+' = '+pw(v,m+' '+TIMES+' '+n)+' = <b>'+tm(1,v,m*n)+'</b>'])+ansBox(ans))
+  ],fin:ansBox(ans),key:'l3p'+v+c+m+n,tmpl:'Numbers and powers together'};
+}
+
+/* ---- zero, negative and fractional indices ---- */
+const frBase=b=>typeof b==='number'?String(b):'('+frHtml(b.n,b.d)+')';
+const FRB=[[1,2],[2,3],[3,4],[2,5],[3,2],[5,2],[4,3]];
+function genNeg(L){
+  if(L===1){
+    const kind=pick(['zero','neg','neg','frac']);
+    if(kind==='zero'){
+      const b=pick([2,3,5,7,9,10,12,25,100]);
+      return {q:P('Work out the value of <b>'+pw(b,0)+'</b>.'),steps:[
+        stp('Any number to the power 0',P('Anything (except 0) to the power <b>0</b> is <b>1</b>.')+workBox([pw(b,0)+' = <b>1</b>'])+ansBox('1'))
+      ],fin:ansBox('1'),key:'n1z'+b,tmpl:'Zero index'};
+    }
+    if(kind==='neg'){
+      const b=pick([2,3,4,5,10]),k=rnd(1,3),val=Math.pow(b,k);
+      return {q:P('Work out the value of <b>'+pw(b,-k)+'</b>. Give your answer as a fraction.'),steps:[
+        stp('A negative power means "1 over"',P('A negative power is not a negative number. It means <b>one over</b> the positive power.')+workBox([pw(b,-k)+' = '+frHtml(1,pw(b,k))])),
+        stp('Work out the bottom',workBox([pw(b,k)+' = '+Array(k).fill(b).join(' '+TIMES+' ')+' = <b>'+val+'</b>'])+ansBox(frHtml(1,val)))
+      ],fin:ansBox(frHtml(1,val)),key:'n1n'+b+k,tmpl:'Negative indices'};
+    }
+    const f=pick(FRB),k=rnd(2,3),ans=R(Math.pow(f[1],k),Math.pow(f[0],k));
+    return {q:P('Work out the value of <b>'+frBase({n:f[0],d:f[1]})+sup(-k)+'</b>.'),steps:[
+      stp('Negative power: flip the fraction',P('A negative power flips the fraction upside down and makes the power <b>positive</b>.')+workBox([frBase({n:f[0],d:f[1]})+sup(-k)+' = '+frBase({n:f[1],d:f[0]})+sup(k)])),
+      stp('Raise top and bottom to the power',workBox([frBase({n:f[1],d:f[0]})+sup(k)+' = '+frHtml(pw(f[1],k),pw(f[0],k))+' = <b>'+frHtml(ans.n,ans.d)+'</b>'])+ansBox(rHtml(ans)))
+    ],fin:ansBox(rHtml(ans)),key:'n1f'+f+k,tmpl:'Negative indices'};
+  }
+  // fractional indices
+  const r=pick([2,2,3,4]);
+  const smax=r===2?12:(r===3?5:3);
+  const s=rnd(2,smax),p=pick(r===3?[1,2]:[1,3]),neg=L===3;
+  const sp=Math.pow(s,p);
+  if(sp>150)return null;
+  const rootName=r===2?'square root':(r===3?'cube root':'fourth root');
+  const e={n:p,d:r};
+  const eNeg=neg?{n:-p,d:r}:e;
+  let base,bval,baseStr,ans,rootVal,rootLine;
+  if(neg&&Math.random()<.5){
+    const t=pick([1,2,3].filter(x=>x!==s&&gcd(x,s)===1));
+    if(t===undefined)return null;
+    const bn=Math.pow(t,r),bd=Math.pow(s,r);
+    if(bn>=bd||bd>100)return null;
+    baseStr=frBase({n:bn,d:bd});
+    ans=R(Math.pow(s,p),Math.pow(t,p));
+    const chkv=Math.pow(bn/bd,-p/r);
+    if(!chk(close(chkv,ans.n/ans.d),'neg3f'))return null;
+    return {q:P('Work out the value of <b>'+baseStr+sup(eNeg)+'</b>.'),steps:[
+      stp('Negative power: flip the fraction',workBox([baseStr+sup(eNeg)+' = '+frBase({n:bd,d:bn})+sup(e)])),
+      stp('The denominator is the root',P('The denominator <b>'+r+'</b> means take the <b>'+rootName+'</b> of top and bottom.')+workBox([rootOf(r,bd)+' = '+s+'&nbsp;&nbsp; and &nbsp;&nbsp;'+rootOf(r,bn)+' = '+t,'so '+frBase({n:bd,d:bn})+sup({n:1,d:r})+' = '+frBase({n:s,d:t})])),
+      stp('The numerator is the power',workBox([frBase({n:s,d:t})+sup(p)+' = '+frHtml(pw(s,p),pw(t,p))+' = <b>'+frHtml(ans.n,ans.d)+'</b>'])+ansBox(rHtml(ans)))
+    ],fin:ansBox(rHtml(ans)),key:'n3f'+bn+bd+p,tmpl:'Negative fractional'};
+  }
+  const b=Math.pow(s,r);
+  const chkv=Math.pow(b,(neg?-p:p)/r);
+  ans=neg?R(1,sp):R(sp,1);
+  if(!chk(close(chkv,ans.n/ans.d),'neg23'))return null;
+  const steps=[];
+  if(neg)steps.push(stp('Deal with the negative sign',P('A negative power means "1 over" the positive power.')+workBox([pw(b,eNeg)+' = '+frHtml(1,pw(b,e))])));
+  steps.push(stp('The denominator is the root',P('The denominator <b>'+r+'</b> means take the <b>'+rootName+'</b>.')+workBox([pw(b,{n:1,d:r})+' = '+rootOf(r,b)+' = <b>'+s+'</b>'])));
+  steps.push(stp('The numerator is the power',workBox([pw(b,e)+' = ('+rootOf(r,b)+')'+sup(p)+' = '+pw(s,p)+' = <b>'+sp+'</b>'].concat(neg?[pw(b,eNeg)+' = '+frHtml(1,sp)]:[]))+ansBox(rHtml(ans))));
+  return {q:P('Work out the value of <b>'+pw(b,eNeg)+'</b>.'+(neg?' Give your answer as a fraction.':'')),steps,fin:ansBox(rHtml(ans)),key:'n'+L+b+p+r,tmpl:neg?'Negative fractional':'Fractional'};
+}
+
+/* ---- solving index equations ---- */
+const plist=(s,k)=>{const a=[];for(let i=1;i<=k;i++)a.push(pw(s,i)+' = '+Math.pow(s,i));return a.join(',&nbsp; ');};
+function genIEq(L){
+  if(L===1){
+    const s=pick([2,2,3,5,10]),kmax=s===2?8:(s===3?5:(s===5?4:5)),k=rnd(2,kmax);
+    return {q:P('Solve <b>'+pw(s,'x')+' = '+Math.pow(s,k)+'</b>.'),steps:[
+      stp('Write the number as a power of '+s,P('Find which power of <b>'+s+'</b> gives <b>'+Math.pow(s,k)+'</b>.')+workBox([plist(s,k)])),
+      stp('Compare the powers',P('Both sides are powers of '+s+', so the powers must be equal.')+workBox([pw(s,'x')+' = '+pw(s,k)])+ansBox('x = '+k))
+    ],fin:ansBox('x = '+k),key:'e1'+s+k,tmpl:'Same base'};
+  }
+  if(L===2){
+    const kind=pick(['neg','shift','multi']);
+    if(kind==='neg'){
+      const s=pick([2,3,5,10]),k=rnd(1,s===2?6:3);
+      return {q:P('Solve <b>'+pw(s,'x')+' = '+frHtml(1,Math.pow(s,k))+'</b>.'),steps:[
+        stp('Write the fraction as a power',P('<b>1 over</b> a power is a <b>negative</b> power.')+workBox([frHtml(1,Math.pow(s,k))+' = '+frHtml(1,pw(s,k))+' = '+pw(s,-k)])),
+        stp('Compare the powers',workBox([pw(s,'x')+' = '+pw(s,-k)])+ansBox('x = '+num(-k)))
+      ],fin:ansBox('x = '+num(-k)),key:'e2n'+s+k,tmpl:'Negative answers'};
+    }
+    if(kind==='shift'){
+      const s=pick([2,3,5]),k=rnd(3,s===2?7:4),j=rnd(1,k-2),x=k-j;
+      return {q:P('Solve <b>'+pw(s,'x + '+j)+' = '+Math.pow(s,k)+'</b>.'),steps:[
+        stp('Write the number as a power of '+s,workBox([plist(s,k)])),
+        stp('Compare the powers',workBox([pw(s,'x + '+j)+' = '+pw(s,k),'x + '+j+' = '+k])),
+        stp('Solve the equation',workBox(['x = '+k+' '+MINUS+' '+j+' = <b>'+x+'</b>'])+ansBox('x = '+x))
+      ],fin:ansBox('x = '+x),key:'e2s'+s+k+j,tmpl:'Powers with x + a number'};
+    }
+    const s=pick([2,3]),pp=rnd(2,3),x=rnd(2,s===2?4:2),k=pp*x;
+    if(Math.pow(s,k)>800)return null;
+    return {q:P('Solve <b>'+pw(s,pp+'x')+' = '+Math.pow(s,k)+'</b>.'),steps:[
+      stp('Write the number as a power of '+s,workBox([plist(s,k)])),
+      stp('Compare the powers',workBox([pw(s,pp+'x')+' = '+pw(s,k),pp+'x = '+k])),
+      stp('Solve the equation',workBox(['x = '+k+' '+DIVS+' '+pp+' = <b>'+x+'</b>'])+ansBox('x = '+x))
+    ],fin:ansBox('x = '+x),key:'e2m'+s+pp+x,tmpl:'Powers with a multiple of x'};
+  }
+  const s=pick([2,2,3,5]),pmax=s===2?4:(s===3?3:3),p=rnd(2,pmax);
+  const q=rnd(-4,s===2?7:4);
+  if(q===0||q%p===0)return null;
+  const B=Math.pow(s,p),rhsHtml=q>0?String(Math.pow(s,q)):frHtml(1,Math.pow(s,-q));
+  if(q>0&&Math.pow(s,q)>400)return null;
+  const x=R(q,p);
+  if(!chk(close(Math.pow(B,x.n/x.d),Math.pow(s,q)),'ieq3'))return null;
+  return {q:P('Solve <b>'+pw(B,'x')+' = '+rhsHtml+'</b>.'),steps:[
+    stp('Write both sides as powers of '+s,P('<b>'+B+'</b> and the right-hand side are both powers of <b>'+s+'</b>.')+workBox([B+' = '+pw(s,p),(q>0?Math.pow(s,q):'1/'+Math.pow(s,-q))+' = '+pw(s,q)])),
+    stp('Use the power of a power rule',workBox([pw(B,'x')+' = ('+pw(s,p)+')'+sup('x')+' = '+pw(s,p+'x'),pw(s,p+'x')+' = '+pw(s,q)])),
+    stp('Compare the powers and solve',workBox([p+'x = '+num(q),'x = '+frHtml(num(q),p)+(x.d!==p||x.n!==q?' = '+rHtml(x):'')])+ansBox('x = '+rHtml(x)))
+  ],fin:ansBox('x = '+rHtml(x)),key:'e3'+s+p+q,tmpl:'Different bases'};
+}
+
+/* ================= Section 2: standard form ================= */
+const grpInt=s=>s.length>=5?s.replace(/\B(?=(\d{3})+(?!\d))/g,' '):s;
+const mant=d=>d.length>1?d[0]+'.'+d.slice(1):d;
+const sfHtml=(d,e)=>mant(d)+' '+TIMES+' '+p10(e);
+function ordinary(d,e){
+  if(e>=0){
+    let ip=d.slice(0,e+1);if(ip.length<e+1)ip+='0'.repeat(e+1-ip.length);
+    const fp=d.slice(e+1);
+    return grpInt(ip)+(fp?'.'+fp:'');
+  }
+  return '0.'+'0'.repeat(-e-1)+d;
+}
+function norm(N,scale){const s=String(N);let d=s.replace(/0+$/,'');if(!d)d='0';return {d,e:s.length-1-scale};}
+function dec(N,scale){
+  let s=String(N);
+  if(scale<=0)return s+'0'.repeat(-scale);
+  while(s.length<=scale)s='0'+s;
+  const ip=s.slice(0,s.length-scale),fp=s.slice(s.length-scale).replace(/0+$/,'');
+  return fp?ip+'.'+fp:ip;
+}
+function rDigits(){
+  const len=pick([1,2,2,3]);let d=String(rnd(1,9));
+  for(let i=1;i<len;i++)d+=String(i===len-1?rnd(1,9):rnd(0,9));
+  return d;
+}
+const keyExp=(a,e)=>a+' '+KEY('×10<sup>x</sup>')+' '+(e<0?KEY('(−)')+' '+(-e):e);
+
+function genConv(L){
+  const d=rDigits();
+  if(L===3){
+    const s=pick([-2,-1,1,2]),n=rnd(-7,7);
+    const E=s+n;
+    if(E===0||n===0||Math.abs(E)>9)return null;
+    const A=ordinary(d,s),isBig=s>0;
+    const stepsA=[
+      stp('Is it in standard form?',P('The number part must be <b>between 1 and 10</b>. Here the number part is <b>'+A+'</b>, which is '+(isBig?'too big':'too small')+'.')),
+      stp('Write the number part in standard form',workBox([A+' = '+sfHtml(d,s)])),
+      stp('Combine the powers of 10',P('Multiply the powers of 10 by <b>adding</b> the indices.')+workBox([A+' '+TIMES+' '+p10(n)+' = '+mant(d)+' '+TIMES+' '+p10(s)+' '+TIMES+' '+p10(n),'= '+mant(d)+' '+TIMES+' '+p10(s+' + '+br(n))+' = <b>'+sfHtml(d,E)+'</b>'])+ansBox(sfHtml(d,E)))
+    ];
+    return {q:P('Write <b>'+A+' '+TIMES+' '+p10(n)+'</b> in standard form.'),steps:stepsA,fin:ansBox(sfHtml(d,E)),key:'c3'+d+s+n,tmpl:'Not quite standard form'};
+  }
+  const dir=pick(['to','from']);
+  const e=L===1?rnd(3,9):-rnd(2,9);
+  if(L===1&&e<d.length-1)return null;
+  const O=ordinary(d,e),big=e>0;
+  if(dir==='to'){
+    return {q:P('Write <b>'+O+'</b> in standard form.'),steps:[
+      stp('Find the number part',P('The number part must be <b>between 1 and 10</b>. Put the decimal point after the <b>first non-zero digit</b>.')+workBox([O+' &nbsp;→&nbsp; <b>'+mant(d)+'</b>'])),
+      stp('Count how far the point moved',P('The decimal point moves <b>'+Math.abs(e)+' place'+(Math.abs(e)===1?'':'s')+'</b> to the '+(big?'<b>left</b>':'<b>right</b>')+'.')+P(big?'The number is <b>big</b> (more than 10), so the power is <b>positive</b>: '+e+'.':'The number is <b>small</b> (less than 1), so the power is <b>negative</b>: '+num(e)+'.')),
+      stp('Write it in standard form',ansBox(sfHtml(d,e)))
+    ],fin:ansBox(sfHtml(d,e)),key:'c'+L+'t'+d+e,tmpl:big?'Large numbers to standard form':'Small numbers to standard form'};
+  }
+  return {q:P('Write <b>'+sfHtml(d,e)+'</b> as an ordinary number.'),steps:[
+    stp('Read the power of 10',P('The power is <b>'+num(e)+'</b>, so move the decimal point <b>'+Math.abs(e)+' place'+(Math.abs(e)===1?'':'s')+'</b> to the '+(big?'<b>right</b> (a big number)':'<b>left</b> (a small number)')+'.')),
+    stp('Fill any gaps with zeros',workBox([mant(d)+' &nbsp;→&nbsp; <b>'+O+'</b>'])+ansBox(O))
+  ],fin:ansBox(O),key:'c'+L+'f'+d+e,tmpl:big?'Standard form to large numbers':'Standard form to small numbers'};
+}
+
+function genCalc(L){
+  if(L===1){
+    const op=pick(['mul','mul','div']);
+    const m=rnd(-6,8),n=rnd(-6,8);
+    if(op==='mul'){
+      const a10=rnd(12,98),b10=rnd(12,98);
+      if(a10%10===0||b10%10===0)return null;
+      const N=a10*b10,fin=norm(N,2);fin.e+=m+n;
+      if(Math.abs(fin.e)>16)return null;
+      const prod=dec(N,2),big=N>=1000;
+      const A=dec(a10,1),B=dec(b10,1);
+      const steps=[
+        stp('Multiply the number parts',workBox([A+' '+TIMES+' '+B+' = <b>'+prod+'</b>'])),
+        stp('Add the powers of 10',workBox([p10(m)+' '+TIMES+' '+p10(n)+' = '+p10(m+' + '+br(n))+' = <b>'+p10(m+n)+'</b>'])),
+        stp('Check it is in standard form',big?P('<b>'+prod+'</b> is more than 10, so it is not yet standard form.')+workBox([prod+' '+TIMES+' '+p10(m+n)+' = '+mant(fin.d)+' '+TIMES+' 10 '+TIMES+' '+p10(m+n),'= '+sfHtml(fin.d,fin.e)])+ansBox(sfHtml(fin.d,fin.e)):P('<b>'+prod+'</b> is between 1 and 10, so this is standard form.')+ansBox(sfHtml(fin.d,fin.e))),
+        stp('Check on your calculator',P('Use the '+KEY('×10<sup>x</sup>')+' key. Use '+KEY('(−)')+' for a negative power.')+workBox([keyExp(A,m)+' '+KEY('×')+' '+keyExp(B,n)+' '+KEY('=')]))
+      ];
+      return {q:P('Work out <b>('+A+' '+TIMES+' '+p10(m)+') '+TIMES+' ('+B+' '+TIMES+' '+p10(n)+')</b>. Give your answer in standard form.'),steps,fin:ansBox(sfHtml(fin.d,fin.e)),key:'k1m'+a10+b10+m+n,tmpl:'Multiplying'};
+    }
+    const bd=pick([1,2,4,5,8]),a10=rnd(12,98);
+    if(a10%10===0)return null;
+    const N=a10*1000/bd,fin=norm(N,4);fin.e+=m-n;
+    if(Math.abs(fin.e)>16)return null;
+    const quo=dec(N,4),small=N<10000;
+    const A=dec(a10,1);
+    const steps=[
+      stp('Divide the number parts',workBox([A+' '+DIVS+' '+bd+' = <b>'+quo+'</b>'])),
+      stp('Subtract the powers of 10',workBox([p10(m)+' '+DIVS+' '+p10(n)+' = '+p10(m+' '+MINUS+' '+br(n))+' = <b>'+p10(m-n)+'</b>'])),
+      stp('Check it is in standard form',small?P('<b>'+quo+'</b> is less than 1, so it is not yet standard form.')+workBox([quo+' '+TIMES+' '+p10(m-n)+' = '+mant(fin.d)+' '+TIMES+' '+p10(-1)+' '+TIMES+' '+p10(m-n),'= '+sfHtml(fin.d,fin.e)])+ansBox(sfHtml(fin.d,fin.e)):P('<b>'+quo+'</b> is between 1 and 10, so this is standard form.')+ansBox(sfHtml(fin.d,fin.e))),
+      stp('Check on your calculator',P('Use the '+KEY('×10<sup>x</sup>')+' key and brackets.')+workBox([KEY('(')+' '+keyExp(A,m)+' '+KEY(')')+' '+KEY('÷')+' '+KEY('(')+' '+keyExp(String(bd),n)+' '+KEY(')')+' '+KEY('=')]))
+    ];
+    return {q:P('Work out <b>('+A+' '+TIMES+' '+p10(m)+') '+DIVS+' ('+bd+' '+TIMES+' '+p10(n)+')</b>. Give your answer in standard form.'),steps,fin:ansBox(sfHtml(fin.d,fin.e)),key:'k1d'+a10+bd+m+n,tmpl:'Dividing'};
+  }
+  if(L===2){
+    const op=pick(['add','sub']),a10=rnd(12,98),b10=rnd(12,98),n=rnd(-5,7),k=pick([1,2]);
+    if(a10%10===0||b10%10===0)return null;
+    const X=b10*Math.pow(10,k);
+    const S=op==='add'?a10+X:X-a10;
+    const fin=norm(S,1);fin.e+=n;
+    const A=dec(a10,1),B=dec(b10,1),Xd=dec(X,1),Sd=dec(S,1);
+    const sign=op==='add'?'+':MINUS;
+    const expr='('+B+' '+TIMES+' '+p10(n+k)+') '+sign+' ('+A+' '+TIMES+' '+p10(n)+')';
+    const exprAdd='('+A+' '+TIMES+' '+p10(n)+') + ('+B+' '+TIMES+' '+p10(n+k)+')';
+    const shown=op==='add'?(Math.random()<.5?expr:exprAdd):expr;
+    const steps=[
+      stp('Make the powers of 10 the same',P('You can only add or subtract when the powers of 10 match. Change the bigger one to '+p10(n)+'.')+workBox([B+' '+TIMES+' '+p10(n+k)+' = '+B+' '+TIMES+' '+pw('10',k)+' '+TIMES+' '+p10(n)+' = <b>'+Xd+' '+TIMES+' '+p10(n)+'</b>'])),
+      stp((op==='add'?'Add':'Subtract')+' the number parts',workBox([(op==='add'?A+' + '+Xd:Xd+' '+MINUS+' '+A)+' = <b>'+Sd+'</b>','so the answer is '+Sd+' '+TIMES+' '+p10(n)])),
+      stp('Write it in standard form',(Number(Sd)>=10||Number(Sd)<1?P('<b>'+Sd+'</b> is not between 1 and 10, so adjust it.')+workBox([Sd+' '+TIMES+' '+p10(n)+' = '+sfHtml(fin.d,fin.e)]):P('<b>'+Sd+'</b> is between 1 and 10 already.'))+ansBox(sfHtml(fin.d,fin.e)))
+    ];
+    return {q:P('Work out <b>'+shown+'</b>. Give your answer in standard form.'),steps,fin:ansBox(sfHtml(fin.d,fin.e)),key:'k2'+op+a10+b10+n+k,tmpl:op==='add'?'Adding':'Subtracting'};
+  }
+  const kind=pick(['pow','pow','root','ctx','ctx']);
+  if(kind==='pow'){
+    const a10=rnd(11,39),n=rnd(-6,6),p=pick([2,3]);
+    if(a10%10===0||n===0)return null;
+    const N=Math.pow(a10,p),fin=norm(N,p);fin.e+=n*p;
+    const A=dec(a10,1),prod=dec(N,p),big=N>=Math.pow(10,p+1);
+    const steps=[
+      stp(p===2?'Square the number part':'Cube the number part',workBox(['('+A+')'+sup(p)+' = <b>'+prod+'</b>'])),
+      stp('Multiply the indices',P('A power of a power: <b>multiply</b> the powers.')+workBox(['('+p10(n)+')'+sup(p)+' = '+pw('10',br(n)+' '+TIMES+' '+p)+' = <b>'+p10(n*p)+'</b>'])),
+      stp('Write it in standard form',(big?P('<b>'+prod+'</b> is more than 10, so adjust it.')+workBox([prod+' '+TIMES+' '+p10(n*p)+' = '+sfHtml(fin.d,fin.e)]):P('<b>'+prod+'</b> is between 1 and 10 already.'))+ansBox(sfHtml(fin.d,fin.e)))
+    ];
+    return {q:P('Work out <b>('+A+' '+TIMES+' '+p10(n)+')'+sup(p)+'</b>. Give your answer in standard form.'),steps,fin:ansBox(sfHtml(fin.d,fin.e)),key:'k3p'+a10+n+p,tmpl:'Powers of standard form'};
+  }
+  if(kind==='root'){
+    const cube=Math.random()<.35;
+    const m=cube?8:pick([4,9]),r=cube?3:2,j=rnd(-4,4)*r;
+    if(j===0)return null;
+    const rt=Math.round(Math.pow(m,1/r));
+    return {q:P('Work out <b>'+rootOf(r,'('+m+' '+TIMES+' '+p10(j)+')')+'</b>. Give your answer in standard form.'),steps:[
+      stp('Take the '+(cube?'cube':'square')+' root of each part',P('Find the root of the number part and of the power of 10 separately.')+workBox([rootOf(r,m)+' = <b>'+rt+'</b>'])),
+      stp('Divide the power by '+r,P('Taking the '+(cube?'cube':'square')+' root <b>divides the index by '+r+'</b>.')+workBox([rootOf(r,p10(j))+' = '+pw('10',j+' '+DIVS+' '+r)+' = <b>'+p10(j/r)+'</b>'])+ansBox(rt+' '+TIMES+' '+p10(j/r)))
+    ],fin:ansBox(rt+' '+TIMES+' '+p10(j/r)),key:'k3r'+m+j,tmpl:'Roots of standard form'};
+  }
+  const ctx=pick(['grain','light','travel']);
+  const a10=rnd(12,98),m=rnd(-4,5);
+  if(a10%10===0)return null;
+  if(ctx==='grain'){
+    const b10=rnd(12,98),n=rnd(4,9);
+    if(b10%10===0)return null;
+    const mm=-rnd(2,4);
+    const N=a10*b10,fin=norm(N,2);fin.e+=mm+n;
+    const A=dec(a10,1),B=dec(b10,1);
+    return {q:P('A grain of sand has a mass of <b>'+A+' '+TIMES+' '+p10(mm)+'</b> grams. A beach has <b>'+B+' '+TIMES+' '+p10(n)+'</b> grains of sand.')+P('Work out the total mass of the sand in grams. Give your answer in standard form.'),steps:[
+      stp('Decide what to do',P('Total mass = mass of one grain '+TIMES+' number of grains.')+workBox(['('+A+' '+TIMES+' '+p10(mm)+') '+TIMES+' ('+B+' '+TIMES+' '+p10(n)+')'])),
+      stp('Multiply the number parts, add the powers',workBox([A+' '+TIMES+' '+B+' = '+dec(N,2),p10(mm)+' '+TIMES+' '+p10(n)+' = '+p10(mm+n)])),
+      stp('Write in standard form',(N>=1000?P('<b>'+dec(N,2)+'</b> is more than 10, so adjust it.'):'')+ansBox(sfHtml(fin.d,fin.e)+' grams'))
+    ],fin:ansBox(sfHtml(fin.d,fin.e)+' grams'),key:'k3cg'+a10+b10+n,tmpl:'Problem in context'};
+  }
+  if(ctx==='light'){
+    const t10=a10,tm0=rnd(1,4);
+    const N=3*t10,fin=norm(N,1);fin.e+=8+tm0;
+    const T=dec(t10,1);
+    return {q:P('Light travels <b>3 '+TIMES+' '+p10(8)+'</b> metres every second.')+P('How far does light travel in <b>'+T+' '+TIMES+' '+p10(tm0)+'</b> seconds? Give your answer in standard form.'),steps:[
+      stp('Decide what to do',P('Distance = speed '+TIMES+' time.')+workBox(['(3 '+TIMES+' '+p10(8)+') '+TIMES+' ('+T+' '+TIMES+' '+p10(tm0)+')'])),
+      stp('Multiply the number parts, add the powers',workBox(['3 '+TIMES+' '+T+' = '+dec(N,1),p10(8)+' '+TIMES+' '+p10(tm0)+' = '+p10(8+tm0)])),
+      stp('Write in standard form',(N>=100?P('<b>'+dec(N,1)+'</b> is more than 10, so adjust it.'):'')+ansBox(sfHtml(fin.d,fin.e)+' metres'))
+    ],fin:ansBox(sfHtml(fin.d,fin.e)+' metres'),key:'k3cl'+t10+tm0,tmpl:'Problem in context'};
+  }
+  const bd=pick([2,4,5,8]),n=rnd(1,4);
+  const N=a10*1000/bd,fin=norm(N,4);fin.e+=m+6-n;
+  const A=dec(a10,1),m6=m+6;
+  return {q:P('A spacecraft is <b>'+A+' '+TIMES+' '+p10(m6)+'</b> km from Earth. It travels at <b>'+bd+' '+TIMES+' '+p10(n)+'</b> km per hour.')+P('How many hours does it take to arrive? Give your answer in standard form.'),steps:[
+    stp('Decide what to do',P('Time = distance '+DIVS+' speed.')+workBox(['('+A+' '+TIMES+' '+p10(m6)+') '+DIVS+' ('+bd+' '+TIMES+' '+p10(n)+')'])),
+    stp('Divide the number parts, subtract the powers',workBox([A+' '+DIVS+' '+bd+' = '+dec(N,4),p10(m6)+' '+DIVS+' '+p10(n)+' = '+p10(m6-n)])),
+    stp('Write in standard form',(N<10000?P('<b>'+dec(N,4)+'</b> is less than 1, so adjust it.'):'')+ansBox(sfHtml(fin.d,fin.e)+' hours'))
+  ],fin:ansBox(sfHtml(fin.d,fin.e)+' hours'),key:'k3cd'+a10+bd+m+n,tmpl:'Problem in context'};
+}
+
+/* ================= Section 3: surds ================= */
+function simpl(n){let f=1;for(let k=Math.floor(Math.sqrt(n));k>=2;k--){if(n%(k*k)===0){f=k;break;}}return {f,r:n/(f*f)};}
+function comb(ts){
+  const m={};
+  ts.forEach(t=>{const c=t[0],n=t[1],s=simpl(n);m[s.r]=(m[s.r]||0)+c*s.f;});
+  return Object.keys(m).map(Number).sort((a,b)=>a-b).map(k=>[m[k],k]).filter(t=>t[0]!==0);
+}
+function sx(ts){
+  let o='';
+  ts.forEach(t=>{
+    const c=t[0],n=t[1];
+    if(c===0)return;
+    const neg=c<0,a=Math.abs(c);
+    const body=n===1?String(a):(a===1?'':String(a))+rad(n);
+    o+=o?(neg?' '+MINUS+' ':' + ')+body:(neg?MINUS:'')+body;
+  });
+  return o||'0';
+}
+const sv=ts=>ts.reduce((a,t)=>a+t[0]*Math.sqrt(t[1]),0);
+const bk=ts=>{const s=sx(ts);return s.charAt(0)===MINUS?'('+s+')':s;};
+const prodT=(t1,t2)=>{
+  const c=t1[0]*t2[0];
+  if(t1[1]===1)return [c,t2[1]];
+  if(t2[1]===1)return [c,t1[1]];
+  if(t1[1]===t2[1])return [c*t1[1],1];
+  return [c,t1[1]*t2[1]];
+};
+function checkStep(origHtml,v1,ansHtml,v2){
+  return stp('Check with your calculator',workBox([origHtml+' = '+v1.toFixed(4)+'…',ansHtml+' = '+v2.toFixed(4)+'…'])+P('<span class="tick">✓</span> Both give the same value.'));
+}
+const SQS=[4,9,16,25,36,49,64,81,100,121,144];
+
+function simplSteps(n){
+  const s=simpl(n),sqf=SQS.filter(x=>n%x===0&&x<n),big=s.f*s.f;
+  return [
+    stp('Find the biggest square number that goes into '+n,P('Square numbers: 4, 9, 16, 25, 36, 49, 64, 81, 100, …')+workBox(['Square factors of '+n+': '+sqf.join(', '),'Use the biggest: <b>'+big+'</b>','so '+n+' = '+big+' '+TIMES+' '+s.r])),
+    stp('Split the root',P('<b>'+rad(big)+' = '+s.f+'</b>, so take it outside the root.')+workBox([rad(n)+' = '+rad(big+' '+TIMES+' '+s.r)+' = '+rad(big)+' '+TIMES+' '+rad(s.r)+' = <b>'+sx([[s.f,s.r]])+'</b>'])+ansBox(sx([[s.f,s.r]])))
+  ];
+}
+function genSimp(L){
+  if(L===1){
+    const f=rnd(2,7),r=pick([2,3,5,6,7,10,11]),n=f*f*r;
+    if(n>250)return null;
+    const ans=[[f,r]];
+    if(!chk(close(Math.sqrt(n),sv(ans)),'simp1'))return null;
+    return {q:P('Write <b>'+rad(n)+'</b> in the form <b>a'+rad('b')+'</b> where a and b are integers and b is as small as possible.'),steps:simplSteps(n).concat([checkStep(rad(n),Math.sqrt(n),sx(ans),sv(ans))]),fin:ansBox(sx(ans)),key:'s1'+n,tmpl:'Simplifying a surd'};
+  }
+  if(L===2){
+    if(Math.random()<.5){
+      const a=rnd(2,6),f=rnd(2,4),r=pick([2,3,5]),n=f*f*r;
+      const ans=[[a*f,r]];
+      if(!chk(close(a*Math.sqrt(n),sv(ans)),'simp2a'))return null;
+      return {q:P('Simplify <b>'+a+rad(n)+'</b>.'),steps:[
+        stp('Simplify the surd first',P('Look for a square number that goes into <b>'+n+'</b>.')+workBox([n+' = '+(f*f)+' '+TIMES+' '+r,rad(n)+' = '+rad(f*f)+' '+TIMES+' '+rad(r)+' = '+sx([[f,r]])])),
+        stp('Multiply the numbers outside',workBox([a+rad(n)+' = '+a+' '+TIMES+' '+sx([[f,r]])+' = <b>'+sx(ans)+'</b>'])+ansBox(sx(ans))),
+        checkStep(a+rad(n),a*Math.sqrt(n),sx(ans),sv(ans))
+      ],fin:ansBox(sx(ans)),key:'s2a'+a+n,tmpl:'A number times a surd'};
+    }
+    const cand=[2,3,5,6,7,8,10,12,14,15,18,20];
+    const a=pick(cand),b=pick(cand),n=a*b;
+    if(a===b||n>300||simpl(n).f===1)return null;
+    const s=simpl(n);
+    const ansT=[[s.f,s.r]];
+    const steps=[
+      stp('Multiply under one root',P('<b>'+rad('a')+' '+TIMES+' '+rad('b')+' = '+rad('a '+TIMES+' b')+'</b>')+workBox([rad(a)+' '+TIMES+' '+rad(b)+' = '+rad(a+' '+TIMES+' '+b)+' = '+rad(n)]))
+    ];
+    if(s.r===1){
+      steps.push(stp('Work out the root',workBox([rad(n)+' = <b>'+s.f+'</b>'])+ansBox(String(s.f))));
+      return {q:P('Simplify <b>'+rad(a)+' '+TIMES+' '+rad(b)+'</b>.'),steps,fin:ansBox(String(s.f)),key:'s2b'+a+'x'+b,tmpl:'Multiplying surds'};
+    }
+    steps.push(stp('Simplify the answer',P('Look for the biggest square factor of <b>'+n+'</b>: <b>'+(s.f*s.f)+'</b>.')+workBox([rad(n)+' = '+rad((s.f*s.f)+' '+TIMES+' '+s.r)+' = <b>'+sx(ansT)+'</b>'])+ansBox(sx(ansT))));
+    steps.push(checkStep(rad(a)+' '+TIMES+' '+rad(b),Math.sqrt(a)*Math.sqrt(b),sx(ansT),sv(ansT)));
+    return {q:P('Simplify <b>'+rad(a)+' '+TIMES+' '+rad(b)+'</b>.'),steps,fin:ansBox(sx(ansT)),key:'s2b'+a+'x'+b,tmpl:'Multiplying surds'};
+  }
+  // L3: add and subtract
+  const r=pick([2,3,5,6,7]),cnt=pick([2,2,3]);
+  const raw=[];
+  for(let i=0;i<cnt;i++){
+    const u=pick(i===0?[1,2,3]:[1,2,3,4]),c=pick([1,1,2,3]);
+    raw.push({c:(i===0||Math.random()<.5)?c:-c,u});
+  }
+  if(!raw.some(t=>t.u>1))return null;
+  const terms=raw.map(t=>[t.c,t.u*t.u*r]);
+  const tot=raw.reduce((a,t)=>a+t.c*t.u,0);
+  if(tot<=0||Math.abs(tot)>20)return null;
+  const ansT=[[tot,r]];
+  if(!chk(close(sv(terms),sv(ansT)),'simp3'))return null;
+  const lines=raw.map(t=>{
+    const n=t.u*t.u*r,a=Math.abs(t.c);
+    const orig=(a===1?'':a)+rad(n);
+    return t.u===1?orig+' is already simplified':orig+' = '+a+' '+TIMES+' '+t.u+rad(r)+' = '+(a*t.u===1?'':a*t.u)+rad(r);
+  });
+  const sums=raw.map((t,i)=>(i===0?(t.c<0?MINUS:''):(t.c<0?' '+MINUS+' ':' + '))+Math.abs(t.c*t.u));
+  return {q:P('Simplify <b>'+sx(terms)+'</b>.'),steps:[
+    stp('Simplify each surd',P('Make every surd as simple as possible first.')+workBox(lines)),
+    stp('Collect the like surds',P('Now every term is a multiple of '+rad(r)+', so add and subtract the numbers in front.')+workBox([sx(raw.map(t=>[t.c*t.u,r]))+' = ('+sums.join('')+')'+rad(r)+' = <b>'+sx(ansT)+'</b>'])+ansBox(sx(ansT))),
+    checkStep(sx(terms),sv(terms),sx(ansT),sv(ansT))
+  ],fin:ansBox(sx(ansT)),key:'s3'+terms.join(';'),tmpl:'Adding and subtracting surds'};
+}
+
+function foilSteps(b1,b2,intro){
+  const t=[[b1[0],b2[0]],[b1[0],b2[1]],[b1[1],b2[0]],[b1[1],b2[1]]];
+  const names=['First','Outer','Inner','Last'];
+  const prods=t.map(p=>prodT(p[0],p[1]));
+  const lines=t.map((p,i)=>names[i]+': '+bk([p[0]])+' '+TIMES+' '+bk([p[1]])+' = <b>'+sx([prods[i]])+'</b>');
+  const all=comb(prods);
+  const raw=sx(prods);
+  return {lines,prods,all,raw};
+}
+function genExp(L){
+  if(L===1){
+    const n=pick([2,3,5,6,7]),p=rnd(1,6),q=rnd(1,3),s=pick([1,-1]);
+    const inner=[[p,1],[s*q,n]],ans=comb([[p,n],[s*q*n,1]]);
+    const val=Math.sqrt(n)*(p+s*q*Math.sqrt(n));
+    if(!chk(close(val,sv(ans)),'exp1'))return null;
+    const prods=[[p,n],[s*q*n,1]];
+    return {q:P('Expand and simplify <b>'+rad(n)+'('+sx(inner)+')</b>.'),steps:[
+      stp('Multiply every term in the bracket by '+rad(n),workBox([rad(n)+'('+sx(inner)+') = '+rad(n)+' '+TIMES+' '+p+' '+(s<0?MINUS:'+')+' '+rad(n)+' '+TIMES+' '+sx([[q,n]])])),
+      stp('Remember '+rad(n)+' '+TIMES+' '+rad(n)+' = '+n,workBox([rad(n)+' '+TIMES+' '+bk([[s*q,n]])+' = '+br(s*q)+' '+TIMES+' ('+rad(n)+' '+TIMES+' '+rad(n)+') = '+br(s*q)+' '+TIMES+' '+n+' = <b>'+num(s*q*n)+'</b>'])),
+      stp('Write the answer',workBox(['= '+sx([[p,n]])+' '+(s*q*n<0?MINUS:'+')+' '+Math.abs(s*q*n)])+P('Write the whole number first:')+ansBox(sx(ans))),
+      checkStep(rad(n)+'('+sx(inner)+')',val,sx(ans),sv(ans))
+    ],fin:ansBox(sx(ans)),key:'x1'+n+p+q+s,tmpl:'Surd times a bracket'};
+  }
+  let a,b,s1,s2,n,form;
+  n=pick([2,3,5,6,7,10]);
+  if(L===2){
+    form=pick(['ff','ff','conj','sq']);
+    a=rnd(1,6);b=rnd(1,6);s1=pick([1,-1]);s2=pick([1,-1]);
+    if(form==='conj'){b=a;s1=1;s2=-1;}
+    if(form==='sq'){b=a;s2=s1;}
+    const B1=[[a,1],[s1,n]],B2=[[b,1],[s2,n]];
+    const f=foilSteps(B1,B2),ans=f.all;
+    const val=(a+s1*Math.sqrt(n))*(b+s2*Math.sqrt(n));
+    if(!chk(close(val,sv(ans)),'exp2'))return null;
+    const qs=form==='sq'?'('+sx(B1)+')'+sup(2):'('+sx(B1)+')('+sx(B2)+')';
+    const rat=a*b+s1*s2*n,sc=a*s2+b*s1;
+    const steps=[
+      stp('Multiply every term in one bracket by every term in the other',(form==='sq'?P('Squaring means multiplying the bracket by itself: <b>('+sx(B1)+')('+sx(B1)+')</b>.'):'')+workBox(f.lines)),
+      stp('Remember '+rad(n)+' '+TIMES+' '+rad(n)+' = '+n,P('The Last term uses this: it becomes a whole number.')+workBox(['All four terms: '+f.raw])),
+      stp('Collect like terms',workBox(['Whole numbers: '+num(a*b)+' '+(s1*s2*n<0?MINUS:'+')+' '+Math.abs(s1*s2*n)+' = '+num(rat),(sc===0?'The surd terms cancel: '+num(a*s2)+rad(n)+' + '+num(b*s1)+rad(n)+' = 0':'Surd terms: '+sx([[a*s2,n]])+' '+((b*s1)<0?MINUS:'+')+' '+sx([[Math.abs(b*s1),n]])+' = '+sx([[sc,n]]))])+ansBox(sx(ans))),
+      checkStep(qs,val,sx(ans),sv(ans))
+    ];
+    return {q:P('Expand and simplify <b>'+qs+'</b>.'),steps,fin:ansBox(sx(ans)),key:'x2'+form+a+b+s1+s2+n,tmpl:form==='conj'?'Difference of two squares':(form==='sq'?'Squaring a bracket':'Two brackets')};
+  }
+  // L3
+  const m=pick([2,3,5,7]);
+  const variant=Math.random()<.4;
+  a=rnd(1,5);const c=pick([-5,-4,-3,-2,-1,1,2,3,4,5]);
+  const b1=pick([-4,-3,-2,-1,1,2,3,4]);
+  let d=pick([-3,-2,-1,1,2,3]);
+  let k=1;
+  if(variant){k=pick([2,3]);d=k;}
+  const B1=[[a,1],[b1,m]],B2=[[c,1],[d,m]];
+  const f=foilSteps(B1,B2),ans=f.all;
+  const val=(a+b1*Math.sqrt(m))*(c+d*Math.sqrt(m));
+  if(!chk(close(val,sv(ans)),'exp3'))return null;
+  if(ans.length===0||(ans.length===1&&ans[0][1]!==1&&false))return null;
+  const disp2=variant?[[c,1],[1,k*k*m]]:B2;
+  const qs='('+sx(B1)+')('+sx(disp2)+')';
+  const steps=[];
+  if(variant)steps.push(stp('Simplify the surds first',workBox([rad(k*k*m)+' = '+rad(k*k)+' '+TIMES+' '+rad(m)+' = '+sx([[k,m]]),'so the second bracket is ('+sx(B2)+')'])));
+  steps.push(stp('Multiply every term in one bracket by every term in the other',workBox(f.lines)));
+  steps.push(stp('Remember '+rad(m)+' '+TIMES+' '+rad(m)+' = '+m,P('The Last term becomes a whole number.')+workBox(['All four terms: '+f.raw])));
+  const ratv=ans.find(t=>t[1]===1),surv=ans.find(t=>t[1]!==1);
+  steps.push(stp('Collect like terms',workBox(['Whole numbers: '+(ratv?num(ratv[0]):'0'),'Surd terms: '+(surv?sx([surv]):'0')])+ansBox(sx(ans))));
+  steps.push(checkStep(qs,val,sx(ans),sv(ans)));
+  return {q:P('Expand and simplify <b>'+qs+'</b>.'),steps,fin:ansBox(sx(ans)),key:'x3'+a+b1+c+d+m+variant,tmpl:variant?'Simplify, then expand':'Brackets with coefficients'};
+}
+
+function genRat(L){
+  if(L===1){
+    const n=pick([2,3,5,6,7,10]),a=rnd(1,12);
+    const g=gcd(a,n),top=a/g,bot=n/g;
+    const ans=bot===1?sx([[top,n]]):frHtml(sx([[top,n]]),bot);
+    const ansT=[[a/n,n]];
+    if(!chk(close(a/Math.sqrt(n),sv(ansT)),'rat1'))return null;
+    const unsimp=frHtml(sx([[a,n]]),n);
+    const steps=[
+      stp('Multiply top and bottom by '+rad(n),P('Multiplying top and bottom by the same thing does not change the value of the fraction.')+workBox([frHtml(a,rad(n))+' '+TIMES+' '+frHtml(rad(n),rad(n))+' = '+frHtml(a+rad(n),rad(n)+' '+TIMES+' '+rad(n))])),
+      stp('Use '+rad(n)+' '+TIMES+' '+rad(n)+' = '+n,workBox(['= '+unsimp])),
+      g>1||bot===1?stp('Simplify the fraction',P('Cancel the common factor'+(g>1?' <b>'+g+'</b>':'')+'.')+workBox(['= '+ans])+ansBox(ans)):stp('The denominator is now a whole number',ansBox(ans)),
+      checkStep(frHtml(a,rad(n)),a/Math.sqrt(n),ans,sv(ansT))
+    ];
+    return {q:P('Rationalise the denominator of <b>'+frHtml(a,rad(n))+'</b>. Give your answer in its simplest form.'),steps,fin:ansBox(ans),key:'r1'+a+n,tmpl:'Number over a surd'};
+  }
+  if(L===2){
+    if(Math.random()<.4){
+      const n=pick([2,3,5,7]),b=rnd(2,4),t=rnd(1,3),a=b*n*t;
+      const ans=sx([[t,n]]);
+      if(!chk(close(a/(b*Math.sqrt(n)),t*Math.sqrt(n)),'rat2a'))return null;
+      return {q:P('Rationalise the denominator of <b>'+frHtml(a,b+rad(n))+'</b>. Give your answer in its simplest form.'),steps:[
+        stp('Multiply top and bottom by '+rad(n),P('Only the '+rad(n)+' needs to be removed from the bottom.')+workBox([frHtml(a,b+rad(n))+' '+TIMES+' '+frHtml(rad(n),rad(n))+' = '+frHtml(a+rad(n),b+' '+TIMES+' '+n)])),
+        stp('Simplify the fraction',workBox([frHtml(a+rad(n),b*n)+' = <b>'+ans+'</b>','('+a+' '+DIVS+' '+(b*n)+' = '+t+')'])+ansBox(ans)),
+        checkStep(frHtml(a,b+rad(n)),a/(b*Math.sqrt(n)),ans,t*Math.sqrt(n))
+      ],fin:ansBox(ans),key:'r2a'+a+b+n,tmpl:'Number over a multiple of a surd'};
+    }
+    const n=pick([2,3,5,6]),k=rnd(1,3),q=pick([-4,-3,-2,-1,1,2,3,4]),p=k*n;
+    const topT=[[p,1],[q,n]],ansT=[[q,1],[k,n]];
+    if(!chk(close((p+q*Math.sqrt(n))/Math.sqrt(n),sv(ansT)),'rat2b'))return null;
+    return {q:P('Rationalise the denominator of <b>'+frHtml(sx(topT),rad(n))+'</b>. Give your answer in its simplest form.'),steps:[
+      stp('Multiply top and bottom by '+rad(n),P('Multiply <b>every term</b> on the top by '+rad(n)+'.')+workBox([frHtml(sx(topT),rad(n))+' '+TIMES+' '+frHtml(rad(n),rad(n))+' = '+frHtml('('+sx(topT)+')'+rad(n),n)])),
+      stp('Expand the top',workBox([p+rad(n)+' '+(q<0?MINUS:'+')+' '+Math.abs(q)+' '+TIMES+' '+n+' = '+sx([[p,n],[q*n,1]]),'so the fraction is '+frHtml(sx([[q*n,1],[p,n]]),n)])),
+      stp('Divide every term by '+n,workBox([frHtml(num(q*n),n)+' = '+num(q)+'&nbsp;&nbsp; and &nbsp;&nbsp;'+frHtml(p+rad(n),n)+' = '+sx([[k,n]])])+ansBox(sx(ansT))),
+      checkStep(frHtml(sx(topT),rad(n)),(p+q*Math.sqrt(n))/Math.sqrt(n),sx(ansT),sv(ansT))
+    ],fin:ansBox(sx(ansT)),key:'r2b'+p+q+n,tmpl:'A sum over a surd'};
+  }
+  // L3: conjugate
+  const b=rnd(2,5),nonsq=[2,3,5,6,7,10,11,13,14,15].filter(x=>x<b*b);
+  const n=pick(nonsq);
+  if(n===undefined)return null;
+  const dd=b*b-n,k=rnd(1,4),a=dd*k,s=pick([1,-1]);
+  if(dd<2||dd>12)return null;
+  const den=[[b,1],[s,n]],conj=[[b,1],[-s,n]];
+  const ansT=[[k*b,1],[-s*k,n]];
+  if(!chk(close(a/(b+s*Math.sqrt(n)),sv(ansT)),'rat3'))return null;
+  return {q:P('Rationalise the denominator of <b>'+frHtml(a,sx(den))+'</b>. Give your answer in its simplest form.'),steps:[
+    stp('Multiply top and bottom by the conjugate',P('The <b>conjugate</b> of <b>'+sx(den)+'</b> is <b>'+sx(conj)+'</b>: the same, but with the sign in the middle changed.')+workBox([frHtml(a,sx(den))+' '+TIMES+' '+frHtml(sx(conj),sx(conj))])),
+    stp('Multiply out the bottom',P('The surd terms cancel: <b>(p + q)(p '+MINUS+' q) = p² '+MINUS+' q²</b>.')+workBox(['('+sx(den)+')('+sx(conj)+') = '+b+'² '+MINUS+' ('+rad(n)+')² = '+(b*b)+' '+MINUS+' '+n+' = <b>'+dd+'</b>'])),
+    stp('Multiply out the top',workBox([a+'('+sx(conj)+') = '+sx([[a*b,1],[-s*a,n]])])+P('The fraction is now:')+workBox([frHtml(sx([[a*b,1],[-s*a,n]]),dd)])),
+    stp('Divide every term by '+dd,workBox([a*b+' '+DIVS+' '+dd+' = '+(k*b),a+' '+DIVS+' '+dd+' = '+k])+ansBox(sx(ansT))),
+    checkStep(frHtml(a,sx(den)),a/(b+s*Math.sqrt(n)),sx(ansT),sv(ansT))
+  ],fin:ansBox(sx(ansT)),key:'r3'+a+b+s+n,tmpl:'Using the conjugate'};
+}
+
+/* ================= Power Lab: sections, rendering, events ================= */
+const SECS=[['ind','Indices'],['sf','Standard form'],['surd','Surds']];
+const TASKS={
+  ind:[['laws','Index laws'],['neg','Negative and fractional'],['ieq','Index equations']],
+  sf:[['conv','Writing numbers'],['calc','Calculating']],
+  surd:[['simp','Simplifying'],['exp','Expanding'],['rat','Rationalising']]
+};
+const LEVELS={
+  laws:[{id:1,lab:'Multiply and divide'},{id:2,lab:'Powers of powers'},{id:3,lab:'With numbers in front'},{id:0,lab:'Mixed'}],
+  neg:[{id:1,lab:'Zero and negative'},{id:2,lab:'Fractional'},{id:3,lab:'Negative fractional'},{id:0,lab:'Mixed'}],
+  ieq:[{id:1,lab:'Same base'},{id:2,lab:'Harder powers'},{id:3,lab:'Different bases'},{id:0,lab:'Mixed'}],
+  conv:[{id:1,lab:'Large numbers'},{id:2,lab:'Small numbers'},{id:3,lab:'Not quite standard form'},{id:0,lab:'Mixed'}],
+  calc:[{id:1,lab:'Multiply and divide'},{id:2,lab:'Add and subtract'},{id:3,lab:'Powers, roots, problems'},{id:0,lab:'Mixed'}],
+  simp:[{id:1,lab:'Simplify a root'},{id:2,lab:'Multiply surds'},{id:3,lab:'Add and subtract'},{id:0,lab:'Mixed'}],
+  exp:[{id:1,lab:'Surd times a bracket'},{id:2,lab:'Two brackets'},{id:3,lab:'With coefficients'},{id:0,lab:'Mixed'}],
+  rat:[{id:1,lab:'Number over a surd'},{id:2,lab:'Harder fractions'},{id:3,lab:'Using the conjugate'},{id:0,lab:'Mixed'}]
+};
+const WATCH={
+  laws:['Same base: <b>multiply = add</b> the powers, <b>divide = subtract</b> the powers.','A power of a power: <b>multiply</b> the powers.','Do the numbers and the letters <b>separately</b>.'],
+  neg:['A negative power does <b>not</b> make a negative number: it means <b>1 over</b>.','The <b>denominator</b> of a fractional power is the <b>root</b>.','Take the root <b>first</b>: it keeps the numbers small.'],
+  ieq:['Write both sides as powers of the <b>same base</b> first.','Then the powers must be equal: solve for <b>x</b>.','Answers can be <b>negative</b> or <b>fractions</b>.'],
+  conv:['The number part must be <b>at least 1 and less than 10</b>.','<b>Big</b> numbers have a <b>positive</b> power; <b>small</b> numbers have a <b>negative</b> power.','Moving the decimal point one place changes the power by <b>1</b>.'],
+  calc:['Add or subtract only when the powers of 10 are the <b>same</b>.','Multiply: <b>add</b> the powers of 10. Divide: <b>subtract</b> them.','Always check the number part is between <b>1 and 10</b> at the end.'],
+  simp:['Use the <b>biggest</b> square number that goes into the number.','√a × √b = √(ab), but √a + √b is <b>not</b> √(a + b).','Only <b>like</b> surds can be added: 2√3 + 5√3 = 7√3.'],
+  exp:['√n × √n = <b>n</b>: it becomes a whole number.','Multiply <b>every</b> term by <b>every</b> term: four products for two brackets.','Collect the whole numbers, then collect the surd terms.'],
+  rat:['Multiply the top <b>and</b> the bottom by the same thing.','For a single surd on the bottom, multiply by that surd.','For a bracket on the bottom, multiply by its <b>conjugate</b> (change the sign).']
+};
+
+const state={sec:'ind',task:{ind:'laws',sf:'conv',surd:'simp'},lvl:{},mode:'teach',step:1,ex:null,qs:[],shown:{}};
+Object.keys(LEVELS).forEach(k=>state.lvl[k]=1);
+const curTask=()=>state.task[state.sec];
+
+function genEx(task,lvl){
+  const Ls=LEVELS[task],L=lvl===0?pick(Ls.filter(l=>l.id!==0)).id:lvl;
+  const tmpl=Ls.find(l=>l.id===L).lab;
+  const G={laws:()=>genLaws(L),neg:()=>genNeg(L),ieq:()=>genIEq(L),conv:()=>genConv(L),calc:()=>genCalc(L),simp:()=>genSimp(L),exp:()=>genExp(L),rat:()=>genRat(L)}[task];
+  const ex=make(G);
+  ex.tmpl=ex.tmpl&&ex.tmpl!==tmpl?ex.tmpl+': '+tmpl:tmpl;
+  ex.task=task;
+  return ex;
+}
+function newEx(){const t=curTask();state.ex=genEx(t,state.lvl[t]);state.step=1;}
+function resetPractise(){
+  const t=curTask(),seen={},qs=[];let guard=0;
+  while(qs.length<6&&guard++<80){const e=genEx(t,state.lvl[t]);if(seen[e.key])continue;seen[e.key]=1;qs.push(e);}
+  state.qs=qs;state.shown={};
+}
+
+/* ---------- rendering ---------- */
+function stepsHtml(steps,n){
+  return steps.slice(0,n).map((s,i)=>'<div class="step'+(n<999&&i===n-1?' cur':'')+'"><h3><span class="num">'+(i+1)+'</span>'+s.t+'</h3>'+s.h+'</div>').join('');
+}
+function watchOut(){
+  if(!settings.watch)return '';
+  return '<details class="watch"><summary>Watch out!</summary><ul>'+WATCH[curTask()].map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+}
+function related(){return '';}
+function renderChrome(){
+  $('#brand').textContent=BRANDING?'LoadsOfMaths':'';
+  $('#secTabs').innerHTML=SECS.map(s=>'<button class="tab'+(state.sec===s[0]?' on':'')+'" data-sec="'+s[0]+'">'+s[1]+'</button>').join('');
+  $('#taskRow').innerHTML='<div class="chips">'+TASKS[state.sec].map(t=>'<button class="chip'+(curTask()===t[0]?' on':'')+'" data-task="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  $('#levels').innerHTML='<span class="lab">Level:</span>'+LEVELS[curTask()].map(l=>'<button class="chip'+(state.lvl[curTask()]===l.id?' on':'')+'" data-lvl="'+l.id+'">'+l.lab+'</button>').join('');
+  $('#modeTabs').innerHTML=[['teach','Teach it'],['practise','Practise it']].map(m=>'<button class="tab'+(state.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>').join('');
+}
+function renderTeach(){
+  const ex=state.ex,steps=ex.steps;
+  if(state.step>steps.length)state.step=steps.length;
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+ex.tmpl+'</span><span style="flex:1"></span><button class="btn pri" id="newEx">New example</button></div>'+ex.q+'</div>';
+  h+='<div id="steps">'+stepsHtml(steps,state.step)+'</div>';
+  h+='<div class="nav"><button class="btn" id="back"'+(state.step<=1?' disabled':'')+'>Back</button><button class="btn pri" id="next"'+(state.step>=steps.length?' disabled':'')+'>Next step</button>'+
+    '<span class="prog">Step '+state.step+' of '+steps.length+'</span><span style="flex:1"></span><button class="btn" id="showAll">Show all</button><button class="btn" id="restart">Restart</button></div>'+watchOut()+related();
+  $('#view').innerHTML=h;
+}
+function renderPractise(){
+  if(!state.qs.length)resetPractise();
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+TASKS[state.sec].find(t=>t[0]===curTask())[1]+'</span><span style="flex:1"></span><button class="btn pri" id="newQs">New questions</button><button class="btn" id="revAll">Reveal all</button><button class="btn" id="hideAll">Hide all</button></div></div>';
+  const wide=state.qs.some(q=>q.wide);
+  h+='<div class="qgrid'+(wide?' wide':'')+'">';
+  state.qs.forEach((ex,i)=>{
+    h+='<div class="qc"><h4>'+(i+1)+'</h4><div class="typ">'+ex.tmpl+'</div>'+(ex.qp||ex.q)+
+      '<button class="btn" data-rev="'+i+'">'+(state.shown[i]?'Hide answer':'Reveal answer')+'</button>'+
+      (state.shown[i]?'<div class="ans">'+ex.fin+(settings.work?'<details class="own"><summary>Show working</summary>'+stepsHtml(ex.psteps||ex.steps,999)+'</details>':'')+'</div>':'')+'</div>';
+  });
+  $('#view').innerHTML=h+'</div>'+watchOut()+related();
+}
+function render(){renderChrome();if(state.mode==='teach')renderTeach();else renderPractise();}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sec){state.sec=t.dataset.sec;newEx();state.qs=[];render();return;}
+  if(t.dataset.task){state.task[state.sec]=t.dataset.task;newEx();state.qs=[];render();return;}
+  if(t.dataset.lvl!==undefined){state.lvl[curTask()]=+t.dataset.lvl;newEx();state.qs=[];render();return;}
+  if(t.dataset.mode){state.mode=t.dataset.mode;if(state.mode==='practise'&&!state.qs.length)resetPractise();render();return;}
+  if(t.dataset.rev!==undefined){const i=+t.dataset.rev;state.shown[i]=!state.shown[i];render();return;}
+  switch(t.id){
+    case 'newEx':newEx();render();break;
+    case 'next':state.step++;render();{const c=document.querySelector('.step.cur');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});}break;
+    case 'back':state.step=Math.max(1,state.step-1);render();break;
+    case 'showAll':state.step=9999;render();break;
+    case 'restart':state.step=1;render();break;
+    case 'newQs':resetPractise();render();break;
+    case 'revAll':state.qs.forEach((q,i)=>state.shown[i]=true);render();break;
+    case 'hideAll':state.shown={};render();break;
+    case 'setBtn':$('#settings').classList.toggle('hide');break;
+    case 'setClose':$('#settings').classList.add('hide');break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(state.mode!=='teach')return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){const b=$('#next');if(b&&!b.disabled){b.click();e.preventDefault();}}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){const b=$('#back');if(b&&!b.disabled){b.click();e.preventDefault();}}
+});
+[['setWatch','watch'],['setWork','work']].forEach(([id,k])=>{
+  $('#'+id).checked=settings[k];
+  $('#'+id).addEventListener('change',e=>{settings[k]=e.target.checked;saveS();render();});
+});
+if(DEV){window.__s=window.__pw={genEx,state,SECS,TASKS,LEVELS,render,resetPractise,newEx};}
+newEx();render();
+
+})();
+</script>
+</body>
+</html>
