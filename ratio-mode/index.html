@@ -224,6 +224,13 @@ function setEq(v){EQ=v==='='?'=':'EXE';try{localStorage.setItem('ratioModeKey',E
   document.querySelectorAll('.eqk').forEach(e=>e.textContent=EQ);renderEx();}
 /* ================= TEACH data ================= */
 const TEACH=[
+{key:'ratio',icon:'🔢',title:'Ratio to 1 : n',
+ q:'Writing a ratio as 1 : n (or n : 1) is the most direct use of Ratio Mode: the 1 is the known number in the second ratio, and X is what you are looking for.',
+ parts:[
+  part('ABC',8,20,1,['left number','right number'],['left number','right number'],{dp:null,label:'Part (a)',q:'Write the ratio 8 : 20 in the form 1 : n.',pairNote:'<b>8 : 20</b> is the complete pair. The second ratio is 1 : X.',note:'So 8 : 20 = 1 : 2.5. For 1 : n the left number becomes 1, so n is bigger than 1 when the right number is bigger.'}),
+  part('ABD',8,20,1,['left number','right number'],['left number','right number'],{dp:null,label:'Part (b)',q:'Write the same ratio 8 : 20 in the form n : 1.',pairNote:'Same complete pair <b>8 : 20</b>. This time the second ratio is X : 1.',note:'So 8 : 20 = 0.4 : 1. Same pair, but X moved to the first position, so the template changed. Notice 2.5 and 0.4 are reciprocals.'}),
+  part('ABC',12,3000,1,['model (cm)','real ship (cm)'],['model (cm)','real ship (cm)'],{dp:null,label:'Part (c)',q:'A model ship is 12 cm long. The real ship is 30 m long. Write the scale as 1 : n.',pairNote:'Same units first! 30 m = 3000 cm, so <b>12 : 3000</b> is the complete pair.',note:'Scale 1 : 250. Forgetting to convert 30 m to cm is the classic mistake.'})
+ ]},
 {key:'pie',icon:'🥧',title:'Pie charts',
  q:'36 pupils chose their favourite sport and 24 of them chose football. What angle shows football on a pie chart?  (The classic way: 24/36 = x/360.)',
  parts:[part('ABD',24,36,360,['frequency','total'],['angle','full circle'],{suf:'°',dp:0,
@@ -348,6 +355,26 @@ function tryCalc(){
 
 /* ================= PRACTISE generators ================= */
 const GEN={};
+GEN.ratio=()=>{
+  const form=pr.ratioForm==='both'?P(['1n','n1']):pr.ratioForm;
+  const v=R(0,2);
+  if(v===0){
+    let a,b;
+    if(form==='1n'){a=P([2,4,5,8,10,12,15,20,25]);b=R(a+1,99);}
+    else{b=P([2,4,5,8,10,12,15,20,25]);a=R(b+1,99);}
+    const p=part(form==='1n'?'ABC':'ABD',a,b,1,['left number','right number'],['left number','right number']);autoDp(p,2);
+    return {q:'Write the ratio '+a+' : '+b+' in the form '+(form==='1n'?'1 : n':'n : 1')+'.',p};
+  }
+  if(form==='1n'){
+    const n=P([20,24,25,30,40,50,72,100,200]),m=R(5,30),real=m*n/100;
+    if(v===1||real<0.5)return {q:'A model is '+m+' cm long. The real object is '+fnum(real)+' m long. Write the scale as 1 : n.',p:part('ABC',m,m*n,1,['model (cm)','real (cm)'],['model (cm)','real (cm)'],{dp:0,pairNote:'Same units first: '+fnum(real)+' m = '+fnum(m*n)+' cm.'})};
+    const n2=P([20000,25000,50000,100000,250000]),c=R(2,12),km=c*n2/100000;
+    return {q:'On a map, '+c+' cm represents '+fnum(km)+' km in real life. Write the scale as 1 : n.',p:part('ABC',c,c*n2,1,['map (cm)','real (cm)'],['map (cm)','real (cm)'],{dp:0,pairNote:'Same units first: '+fnum(km)+' km = '+fnum(c*n2)+' cm.'})};
+  }
+  const n=P([2,3,4,5,8,10,12,15,20,25,40]),r=R(2,12),d=r*n;
+  if(v===1)return {q:'A drawing of a bee is '+d+' mm long. The real bee is '+r+' mm long. Write the scale as n : 1.',p:part('ABD',d,r,1,['drawing (mm)','real (mm)'],['drawing (mm)','real (mm)'],{dp:0})};
+  return {q:'A drawing of an ant is '+fnum(d/10)+' cm long. The real ant is '+r+' mm long. Write the scale as n : 1.',p:part('ABD',d,r,1,['drawing (mm)','real (mm)'],['drawing (mm)','real (mm)'],{dp:0,pairNote:'Same units first: '+fnum(d/10)+' cm = '+d+' mm.'})};
+};
 GEN.pie=()=>{
   const ctxs=[['how they travel to school','the bus'],['their favourite sport','netball'],['their favourite pet','dogs'],['what they have for lunch','school dinners'],['their favourite subject','maths'],['their favourite music','pop']];
   const [ctx,opt]=P(ctxs);
@@ -480,7 +507,7 @@ GEN.sampling=()=>{
   if(!Number.isInteger(clean(G))){N=1200;n=60;X=8;G=160;}
   return {q:'A school has '+fnum(N)+' pupils. A stratified sample of '+n+' pupils is taken. There are '+G+' pupils in Year 9. How many Year 9 pupils should be in the sample?',p:part('ABC',N,n,G,['pupils in school','pupils in sample'],['Year 9 pupils','Year 9 in sample'],{suf:' pupils',dp:0})};
 };
-const CATS=[['pie','Pie charts','🥧'],['buy','Best buys','🛒'],['similar','Similar shapes','📐'],['mean','Combined means','⚖️'],['units','Units','📏'],['currency','Currency','💷'],['bill','Sharing a bill','🧾'],['share','Sharing in a ratio','💰'],['recipe','Recipes','🧁'],['map','Maps and scale','🗺️'],['percent','Percentages','%'],['sampling','Sampling','🐟']];
+const CATS=[['ratio','Ratio to 1 : n','🔢'],['pie','Pie charts','🥧'],['buy','Best buys','🛒'],['similar','Similar shapes','📐'],['mean','Combined means','⚖️'],['units','Units','📏'],['currency','Currency','💷'],['bill','Sharing a bill','🧾'],['share','Sharing in a ratio','💰'],['recipe','Recipes','🧁'],['map','Maps and scale','🗺️'],['percent','Percentages','%'],['sampling','Sampling','🐟']];
 function makeQ(cat){
   const g=GEN[cat]();let p=g.p;
   if(Math.random()<0.5)p=flip(p);
@@ -488,7 +515,7 @@ function makeQ(cat){
 }
 
 /* ================= PRACTISE UI ================= */
-const pr={topics:new Set(CATS.map(c=>c[0])),guided:true,n:10,qs:[],i:0,res:[],cur:null};
+const pr={ratioForm:'both',topics:new Set(CATS.map(c=>c[0])),guided:true,n:10,qs:[],i:0,res:[],cur:null};
 function showTab(t){
   $('#teach').classList.toggle('hidden',t!=='teach');$('#practise').classList.toggle('hidden',t!=='practise');
   $('#tabT').classList.toggle('on',t==='teach');$('#tabP').classList.toggle('on',t==='practise');
@@ -500,7 +527,7 @@ function prSetup(){
   $('#prView').innerHTML='<div class="card"><h2>Practise it</h2><p>Each question: <b>choose the template</b>, then use your own calculator&rsquo;s Ratio Mode and <b>type in X</b>.</p>'+
    '<h3>Topics</h3><div class="chips">'+chips+'</div><div class="row" style="margin-top:.5rem"><button class="btn alt" onclick="prAll(true)">All</button><button class="btn alt" onclick="prAll(false)">None</button></div>'+
    '<h3>Settings</h3><div class="row"><label class="sw"><input type="checkbox" id="optGuided" '+(pr.guided?'checked':'')+' onchange="pr.guided=this.checked"> Show me the order to write the ratios in (hint)</label>'+
-   '<label>Questions: <select id="optN" onchange="pr.n=+this.value">'+[5,10,15,20].map(n=>'<option '+(n===pr.n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
+   '<label>1 : n topic: <select onchange="pr.ratioForm=this.value"><option value="both" '+(pr.ratioForm==='both'?'selected':'')+'>1 : n or n : 1</option><option value="1n" '+(pr.ratioForm==='1n'?'selected':'')+'>1 : n only</option><option value="n1" '+(pr.ratioForm==='n1'?'selected':'')+'>n : 1 only</option></select></label><label>Questions: <select id="optN" onchange="pr.n=+this.value">'+[5,10,15,20].map(n=>'<option '+(n===pr.n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
    '<p style="font-size:.85rem;color:var(--grey)">With the hint on, only one template is right for the order shown. With it off, either template is accepted &ndash; you decide which order to write the ratios in, and the app shows you the matching numbers.</p>'+
    '<div class="row"><button class="btn go" onclick="prStart()">Start &#9656;</button></div></div>';
 }
@@ -527,7 +554,7 @@ function prShow(){
 function pickBtn(t){return '<button class="pickbtn" onclick="prPick(\''+t+'\')"><div class="nick">'+t+'</div><div class="tn">'+tname(t)+'</div>'+schematic(t)+'</button>';}
 function prPick(t){
   const c=pr.cur;if(c.done)return;const nat=c.Q.p;
-  if(t===nat.tmpl){c.layout=nat;c.pickMsg='<span class="good">Yes!</span> '+whyText(nat);}
+  if(t===nat.tmpl){c.layout=nat;c.pickMsg='<span class="good">Yes!</span> '+whyText(nat)+(nat.pairNote?' '+nat.pairNote:'');}
   else if(!pr.guided){c.layout=flip(nat);c.pickMsg='<span class="good">That works too.</span> You have put <b>'+esc(nat.r1[1])+'</b> first, so X is in the '+(c.layout.tmpl==='ABC'?'second':'first')+' position and the template is <b>'+t+'</b>. The numbers below are in the right boxes for that order.';}
   else{c.slips++;const b=$('#pickArea');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#fb').innerHTML='<span class="bad">Not that one.</span> '+whyText(nat);return;}
   $('#pickArea').classList.add('hidden');$('#pickHead').classList.add('hidden');
