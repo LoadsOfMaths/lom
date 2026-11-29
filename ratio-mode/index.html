@@ -438,9 +438,14 @@ const CUR=[
  {name:'yen',pre:'¥',suf:'',rates:[185,190,195],dp:0},
  {name:'Polish złoty',pre:'',suf:' zł',rates:[5,5.05,5.1],dp:2},
  {name:'Swiss francs',pre:'CHF ',suf:'',rates:[1.1,1.12,1.14],dp:2},
- {name:'Norwegian krone',pre:'',suf:' kr',rates:[13.1,13.4,13.6],dp:2}];
+ {name:'Norwegian krone',pre:'',suf:' kr',rates:[13.1,13.4,13.6],dp:2},
+ {name:'US dollars',pre:'US$',suf:'',rates:[1.25,1.27,1.3],dp:2,w:0.5},
+ {name:'Canadian dollars',pre:'CA$',suf:'',rates:[1.7,1.72,1.75],dp:2},
+ {name:'Australian dollars',pre:'A$',suf:'',rates:[1.95,2,2.05],dp:2},
+ {name:'Indian rupees',pre:'₹',suf:'',rates:[105,107,110],dp:2}];
+function pickCur(){const t=CUR.reduce((a,c)=>a+(c.w||1),0);let r=Math.random()*t;for(const c of CUR){r-=(c.w||1);if(r<=0)return c;}return CUR[0];}
 GEN.currency=()=>{
-  const c=P(CUR),rate=P(c.rates);
+  const c=pickCur(),rate=P(c.rates);
   const cf=x=>c.pre+(Number.isInteger(clean(x))?fnum(x,0):fnum(x,c.dp))+c.suf;
   const rs='£1 = '+cf(rate);
   const v=R(0,2);
