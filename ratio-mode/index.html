@@ -699,9 +699,8 @@ GEN.photo=()=>{
 const CATS=[['ratio','Ratio to 1 : n','🔢','g'],['equiv','Equivalent ratios','🔁','g'],['fracs','Fractions','🍰','g'],['percent','Percentages','%','g'],['pie','Pie charts','🥧','g'],['similar','Similar shapes','📐','g'],['mean','Combined means','⚖️','g'],['units','Units','📏','g'],['share','Sharing in a ratio','💰','g'],['rates','Speed, density and rates','🚗','g'],['sector','Arcs and sectors','🕐','g'],['prob','Probability','🎲','g'],['dprop','Direct proportion','📈','g'],['sampling','Sampling','🐟','g'],
 ['buy','Best buys','🛒','r'],['currency','Currency','💷','r'],['bill','Sharing a bill','🧾','r'],['recipe','Recipes','🧁','r'],['map','Maps and scale','🗺️','r'],['cover','Paint and wood treatment','🎨','r'],['dilute','Diluting squash','🥤','r'],['micro','Microwave times','🍲','r'],['photo','Photo enlargements','🖼️','r']];
 function makeQ(cat){
-  const g=GEN[cat]();let p=g.p;
-  if(Math.random()<0.5)p=flip(p);
-  return {cat,q:g.q,p};
+  const g=GEN[cat]();
+  return {cat,q:g.q,p:g.p};
 }
 
 /* ================= PRACTISE UI ================= */
@@ -717,9 +716,9 @@ function prSetup(){
   const chips='<div style="font-weight:700;color:var(--grey);margin:.2rem 0">GCSE topics</div><div class="chips">'+CATS.filter(c=>c[3]==='g').map(chipOf).join('')+'</div><div style="font-weight:700;color:var(--grey);margin:.6rem 0 .2rem">Everyday contexts</div><div class="chips">'+CATS.filter(c=>c[3]==='r').map(chipOf).join('')+'</div>';
   $('#prView').innerHTML='<div class="card"><h2>Practise it</h2><p>Each question: <b>choose the template</b>, then use your own calculator&rsquo;s Ratio Mode and <b>type in X</b>.</p>'+
    '<h3>Topics</h3>'+chips+'<div class="row" style="margin-top:.5rem"><button class="btn alt" onclick="prAll(true)">All</button><button class="btn alt" onclick="prAll(false)">None</button></div>'+
-   '<h3>Settings</h3><div class="row"><label class="sw"><input type="checkbox" id="optGuided" '+(pr.guided?'checked':'')+' onchange="pr.guided=this.checked"> Show me the order to write the ratios in (hint)</label>'+
+   '<h3>Settings</h3><div class="row">'+
    '<label>1 : n topic: <select onchange="pr.ratioForm=this.value"><option value="both" '+(pr.ratioForm==='both'?'selected':'')+'>1 : n or n : 1</option><option value="1n" '+(pr.ratioForm==='1n'?'selected':'')+'>1 : n only</option><option value="n1" '+(pr.ratioForm==='n1'?'selected':'')+'>n : 1 only</option></select></label><label>Questions: <select id="optN" onchange="pr.n=+this.value">'+[5,10,15,20].map(n=>'<option '+(n===pr.n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
-   '<p style="font-size:.85rem;color:var(--grey)">With the hint on, only one template is right for the order shown. With it off, either template is accepted &ndash; you decide which order to write the ratios in, and the app shows you the matching numbers.</p>'+
+   '<p style="font-size:.85rem;color:var(--grey)">Either template is accepted: write the ratios in whichever order you prefer, and the app shows the numbers in the matching boxes.</p>'+
    '<div class="row"><button class="btn go" onclick="prStart()">Start &#9656;</button></div></div>';
 }
 function prTopic(k){if(pr.topics.has(k))pr.topics.delete(k);else pr.topics.add(k);prSetup();}
@@ -738,16 +737,14 @@ function prShow(){
   const p=Q.p;
   $('#prView').innerHTML='<div class="card">'+prDots()+'<div style="color:var(--grey);font-size:.85rem">Question '+(pr.i+1)+' of '+pr.qs.length+' &middot; '+catName(Q.cat)+'</div>'+
    '<p class="qtext">'+esc(Q.q)+' '+esc(roundNote(p))+'</p>'+
-   (pr.guided?'<div class="hint">Write the ratios in this order: <b>'+setupText(p)+'</b></div>':'')+
    '<h3 id="pickHead">Which template?</h3><div class="pick" id="pickArea">'+pickBtn('ABC','C')+pickBtn('ABD','D')+'</div>'+
    '<div id="ansArea"></div><div class="fb" id="fb"></div></div>';
 }
 function pickBtn(t){return '<button class="pickbtn" onclick="prPick(\''+t+'\')"><div class="nick">'+t+'</div><div class="tn">'+tname(t)+'</div>'+schematic(t)+'</button>';}
 function prPick(t){
   const c=pr.cur;if(c.done)return;const nat=c.Q.p;
-  if(t===nat.tmpl){c.layout=nat;c.pickMsg='<span class="good">Yes!</span> '+whyText(nat)+(nat.pairNote?' '+nat.pairNote:'');}
-  else if(!pr.guided){c.layout=flip(nat);c.pickMsg='<span class="good">That works too.</span> You have put <b>'+esc(nat.r1[1])+'</b> first, so X is in the '+(c.layout.tmpl==='ABC'?'second':'first')+' position and the template is <b>'+t+'</b>. The numbers below are in the right boxes for that order.';}
-  else{c.slips++;const b=$('#pickArea');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#fb').innerHTML='<span class="bad">Not that one.</span> '+whyText(nat);return;}
+  if(t===nat.tmpl){c.layout=nat;c.pickMsg='<span class="good">Good choice!</span> '+whyText(nat)+(nat.pairNote?' '+nat.pairNote:'');}
+  else{c.layout=flip(nat);c.pickMsg='<span class="good">Good choice!</span> Writing <b>'+esc(c.layout.r1[0])+'</b> first means '+whyText(c.layout).replace(/^You are finding/,'you are finding')+' The numbers below are in the right boxes for that order.';}
   $('#pickArea').classList.add('hidden');$('#pickHead').classList.add('hidden');
   $('#fb').innerHTML='';
   $('#ansArea').innerHTML='<div class="note">'+c.pickMsg+'</div>'+tmplHTML(c.layout,{x:'<input id="xin" inputmode="decimal" autocomplete="off" onkeydown="if(event.key===\'Enter\')prCheck()">'})+
