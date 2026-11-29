@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Simultaneous equations: elimination, substitution, graphs, forming equations, line and quadratic, line and circle.">
+<title>Simultaneous Lab</title>
+<style>
+:root{
+  --orange:#F47B3F; --orange-d:#d9622a; --blue:#3F73B8; --blue-d:#2c5590; --grey:#5b6573;
+  --purple:#8458B3; --ink:#1f2937; --card:#fffdf7; --bg:#e4ecf6; --ok:#2f8f5b;
+  --head-font:"Super Bouncer","Anak Orang","Baloo 2","Trebuchet MS","Segoe UI Rounded",system-ui,sans-serif;
+  --body-font:"Anak Orang","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.05vw + 10px,21px)}
+body{margin:0;font-family:var(--body-font);color:var(--ink);background:
+  repeating-linear-gradient(90deg,#e6edf7 0 46px,#dde7f3 46px 48px),var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{background:var(--blue);color:#fff;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;border-bottom:5px solid var(--orange)}
+.top h1{margin:0;font-family:var(--head-font);font-size:1.7rem;letter-spacing:.02em;font-weight:700}
+.top h1 span{color:#ffd9c4}
+.brand{font-size:.8rem;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top .sp{flex:1}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:.3rem .9rem;font-weight:700}
+.btn:hover{background:#eef4fc}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.btn.pri:hover{background:var(--orange-d)}
+.top .btn{border-color:#fff;background:transparent;color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.wrap{max-width:1100px;margin:0 auto;padding:.8rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}
+.tab{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.4rem 1rem;border-radius:10px 10px 4px 4px;font-weight:700}
+.tab.on{background:var(--blue);color:#fff}
+.tabs.mode .tab.on{background:var(--orange);border-color:var(--orange-d)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.3rem 0}
+.chips .lab{font-weight:700;color:var(--grey);margin-right:.2rem}
+.chip{border:2px solid #b7c6dc;background:#fff;color:var(--ink);padding:.2rem .7rem;border-radius:999px}
+.chip.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.card{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0;box-shadow:0 2px 0 rgba(63,115,184,.12)}
+.tmpl{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:.1rem .6rem;font-weight:700;font-size:.85rem}
+.q{font-weight:700;margin:.3rem 0}
+.big{font-size:1.5rem;font-weight:700;margin:.4rem 0}
+.big.ctr{text-align:center}
+.ka{color:var(--orange-d)} .kb{color:var(--purple)} .kc{color:var(--blue)}
+.ka,.kb,.kc{font-weight:700}
+/* tickets */
+.tk{background:#fff;border:2px solid var(--blue);border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(63,115,184,.3);
+  text-align:center;font-weight:700;font-size:clamp(1rem,3vw,1.5rem);padding:.3rem .1rem;margin:0 .2rem}
+.tk.zero{border-style:dashed;background:#eef3fb;color:var(--blue-d)}
+.tk.new{border-color:var(--orange);background:#fff4ec}
+.tk.big{font-size:1.5rem}
+.tkrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0}
+.tkrow .tk{min-width:3rem;padding:.35rem .6rem;margin:0}
+.tkrow .dots{font-weight:700;color:var(--grey);font-size:1.4rem}
+table{border-collapse:separate}
+.ddwrap{overflow-x:auto;margin:.3rem 0}
+.dd,.gt{width:100%;table-layout:fixed;border-spacing:0 3px}
+.dd col.lab,.gt col.lab{width:3.4rem}
+.dd th,.gt th{font-size:.75rem;color:var(--grey);text-align:left;font-weight:700;padding-right:.2rem}
+.dd td,.gt td{text-align:center;padding:0}
+.dd .rn td,.gt .rn td{font-weight:700;color:var(--grey);font-size:.9rem}
+.df{display:inline-block;min-width:2.4rem;border-radius:999px;padding:.05rem .45rem;font-weight:700;font-size:clamp(.85rem,2.4vw,1.15rem)}
+.df.d1{background:#efe8f8;color:var(--purple);border:2px solid var(--purple)}
+.df.d2{background:#fde9dd;color:var(--orange-d);border:2px solid var(--orange)}
+.df.zero{background:#eef3fb;border-style:dashed}
+.df.new{background:#fff;}
+.gt td{font-weight:700;font-size:clamp(.95rem,2.8vw,1.35rem);padding:.2rem 0}
+.gt tr.hl td{background:#fff4ec;color:var(--orange-d);border-radius:6px}
+.gt tr.rem td{background:#efe8f8;color:var(--purple);border-radius:6px}
+.gt tr.seqr td{background:#fff;border:2px solid var(--blue);border-radius:6px}
+.gt tr.mid td{color:var(--grey)}
+/* steps */
+.step{border-left:6px solid #c9d6e8;background:#fff;border-radius:6px 12px 12px 6px;padding:.5rem .9rem;margin:.55rem 0;opacity:.78}
+.step.cur{border-left-color:var(--orange);opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.step h3{margin:0 0 .25rem;font-size:1.05rem;color:var(--blue-d);font-family:var(--head-font)}
+.step .num{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;text-align:center;line-height:1.6rem;margin-right:.4rem;font-size:.9rem}
+.step.cur .num{background:var(--orange)}
+.step p{margin:.3rem 0}
+.work{background:#f4f7fc;border:1px dashed var(--blue);border-radius:8px;padding:.35rem .7rem;margin:.3rem 0;font-size:1.15rem;font-weight:700}
+.chk{color:var(--ink)} .tick{color:var(--ok);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.nav .prog{font-weight:700;color:var(--grey)}
+.ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.watch{margin:.6rem 0;background:#fff8ec;border:2px solid #f0c27b;border-radius:10px;padding:.3rem .8rem}
+details.watch summary{cursor:pointer;font-weight:700;color:#9a5b00}
+details.watch ul{margin:.3rem 0 .3rem 1rem;padding:0}
+details.own{margin:.4rem 0}
+details.own summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.own form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0}
+.own input{width:4.2rem;font:inherit;padding:.2rem .4rem;border:2px solid #b7c6dc;border-radius:8px}
+.own .err{color:#b3261e;font-weight:700}
+/* calculator */
+.calc{background:#cfd9c4;border:3px solid #444;border-radius:6px;padding:.4rem .7rem;margin:.4rem 0;font-family:"Courier New",monospace;font-weight:700;font-size:1.15rem;color:#222;max-width:26rem}
+kbd{background:#333;color:#fff;border-radius:5px;padding:.05rem .45rem;font-family:inherit;font-size:.9em}
+/* practise */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:.7rem}
+.qc{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.7rem .9rem}
+.qc h4{margin:0 0 .3rem;color:var(--orange-d);font-family:var(--head-font);font-size:1.1rem}
+.qc .typ{font-size:.75rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em}
+.ans{margin-top:.5rem;background:#eef7f1;border-left:6px solid var(--ok);border-radius:6px;padding:.4rem .7rem}
+.ans p{margin:.25rem 0}
+.ans .final{font-size:1.25rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--grey)}
+.panel{position:fixed;right:.8rem;top:3.6rem;z-index:10;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:.7rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw}
+.panel h3{margin:.1rem 0 .4rem}
+.panel label{display:block;margin:.3rem 0}
+.hide{display:none}
+@media (max-width:600px){
+  .top h1{font-size:1.35rem} .brand{display:none}
+  .wrap{padding:.5rem} .card{padding:.6rem .7rem}
+  .dd col.lab,.gt col.lab{width:2.6rem}
+  .tk{margin:0 .08rem}
+}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.gsvg{width:100%;max-width:560px;height:auto;display:block;margin:.4rem auto;background:#fff;border:2px solid #c9d6e8;border-radius:10px}
+.gsvg.sm{max-width:240px;margin:.2rem}
+.gsvg text{font-family:var(--body-font);font-size:13px;fill:#1f2937}
+.gsvg .tl{font-size:12px;fill:#5b6573}
+.gsvg .ax{stroke:#1f2937;stroke-width:1.8}
+.gsvg .gl{stroke:#dfe6f1;stroke-width:1}
+.gsvg .gl.maj{stroke:#bccadf}
+.gsvg .lbl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+table.vals{border-collapse:collapse;margin:.35rem 0;font-weight:700}
+table.vals th,table.vals td{border:2px solid #b7c6dc;padding:.15rem .7rem;text-align:center;min-width:3rem}
+table.vals th{background:#eef3fb;color:var(--blue-d)}
+.work.l{text-align:left}
+.work .lab{color:var(--grey);font-weight:700;margin-right:.5rem}
+.work div{margin:.1rem 0}
+.sys{display:inline-block;background:#f4f7fc;border:2px solid var(--blue);border-radius:10px;padding:.35rem 1rem;margin:.3rem 0;font-size:1.25rem;font-weight:700}
+.sys div{margin:.15rem 0}
+.sys .n{color:var(--grey);font-weight:400;margin-left:1.2rem;font-size:.9rem}
+.sol{display:inline-block;background:#eaf6ee;border:2px solid var(--ok);border-radius:10px;padding:.2rem .9rem;font-weight:700;font-size:1.2rem;margin:.3rem 0}
+.hl1{color:var(--orange-d)} .hl2{color:var(--purple)} .hl3{color:var(--blue-d)}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.opts figure{margin:0;text-align:center;font-weight:700}
+.qgrid.wide{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.tag{display:inline-block;background:var(--purple);color:#fff;border-radius:6px;padding:.05rem .5rem;font-weight:700;font-size:.8rem;margin-right:.3rem}
+.crumb{font-size:.85rem;color:var(--grey);margin:.2rem 0}
+.crumb a{color:var(--blue-d)}
+@media (max-width:600px){.qgrid.wide{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Simultaneous <span>Lab</span></h1>
+  <div class="brand" id="brand"></div>
+  <div class="sp"></div>
+  <button class="btn" id="setBtn" type="button">Settings</button>
+</div>
+<div class="panel hide" id="settings" role="dialog" aria-label="Settings">
+  <h3>Settings</h3>
+  <label><input type="checkbox" id="setWatch"> Show the &ldquo;Watch out!&rdquo; tips</label>
+  <label><input type="checkbox" id="setWork"> Show working in Practise answers</label>
+  <label><input type="checkbox" id="setGraph"> Show a graph at the end of curve and circle questions</label>
+  <button class="btn" id="setClose" type="button">Close</button>
+</div>
+<div class="wrap">
+  <div class="tabs" id="secTabs"></div>
+  <div class="chips" id="levels"></div>
+  <div class="tabs mode" id="modeTabs"></div>
+  <div id="taskRow"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const DEV = !!window.__LOM_DEV;  // test hook only
+/* ---------- shared helpers ---------- */
+const MINUS='−', TIMES='×', DIVS='÷';
+const $=s=>document.querySelector(s);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(lo,hi)=>{let v;do{v=rnd(lo,hi);}while(v===0);return v;};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const num=n=>n<0?MINUS+(-n):String(n);
+const br=n=>n<0?'('+num(n)+')':String(n);
+const P=s=>'<p>'+s+'</p>';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const sq=n=>n*n;
+const isSq=n=>n>=0&&Number.isInteger(Math.sqrt(n));
+function make(fn){
+  for(let i=0;i<500;i++){
+    try{const r=fn();if(r)return r;}catch(e){if(DEV)throw e;}
+  }
+  throw new Error('Could not generate an example');
+}
+function chk(c,m){ if(!c){ if(DEV) throw new Error('Check failed: '+m); return false;} return true; }
+
+/* ---------- fractions ---------- */
+const R=(n,d=1)=>{ if(d<0){n=-n;d=-d;} const g=gcd(n,d)||1; return {n:n/g,d:d/g}; };
+const rAdd=(a,b)=>R(a.n*b.d+b.n*a.d,a.d*b.d);
+const rSub=(a,b)=>R(a.n*b.d-b.n*a.d,a.d*b.d);
+const rMul=(a,b)=>R(a.n*b.n,a.d*b.d);
+const rDiv=(a,b)=>R(a.n*b.d,a.d*b.n);
+const rNeg=a=>R(-a.n,a.d);
+const rVal=a=>a.n/a.d;
+const rInt=a=>a.d===1;
+const rEq=(a,b)=>a.n===b.n&&a.d===b.d;
+const frHtml=(n,d)=>'<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>';
+const rHtml=r=>r.d===1?num(r.n):(r.n<0?MINUS:'')+frHtml(Math.abs(r.n),r.d);
+const rTxt=r=>r.d===1?num(r.n):num(r.n)+'/'+r.d;
+
+/* ---------- algebra strings ---------- */
+// terms: [[coef,'x'],[coef,'y'],[coef,'']] ; coef is a number or a fraction object
+function poly(ts){
+  let out='';
+  ts.forEach(([c,v])=>{
+    const f=typeof c==='number'?R(c):c;
+    if(f.n===0)return;
+    const neg=f.n<0, m=R(Math.abs(f.n),f.d);
+    let body;
+    if(v){ body=(m.n===1&&m.d===1)?v:(m.d===1?String(m.n)+v:frHtml(m.n,m.d)+v); }
+    else body=m.d===1?String(m.n):frHtml(m.n,m.d);
+    out+=out?(neg?' '+MINUS+' ':' + ')+body:(neg?MINUS:'')+body;
+  });
+  return out||'0';
+}
+const eq2=(a,b,c)=>poly([[a,'x'],[b,'y']])+' = '+num(c);        // ax + by = c
+const lineEq=(m,c)=>'y = '+poly([[m,'x'],[c,'']]);               // y = mx + c  (m may be fraction)
+const rr=(a,b)=>a===undefined?R(0):R(a,b===undefined?1:b);
+
+/* ---------- graphs (SVG) ---------- */
+let gid=0;
+const COL={o:'#F47B3F',b:'#3F73B8',p:'#8458B3',g:'#2f8f5b',k:'#1f2937',r:'#c0392b',grey:'#8a94a4'};
+function graph(o){
+  const {xmin,xmax,ymin,ymax}=o;
+  const equal=o.equal!==false, origin=o.origin!==false&&equal;
+  const M={l:o.ml!==undefined?o.ml:(origin?30:56),r:o.mr!==undefined?o.mr:18,t:o.mt!==undefined?o.mt:16,b:o.mb!==undefined?o.mb:(origin?30:48)};
+  const maxW=o.w||560, maxH=o.h||(equal?560:380);
+  let sx,sy;
+  if(equal){const s=Math.min((maxW-M.l-M.r)/(xmax-xmin),(maxH-M.t-M.b)/(ymax-ymin));sx=sy=s;}
+  else{sx=(maxW-M.l-M.r)/(xmax-xmin);sy=(maxH-M.t-M.b)/(ymax-ymin);}
+  const PW=sx*(xmax-xmin),PH=sy*(ymax-ymin),W=PW+M.l+M.r,H=PH+M.t+M.b;
+  const X=x=>M.l+(x-xmin)*sx, Y=y=>M.t+(ymax-y)*sy;
+  const gx=o.gx||1, gy=o.gy||1;
+  const lx=o.lx||(((xmax-xmin)/gx>16)?2*gx:gx), ly=o.ly||(((ymax-ymin)/gy>16)?2*gy:gy);
+  const id='c'+(++gid);
+  const f=n=>Math.round(n*100)/100;
+  let s='<svg class="gsvg'+(o.cls?' '+o.cls:'')+'" viewBox="0 0 '+f(W)+' '+f(H)+'" role="img" aria-label="'+esc(o.alt||'graph')+'">';
+  s+='<defs><clipPath id="'+id+'"><rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'"/></clipPath></defs>';
+  if(o.bare){
+    s+='<rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'" fill="none"/>';
+  }else{
+    // gridlines
+    for(let x=Math.ceil(xmin/gx-1e-9)*gx;x<=xmax+1e-9;x+=gx){const maj=Math.abs(x/lx-Math.round(x/lx))<1e-9;s+='<line class="gl'+(maj?' maj':'')+'" x1="'+f(X(x))+'" y1="'+f(M.t)+'" x2="'+f(X(x))+'" y2="'+f(M.t+PH)+'"/>';}
+    for(let y=Math.ceil(ymin/gy-1e-9)*gy;y<=ymax+1e-9;y+=gy){const maj=Math.abs(y/ly-Math.round(y/ly))<1e-9;s+='<line class="gl'+(maj?' maj':'')+'" x1="'+f(M.l)+'" y1="'+f(Y(y))+'" x2="'+f(M.l+PW)+'" y2="'+f(Y(y))+'"/>';}
+  }
+  // axes and labels
+  if(origin){
+    const ax=Math.min(Math.max(0,xmin),xmax), ay=Math.min(Math.max(0,ymin),ymax);
+    s+='<line class="ax" x1="'+f(M.l)+'" y1="'+f(Y(ay))+'" x2="'+f(M.l+PW)+'" y2="'+f(Y(ay))+'"/><line class="ax" x1="'+f(X(ax))+'" y1="'+f(M.t)+'" x2="'+f(X(ax))+'" y2="'+f(M.t+PH)+'"/>';
+    if(!o.bare){
+      for(let x=Math.ceil(xmin/lx-1e-9)*lx;x<=xmax+1e-9;x+=lx){if(Math.abs(x)<1e-9)continue;s+='<text class="tl" x="'+f(X(x))+'" y="'+f(Y(ay)+15)+'" text-anchor="middle">'+num(f(x))+'</text>';}
+      for(let y=Math.ceil(ymin/ly-1e-9)*ly;y<=ymax+1e-9;y+=ly){if(Math.abs(y)<1e-9)continue;s+='<text class="tl" x="'+f(X(ax)-5)+'" y="'+f(Y(y)+4)+'" text-anchor="end">'+num(f(y))+'</text>';}
+      s+='<text class="tl" x="'+f(X(ax)-5)+'" y="'+f(Y(ay)+14)+'" text-anchor="end">0</text>';
+    }
+    s+='<text x="'+f(M.l+PW-2)+'" y="'+f(Y(ay)-6)+'" text-anchor="end" font-style="italic">'+(o.xl||'x')+'</text><text x="'+f(X(ax)+7)+'" y="'+f(M.t+12)+'" font-style="italic">'+(o.yl||'y')+'</text>';
+  }else{
+    s+='<rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'" fill="none" class="ax" style="stroke-width:1.8"/>';
+    if(!o.bare){
+      for(let x=Math.ceil(xmin/lx-1e-9)*lx;x<=xmax+1e-9;x+=lx)s+='<text class="tl" x="'+f(X(x))+'" y="'+f(M.t+PH+16)+'" text-anchor="middle">'+num(f(x))+'</text>';
+      for(let y=Math.ceil(ymin/ly-1e-9)*ly;y<=ymax+1e-9;y+=ly)s+='<text class="tl" x="'+f(M.l-6)+'" y="'+f(Y(y)+4)+'" text-anchor="end">'+num(f(y))+'</text>';
+    }
+    if(o.xlab)s+='<text x="'+f(M.l+PW/2)+'" y="'+f(H-6)+'" text-anchor="middle" font-weight="700">'+esc(o.xlab)+'</text>';
+    if(o.ylab)s+='<text transform="translate(14,'+f(M.t+PH/2)+') rotate(-90)" text-anchor="middle" font-weight="700">'+esc(o.ylab)+'</text>';
+  }
+  // items
+  s+='<g clip-path="url(#'+id+')">';
+  const after=[];
+  (o.items||[]).forEach(it=>{
+    const col=it.col||COL.b, w=it.w||2.6, dash=it.dash?' stroke-dasharray="6 5"':'';
+    if(it.t==='line'){ // y = m x + c  (m numeric)
+      const x0=xmin-1,x1=xmax+1; s+='<line x1="'+f(X(x0))+'" y1="'+f(Y(it.m*x0+it.c))+'" x2="'+f(X(x1))+'" y2="'+f(Y(it.m*x1+it.c))+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+' stroke-linecap="round"/>';
+    }else if(it.t==='vline'){
+      s+='<line x1="'+f(X(it.x))+'" y1="'+f(M.t-5)+'" x2="'+f(X(it.x))+'" y2="'+f(M.t+PH+5)+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+'/>';
+    }else if(it.t==='fn'){
+      const a=it.x0!==undefined?it.x0:xmin,b=it.x1!==undefined?it.x1:xmax,N=it.n||240;let d='';
+      for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;d+=(i?'L':'M')+f(X(x))+' '+f(Y(it.f(x)))+' ';}
+      s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"'+dash+' stroke-linejoin="round"/>';
+    }else if(it.t==='circle'){
+      s+='<ellipse cx="'+f(X(it.cx||0))+'" cy="'+f(Y(it.cy||0))+'" rx="'+f(it.r*sx)+'" ry="'+f(it.r*sy)+'" fill="'+(it.fill||'none')+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+'/>';
+    }else if(it.t==='poly'){
+      s+='<polyline points="'+it.pts.map(p=>f(X(p[0]))+','+f(Y(p[1]))).join(' ')+'" fill="'+(it.fill||'none')+'" stroke="'+(it.fill&&!it.col?'none':col)+'" stroke-width="'+w+'"'+dash+' stroke-linejoin="round" stroke-linecap="round"/>';
+    }else after.push(it);
+  });
+  s+='</g>';
+  after.forEach(it=>{
+    const col=it.col||COL.k;
+    if(it.t==='pt'){
+      s+='<circle cx="'+f(X(it.x))+'" cy="'+f(Y(it.y))+'" r="'+(it.r||5.5)+'" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>';
+      if(it.label){const dx=it.dx!==undefined?it.dx:8,dy=it.dy!==undefined?it.dy:-9;s+='<text class="lbl" x="'+f(X(it.x)+dx)+'" y="'+f(Y(it.y)+dy)+'" fill="'+col+'" style="fill:'+col+'" text-anchor="'+(it.anchor||'start')+'">'+it.label+'</text>';}
+    }else if(it.t==='text'){
+      s+='<text class="lbl" x="'+f(X(it.x)+(it.dx||0))+'" y="'+f(Y(it.y)+(it.dy||0))+'" style="fill:'+col+';'+(it.size?'font-size:'+it.size+'px;':'')+'" text-anchor="'+(it.anchor||'start')+'">'+it.s+'</text>';
+    }
+  });
+  return s+'</svg>';
+}
+// choose a spot on y=mx+c that lies inside the window, for a label
+function labelSpot(m,c,win,prefer){
+  const {xmin,xmax,ymin,ymax}=win;
+  const xs=[];for(let i=0;i<=40;i++)xs.push(prefer!==undefined?prefer+(i%2?1:-1)*Math.ceil(i/2)*(xmax-xmin)/40:xmax-0.6-i*(xmax-xmin)/40);
+  for(const x of xs){const y=m*x+c;if(x>xmin+0.3&&x<xmax-0.3&&y>ymin+0.6&&y<ymax-0.6)return [x,y];}
+  return [(xmin+xmax)/2,m*(xmin+xmax)/2+c];
+}
+function lineItems(m,c,col,text,win,prefer){
+  const out=[{t:'line',m,c,col}];
+  if(text){const [x,y]=labelSpot(m,c,win,prefer);out.push({t:'text',x,y,s:text,col,dx:-4,dy:-9,anchor:'end'});}
+  return out;
+}
+const eqPlain=(m,c)=>'y = '+poly([[m,'x'],[c,'']]);
+
+/* ---------- quadratics ---------- */
+function factorStr(r){ return r===0?'x':'(x '+(r<0?'+ '+(-r):MINUS+' '+r)+')'; }
+function rootFactors(r1,r2){
+  if(r1===r2) return r1===0?'x²':factorStr(r1)+'²';
+  return factorStr(r1)+factorStr(r2);
+}
+// monic x^2 + Bx + C written from two integer roots
+const monicFrom=(r1,r2)=>({B:-(r1+r2),C:r1*r2});
+const f2=n=>{const v=Math.round(n*100)/100;return (v<0?MINUS:'')+Math.abs(v).toFixed(2);};
+
+/* ---------- settings ---------- */
+function loadSettings(key,def){
+  const s=Object.assign({},def);
+  try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
+  return s;
+}
+function saveSettings(key,s){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}}
+
+/* ================= Simultaneous Lab: linear systems ================= */
+const BRANDING = true;           // set to false for an unbranded school/TES copy
+const settings=loadSettings('simlab.settings',{watch:true,work:true,graph:true});
+const saveS=()=>saveSettings('simlab.settings',settings);
+
+/* ---------- display helpers ---------- */
+const sysBox=rows=>'<div class="sys">'+rows.map(r=>'<div>'+r[0]+(r[1]?'<span class="n">'+r[1]+'</span>':'')+'</div>').join('')+'</div>';
+const workBox=lines=>'<div class="work l">'+lines.map(l=>'<div>'+l+'</div>').join('')+'</div>';
+const eqS=e=>eq2(e[0],e[1],e[2]);
+const sgn=n=>n<0?-1:1;
+const solBox=(x,y)=>'<div class="sol">x = '+num(x)+',&nbsp; y = '+num(y)+'</div>';
+function termVal(c,val,first){
+  const m=Math.abs(c), body=m===1?br(val):m+' '+TIMES+' '+br(val);
+  return (first?(c<0?MINUS:''):(c<0?' '+MINUS+' ':' + '))+body;
+}
+function checkLine(e,x,y){
+  const tot=e[0]*x+e[1]*y; chk(tot===e[2],'check line');
+  return termVal(e[0],x,true)+termVal(e[1],y,false)+' = '+num(tot)+' <span class="tick">✓</span>';
+}
+function checkMC(L,x,y){
+  chk(L.m*x+L.c===y,'point on line');
+  return num(y)+' = '+termVal(L.m,x,true)+(L.c<0?' '+MINUS+' '+(-L.c):L.c>0?' + '+L.c:'')+' <span class="tick">✓</span>';
+}
+function dedupe(a){const o=[];a.forEach(s=>{if(!o.length||o[o.length-1]!==s)o.push(s);});return o;}
+// substitute a known value into  ax + by = c  and solve for the other letter
+function substLines(e,known,kv,unk){
+  const ki=known==='x'?0:1, ui=1-ki, f=e[ki], fu=e[ui], c=e[2];
+  let l1='';
+  for(let j=0;j<2;j++){
+    const co=e[j], body=j===ki?(Math.abs(co)===1?br(kv):Math.abs(co)+' '+TIMES+' '+br(kv)):((Math.abs(co)===1?'':String(Math.abs(co)))+unk);
+    l1+=(j===0?(co<0?MINUS:''):(co<0?' '+MINUS+' ':' + '))+body;
+  }
+  l1+=' = '+num(c);
+  const kt=f*kv, rhs=c-kt;
+  chk(rhs%fu===0,'substLines integer');
+  const val=rhs/fu;
+  const ts=[];for(let j=0;j<2;j++)ts.push(j===ki?[kt,'']:[e[j],unk]);
+  const lines=dedupe([l1,poly(ts)+' = '+num(c),poly([[fu,unk]])+' = '+num(rhs)]);
+  const fin=unk+' = '+num(val);
+  if(lines[lines.length-1]!==fin)lines.push(fin);
+  return {lines,val};
+}
+const boldLast=l=>l.slice(0,-1).concat(['<b>'+l[l.length-1]+'</b>']);
+
+/* ---------- elimination ---------- */
+function genElim(level){
+  return make(()=>{
+    const v=pick(['x','y']), i=v==='x'?0:1;
+    let p1,p2;
+    if(level===1){p1=rnd(1,5);p2=p1;}
+    else if(level===2){const p=rnd(1,3),k=rnd(2,4);[p1,p2]=Math.random()<.5?[p,p*k]:[p*k,p];}
+    else{const pr=pick([[2,3],[3,4],[2,5],[3,5],[4,5],[3,7],[4,6],[5,6],[2,7],[3,2],[5,4]]);[p1,p2]=pr;}
+    p1*=pick([1,-1]);p2*=pick([1,-1]);
+    const q1=level===1?rnd(1,6):nz(-6,6), q2=level===1?rnd(1,6):nz(-6,6);
+    const e1=i===0?[p1,q1]:[q1,p1], e2=i===0?[p2,q2]:[q2,p2];
+    if(e1[0]*e2[1]-e1[1]*e2[0]===0)return null;
+    const x=level===1?rnd(1,8):nz(-6,8), y=level===1?rnd(1,8):nz(-6,8);
+    const c1=e1[0]*x+e1[1]*y, c2=e2[0]*x+e2[1]*y;
+    if(Math.abs(c1)>60||Math.abs(c2)>60)return null;
+    return {x,y,v,e:[[e1[0],e1[1],c1],[e2[0],e2[1],c2]]};
+  });
+}
+function bestVar(e){
+  const L=i=>lcm(Math.abs(e[0][i]),Math.abs(e[1][i]));
+  return L(0)<=L(1)?'x':'y';
+}
+function elimSteps(S){
+  const e1=S.e[0],e2=S.e[1],v=S.v,i=v==='x'?0:1,o=v==='x'?'y':'x',oi=1-i;
+  const p1=e1[i],p2=e2[i],L=lcm(Math.abs(p1),Math.abs(p2)),m1=L/Math.abs(p1),m2=L/Math.abs(p2);
+  const s1=e1.map(k=>k*m1), s2=e2.map(k=>k*m2);
+  const n1=m1>1?'(3)':'(1)', n2=m2>1?(m1>1?'(4)':'(3)'):'(2)';
+  const steps=[];
+  const why=(m1===1&&m2===1)
+    ?'The '+v+' terms are '+poly([[p1,v]])+' and '+poly([[p2,v]])+': the same size, so we can eliminate '+v+' straight away.'
+    :'The '+v+' coefficients are '+Math.abs(p1)+' and '+Math.abs(p2)+'. The lowest common multiple of '+Math.abs(p1)+' and '+Math.abs(p2)+' is '+L+', so we make both '+L+v+'.';
+  steps.push({t:'Look at the coefficients',h:sysBox([[eqS(e1),'(1)'],[eqS(e2),'(2)']])+P(why)});
+  if(m1>1||m2>1){
+    const lines=[];
+    if(m1>1)lines.push('(1) '+TIMES+' '+m1+':&nbsp; '+eqS(s1)+'<span class="hint">&nbsp;&nbsp;(3)</span>');
+    if(m2>1)lines.push('(2) '+TIMES+' '+m2+':&nbsp; '+eqS(s2)+'<span class="hint">&nbsp;&nbsp;'+(m1>1?'(4)':'(3)')+'</span>');
+    steps.push({t:'Make the '+v+' terms match',h:P('Multiply '+(m1>1&&m2>1?'both equations':'one equation')+' so the '+v+' terms are the same size. <b>Every</b> term must be multiplied, including the right-hand side.')+workBox(lines)});
+  }
+  const same=sgn(s1[i])===sgn(s2[i]);
+  const res=same?s1.map((k,j)=>k-s2[j]):s1.map((k,j)=>k+s2[j]);
+  chk(res[i]===0,'eliminated');
+  const r=res[oi], rc=res[2];
+  steps.push({t:same?'Subtract the equations':'Add the equations',h:
+    P('The '+v+' terms have '+(same?'the <b>same</b> sign, so we <b>subtract</b>':'<b>different</b> signs, so we <b>add</b>')+'.')+
+    workBox([n1+'&nbsp; '+eqS(s1),n2+'&nbsp; '+eqS(s2),n1+(same?' '+MINUS+' ':' + ')+n2+':&nbsp; <b>'+poly([[r,o]])+' = '+num(rc)+'</b>'])+
+    (same&&(s2[2]<0||s2[oi]<0)?P('<span class="hint">Careful: subtracting a negative number is the same as adding.</span>'):'')});
+  const val=rc/r;
+  chk(Number.isInteger(val)&&val===S[o],'eliminated value');
+  const sl=[poly([[r,o]])+' = '+num(rc)];
+  if(Math.abs(r)!==1||r<0)sl.push(o+' = '+num(rc)+' '+DIVS+' '+br(r)+' = <b>'+num(val)+'</b>'); else sl[0]=o+' = <b>'+num(val)+'</b>';
+  steps.push({t:'Solve for '+o,h:workBox(sl)});
+  const ea=Math.abs(e1[0])+Math.abs(e1[1])<=Math.abs(e2[0])+Math.abs(e2[1])?0:1;
+  const sb=substLines(S.e[ea],o,val,v);
+  chk(sb.val===S[v],'substituted value');
+  steps.push({t:'Substitute to find '+v,h:P('Put '+o+' = '+num(val)+' into equation ('+(ea+1)+').')+workBox(boldLast(sb.lines))});
+  const eb=1-ea;
+  steps.push({t:'Check in the other equation',h:P('Use equation ('+(eb+1)+'), which we have not used for substituting.')+workBox([checkLine(S.e[eb],S.x,S.y)])+solBox(S.x,S.y)});
+  return steps;
+}
+
+/* ---------- substitution ---------- */
+function genSubst(level){
+  return make(()=>{
+    const Sv=pick(['x','y']),Ov=Sv==='x'?'y':'x';
+    const sv=nz(-5,8),ov=nz(-5,8);
+    const p=pick([1,2,3,-1,-2,-3,4]);
+    const q=sv-p*ov;
+    if(Math.abs(q)>12||q===0)return null;
+    const bS=pick([2,3,4,-2,-3,1,-1]),bO=nz(-5,5);
+    const sum=bS*p+bO;
+    if(sum===0||Math.abs(sum)>12)return null;
+    const c=bS*sv+bO*ov;
+    if(Math.abs(c)>50)return null;
+    return {S:Sv,O:Ov,sv,ov,p,q,bS,bO,c,form:level===1?'subject':'rearr',x:Sv==='x'?sv:ov,y:Sv==='y'?sv:ov};
+  });
+}
+const bracket=(coef,inner)=>(coef<0?MINUS:'')+(Math.abs(coef)===1?'':String(Math.abs(coef)))+'('+inner+')';
+function substSteps(G){
+  const {S,O,p,q,bS,bO,c,sv,ov}=G;
+  const inner=poly([[p,O],[q,'']]);
+  const A=S==='x'?[1,-p,q]:[-p,1,q];                // S - pO = q
+  const B=S==='x'?[bS,bO,c]:[bO,bS,c];
+  const eA=G.form==='subject'?S+' = '+inner:eqS(A);
+  const steps=[];
+  steps.push({t:'The two equations',h:sysBox([[eA,'(1)'],[eqS(B),'(2)']])+
+    P(G.form==='subject'?'Equation (1) already tells us what '+S+' is equal to.':'Equation (1) has just one '+S+', so it is easy to make '+S+' the subject.')});
+  if(G.form!=='subject'){
+    steps.push({t:'Make '+S+' the subject of (1)',h:P('Move the '+O+' term to the other side ('+(p>0?'add ':'subtract ')+Math.abs(p)+O+' '+(p>0?'to':'from')+' both sides).')+workBox([eA,'<b>'+S+' = '+inner+'</b>'])});
+  }
+  const sTerm=bracket(bS,inner), oTerm=(bO<0?' '+MINUS+' ':' + ')+(Math.abs(bO)===1?'':Math.abs(bO))+O;
+  const sub=S==='x'?sTerm+oTerm:poly([[bO,O]])+(bS<0?' '+MINUS+' ':' + ')+bracket(Math.abs(bS),inner);
+  steps.push({t:'Substitute into (2)',h:P('Replace every <b>'+S+'</b> in equation (2) with <b>('+inner+')</b>. Use brackets.')+workBox([eqS(B),'<b>'+sub+' = '+num(c)+'</b>'])});
+  const ex=S==='x'?poly([[bS*p,O],[bS*q,''],[bO,O]]):poly([[bO,O],[bS*p,O],[bS*q,'']]);
+  const sum=bS*p+bO;
+  steps.push({t:'Expand and simplify',h:P('Multiply out the bracket, then collect the '+O+' terms.')+workBox([ex+' = '+num(c),poly([[sum,O],[bS*q,'']])+' = '+num(c)])});
+  const rhs=c-bS*q, val=rhs/sum;
+  chk(val===ov,'subst O value');
+  const sl=[poly([[sum,O]])+' = '+num(rhs)];
+  if(Math.abs(sum)!==1||sum<0)sl.push(O+' = '+num(rhs)+' '+DIVS+' '+br(sum)+' = <b>'+num(val)+'</b>');else sl[0]=O+' = <b>'+num(val)+'</b>';
+  steps.push({t:'Solve for '+O,h:P('Get the '+O+' term on its own.')+workBox(sl)});
+  const pPart=Math.abs(p)===1?(p<0?MINUS:'')+br(ov):num(p)+' '+TIMES+' '+br(ov);
+  chk(p*ov+q===sv,'S value');
+  steps.push({t:'Find '+S,h:P('Put '+O+' = '+num(ov)+' into '+S+' = '+inner+'.')+workBox([S+' = '+pPart+(q<0?' '+MINUS+' '+(-q):' + '+q),'<b>'+S+' = '+num(sv)+'</b>'])});
+  steps.push({t:'Check in equation (2)',h:P('Equation (1) has just been used, so check in (2).')+workBox([checkLine(B,G.x,G.y)])+solBox(G.x,G.y)});
+  return {steps,eA,A,B};
+}
+
+/* ---------- graphical ---------- */
+const WIN={xmin:-8,xmax:8,ymin:-8,ymax:8};
+function genGraphSys(level){
+  return make(()=>{
+    const x0=rnd(-5,6),y0=rnd(-5,6);
+    const m1=nz(-3,3),m2=nz(-3,3);
+    if(m1===m2)return null;
+    const c1=y0-m1*x0,c2=y0-m2*x0;
+    if(Math.abs(c1)>7||Math.abs(c2)>7)return null;
+    const mk=(m,c,implicit)=>{
+      if(!implicit)return {m,c,imp:false,eq:lineEq(m,c)};
+      let q=pick([1,1,2,-1]),p=-m*q,r=c*q;
+      if(p<0){p=-p;q=-q;r=-r;}
+      chk(p*x0+q*y0===r,'implicit line through solution');
+      return {m,c,imp:true,p,q,r,eq:eq2(p,q,r)};
+    };
+    const imp=level===1?[false,false]:level===2?[false,true]:[true,true];
+    const L=[mk(m1,c1,imp[0]),mk(m2,c2,imp[1])];
+    if(level===2&&Math.random()<.5)L.reverse();
+    return {x:x0,y:y0,L};
+  });
+}
+function xsFor(L){
+  const cand=[];for(let x=-4;x<=5;x++){const y=L.m*x+L.c;if(Math.abs(y)<=7)cand.push(x);}
+  return [cand[0],cand[Math.floor(cand.length/2)],cand[cand.length-1]];
+}
+function tableHtml(L,xs){
+  return '<table class="vals"><tr><th>x</th>'+xs.map(x=>'<td>'+num(x)+'</td>').join('')+'</tr><tr><th>y</th>'+xs.map(x=>'<td>'+num(L.m*x+L.c)+'</td>').join('')+'</tr></table>';
+}
+const LCOL=[COL.o,COL.b];
+function twoLineGraph(G,upTo,mark){
+  const items=[];
+  G.L.slice(0,upTo).forEach((L,k)=>{
+    items.push.apply(items,lineItems(L.m,L.c,LCOL[k],'('+(k+1)+')',WIN,k?-4:3));
+    xsFor(L).forEach(x=>{if(mark==='pts'||(mark==='pts-last'&&k===upTo-1))items.push({t:'pt',x,y:L.m*x+L.c,col:LCOL[k],r:4.5});});
+  });
+  if(mark==='sol')items.push({t:'pt',x:G.x,y:G.y,col:COL.r,r:6.5,label:'('+num(G.x)+', '+num(G.y)+')',dx:10,dy:20});
+  return graph(Object.assign({},WIN,{items,alt:'Two straight lines'}));
+}
+function graphSteps(G){
+  const steps=[];
+  G.L.forEach((L,k)=>{
+    const xs=xsFor(L);
+    let h='';
+    if(L.imp)h+=P('Rearrange to make <b>y</b> the subject, so a table of values is easy:')+workBox([L.eq,'<b>'+lineEq(L.m,L.c)+'</b>']);
+    h+=P('Choose some values of <b>x</b> and work out <b>y</b>:')+tableHtml(L,xs)+P('Plot the points and join them with a ruler, extending the line across the grid.')+twoLineGraph(G,k+1,'pts');
+    steps.push({t:'Draw line ('+(k+1)+'): '+(L.imp?L.eq:lineEq(L.m,L.c)),h});
+  });
+  steps.push({t:'Read where the lines cross',h:P('The solution of the simultaneous equations is the point where the two lines <b>intersect</b>.')+twoLineGraph(G,2,'sol')+solBox(G.x,G.y)});
+  steps.push({t:'Check in both equations',h:workBox(G.L.map((L,k)=>'('+(k+1)+')&nbsp; '+(L.imp?checkLine([L.p,L.q,L.r],G.x,G.y):checkMC(L,G.x,G.y))))});
+  return steps;
+}
+
+/* ================= Simultaneous Lab: forming equations, line + quadratic, line + circle ================= */
+
+/* ---------- forming equations ---------- */
+const NAMES=['Dan','Priya','Ella','Tom','Aisha','Callum','Gwen','Sian','Fraser','Maya','Owen','Ruth','Kofi','Harriet','Mr Khan','Mrs Evans','Mr Patel','Mrs Taylor'];
+const SHOPS=[
+  {a:'adult ticket',ap:'adult tickets',b:'child ticket',bp:'child tickets',pa:[6,12],pb:[3,7],what:'ticket',ctx:'A cinema sells adult and child tickets.'},
+  {a:'adult ticket',ap:'adult tickets',b:'child ticket',bp:'child tickets',pa:[7,14],pb:[3,8],what:'ticket',ctx:'A museum sells adult and child tickets.'},
+  {a:'cup of tea',ap:'cups of tea',b:'slice of cake',bp:'slices of cake',pa:[2,4],pb:[2,5],what:'item',ctx:'A cafe sells tea and cake.'},
+  {a:'pen',ap:'pens',b:'ruler',bp:'rulers',pa:[1,3],pb:[1,4],what:'item',ctx:'The school shop sells pens and rulers.'},
+  {a:'burger',ap:'burgers',b:'portion of chips',bp:'portions of chips',pa:[3,7],pb:[2,4],what:'item',ctx:'A takeaway sells burgers and chips.'}
+];
+function genForm(level){
+  const kind=level===1?'shop':pick(['num','num2','age','rect']);
+  return make(()=>{
+    if(kind==='shop'){
+      const T=pick(SHOPS),x=rnd(T.pa[0],T.pa[1]),y=rnd(T.pb[0],T.pb[1]);
+      if(x===y)return null;
+      const n1=rnd(1,5),m1=rnd(1,5),n2=rnd(1,5),m2=rnd(1,5);
+      if(n1*m2-n2*m1===0||(n1===n2&&m1===m2))return null;
+      const e=[[n1,m1,n1*x+m1*y],[n2,m2,n2*x+m2*y]];
+      const [p1,p2]=shuffle(NAMES).slice(0,2);
+      const buy=(p,n,m,t)=>p+' buys '+n+' '+(n===1?T.a:T.ap)+' and '+m+' '+(m===1?T.b:T.bp)+' for a total of £'+t+'.';
+      return {kind,x,y,e,
+        q:'<p>'+T.ctx+'</p><p>'+buy(p1,n1,m1,e[0][2])+'</p><p>'+buy(p2,n2,m2,e[1][2])+'</p><p>Work out the cost of one '+T.a+' and the cost of one '+T.b+'.</p>',
+        defs:['x = the cost of one '+T.a+' (£)','y = the cost of one '+T.b+' (£)'],
+        wr:[[n1+' '+(n1===1?T.a:T.ap)+' and '+m1+' '+(m1===1?T.b:T.bp)+' cost £'+e[0][2],eqS(e[0])],[n2+' '+(n2===1?T.a:T.ap)+' and '+m2+' '+(m2===1?T.b:T.bp)+' cost £'+e[1][2],eqS(e[1])]],
+        fin:'One '+T.a+' costs £'+x+' and one '+T.b+' costs £'+y+'.',unit:'£'};
+    }
+    if(kind==='num'){
+      const x=rnd(8,30),y=rnd(1,x-1),S=x+y,D=x-y;
+      if(D<2)return null;
+      return {kind,x,y,e:[[1,1,S],[1,-1,D]],
+        q:'<p>The sum of two numbers is '+S+'. When the smaller number is subtracted from the larger number the answer is '+D+'.</p><p>Find the two numbers.</p>',
+        defs:['x = the larger number','y = the smaller number'],
+        wr:[['The sum is '+S,eqS([1,1,S])],['The difference is '+D,eqS([1,-1,D])]],fin:'The numbers are '+x+' and '+y+'.'};
+    }
+    if(kind==='num2'){
+      const x=rnd(3,15),y=rnd(1,14),a=pick([2,3]);
+      const e=[[a,1,a*x+y],[1,-1,x-y]];
+      if(x===y)return null;
+      return {kind,x,y,e,
+        q:'<p>Two numbers, <i>x</i> and <i>y</i>, are such that '+a+' times <i>x</i> plus <i>y</i> is '+e[0][2]+', and <i>x</i> minus <i>y</i> is '+(x-y)+'.</p><p>Find <i>x</i> and <i>y</i>.</p>',
+        defs:['x and y are the two numbers'],
+        wr:[[a+' times x plus y is '+e[0][2],eqS(e[0])],['x minus y is '+(x-y),eqS(e[1])]],fin:'x = '+x+' and y = '+y+'.'};
+    }
+    if(kind==='age'){
+      const y=rnd(3,16),k=pick([2,3,4]),x=k*y,n=pick([0,2,3,5]);
+      const S=x+y+2*n;
+      const [p1,p2]=shuffle(NAMES.slice(0,12)).slice(0,2);
+      const e=[[1,-k,0],[1,1,S-2*n]];
+      return {kind,x,y,e,
+        q:'<p>'+p1+' is '+(k===2?'twice':k+' times')+' as old as '+p2+'.'+(n?' In '+n+' years’ time the sum of their ages will be '+S+'.':' The sum of their ages is '+S+'.')+'</p><p>How old is each of them now?</p>',
+        defs:['x = '+p1+'’s age now','y = '+p2+'’s age now'],
+        wr:[[p1+' is '+(k===2?'twice':k+' times')+' as old as '+p2,eqS(e[0])],n?['In '+n+' years: (x + '+n+') + (y + '+n+') = '+S+', so x + y = '+(S-2*n),eqS(e[1])]:['The sum of their ages is '+S,eqS(e[1])]],
+        fin:p1+' is '+x+' and '+p2+' is '+y+'.'};
+    }
+    const w=rnd(3,12),d=rnd(1,9),l=w+d,P_=2*(l+w);
+    return {kind,x:l,y:w,e:[[2,2,P_],[1,-1,d]],
+      q:'<p>The perimeter of a rectangle is '+P_+' cm. The length is '+d+' cm more than the width.</p><p>Find the length and the width of the rectangle.</p>',
+      defs:['x = the length (cm)','y = the width (cm)'],
+      wr:[['The perimeter is '+P_+' cm',eqS([2,2,P_])],['The length is '+d+' cm more than the width',eqS([1,-1,d])]],
+      fin:'The length is '+l+' cm and the width is '+w+' cm.'};
+  });
+}
+function formSteps(F){
+  const S={x:F.x,y:F.y,e:F.e,v:bestVar(F.e)};
+  const steps=[];
+  steps.push({t:'Choose letters for the unknowns',h:P('Read the problem and decide what you are trying to find.')+workBox(F.defs.map(d=>'<b>Let '+d+'</b>'))});
+  steps.push({t:'Write an equation for each fact',h:P('Turn each piece of information into an equation.')+'<table class="vals" style="text-align:left"><tr><th>Fact</th><th>Equation</th></tr>'+F.wr.map((r,i)=>'<tr><td style="text-align:left">'+r[0]+'</td><td>'+r[1]+' <span class="hint">('+(i+1)+')</span></td></tr>').join('')+'</table>'});
+  const st=elimSteps(S);
+  st.forEach((s,i)=>steps.push({t:s.t,h:s.h}));
+  steps.push({t:'Answer the original question',h:P('The question was in words, so finish with a sentence. Check that the answer makes sense.')+'<div class="sol">'+F.fin+'</div>'});
+  return steps;
+}
+
+/* ---------- line and quadratic ---------- */
+function genLQ(level){
+  return make(()=>{
+    if(level===4){
+      const a=pick([1,1,2]),b=nz(-4,4),c=nz(-6,6),m=nz(-4,4),k=nz(-8,8);
+      const A=a,B=b-m,C=c-k,D=B*B-4*A*C;
+      if(D<=0||isSq(D)||D>150)return null;
+      const sD=Math.sqrt(D),r1=(-B-sD)/(2*A),r2=(-B+sD)/(2*A);
+      if(Math.abs(r1)>6||Math.abs(r2)>6)return null;
+      return {lvl:4,a,b,c,m,k,A,B,C,D,r1,r2,imp:false};
+    }
+    const a=1,b=level===1?0:nz(-4,4),c=nz(-6,6);
+    const r1=rnd(-5,5),r2=rnd(-5,5);
+    if(r1>=r2||r2-r1>8)return null;
+    const m=a*(r1+r2)+b, k=(a*r1*r1+b*r1+c)-m*r1;
+    if(level>1&&m===0)return null;
+    if(Math.abs(m)>7||Math.abs(k)>12)return null;
+    const y1=m*r1+k,y2=m*r2+k;
+    if(Math.abs(y1)>25||Math.abs(y2)>25)return null;
+    chk(a*r1*r1+b*r1+c===y1&&a*r2*r2+b*r2+c===y2,'LQ points');
+    return {lvl:level,a,b,c,m,k,A:a,B:b-m,C:c-k,r1,r2,imp:level===3};
+  });
+}
+const lineImp=(m,k)=>m<0?{p:-m,q:1,r:k}:{p:m,q:-1,r:-k};
+function curveStr(G){return 'y = '+poly([[G.a,'x²'],[G.b,'x'],[G.c,'']]);}
+function valStr(m,k,xv){ // m*x + k with a number substituted
+  if(m===0)return num(k);
+  return (Math.abs(m)===1?(m<0?MINUS:'')+br(xv):num(m)+' '+TIMES+' '+br(xv))+(k<0?' '+MINUS+' '+(-k):k>0?' + '+k:'');
+}
+function curveEval(G,x){
+  const {a,b,c}=G;
+  let s=(a===1?'':a+' '+TIMES+' ')+br(x)+'²';
+  if(b!==0)s+=(b<0?' '+MINUS+' ':' + ')+(Math.abs(b)===1?'':Math.abs(b)+' '+TIMES+' ')+br(x);
+  if(c!==0)s+=(c<0?' '+MINUS+' '+(-c):' + '+c);
+  return s;
+}
+function lqWindow(G){
+  const lo=G.lvl===4?Math.floor(Math.min(G.r1,G.r2)):G.r1, hi=G.lvl===4?Math.ceil(Math.max(G.r1,G.r2)):G.r2;
+  const xmin=lo-2,xmax=hi+2;
+  let ymin=1e9,ymax=-1e9;
+  for(let x=xmin;x<=xmax;x+=.25){[G.a*x*x+G.b*x+G.c,G.m*x+G.k].forEach(v=>{ymin=Math.min(ymin,v);ymax=Math.max(ymax,v);});}
+  const span=ymax-ymin, st=span>40?5:span>20?2:1;
+  ymin=Math.floor((ymin-1)/st)*st; ymax=Math.ceil((ymax+1)/st)*st;
+  return {xmin,xmax,ymin,ymax,gy:st,ly:st>1?st:(span>12?2:1),equal:false,w:560,h:430};
+}
+function lqGraph(G,solved){
+  const win=lqWindow(G);
+  const items=[{t:'fn',f:x=>G.a*x*x+G.b*x+G.c,col:COL.o},{t:'line',m:G.m,c:G.k,col:COL.b}];
+  const xr=G.lvl===4?[G.r1,G.r2]:[G.r1,G.r2];
+  if(solved)xr.forEach(x=>{const y=G.m*x+G.k;items.push({t:'pt',x,y,col:COL.r,r:6,label:'('+(G.lvl===4?f2(x):num(x))+', '+(G.lvl===4?f2(y):num(y))+')',dx:8,dy:-9});});
+  const [lx,ly]=labelSpot(G.m,G.k,win,win.xmax-1.2);
+  items.push({t:'text',x:lx,y:ly,s:'line',col:COL.b,dy:-8,anchor:'end'});
+  items.push({t:'text',x:win.xmin+.4,y:win.ymax-(win.ymax-win.ymin)*.08,s:'curve',col:COL.o});
+  return graph(Object.assign({},win,{items,alt:'A curve and a straight line'}));
+}
+function lqSteps(G){
+  const {m,k}=G, steps=[];
+  const lineR=poly([[m,'x'],[k,'']]), curveR=poly([[G.a,'x²'],[G.b,'x'],[G.c,'']]);
+  const imp=lineImp(m,k);
+  const lineShown=G.imp?eq2(imp.p,imp.q,imp.r):'y = '+lineR;
+  steps.push({t:'The two equations',h:sysBox([[curveStr(G),'(1)'],[lineShown,'(2)']])+P('One equation is a curve and the other is a straight line. Their solutions are the points where they <b>intersect</b>: there can be two.')});
+  if(G.imp)steps.push({t:'Rearrange (2) to y = …',h:workBox([lineShown,'<b>y = '+lineR+'</b>'])});
+  steps.push({t:'Make the two expressions for y equal',h:P('Both equations say what <b>y</b> is, so the right-hand sides must be equal.')+workBox(['<b>'+curveR+' = '+lineR+'</b>'])});
+  const Aq=poly([[G.A,'x²'],[G.B,'x'],[G.C,'']]);
+  steps.push({t:'Rearrange to equal zero',h:P('Subtract the whole right-hand side, <b>('+lineR+')</b>, from both sides. Take care with the signs.')+workBox([curveR+' '+MINUS+' ('+lineR+') = 0','<b>'+Aq+' = 0</b>'])});
+  if(G.lvl===4){
+    const D=G.D;
+    steps.push({t:'Try to factorise',h:P('We need two numbers that multiply to '+(G.A*G.C)+' and add to '+G.B+'. There are none, so this quadratic <b>does not factorise</b>. Use the quadratic formula.')});
+    steps.push({t:'The quadratic formula',h:P('For <i>ax</i>² + <i>bx</i> + <i>c</i> = 0:')+'<div class="work">x = '+frHtml('−b ± √(b² − 4ac)','2a')+'</div>'+P('Here <b>a = '+G.A+'</b>, <b>b = '+num(G.B)+'</b>, <b>c = '+num(G.C)+'</b>.')});
+    steps.push({t:'Substitute the numbers',h:P('Put each value in brackets.')+'<div class="work">x = '+frHtml(MINUS+br(G.B)+' ± √('+br(G.B)+'² '+MINUS+' 4 '+TIMES+' '+br(G.A)+' '+TIMES+' '+br(G.C)+')','2 '+TIMES+' '+G.A)+'</div>'+
+      workBox(['b² − 4ac = '+(G.B*G.B)+(4*G.A*G.C<0?' + '+(-4*G.A*G.C):' '+MINUS+' '+(4*G.A*G.C))+' = <b>'+D+'</b>'])+'<div class="work">x = '+frHtml(num(-G.B)+' ± √'+D,String(2*G.A))+'</div>'});
+    steps.push({t:'Work out both values of x',h:P('Use your calculator once with <b>+</b> and once with <b>'+MINUS+'</b>, and round to 2 decimal places.')+workBox(['x = '+f2(G.r2)+'&nbsp; or &nbsp;x = '+f2(G.r1)])});
+    steps.push({t:'Find y using the straight line',h:P('Substitute each x into <b>y = '+lineR+'</b> (use the unrounded value from your calculator).')+workBox([G.r1,G.r2].map(x=>'x = '+f2(x)+':&nbsp; y = '+f2(m*x+k)))});
+    const P1=[G.r1,G.r2].map(x=>'('+f2(x)+', '+f2(m*x+k)+')');
+    steps.push({t:'The solutions',h:'<div class="sol">'+P1.join('&nbsp; and &nbsp;')+'</div>'+P('That is x = '+f2(G.r1)+', y = '+f2(m*G.r1+k)+' and x = '+f2(G.r2)+', y = '+f2(m*G.r2+k)+'.')});
+  }else{
+    const fac=rootFactors(G.r1,G.r2);
+    const hint=(G.r1===0||G.r2===0)?'There is no number term, so take out the common factor <b>x</b>.':'We need two numbers that multiply to <b>'+num(G.C)+'</b> and add to <b>'+num(G.B)+'</b>: they are <b>'+num(-G.r1)+'</b> and <b>'+num(-G.r2)+'</b>.';
+    steps.push({t:'Factorise',h:P(hint)+workBox(['<b>'+fac+' = 0</b>'])});
+    steps.push({t:'Solve for x',h:P('Each bracket can be zero.')+workBox(['x = '+num(G.r1)+'&nbsp; or &nbsp;x = '+num(G.r2)])});
+    const ys=[G.r1,G.r2].map(x=>m*x+k);
+    steps.push({t:'Find y for each x',h:P('Use the <b>straight line</b> equation, which is easier than the quadratic. Do not stop at x: the question wants coordinates.')+workBox([G.r1,G.r2].map((x,i)=>'x = '+num(x)+':&nbsp; y = '+valStr(m,k,x)+' = <b>'+num(ys[i])+'</b>'))});
+    const x1=G.r1;
+    steps.push({t:'The solutions',h:'<div class="sol">x = '+num(G.r1)+', y = '+num(ys[0])+'&nbsp;&nbsp; and &nbsp;&nbsp;x = '+num(G.r2)+', y = '+num(ys[1])+'</div>'+
+      P('Check one pair in the curve: y = '+curveEval(G,x1)+' = '+num(ys[0])+' <span class="tick">✓</span>')});
+  }
+  if(settings.graph)steps.push({t:'See it on a graph',h:P('The two solutions are the points where the line crosses the curve.')+lqGraph(G,true)});
+  return steps;
+}
+function lqSol(G){
+  const f=G.lvl===4?f2:num;
+  return [G.r1,G.r2].map(x=>'x = '+f(x)+', y = '+f(G.m*x+G.k)).join(' &nbsp;and&nbsp; ');
+}
+
+/* ---------- line and circle ---------- */
+let CIRC=null;
+function circleCases(){
+  if(CIRC)return CIRC;
+  const out=[];
+  for(let m=-3;m<=3;m++)for(let k=-12;k<=12;k++){
+    const den=1+m*m,nm=-2*m*k;
+    if(nm%den!==0)continue;
+    const S=nm/den;
+    for(let x1=-10;x1<=10;x1++){
+      const x2=S-x1;if(x2<x1)continue;
+      const y1=m*x1+k,y2=m*x2+k,r2=x1*x1+y1*y1;
+      chk(r2===x2*x2+y2*y2,'circle case');
+      if(r2<4||r2>100)continue;
+      out.push({m,k,x1,x2,y1,y2,r2});
+    }
+  }
+  return CIRC=out;
+}
+function genLC(level){
+  return make(()=>{
+    if(level===1){
+      const a=rnd(1,9),b=rnd(1,9),r2=a*a+b*b;
+      if(r2>100||a===b)return null;
+      const horiz=Math.random()<.5, sa=pick([1,-1]), sb=pick([1,-1]);
+      return horiz?{lvl:1,kind:'h',k:sb*b,r2,a,b,pts:[[-a,sb*b],[a,sb*b]]}:{lvl:1,kind:'v',k:sa*a,r2,a,b,pts:[[sa*a,-b],[sa*a,b]]};
+    }
+    const C=circleCases().filter(c=>level===2?(Math.abs(c.m)===1&&c.x1<c.x2):level===3?(Math.abs(c.m)>=2&&c.x1<c.x2):(c.x1===c.x2&&c.m!==0));
+    const c=pick(C);
+    const imp=level<4&&Math.random()<.5, ip=lineImp(c.m,c.k);
+    return Object.assign({lvl:level,imp,ip},c);
+  });
+}
+function lcWindow(G){const R=Math.ceil(Math.sqrt(G.r2))+1;return {xmin:-R,xmax:R,ymin:-R,ymax:R};}
+function lcGraph(G,solved,hideLine){
+  const win=lcWindow(G),items=[{t:'circle',r:Math.sqrt(G.r2),col:COL.o}];
+  if(G.lvl===1){
+    if(G.kind==='h')items.push({t:'line',m:0,c:G.k,col:COL.b});else items.push({t:'vline',x:G.k,col:COL.b});
+  }else items.push({t:'line',m:G.m,c:G.k,col:COL.b});
+  if(solved){const pts=G.lvl===1?G.pts:(G.x1===G.x2?[[G.x1,G.y1]]:[[G.x1,G.y1],[G.x2,G.y2]]);
+    pts.forEach(p=>items.push({t:'pt',x:p[0],y:p[1],col:COL.r,r:6,label:'('+num(p[0])+', '+num(p[1])+')',dx:8,dy:-9}));}
+  return graph(Object.assign({},win,{items,alt:'A circle and a straight line'}));
+}
+const circStr=G=>'x² + y² = '+G.r2;
+function lcSteps(G){
+  const steps=[];
+  if(G.lvl===1){
+    const horiz=G.kind==='h', S=horiz?'x':'y', T=horiz?'y':'x', a=horiz?G.a:G.b;
+    steps.push({t:'The two equations',h:sysBox([[circStr(G),'(1)'],[T+' = '+num(G.k),'(2)']])+P('The circle has its centre at the origin. The straight line is '+(horiz?'horizontal':'vertical')+'.')});
+    steps.push({t:'Substitute '+T+' = '+num(G.k)+' into (1)',h:P('Replace <b>'+T+'</b> in the circle equation.')+workBox([horiz?'x² + '+br(G.k)+'² = '+G.r2:br(G.k)+'² + y² = '+G.r2,S+'² + '+(G.k*G.k)+' = '+G.r2])});
+    steps.push({t:'Solve for '+S+'² and then '+S,h:workBox([S+'² = '+G.r2+' '+MINUS+' '+(G.k*G.k)+' = '+(a*a),S+' = ±√'+(a*a)+' = <b>±'+a+'</b>'])+P('<span class="hint">A square root gives <b>two</b> answers, one positive and one negative.</span>')});
+    const q0=G.pts[1];steps.push({t:'The solutions',h:'<div class="sol">'+G.pts.map(p=>'('+num(p[0])+', '+num(p[1])+')').join('&nbsp; and &nbsp;')+'</div>'+P('Check: '+br(q0[0])+'\u00b2 + '+br(q0[1])+'\u00b2 = '+(q0[0]*q0[0])+' + '+(q0[1]*q0[1])+' = '+G.r2+' <span class="tick">\u2713</span>')});
+  }else{
+    const {m,k}=G, ip=G.ip, inner=poly([[m,'x'],[k,'']]);
+    const lineShown=G.imp?eq2(ip.p,ip.q,ip.r):'y = '+inner;
+    steps.push({t:'The two equations',h:sysBox([[circStr(G),'(1)'],[lineShown,'(2)']])+P('The circle has its centre at the origin. We want the points where the line meets the circle.')});
+    if(G.imp)steps.push({t:'Rearrange (2) to y = …',h:workBox([lineShown,'<b>y = '+inner+'</b>'])});
+    steps.push({t:'Substitute y into the circle equation',h:P('Replace <b>y</b> in (1) with <b>('+inner+')</b>.')+workBox(['x² + ('+inner+')² = '+G.r2])});
+    const sqx=poly([[m*m,'x²'],[2*m*k,'x'],[k*k,'']]);
+    steps.push({t:'Expand the bracket',h:P('Write the squared bracket out twice and multiply carefully: <b>every</b> term must be multiplied by every term.')+workBox(['('+inner+')² = ('+inner+')('+inner+') = '+sqx,poly([[1,'x²'],[m*m,'x²'],[2*m*k,'x'],[k*k,'']])+' = '+G.r2])});
+    const A=1+m*m,B=2*m*k,C=k*k-G.r2;
+    steps.push({t:'Collect terms and make it equal zero',h:workBox([poly([[A,'x²'],[B,'x'],[k*k,'']])+' = '+G.r2,'<b>'+poly([[A,'x²'],[B,'x'],[C,'']])+' = 0</b>'])});
+    const mB=-(G.x1+G.x2),mC=G.x1*G.x2;
+    chk(B===A*mB&&C===A*mC,'circle quad monic');
+    if(A>1)steps.push({t:'Divide by the common factor',h:P('Every term is a multiple of '+A+', so divide through by '+A+' to make it simpler.')+workBox(['<b>'+poly([[1,'x²'],[mB,'x'],[mC,'']])+' = 0</b>'])});
+    steps.push({t:G.x1===G.x2?'Factorise (a repeated root)':'Factorise and solve',h:workBox(['<b>'+rootFactors(G.x1,G.x2)+' = 0</b>',G.x1===G.x2?'x = '+num(G.x1)+'&nbsp; (only one solution)':'x = '+num(G.x1)+'&nbsp; or &nbsp;x = '+num(G.x2)])+
+      (G.x1===G.x2?P('A repeated root means the line touches the circle at <b>one point only</b>: it is a <b>tangent</b>. (This is when the discriminant, b² − 4ac, equals 0.)'):'')});
+    const pts=G.x1===G.x2?[[G.x1,G.y1]]:[[G.x1,G.y1],[G.x2,G.y2]];
+    steps.push({t:'Find y using the straight line',h:P('Use the <b>line</b> to find each y. (Using the circle equation would give extra, wrong pairs.)')+workBox(pts.map(p=>'x = '+num(p[0])+':&nbsp; y = '+valStr(m,k,p[0])+' = <b>'+num(p[1])+'</b>'))});
+    steps.push({t:'The solution'+(pts.length>1?'s':''),h:'<div class="sol">'+pts.map(p=>'('+num(p[0])+', '+num(p[1])+')').join('&nbsp; and &nbsp;')+'</div>'+P('Check in the circle: '+br(pts[0][0])+'² + '+br(pts[0][1])+'² = '+(pts[0][0]*pts[0][0])+' + '+(pts[0][1]*pts[0][1])+' = '+G.r2+' <span class="tick">✓</span>')});
+  }
+  if(settings.graph)steps.push({t:'See it on a graph',h:P(G.x1!==undefined&&G.x1===G.x2?'The line just touches the circle.':'The line crosses the circle at the solution points.')+lcGraph(G,true)});
+  return steps;
+}
+function lcSol(G){
+  const pts=G.lvl===1?G.pts:(G.x1===G.x2?[[G.x1,G.y1]]:[[G.x1,G.y1],[G.x2,G.y2]]);
+  return pts.map(p=>'('+num(p[0])+', '+num(p[1])+')').join(' &nbsp;and&nbsp; ')+(pts.length===1?' &nbsp;(tangent)':'');
+}
+
+/* ================= Simultaneous Lab: sections, rendering, events ================= */
+const SECTIONS={
+  elim:{name:'Elimination',levels:[{id:1,lab:'Matching coefficients'},{id:2,lab:'Multiply one equation'},{id:3,lab:'Multiply both equations'},{id:0,lab:'Mixed'}]},
+  subst:{name:'Substitution',levels:[{id:1,lab:'y = … given'},{id:2,lab:'Rearrange first'},{id:0,lab:'Mixed'}]},
+  graphic:{name:'Graphs',levels:[{id:1,lab:'y = mx + c'},{id:2,lab:'One line as ax + by = c'},{id:3,lab:'Both as ax + by = c'},{id:0,lab:'Mixed'}]},
+  form:{name:'Forming equations',levels:[{id:1,lab:'Shopping'},{id:2,lab:'Numbers, ages and shapes'},{id:0,lab:'Mixed'}]},
+  lq:{name:'Line and quadratic',levels:[{id:1,lab:'y = x² + c'},{id:2,lab:'y = x² + bx + c'},{id:3,lab:'Line as ax + by = c'},{id:4,lab:'Use the formula'},{id:0,lab:'Mixed'}]},
+  lc:{name:'Line and circle',levels:[{id:1,lab:'y = k or x = k'},{id:2,lab:'x + y = k type'},{id:3,lab:'Other lines'},{id:4,lab:'Tangent'},{id:0,lab:'Mixed'}]}
+};
+const ORDER=['elim','subst','graphic','form','lq','lc'];
+const WATCH={
+  elim:['Multiply <b>every</b> term, including the number on the right-hand side.','Same signs: <b>subtract</b>. Different signs: <b>add</b>.','Subtracting a negative number is the same as adding.','Always check your pair of answers in the equation you did not use to substitute.'],
+  subst:['Use <b>brackets</b> when you substitute an expression.','Multiply the bracket by <b>everything</b> inside it, including the number term.','Substitute back into the easiest equation to find the second letter.'],
+  graphic:['Plot at least <b>three</b> points for each line: if they do not line up, something is wrong.','Read coordinates carefully: <b>x first</b>, then y.','Check the point in <b>both</b> equations.'],
+  form:['Say what <b>x</b> and <b>y</b> stand for before you write any equations.','Answer in <b>words</b> and with units.','Check that your answers make sense in the original problem.'],
+  lq:['Make the two expressions for <b>y</b> equal, then rearrange to <b>= 0</b>.','Find y using the <b>straight line</b>, not the quadratic.','Two values of x give <b>two</b> coordinate pairs. Keep each x with its own y.','In the formula, put negative numbers in <b>brackets</b>.'],
+  lc:['Expand (<i>mx</i> + <i>k</i>)² as two brackets: it is <b>not</b> m²x² + k².','Find y using the <b>line</b>, not the circle.','A square root gives a <b>positive and a negative</b> answer.','One repeated solution means the line is a <b>tangent</b>.']
+};
+const RELATED={graphic:1,lq:1,lc:1};
+
+const state={sec:'elim',lvl:{},mode:'teach',step:1,ex:null,qs:[],shown:{}};
+ORDER.forEach(k=>state.lvl[k]=1);
+
+function sysQ(rows,lead){return P(lead)+sysBox(rows.map((r,i)=>[r,'('+(i+1)+')']));}
+function genEx(sec,lvl){
+  const S=SECTIONS[sec];
+  const L=lvl===0?pick(S.levels.filter(l=>l.id!==0)).id:lvl;
+  const ex={sec,L,tmpl:S.levels.find(l=>l.id===L).lab};
+  if(sec==='elim'){
+    const G=genElim(L);ex.q=sysQ(G.e.map(eqS),'Solve the simultaneous equations by <b>elimination</b>.');ex.steps=elimSteps(G);ex.fin=solBox(G.x,G.y);ex.key=eqS(G.e[0])+eqS(G.e[1]);
+  }else if(sec==='subst'){
+    const G=genSubst(L),R_=substSteps(G);
+    ex.q=sysQ([R_.eA,eqS(R_.B)],'Solve the simultaneous equations by <b>substitution</b>.');ex.steps=R_.steps;ex.fin=solBox(G.x,G.y);ex.key=R_.eA+eqS(R_.B);
+  }else if(sec==='graphic'){
+    const G=genGraphSys(L);
+    ex.q=sysQ(G.L.map(l=>l.eq),'Solve the simultaneous equations by <b>drawing graphs</b>.');
+    ex.qp=sysQ(G.L.map(l=>l.eq),'Use the graph to solve the simultaneous equations.')+twoLineGraph(G,2,'none');
+    ex.steps=graphSteps(G);ex.fin=solBox(G.x,G.y)+twoLineGraph(G,2,'sol');ex.wide=true;ex.key=G.L[0].eq+G.L[1].eq;
+  }else if(sec==='form'){
+    const F=genForm(L);ex.q=F.q;ex.steps=formSteps(F);ex.fin='<div class="sol">'+F.fin+'</div>';ex.key=F.q;
+  }else if(sec==='lq'){
+    const G=genLQ(L),imp=lineImp(G.m,G.k);
+    ex.q=sysQ([curveStr(G),G.imp?eq2(imp.p,imp.q,imp.r):'y = '+poly([[G.m,'x'],[G.k,'']])],'Solve the simultaneous equations.'+(L===4?' Give your answers correct to 2 decimal places.':''));
+    ex.steps=lqSteps(G);ex.fin='<div class="sol">'+lqSol(G)+'</div>'+(settings.graph?lqGraph(G,true):'');ex.wide=settings.graph;ex.key=ex.q;
+  }else{
+    const G=genLC(L);
+    const lineTxt=L===1?(G.kind==='h'?'y = '+num(G.k):'x = '+num(G.k)):(G.imp?eq2(G.ip.p,G.ip.q,G.ip.r):'y = '+poly([[G.m,'x'],[G.k,'']]));
+    ex.q=sysQ([circStr(G),lineTxt],L===4?'Show that the line is a <b>tangent</b> to the circle and find the coordinates of the point where they meet.':'Solve the simultaneous equations.');
+    ex.steps=lcSteps(G);ex.fin='<div class="sol">'+lcSol(G)+'</div>'+(settings.graph?lcGraph(G,true):'');ex.wide=settings.graph;ex.key=ex.q;
+  }
+  return ex;
+}
+function newEx(){state.ex=genEx(state.sec,state.lvl[state.sec]);state.step=1;}
+function resetPractise(){
+  const seen={},qs=[];let guard=0;
+  while(qs.length<6&&guard++<60){const e=genEx(state.sec,state.lvl[state.sec]);if(seen[e.key])continue;seen[e.key]=1;qs.push(e);}
+  state.qs=qs;state.shown={};
+}
+
+/* ---------- rendering ---------- */
+function stepsHtml(steps,n){
+  return steps.slice(0,n).map((s,i)=>'<div class="step'+(n<999&&i===n-1?' cur':'')+'"><h3><span class="num">'+(i+1)+'</span>'+s.t+'</h3>'+s.h+'</div>').join('');
+}
+function watchOut(){
+  if(!settings.watch)return '';
+  return '<details class="watch"><summary>Watch out!</summary><ul>'+WATCH[state.sec].map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+}
+function related(){
+  return RELATED[state.sec]?'<div class="crumb">Related: <a href="../graph-lab/">Graph Lab</a> for drawing and reading these graphs.</div>':'';
+}
+function renderChrome(){
+  $('#brand').textContent=BRANDING?'LoadsOfMaths':'';
+  $('#secTabs').innerHTML=ORDER.map(k=>'<button class="tab'+(state.sec===k?' on':'')+'" data-sec="'+k+'">'+SECTIONS[k].name+'</button>').join('');
+  $('#levels').innerHTML='<span class="lab">Level:</span>'+SECTIONS[state.sec].levels.map(l=>'<button class="chip'+(state.lvl[state.sec]===l.id?' on':'')+'" data-lvl="'+l.id+'">'+l.lab+'</button>').join('');
+  $('#modeTabs').innerHTML=[['teach','Teach it'],['practise','Practise it']].map(m=>'<button class="tab'+(state.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>').join('');
+}
+function renderTeach(){
+  const ex=state.ex,steps=ex.steps;
+  if(state.step>steps.length)state.step=steps.length;
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+ex.tmpl+'</span><span style="flex:1"></span><button class="btn pri" id="newEx">New example</button></div>'+ex.q+'</div>';
+  h+='<div id="steps">'+stepsHtml(steps,state.step)+'</div>';
+  h+='<div class="nav"><button class="btn" id="back"'+(state.step<=1?' disabled':'')+'>Back</button><button class="btn pri" id="next"'+(state.step>=steps.length?' disabled':'')+'>Next step</button>'+
+    '<span class="prog">Step '+state.step+' of '+steps.length+'</span><span style="flex:1"></span><button class="btn" id="showAll">Show all</button><button class="btn" id="restart">Restart</button></div>'+watchOut()+related();
+  $('#view').innerHTML=h;
+}
+function renderPractise(){
+  if(!state.qs.length)resetPractise();
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+SECTIONS[state.sec].name+'</span><span style="flex:1"></span><button class="btn pri" id="newQs">New questions</button><button class="btn" id="revAll">Reveal all</button><button class="btn" id="hideAll">Hide all</button></div></div>';
+  const wide=state.qs.some(q=>q.wide);
+  h+='<div class="qgrid'+(wide?' wide':'')+'">';
+  state.qs.forEach((ex,i)=>{
+    h+='<div class="qc"><h4>'+(i+1)+'</h4><div class="typ">'+ex.tmpl+'</div>'+(ex.qp||ex.q)+
+      '<button class="btn" data-rev="'+i+'">'+(state.shown[i]?'Hide answer':'Reveal answer')+'</button>'+
+      (state.shown[i]?'<div class="ans">'+ex.fin+(settings.work?'<details class="own"><summary>Show working</summary>'+stepsHtml(ex.steps,999)+'</details>':'')+'</div>':'')+'</div>';
+  });
+  $('#view').innerHTML=h+'</div>'+watchOut()+related();
+}
+function render(){renderChrome();if(state.mode==='teach')renderTeach();else renderPractise();}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sec){state.sec=t.dataset.sec;newEx();state.qs=[];render();return;}
+  if(t.dataset.lvl!==undefined){state.lvl[state.sec]=+t.dataset.lvl;newEx();state.qs=[];render();return;}
+  if(t.dataset.mode){state.mode=t.dataset.mode;if(state.mode==='practise'&&!state.qs.length)resetPractise();render();return;}
+  if(t.dataset.rev!==undefined){const i=+t.dataset.rev;state.shown[i]=!state.shown[i];render();return;}
+  switch(t.id){
+    case 'newEx':newEx();render();break;
+    case 'next':state.step++;render();{const c=document.querySelector('.step.cur');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});}break;
+    case 'back':state.step=Math.max(1,state.step-1);render();break;
+    case 'showAll':state.step=9999;render();break;
+    case 'restart':state.step=1;render();break;
+    case 'newQs':resetPractise();render();break;
+    case 'revAll':state.qs.forEach((q,i)=>state.shown[i]=true);render();break;
+    case 'hideAll':state.shown={};render();break;
+    case 'setBtn':$('#settings').classList.toggle('hide');break;
+    case 'setClose':$('#settings').classList.add('hide');break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(state.mode!=='teach')return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){const b=$('#next');if(b&&!b.disabled){b.click();e.preventDefault();}}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){const b=$('#back');if(b&&!b.disabled){b.click();e.preventDefault();}}
+});
+[['setWatch','watch'],['setWork','work'],['setGraph','graph']].forEach(([id,k])=>{
+  $('#'+id).checked=settings[k];
+  $('#'+id).addEventListener('change',e=>{settings[k]=e.target.checked;saveS();newEx();state.qs=[];render();});
+});
+if(DEV){window.__s=window.__sim={genEx,genElim,genSubst,genGraphSys,genForm,genLQ,genLC,circleCases,state,SECTIONS,ORDER,render,resetPractise,newEx,elimSteps,substSteps,graphSteps,lqSteps,lcSteps,formSteps};}
+newEx();render();
+
+})();
+</script>
+</body>
+</html>

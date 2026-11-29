@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Straight line graphs, intersections with curves and circles, and real-life graphs.">
+<title>Graph Lab</title>
+<style>
+:root{
+  --orange:#F47B3F; --orange-d:#d9622a; --blue:#3F73B8; --blue-d:#2c5590; --grey:#5b6573;
+  --purple:#8458B3; --ink:#1f2937; --card:#fffdf7; --bg:#e4ecf6; --ok:#2f8f5b;
+  --head-font:"Super Bouncer","Anak Orang","Baloo 2","Trebuchet MS","Segoe UI Rounded",system-ui,sans-serif;
+  --body-font:"Anak Orang","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,1.05vw + 10px,21px)}
+body{margin:0;font-family:var(--body-font);color:var(--ink);background:
+  repeating-linear-gradient(90deg,#e6edf7 0 46px,#dde7f3 46px 48px),var(--bg);min-height:100vh}
+button{font:inherit;cursor:pointer}
+.top{background:var(--blue);color:#fff;padding:.55rem 1rem;display:flex;align-items:center;gap:1rem;border-bottom:5px solid var(--orange)}
+.top h1{margin:0;font-family:var(--head-font);font-size:1.7rem;letter-spacing:.02em;font-weight:700}
+.top h1 span{color:#ffd9c4}
+.brand{font-size:.8rem;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.top .sp{flex:1}
+.btn{border:2px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:.3rem .9rem;font-weight:700}
+.btn:hover{background:#eef4fc}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.btn.pri:hover{background:var(--orange-d)}
+.top .btn{border-color:#fff;background:transparent;color:#fff}
+.top .btn:hover{background:rgba(255,255,255,.18)}
+.wrap{max-width:1100px;margin:0 auto;padding:.8rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 .6rem}
+.tab{border:2px solid var(--blue);background:#fff;color:var(--blue-d);padding:.4rem 1rem;border-radius:10px 10px 4px 4px;font-weight:700}
+.tab.on{background:var(--blue);color:#fff}
+.tabs.mode .tab.on{background:var(--orange);border-color:var(--orange-d)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.3rem 0}
+.chips .lab{font-weight:700;color:var(--grey);margin-right:.2rem}
+.chip{border:2px solid #b7c6dc;background:#fff;color:var(--ink);padding:.2rem .7rem;border-radius:999px}
+.chip.on{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.card{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.8rem 1rem;margin:.6rem 0;box-shadow:0 2px 0 rgba(63,115,184,.12)}
+.tmpl{display:inline-block;background:var(--orange);color:#fff;border-radius:6px;padding:.1rem .6rem;font-weight:700;font-size:.85rem}
+.q{font-weight:700;margin:.3rem 0}
+.big{font-size:1.5rem;font-weight:700;margin:.4rem 0}
+.big.ctr{text-align:center}
+.ka{color:var(--orange-d)} .kb{color:var(--purple)} .kc{color:var(--blue)}
+.ka,.kb,.kc{font-weight:700}
+/* tickets */
+.tk{background:#fff;border:2px solid var(--blue);border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px rgba(63,115,184,.3);
+  text-align:center;font-weight:700;font-size:clamp(1rem,3vw,1.5rem);padding:.3rem .1rem;margin:0 .2rem}
+.tk.zero{border-style:dashed;background:#eef3fb;color:var(--blue-d)}
+.tk.new{border-color:var(--orange);background:#fff4ec}
+.tk.big{font-size:1.5rem}
+.tkrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0}
+.tkrow .tk{min-width:3rem;padding:.35rem .6rem;margin:0}
+.tkrow .dots{font-weight:700;color:var(--grey);font-size:1.4rem}
+table{border-collapse:separate}
+.ddwrap{overflow-x:auto;margin:.3rem 0}
+.dd,.gt{width:100%;table-layout:fixed;border-spacing:0 3px}
+.dd col.lab,.gt col.lab{width:3.4rem}
+.dd th,.gt th{font-size:.75rem;color:var(--grey);text-align:left;font-weight:700;padding-right:.2rem}
+.dd td,.gt td{text-align:center;padding:0}
+.dd .rn td,.gt .rn td{font-weight:700;color:var(--grey);font-size:.9rem}
+.df{display:inline-block;min-width:2.4rem;border-radius:999px;padding:.05rem .45rem;font-weight:700;font-size:clamp(.85rem,2.4vw,1.15rem)}
+.df.d1{background:#efe8f8;color:var(--purple);border:2px solid var(--purple)}
+.df.d2{background:#fde9dd;color:var(--orange-d);border:2px solid var(--orange)}
+.df.zero{background:#eef3fb;border-style:dashed}
+.df.new{background:#fff;}
+.gt td{font-weight:700;font-size:clamp(.95rem,2.8vw,1.35rem);padding:.2rem 0}
+.gt tr.hl td{background:#fff4ec;color:var(--orange-d);border-radius:6px}
+.gt tr.rem td{background:#efe8f8;color:var(--purple);border-radius:6px}
+.gt tr.seqr td{background:#fff;border:2px solid var(--blue);border-radius:6px}
+.gt tr.mid td{color:var(--grey)}
+/* steps */
+.step{border-left:6px solid #c9d6e8;background:#fff;border-radius:6px 12px 12px 6px;padding:.5rem .9rem;margin:.55rem 0;opacity:.78}
+.step.cur{border-left-color:var(--orange);opacity:1;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.step h3{margin:0 0 .25rem;font-size:1.05rem;color:var(--blue-d);font-family:var(--head-font)}
+.step .num{display:inline-block;background:var(--blue);color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;text-align:center;line-height:1.6rem;margin-right:.4rem;font-size:.9rem}
+.step.cur .num{background:var(--orange)}
+.step p{margin:.3rem 0}
+.work{background:#f4f7fc;border:1px dashed var(--blue);border-radius:8px;padding:.35rem .7rem;margin:.3rem 0;font-size:1.15rem;font-weight:700}
+.chk{color:var(--ink)} .tick{color:var(--ok);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.nav .prog{font-weight:700;color:var(--grey)}
+.ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+details.watch{margin:.6rem 0;background:#fff8ec;border:2px solid #f0c27b;border-radius:10px;padding:.3rem .8rem}
+details.watch summary{cursor:pointer;font-weight:700;color:#9a5b00}
+details.watch ul{margin:.3rem 0 .3rem 1rem;padding:0}
+details.own{margin:.4rem 0}
+details.own summary{cursor:pointer;font-weight:700;color:var(--blue-d)}
+.own form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.4rem 0}
+.own input{width:4.2rem;font:inherit;padding:.2rem .4rem;border:2px solid #b7c6dc;border-radius:8px}
+.own .err{color:#b3261e;font-weight:700}
+/* calculator */
+.calc{background:#cfd9c4;border:3px solid #444;border-radius:6px;padding:.4rem .7rem;margin:.4rem 0;font-family:"Courier New",monospace;font-weight:700;font-size:1.15rem;color:#222;max-width:26rem}
+kbd{background:#333;color:#fff;border-radius:5px;padding:.05rem .45rem;font-family:inherit;font-size:.9em}
+/* practise */
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:.7rem}
+.qc{background:var(--card);border:2px solid #c9d6e8;border-radius:14px;padding:.7rem .9rem}
+.qc h4{margin:0 0 .3rem;color:var(--orange-d);font-family:var(--head-font);font-size:1.1rem}
+.qc .typ{font-size:.75rem;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.05em}
+.ans{margin-top:.5rem;background:#eef7f1;border-left:6px solid var(--ok);border-radius:6px;padding:.4rem .7rem}
+.ans p{margin:.25rem 0}
+.ans .final{font-size:1.25rem;font-weight:700}
+.hint{font-size:.85rem;color:var(--grey)}
+.panel{position:fixed;right:.8rem;top:3.6rem;z-index:10;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:.7rem 1rem;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw}
+.panel h3{margin:.1rem 0 .4rem}
+.panel label{display:block;margin:.3rem 0}
+.hide{display:none}
+@media (max-width:600px){
+  .top h1{font-size:1.35rem} .brand{display:none}
+  .wrap{padding:.5rem} .card{padding:.6rem .7rem}
+  .dd col.lab,.gt col.lab{width:2.6rem}
+  .tk{margin:0 .08rem}
+}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.88em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.gsvg{width:100%;max-width:560px;height:auto;display:block;margin:.4rem auto;background:#fff;border:2px solid #c9d6e8;border-radius:10px}
+.gsvg.sm{max-width:240px;margin:.2rem}
+.gsvg text{font-family:var(--body-font);font-size:13px;fill:#1f2937}
+.gsvg .tl{font-size:12px;fill:#5b6573}
+.gsvg .ax{stroke:#1f2937;stroke-width:1.8}
+.gsvg .gl{stroke:#dfe6f1;stroke-width:1}
+.gsvg .gl.maj{stroke:#bccadf}
+.gsvg .lbl{font-weight:700;font-size:14px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+table.vals{border-collapse:collapse;margin:.35rem 0;font-weight:700}
+table.vals th,table.vals td{border:2px solid #b7c6dc;padding:.15rem .7rem;text-align:center;min-width:3rem}
+table.vals th{background:#eef3fb;color:var(--blue-d)}
+.work.l{text-align:left}
+.work .lab{color:var(--grey);font-weight:700;margin-right:.5rem}
+.work div{margin:.1rem 0}
+.sys{display:inline-block;background:#f4f7fc;border:2px solid var(--blue);border-radius:10px;padding:.35rem 1rem;margin:.3rem 0;font-size:1.25rem;font-weight:700}
+.sys div{margin:.15rem 0}
+.sys .n{color:var(--grey);font-weight:400;margin-left:1.2rem;font-size:.9rem}
+.sol{display:inline-block;background:#eaf6ee;border:2px solid var(--ok);border-radius:10px;padding:.2rem .9rem;font-weight:700;font-size:1.2rem;margin:.3rem 0}
+.hl1{color:var(--orange-d)} .hl2{color:var(--purple)} .hl3{color:var(--blue-d)}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.opts figure{margin:0;text-align:center;font-weight:700}
+.qgrid.wide{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.tag{display:inline-block;background:var(--purple);color:#fff;border-radius:6px;padding:.05rem .5rem;font-weight:700;font-size:.8rem;margin-right:.3rem}
+.crumb{font-size:.85rem;color:var(--grey);margin:.2rem 0}
+.crumb a{color:var(--blue-d)}
+@media (max-width:600px){.qgrid.wide{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Graph <span>Lab</span></h1>
+  <div class="brand" id="brand"></div>
+  <div class="sp"></div>
+  <button class="btn" id="setBtn" type="button">Settings</button>
+</div>
+<div class="panel hide" id="settings" role="dialog" aria-label="Settings">
+  <h3>Settings</h3>
+  <label><input type="checkbox" id="setWatch"> Show the &ldquo;Watch out!&rdquo; tips</label>
+  <label><input type="checkbox" id="setWork"> Show working in Practise answers</label>
+  <button class="btn" id="setClose" type="button">Close</button>
+</div>
+<div class="wrap">
+  <div class="tabs" id="secTabs"></div>
+  <div class="chips" id="levels"></div>
+  <div class="tabs mode" id="modeTabs"></div>
+  <div id="taskRow"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const DEV = !!window.__LOM_DEV;  // test hook only
+/* ---------- shared helpers ---------- */
+const MINUS='−', TIMES='×', DIVS='÷';
+const $=s=>document.querySelector(s);
+const rnd=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const nz=(lo,hi)=>{let v;do{v=rnd(lo,hi);}while(v===0);return v;};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+const num=n=>n<0?MINUS+(-n):String(n);
+const br=n=>n<0?'('+num(n)+')':String(n);
+const P=s=>'<p>'+s+'</p>';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const sq=n=>n*n;
+const isSq=n=>n>=0&&Number.isInteger(Math.sqrt(n));
+function make(fn){
+  for(let i=0;i<500;i++){
+    try{const r=fn();if(r)return r;}catch(e){if(DEV)throw e;}
+  }
+  throw new Error('Could not generate an example');
+}
+function chk(c,m){ if(!c){ if(DEV) throw new Error('Check failed: '+m); return false;} return true; }
+
+/* ---------- fractions ---------- */
+const R=(n,d=1)=>{ if(d<0){n=-n;d=-d;} const g=gcd(n,d)||1; return {n:n/g,d:d/g}; };
+const rAdd=(a,b)=>R(a.n*b.d+b.n*a.d,a.d*b.d);
+const rSub=(a,b)=>R(a.n*b.d-b.n*a.d,a.d*b.d);
+const rMul=(a,b)=>R(a.n*b.n,a.d*b.d);
+const rDiv=(a,b)=>R(a.n*b.d,a.d*b.n);
+const rNeg=a=>R(-a.n,a.d);
+const rVal=a=>a.n/a.d;
+const rInt=a=>a.d===1;
+const rEq=(a,b)=>a.n===b.n&&a.d===b.d;
+const frHtml=(n,d)=>'<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>';
+const rHtml=r=>r.d===1?num(r.n):(r.n<0?MINUS:'')+frHtml(Math.abs(r.n),r.d);
+const rTxt=r=>r.d===1?num(r.n):num(r.n)+'/'+r.d;
+
+/* ---------- algebra strings ---------- */
+// terms: [[coef,'x'],[coef,'y'],[coef,'']] ; coef is a number or a fraction object
+function poly(ts){
+  let out='';
+  ts.forEach(([c,v])=>{
+    const f=typeof c==='number'?R(c):c;
+    if(f.n===0)return;
+    const neg=f.n<0, m=R(Math.abs(f.n),f.d);
+    let body;
+    if(v){ body=(m.n===1&&m.d===1)?v:(m.d===1?String(m.n)+v:frHtml(m.n,m.d)+v); }
+    else body=m.d===1?String(m.n):frHtml(m.n,m.d);
+    out+=out?(neg?' '+MINUS+' ':' + ')+body:(neg?MINUS:'')+body;
+  });
+  return out||'0';
+}
+const eq2=(a,b,c)=>poly([[a,'x'],[b,'y']])+' = '+num(c);        // ax + by = c
+const lineEq=(m,c)=>'y = '+poly([[m,'x'],[c,'']]);               // y = mx + c  (m may be fraction)
+const rr=(a,b)=>a===undefined?R(0):R(a,b===undefined?1:b);
+
+/* ---------- graphs (SVG) ---------- */
+let gid=0;
+const COL={o:'#F47B3F',b:'#3F73B8',p:'#8458B3',g:'#2f8f5b',k:'#1f2937',r:'#c0392b',grey:'#8a94a4'};
+function graph(o){
+  const {xmin,xmax,ymin,ymax}=o;
+  const equal=o.equal!==false, origin=o.origin!==false&&equal;
+  const M={l:o.ml!==undefined?o.ml:(origin?30:56),r:o.mr!==undefined?o.mr:18,t:o.mt!==undefined?o.mt:16,b:o.mb!==undefined?o.mb:(origin?30:48)};
+  const maxW=o.w||560, maxH=o.h||(equal?560:380);
+  let sx,sy;
+  if(equal){const s=Math.min((maxW-M.l-M.r)/(xmax-xmin),(maxH-M.t-M.b)/(ymax-ymin));sx=sy=s;}
+  else{sx=(maxW-M.l-M.r)/(xmax-xmin);sy=(maxH-M.t-M.b)/(ymax-ymin);}
+  const PW=sx*(xmax-xmin),PH=sy*(ymax-ymin),W=PW+M.l+M.r,H=PH+M.t+M.b;
+  const X=x=>M.l+(x-xmin)*sx, Y=y=>M.t+(ymax-y)*sy;
+  const gx=o.gx||1, gy=o.gy||1;
+  const lx=o.lx||(((xmax-xmin)/gx>16)?2*gx:gx), ly=o.ly||(((ymax-ymin)/gy>16)?2*gy:gy);
+  const id='c'+(++gid);
+  const f=n=>Math.round(n*100)/100;
+  let s='<svg class="gsvg'+(o.cls?' '+o.cls:'')+'" viewBox="0 0 '+f(W)+' '+f(H)+'" role="img" aria-label="'+esc(o.alt||'graph')+'">';
+  s+='<defs><clipPath id="'+id+'"><rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'"/></clipPath></defs>';
+  if(o.bare){
+    s+='<rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'" fill="none"/>';
+  }else{
+    // gridlines
+    for(let x=Math.ceil(xmin/gx-1e-9)*gx;x<=xmax+1e-9;x+=gx){const maj=Math.abs(x/lx-Math.round(x/lx))<1e-9;s+='<line class="gl'+(maj?' maj':'')+'" x1="'+f(X(x))+'" y1="'+f(M.t)+'" x2="'+f(X(x))+'" y2="'+f(M.t+PH)+'"/>';}
+    for(let y=Math.ceil(ymin/gy-1e-9)*gy;y<=ymax+1e-9;y+=gy){const maj=Math.abs(y/ly-Math.round(y/ly))<1e-9;s+='<line class="gl'+(maj?' maj':'')+'" x1="'+f(M.l)+'" y1="'+f(Y(y))+'" x2="'+f(M.l+PW)+'" y2="'+f(Y(y))+'"/>';}
+  }
+  // axes and labels
+  if(origin){
+    const ax=Math.min(Math.max(0,xmin),xmax), ay=Math.min(Math.max(0,ymin),ymax);
+    s+='<line class="ax" x1="'+f(M.l)+'" y1="'+f(Y(ay))+'" x2="'+f(M.l+PW)+'" y2="'+f(Y(ay))+'"/><line class="ax" x1="'+f(X(ax))+'" y1="'+f(M.t)+'" x2="'+f(X(ax))+'" y2="'+f(M.t+PH)+'"/>';
+    if(!o.bare){
+      for(let x=Math.ceil(xmin/lx-1e-9)*lx;x<=xmax+1e-9;x+=lx){if(Math.abs(x)<1e-9)continue;s+='<text class="tl" x="'+f(X(x))+'" y="'+f(Y(ay)+15)+'" text-anchor="middle">'+num(f(x))+'</text>';}
+      for(let y=Math.ceil(ymin/ly-1e-9)*ly;y<=ymax+1e-9;y+=ly){if(Math.abs(y)<1e-9)continue;s+='<text class="tl" x="'+f(X(ax)-5)+'" y="'+f(Y(y)+4)+'" text-anchor="end">'+num(f(y))+'</text>';}
+      s+='<text class="tl" x="'+f(X(ax)-5)+'" y="'+f(Y(ay)+14)+'" text-anchor="end">0</text>';
+    }
+    s+='<text x="'+f(M.l+PW-2)+'" y="'+f(Y(ay)-6)+'" text-anchor="end" font-style="italic">'+(o.xl||'x')+'</text><text x="'+f(X(ax)+7)+'" y="'+f(M.t+12)+'" font-style="italic">'+(o.yl||'y')+'</text>';
+  }else{
+    s+='<rect x="'+f(M.l)+'" y="'+f(M.t)+'" width="'+f(PW)+'" height="'+f(PH)+'" fill="none" class="ax" style="stroke-width:1.8"/>';
+    if(!o.bare){
+      for(let x=Math.ceil(xmin/lx-1e-9)*lx;x<=xmax+1e-9;x+=lx)s+='<text class="tl" x="'+f(X(x))+'" y="'+f(M.t+PH+16)+'" text-anchor="middle">'+num(f(x))+'</text>';
+      for(let y=Math.ceil(ymin/ly-1e-9)*ly;y<=ymax+1e-9;y+=ly)s+='<text class="tl" x="'+f(M.l-6)+'" y="'+f(Y(y)+4)+'" text-anchor="end">'+num(f(y))+'</text>';
+    }
+    if(o.xlab)s+='<text x="'+f(M.l+PW/2)+'" y="'+f(H-6)+'" text-anchor="middle" font-weight="700">'+esc(o.xlab)+'</text>';
+    if(o.ylab)s+='<text transform="translate(14,'+f(M.t+PH/2)+') rotate(-90)" text-anchor="middle" font-weight="700">'+esc(o.ylab)+'</text>';
+  }
+  // items
+  s+='<g clip-path="url(#'+id+')">';
+  const after=[];
+  (o.items||[]).forEach(it=>{
+    const col=it.col||COL.b, w=it.w||2.6, dash=it.dash?' stroke-dasharray="6 5"':'';
+    if(it.t==='line'){ // y = m x + c  (m numeric)
+      const x0=xmin-1,x1=xmax+1; s+='<line x1="'+f(X(x0))+'" y1="'+f(Y(it.m*x0+it.c))+'" x2="'+f(X(x1))+'" y2="'+f(Y(it.m*x1+it.c))+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+' stroke-linecap="round"/>';
+    }else if(it.t==='vline'){
+      s+='<line x1="'+f(X(it.x))+'" y1="'+f(M.t-5)+'" x2="'+f(X(it.x))+'" y2="'+f(M.t+PH+5)+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+'/>';
+    }else if(it.t==='fn'){
+      const a=it.x0!==undefined?it.x0:xmin,b=it.x1!==undefined?it.x1:xmax,N=it.n||240;let d='';
+      for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;d+=(i?'L':'M')+f(X(x))+' '+f(Y(it.f(x)))+' ';}
+      s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"'+dash+' stroke-linejoin="round"/>';
+    }else if(it.t==='circle'){
+      s+='<ellipse cx="'+f(X(it.cx||0))+'" cy="'+f(Y(it.cy||0))+'" rx="'+f(it.r*sx)+'" ry="'+f(it.r*sy)+'" fill="'+(it.fill||'none')+'" stroke="'+col+'" stroke-width="'+w+'"'+dash+'/>';
+    }else if(it.t==='poly'){
+      s+='<polyline points="'+it.pts.map(p=>f(X(p[0]))+','+f(Y(p[1]))).join(' ')+'" fill="'+(it.fill||'none')+'" stroke="'+(it.fill&&!it.col?'none':col)+'" stroke-width="'+w+'"'+dash+' stroke-linejoin="round" stroke-linecap="round"/>';
+    }else after.push(it);
+  });
+  s+='</g>';
+  after.forEach(it=>{
+    const col=it.col||COL.k;
+    if(it.t==='pt'){
+      s+='<circle cx="'+f(X(it.x))+'" cy="'+f(Y(it.y))+'" r="'+(it.r||5.5)+'" fill="'+col+'" stroke="#fff" stroke-width="1.5"/>';
+      if(it.label){const dx=it.dx!==undefined?it.dx:8,dy=it.dy!==undefined?it.dy:-9;s+='<text class="lbl" x="'+f(X(it.x)+dx)+'" y="'+f(Y(it.y)+dy)+'" fill="'+col+'" style="fill:'+col+'" text-anchor="'+(it.anchor||'start')+'">'+it.label+'</text>';}
+    }else if(it.t==='text'){
+      s+='<text class="lbl" x="'+f(X(it.x)+(it.dx||0))+'" y="'+f(Y(it.y)+(it.dy||0))+'" style="fill:'+col+';'+(it.size?'font-size:'+it.size+'px;':'')+'" text-anchor="'+(it.anchor||'start')+'">'+it.s+'</text>';
+    }
+  });
+  return s+'</svg>';
+}
+// choose a spot on y=mx+c that lies inside the window, for a label
+function labelSpot(m,c,win,prefer){
+  const {xmin,xmax,ymin,ymax}=win;
+  const xs=[];for(let i=0;i<=40;i++)xs.push(prefer!==undefined?prefer+(i%2?1:-1)*Math.ceil(i/2)*(xmax-xmin)/40:xmax-0.6-i*(xmax-xmin)/40);
+  for(const x of xs){const y=m*x+c;if(x>xmin+0.3&&x<xmax-0.3&&y>ymin+0.6&&y<ymax-0.6)return [x,y];}
+  return [(xmin+xmax)/2,m*(xmin+xmax)/2+c];
+}
+function lineItems(m,c,col,text,win,prefer){
+  const out=[{t:'line',m,c,col}];
+  if(text){const [x,y]=labelSpot(m,c,win,prefer);out.push({t:'text',x,y,s:text,col,dx:-4,dy:-9,anchor:'end'});}
+  return out;
+}
+const eqPlain=(m,c)=>'y = '+poly([[m,'x'],[c,'']]);
+
+/* ---------- quadratics ---------- */
+function factorStr(r){ return r===0?'x':'(x '+(r<0?'+ '+(-r):MINUS+' '+r)+')'; }
+function rootFactors(r1,r2){
+  if(r1===r2) return r1===0?'x²':factorStr(r1)+'²';
+  return factorStr(r1)+factorStr(r2);
+}
+// monic x^2 + Bx + C written from two integer roots
+const monicFrom=(r1,r2)=>({B:-(r1+r2),C:r1*r2});
+const f2=n=>{const v=Math.round(n*100)/100;return (v<0?MINUS:'')+Math.abs(v).toFixed(2);};
+
+/* ---------- settings ---------- */
+function loadSettings(key,def){
+  const s=Object.assign({},def);
+  try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'));}catch(e){}
+  return s;
+}
+function saveSettings(key,s){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}}
+
+/* ================= Graph Lab: straight lines and intersections ================= */
+const BRANDING = true;           // set to false for an unbranded school/TES copy
+const settings=loadSettings('graphlab.settings',{watch:true,work:true});
+const saveS=()=>saveSettings('graphlab.settings',settings);
+
+const sysBox=rows=>'<div class="sys">'+rows.map(r=>'<div>'+r[0]+(r[1]?'<span class="n">'+r[1]+'</span>':'')+'</div>').join('')+'</div>';
+const workBox=lines=>'<div class="work l">'+lines.map(l=>'<div>'+l+'</div>').join('')+'</div>';
+const ansBox=s=>'<div class="sol">'+s+'</div>';
+const eqS=e=>eq2(e[0],e[1],e[2]);
+const W6={xmin:-6,xmax:6,ymin:-6,ymax:6}, W8={xmin:-8,xmax:8,ymin:-8,ymax:8};
+const pt=(x,y)=>'('+num(x)+', '+num(y)+')';
+const mv=m=>rVal(m);
+function lattice(m,c,win){
+  const out=[];
+  for(let x=win.xmin;x<=win.xmax;x++){const y=rAdd(rMul(m,R(x)),R(c));if(rInt(y)&&y.n>=win.ymin&&y.n<=win.ymax)out.push([x,y.n]);}
+  return out;
+}
+const gdots=(pts,col)=>pts.map(p=>({t:'pt',x:p[0],y:p[1],col:col||COL.b,r:5}));
+function triItems(A,B,col){
+  const run=B[0]-A[0],rise=B[1]-A[1];
+  const right=B[0]>=5;
+  return [{t:'poly',pts:[[A[0],A[1]],[B[0],A[1]],[B[0],B[1]]],col:col||COL.p,dash:true,w:2.4},
+    {t:'text',x:(A[0]+B[0])/2,y:A[1],s:'run = '+num(run),col:col||COL.p,dy:rise>=0?18:-8,anchor:'middle'},
+    {t:'text',x:B[0],y:(A[1]+B[1])/2,s:'rise = '+num(rise),col:col||COL.p,dx:right?-8:8,anchor:right?'end':'start'}];
+}
+const lineG=(win,items,alt)=>graph(Object.assign({},win,{items,alt:alt||'straight line graph'}));
+/* ---------- straight lines: gradient ---------- */
+function mFor(level){
+  if(level===1)return R(rnd(1,3));
+  if(level===2)return R(-rnd(1,3));
+  const q=pick([2,3]),p=nz(-4,4);
+  return gcd(p,q)===1?R(p,q):null;
+}
+function genGrad(level){
+  return make(()=>{
+    const m=mFor(level);if(!m)return null;
+    const c=rnd(-3,3),pts=lattice(m,c,W6);
+    if(pts.length<2)return null;
+    const A=pts[0],B=pts[pts.length-1];
+    if(B[0]-A[0]<3)return null;
+    return {m,c,A,B};
+  });
+}
+function gradSteps(G){
+  const {m,c,A,B}=G,run=B[0]-A[0],rise=B[1]-A[1],base=[{t:'line',m:mv(m),c,col:COL.o}];
+  const steps=[];
+  steps.push({t:'Choose two points on the line',h:P('Pick two points where the line passes exactly through a crossing of the grid lines. The further apart, the easier it is to be accurate.')+
+    lineG(W6,base.concat(gdots([A,B]),[{t:'text',x:A[0],y:A[1],s:'A '+pt(A[0],A[1]),col:COL.b,dx:10,dy:-10,anchor:'start'},{t:'text',x:B[0],y:B[1],s:'B '+pt(B[0],B[1]),col:COL.b,dx:-8,dy:16,anchor:'end'}])) });
+  steps.push({t:'Draw a right-angled triangle',h:P('Go <b>across</b> from A (the run), then <b>up or down</b> to B (the rise). Going down counts as a negative rise.')+
+    lineG(W6,base.concat(triItems(A,B),gdots([A,B])))+workBox(['run = '+num(B[0])+' '+MINUS+' '+br(A[0])+' = <b>'+num(run)+'</b>','rise = '+num(B[1])+' '+MINUS+' '+br(A[1])+' = <b>'+num(rise)+'</b>'])});
+  steps.push({t:'Gradient = rise ÷ run',h:workBox(['gradient = '+frHtml('rise','run')+' = '+frHtml(num(rise),num(run))+(m.d!==1||gcd(rise,run)>1?' = <b>'+rHtml(m)+'</b>':'')])+(m.d!==1?P('<span class="hint">Simplify the fraction.</span>'):'')});
+  steps.push({t:'Check the sign',h:P('The line goes '+(rise>0?'<b>uphill</b> from left to right, so the gradient is <b>positive</b>.':'<b>downhill</b> from left to right, so the gradient is <b>negative</b>.'))+'<div class="sol">gradient = '+rHtml(m)+'</div>'});
+  return steps;
+}
+function gradPrompt(G,answerMark){
+  const items=[{t:'line',m:mv(G.m),c:G.c,col:COL.o}].concat(gdots([G.A,G.B]));
+  return lineG(W6,items);
+}
+
+/* ---------- straight lines: equation from a graph ---------- */
+function genEqn(level){
+  return make(()=>{
+    let m;
+    if(level===1)m=R(rnd(1,3));
+    else if(level===2)m=Math.random()<.5?R(-rnd(1,3)):R(rnd(1,4),pick([2,3]));
+    else m=mFor(3);
+    if(!m)return null;
+    const c=nz(-4,4);
+    let B=[m.d,c+m.n];if(Math.abs(B[1])>6)B=[-m.d,c-m.n];
+    if(Math.abs(B[1])>6||Math.abs(B[0])>6)return null;
+    const pts=lattice(m,c,W6).filter(p=>p[0]!==0&&p[0]!==B[0]);
+    if(!pts.length)return null;
+    return {m,c,A:[0,c],B,D:pick(pts)};
+  });
+}
+function eqnSteps(G){
+  const {m,c,A,B,D}=G,base=[{t:'line',m:mv(m),c,col:COL.o}],steps=[];
+  steps.push({t:'Find the y-intercept',h:P('The y-intercept is where the line crosses the <b>y-axis</b>. This number is <b>c</b>.')+
+    lineG(W6,base.concat(gdots([A],COL.r),[{t:'text',x:0,y:c,s:'c = '+num(c),col:COL.r,dx:10,dy:-8}]))+workBox(['c = <b>'+num(c)+'</b>'])});
+  steps.push({t:'Find the gradient',h:P('Draw a triangle between two points on the line and work out <b>rise ÷ run</b>.')+
+    lineG(W6,base.concat(triItems(A,B),gdots([A,B])))+workBox(['gradient = '+frHtml(num(B[1]-A[1]),num(B[0]-A[0]))+' = <b>'+rHtml(m)+'</b>'])});
+  steps.push({t:'Write y = mx + c',h:workBox(['y = <i>m</i>x + <i>c</i>','<b>'+lineEq(m,c)+'</b>'])});
+  const rhs=m.n*D[0]/m.d;
+  steps.push({t:'Check with another point',h:P('The point '+pt(D[0],D[1])+' is on the line. Substitute it into your equation.')+
+    workBox(['x = '+num(D[0])+':&nbsp; y = '+rHtml(m)+' '+TIMES+' '+br(D[0])+(c<0?' '+MINUS+' '+(-c):' + '+c)+' = '+num(D[1])+' <span class="tick">✓</span>'])+ansBox(lineEq(m,c))});
+  chk(rhs+c===D[1],'eqn check point');
+  return steps;
+}
+
+/* ---------- straight lines: draw a line ---------- */
+function genDraw(level){
+  return make(()=>{
+    if(level===3){
+      const X=nz(-4,4),Y=nz(-4,4);
+      let a=Y,b=X,c=X*Y;const g=gcd(gcd(a,b),c);a/=g;b/=g;c/=g;if(a<0){a=-a;b=-b;c=-c;}
+      if(X===Y&&false)return null;
+      const pts=[[0,Y],[X,0],[2*X,-Y]];
+      pts.forEach(p=>chk(a*p[0]+b*p[1]===c,'implicit pt'));
+      return {imp:true,a,b,c,pts,m:R(-a,b),k:R(c,b)};
+    }
+    const m=level===1?R(rnd(1,3)):(Math.random()<.5?R(-rnd(1,3)):R(pick([1,3,-1,-3]),2));
+    const c=rnd(-3,3),q=m.d,xs=[-q,0,q].map(x=>x*(q===1?2:1));
+    const pts=xs.map(x=>[x,rVal(m)*x+c]);
+    if(pts.some(p=>Math.abs(p[1])>8||!Number.isInteger(p[1])))return null;
+    return {imp:false,m,c,pts};
+  });
+}
+function drawLine(G){return G.imp?{m:rVal(G.m),c:rVal(G.k)}:{m:mv(G.m),c:G.c};}
+const drawEq=G=>G.imp?eq2(G.a,G.b,G.c):lineEq(G.m,G.c);
+function drawSteps(G){
+  const L=drawLine(G),steps=[];
+  const tab='<table class="vals"><tr><th>x</th>'+G.pts.map(p=>'<td>'+num(p[0])+'</td>').join('')+'</tr><tr><th>y</th>'+G.pts.map(p=>'<td>'+num(p[1])+'</td>').join('')+'</tr></table>';
+  if(G.imp){
+    steps.push({t:'Find where the line crosses the axes',h:P('Put <b>x = 0</b> to find where it crosses the y-axis, then <b>y = 0</b> for the x-axis.')+
+      workBox(['x = 0:&nbsp; '+poly([[G.b,'y']])+' = '+num(G.c)+',&nbsp; so y = <b>'+num(G.pts[0][1])+'</b>','y = 0:&nbsp; '+poly([[G.a,'x']])+' = '+num(G.c)+',&nbsp; so x = <b>'+num(G.pts[1][0])+'</b>'])+P('A third point as a check: '+pt(G.pts[2][0],G.pts[2][1])+'.')+tab});
+  }else{
+    steps.push({t:'Make a table of values',h:P('Choose three x-values'+(G.m.d!==1?' (multiples of '+G.m.d+' keep the y-values whole)':'')+' and work out y.')+tab+
+      workBox(G.pts.map(p=>'x = '+num(p[0])+':&nbsp; y = '+rHtml(G.m)+' '+TIMES+' '+br(p[0])+(G.c<0?' '+MINUS+' '+(-G.c):G.c>0?' + '+G.c:'')+' = '+num(p[1])))});
+  }
+  steps.push({t:'Plot the points',h:lineG(W8,gdots(G.pts,COL.b))});
+  steps.push({t:'Join them with a ruler',h:P('The points should be in a straight line. Extend it across the grid and label it.')+lineG(W8,[{t:'line',m:L.m,c:L.c,col:COL.o}].concat(gdots(G.pts,COL.b)))});
+  steps.push({t:'Check',h:P(G.imp?'The line should pass through the axes at the points you found.':'The line crosses the y-axis at <b>'+num(G.c)+'</b> and has gradient <b>'+rHtml(G.m)+'</b>, as the equation says.')+ansBox(drawEq(G))});
+  return steps;
+}
+
+/* ---------- straight lines: through two points ---------- */
+function genTwo(level){
+  return make(()=>{
+    const m=level===1?R(rnd(1,4)):(Math.random()<.5?R(-rnd(1,3)):mFor(3));if(!m)return null;
+    const c=rnd(-4,4),pts=lattice(m,c,W6);
+    if(pts.length<2)return null;
+    let P1=pick(pts),Q1=pick(pts);
+    if(P1[0]>=Q1[0]||Q1[0]-P1[0]<(m.d>1?m.d:2))return null;
+    return {m,c,P:P1,Q:Q1};
+  });
+}
+function twoSteps(G){
+  const {m,c,P:A,Q:B}=G,run=B[0]-A[0],rise=B[1]-A[1],mx=m.n*A[0]/m.d,steps=[];
+  steps.push({t:'Find the gradient',h:P('Gradient = '+frHtml('change in y','change in x')+'.')+workBox(['m = '+frHtml(num(B[1])+' '+MINUS+' '+br(A[1]),num(B[0])+' '+MINUS+' '+br(A[0]))+' = '+frHtml(num(rise),num(run))+(m.d!==1||gcd(rise,run)>1?' = <b>'+rHtml(m)+'</b>':'')])});
+  steps.push({t:'Substitute a point to find c',h:P('Use <i>y = mx + c</i> with m = '+rHtml(m)+' and the point '+pt(A[0],A[1])+'.')+
+    workBox([num(A[1])+' = '+rHtml(m)+' '+TIMES+' '+br(A[0])+' + c',num(A[1])+' = '+num(mx)+' + c','c = '+num(A[1])+' '+MINUS+' '+br(mx)+' = <b>'+num(c)+'</b>'])});
+  chk(mx+c===A[1],'two pts c');
+  steps.push({t:'Write the equation',h:ansBox(lineEq(m,c))});
+  steps.push({t:'Check with the other point',h:workBox(['x = '+num(B[0])+':&nbsp; y = '+rHtml(m)+' '+TIMES+' '+br(B[0])+(c<0?' '+MINUS+' '+(-c):c>0?' + '+c:'')+' = '+num(B[1])+' <span class="tick">✓</span>'])+
+    lineG(W8,[{t:'line',m:mv(m),c,col:COL.o}].concat(gdots([A,B]),[{t:'text',x:A[0],y:A[1],s:'A '+pt(A[0],A[1]),col:COL.b,dx:10,dy:-10,anchor:'start'},{t:'text',x:B[0],y:B[1],s:'B '+pt(B[0],B[1]),col:COL.b,dx:-8,dy:16,anchor:'end'}]))});
+  return steps;
+}
+
+/* ---------- straight lines: parallel and perpendicular ---------- */
+function genPP(level){
+  return make(()=>{
+    const kind=level===1?'par':level===2?'perp':pick(['par','perp']);
+    const m=level===3?mFor(3):(level===2?R(pick([1,2,3,-1,-2,-3])):R(pick([1,2,3,-1,-2,-3])));if(!m)return null;
+    const c=rnd(-4,4);
+    const m2=kind==='par'?m:R(-m.d,m.n);
+    const a=rnd(-4,4)*m2.d,b=rnd(-5,5);
+    if(Math.abs(a)>7)return null;
+    const c2=b-rVal(m2)*a;
+    if(!Number.isInteger(c2)||Math.abs(c2)>8)return null;
+    return {kind,m,c,m2,A:[a,b],c2};
+  });
+}
+function ppGraph(G){
+  return lineG(W8,[{t:'line',m:mv(G.m),c:G.c,col:COL.grey,dash:true},{t:'line',m:mv(G.m2),c:G.c2,col:COL.o}].concat(gdots([G.A],COL.r),[{t:'text',x:G.A[0],y:G.A[1],s:'A '+pt(G.A[0],G.A[1]),col:COL.r,dx:8,dy:-10}]));
+}
+function ppSteps(G){
+  const {kind,m,c,m2,A,c2}=G,steps=[],par=kind==='par';
+  steps.push({t:'Read the gradient of the given line',h:P('The line is <b>'+lineEq(m,c)+'</b>, so its gradient is <b>'+rHtml(m)+'</b>.')});
+  steps.push({t:par?'Parallel lines have the same gradient':'Perpendicular gradient: negative reciprocal',h:par?P('Parallel lines have equal gradients, so the new line also has gradient <b>'+rHtml(m)+'</b>.')
+    :P('Perpendicular lines have gradients that multiply to <b>'+MINUS+'1</b>. Flip the fraction and change the sign.')+workBox([rHtml(m)+' '+TIMES+' '+rHtml(m2)+' = '+MINUS+'1','new gradient = <b>'+rHtml(m2)+'</b>'])});
+  const mx=m2.n*A[0]/m2.d;
+  steps.push({t:'Use the point to find c',h:P('Substitute '+pt(A[0],A[1])+' into <i>y = '+(m2.d===1&&m2.n===1?'':'m')+'x + c</i> with the new gradient.')+
+    workBox([num(A[1])+' = '+rHtml(m2)+' '+TIMES+' '+br(A[0])+' + c',num(A[1])+' = '+num(mx)+' + c','c = '+num(A[1])+' '+MINUS+' '+br(mx)+' = <b>'+num(c2)+'</b>'])});
+  chk(mx+c2===A[1],'pp c');
+  steps.push({t:'Write the equation',h:ansBox(lineEq(m2,c2))});
+  steps.push({t:'See both lines',h:P('The dashed line is the given line. The new line goes through A and is '+(par?'parallel':'perpendicular')+' to it.')+ppGraph(G)});
+  return steps;
+}
+
+/* ---------- intersections: line and line ---------- */
+function genLL(level){
+  return make(()=>{
+    const par=level===3&&Math.random()<.3;
+    const x0=level===1?rnd(1,5):rnd(-5,5),y0=level===1?rnd(1,6):rnd(-5,6);
+    const m1=nz(-3,3),m2=par?m1:nz(-3,3);
+    if(m1===m2&&!par)return null;
+    const c1=y0-m1*x0;let c2=y0-m2*x0;
+    if(par){c2=c1+pick([-3,-2,2,3,4]);}
+    if(Math.abs(c1)>7||Math.abs(c2)>7)return null;
+    if(par&&c1===c2)return null;
+    return {x:x0,y:y0,par,L:[{m:m1,c:c1},{m:m2,c:c2}]};
+  });
+}
+function llGraph(G,mark){
+  const items=[];
+  G.L.forEach((L,k)=>items.push.apply(items,lineItems(L.m,L.c,LCOL[k],'('+(k+1)+') '+lineEq(L.m,L.c),W8,k?-3:3)));
+  if(mark&&!G.par)items.push({t:'pt',x:G.x,y:G.y,col:COL.r,r:6.5,label:pt(G.x,G.y),dx:10,dy:20});
+  return lineG(W8,items,'two straight lines');
+}
+const LCOL=[COL.o,COL.b];
+function llSteps(G){
+  const steps=[];
+  steps.push({t:'Identify the lines',h:P('The two lines are '+'<span class="hl1"><b>'+lineEq(G.L[0].m,G.L[0].c)+'</b></span> and <span class="hl3"><b>'+lineEq(G.L[1].m,G.L[1].c)+'</b></span>.')+llGraph(G,false)});
+  if(G.par){
+    steps.push({t:'Compare the gradients',h:P('Both lines have gradient <b>'+G.L[0].m+'</b>, so they are <b>parallel</b>. Parallel lines never cross.')+ansBox('No solution: the lines are parallel')});
+    return steps;
+  }
+  steps.push({t:'Find where they cross',h:P('The solution of a pair of simultaneous equations is the point where their graphs <b>intersect</b>.')+llGraph(G,true)});
+  steps.push({t:'Read the coordinates',h:P('Read across first (x), then up (y).')+ansBox('x = '+num(G.x)+',&nbsp; y = '+num(G.y))});
+  steps.push({t:'Check in both equations',h:workBox(G.L.map((L,k)=>'('+(k+1)+')&nbsp; '+num(G.y)+' = '+(Math.abs(L.m)===1?(L.m<0?MINUS:'')+br(G.x):num(L.m)+' '+TIMES+' '+br(G.x))+(L.c<0?' '+MINUS+' '+(-L.c):L.c>0?' + '+L.c:'')+' <span class="tick">✓</span>'))+
+    P('<span class="hint">To solve without a graph, see Simultaneous Lab.</span>')});
+  return steps;
+}
+
+/* ---------- intersections: line and quadratic ---------- */
+function genLQ(level){
+  return make(()=>{
+    const r1=rnd(-4,4),r2=rnd(-4,4);
+    if(level===1){
+      if(r1>=r2||r2-r1>7)return null;
+      return {lvl:1,b:-(r1+r2),c:r1*r2,xs:[r1,r2]};
+    }
+    const b=nz(-4,4),c=rnd(-5,3);
+    const f=x=>x*x+b*x+c;
+    if(level===2){
+      const x1=rnd(-4,4),x2=-b-x1;
+      if(x1>=x2||x2-x1>7)return null;
+      const y1=f(x1);
+      if(y1<-8||y1>12)return null;
+      return {lvl:2,b,c,k:y1,xs:[x1,x2]};
+    }
+    const x1=rnd(-4,4),x2=rnd(-4,4);
+    if(x1>=x2||x2-x1>6)return null;
+    const y1=f(x1),m=x1+x2+b,k=y1-m*x1,y2=m*x2+k;
+    if(m===0||Math.abs(m)>5||Math.abs(k)>10||Math.abs(y1)>14||Math.abs(y2)>14||f(x2)!==y2)return null;
+    return {lvl:3,b,c,m,k,xs:[x1,x2],ys:[y1,y2]};
+  });
+}
+const quadStr=(b,c)=>poly([[1,'x²'],[b,'x'],[c,'']]);
+function lqWin(G){
+  const cx=Math.round(-G.b/2),vy=Math.floor(G.c-G.b*G.b/4);
+  const win={xmin:cx-5,xmax:cx+5,ymin:Math.min(vy,G.k!==undefined?G.k:0,G.ys?Math.min.apply(null,G.ys):0)-2,equal:false,w:560,h:440,gy:2,ly:2};
+  win.ymin=Math.floor(win.ymin/2)*2;win.ymax=win.ymin+26;
+  return win;
+}
+function lqItems(G,mark){
+  const items=[{t:'fn',f:x=>x*x+G.b*x+G.c,col:COL.o}];
+  const win=lqWin(G);
+  if(G.lvl===1)items.push({t:'line',m:0,c:0,col:COL.b,w:1});
+  if(G.lvl===2){items.push({t:'line',m:0,c:G.k,col:COL.b});items.push({t:'text',x:win.xmax-.3,y:G.k,s:'y = '+G.k,col:COL.b,dy:-8,anchor:'end'});}
+  if(G.lvl===3){items.push({t:'line',m:G.m,c:G.k,col:COL.b});const [lx,ly]=labelSpot(G.m,G.k,win,win.xmax-1);items.push({t:'text',x:lx,y:ly,s:lineEq(G.m,G.k),col:COL.b,dy:-8,anchor:'end'});}
+  if(mark)G.xs.forEach((x,i)=>{const y=G.lvl===1?0:G.lvl===2?G.k:G.ys[i];items.push({t:'pt',x,y,col:COL.r,r:6,label:(G.lvl===1?'x = '+num(x):pt(x,y)),dx:8,dy:-10});});
+  return {win,items};
+}
+function lqG(G,mark){const o=lqItems(G,mark);return graph(Object.assign({},o.win,{items:o.items,alt:'quadratic graph'}));}
+function lqPrompt(G){
+  const cur='y = '+quadStr(G.b,G.c);
+  if(G.lvl===1)return P('The graph of <b>'+cur+'</b> is shown. Use it to solve <b>'+quadStr(G.b,G.c)+' = 0</b>.');
+  if(G.lvl===2)return P('The graph of <b>'+cur+'</b> is shown. Use it to solve <b>'+quadStr(G.b,G.c)+' = '+num(G.k)+'</b>.');
+  return P('The graphs of <b>'+cur+'</b> and <b>'+lineEq(G.m,G.k)+'</b> are shown. Use them to solve <b>'+quadStr(G.b,G.c)+' = '+poly([[G.m,'x'],[G.k,'']])+'</b>.');
+}
+function lqSteps(G){
+  const steps=[],xs=G.xs;
+  if(G.lvl===1){
+    steps.push({t:'What does = 0 mean?',h:P('<b>'+quadStr(G.b,G.c)+' = 0</b> means <b>y = 0</b>, which is the <b>x-axis</b>.')+lqG(G,false)});
+    steps.push({t:'Look where the curve meets the x-axis',h:lqG(G,true)});
+    steps.push({t:'Read the x-values',h:ansBox('x = '+num(xs[0])+'&nbsp; or &nbsp;x = '+num(xs[1]))+P('Check: '+br(xs[0])+'² '+(G.b<0?MINUS:'+')+' '+Math.abs(G.b)+' '+TIMES+' '+br(xs[0])+(G.c<0?' '+MINUS+' '+(-G.c):' + '+G.c)+' = 0 <span class="tick">✓</span>')});
+  }else if(G.lvl===2){
+    steps.push({t:'Turn it into a line',h:P('<b>'+quadStr(G.b,G.c)+' = '+num(G.k)+'</b> means the curve has height <b>y = '+num(G.k)+'</b>. Draw the horizontal line <b>y = '+num(G.k)+'</b>.')+lqG(Object.assign({},G),false)});
+    steps.push({t:'Mark where it crosses the curve',h:lqG(G,true)});
+    steps.push({t:'Read the x-values',h:P('Read straight down to the x-axis from each crossing. Ignore the y-value.')+ansBox('x = '+num(xs[0])+'&nbsp; or &nbsp;x = '+num(xs[1]))});
+  }else{
+    steps.push({t:'The line is the other side of the equation',h:P('<b>'+quadStr(G.b,G.c)+' = '+poly([[G.m,'x'],[G.k,'']])+'</b> is where the curve and the line have the <b>same y</b>.')+lqG(G,false)});
+    steps.push({t:'Mark the intersections',h:lqG(G,true)});
+    steps.push({t:'Read the x-values',h:ansBox('x = '+num(xs[0])+'&nbsp; or &nbsp;x = '+num(xs[1]))+P('The y-values are '+num(G.ys[0])+' and '+num(G.ys[1])+', so the points of intersection are '+pt(xs[0],G.ys[0])+' and '+pt(xs[1],G.ys[1])+'.')});
+    steps.push({t:'Check algebraically',h:workBox([quadStr(G.b,G.c)+' = '+poly([[G.m,'x'],[G.k,'']]),'<b>'+quadStr(G.b-G.m,G.c-G.k)+' = 0</b>','<b>'+rootFactors(xs[0],xs[1])+' = 0</b>','x = '+num(xs[0])+' or x = '+num(xs[1])+' <span class="tick">✓</span>'])+P('<span class="hint">This method is in Simultaneous Lab.</span>')});
+  }
+  return steps;
+}
+
+/* ---------- intersections: line and circle ---------- */
+let CIRC=null;
+function circleCases(){
+  if(CIRC)return CIRC;
+  const out=[];
+  for(let m=-1;m<=1;m++)for(let k=-12;k<=12;k++){
+    const den=1+m*m,nm=-2*m*k;
+    if(nm%den!==0)continue;
+    const S=nm/den;
+    for(let x1=-9;x1<=9;x1++){
+      const x2=S-x1;if(x2<=x1)continue;
+      const y1=m*x1+k,y2=m*x2+k,r2=x1*x1+y1*y1;
+      chk(r2===x2*x2+y2*y2,'circ case');
+      if(r2<9||r2>81||m===0)continue;
+      out.push({m,k,x1,x2,y1,y2,r2});
+    }
+  }
+  return CIRC=out;
+}
+function genLC(level){
+  return make(()=>{
+    if(level===1){const r=rnd(2,8);return {lvl:1,r,r2:r*r};}
+    if(level===2){
+      const a=rnd(1,7),b=rnd(1,7),r2=a*a+b*b;
+      if(r2>81||a===b)return null;
+      const horiz=Math.random()<.5,s=pick([1,-1]);
+      return horiz?{lvl:2,kind:'h',k:s*b,r2,pts:[[-a,s*b],[a,s*b]]}:{lvl:2,kind:'v',k:s*a,r2,pts:[[s*a,-b],[s*a,b]]};
+    }
+    const c=pick(circleCases());
+    return {lvl:3,m:c.m,k:c.k,r2:c.r2,pts:[[c.x1,c.y1],[c.x2,c.y2]]};
+  });
+}
+const lcWin=G=>{const R_=Math.ceil(Math.sqrt(G.r2))+1;return {xmin:-R_,xmax:R_,ymin:-R_,ymax:R_};};
+function lcLineStr(G){return G.lvl===2?(G.kind==='h'?'y = '+num(G.k):'x = '+num(G.k)):lineEq(G.m,G.k);}
+function lcG(G,mark){
+  const win=lcWin(G),items=[{t:'circle',r:Math.sqrt(G.r2),col:COL.o}];
+  if(G.lvl===1&&mark){items.push({t:'poly',pts:[[0,0],[G.r,0]],col:COL.p,dash:true,w:2.4});items.push({t:'text',x:G.r/2,y:0,s:'r = '+G.r,col:COL.p,dy:-8,anchor:'middle'});items.push({t:'pt',x:0,y:0,col:COL.k,r:4});}
+  if(G.lvl===2)items.push(G.kind==='h'?{t:'line',m:0,c:G.k,col:COL.b}:{t:'vline',x:G.k,col:COL.b});
+  if(G.lvl===3)items.push({t:'line',m:G.m,c:G.k,col:COL.b});
+  if(mark&&G.lvl>1)G.pts.forEach(p=>items.push({t:'pt',x:p[0],y:p[1],col:COL.r,r:6,label:pt(p[0],p[1]),dx:8,dy:-10}));
+  return graph(Object.assign({},win,{items,alt:'circle'}));
+}
+function lcPrompt(G){
+  if(G.lvl===1)return P('The graph of a circle with its centre at the origin is shown. Write down the equation of the circle.');
+  return P('The circle <b>x² + y² = '+G.r2+'</b> and the line <b>'+lcLineStr(G)+'</b> are shown. Write down the coordinates of the points where the line meets the circle.');
+}
+function lcAns(G){
+  if(G.lvl===1)return 'x² + y² = '+G.r2;
+  return G.pts.map(p=>pt(p[0],p[1])).join(' &nbsp;and&nbsp; ');
+}
+function lcSteps(G){
+  const steps=[];
+  if(G.lvl===1){
+    steps.push({t:'Find the centre',h:P('The circle is centred on the <b>origin</b> (0, 0), so its equation has the form <b>x² + y² = r²</b>.')+lcG(G,false)});
+    steps.push({t:'Read the radius',h:P('The radius is the distance from the centre to the edge, for example along the x-axis.')+lcG(G,true)+workBox(['r = <b>'+G.r+'</b>'])});
+    steps.push({t:'Write the equation',h:workBox(['x² + y² = r²','x² + y² = '+G.r+'²'])+ansBox(lcAns(G))+P('<span class="hint">Square the radius: do not write x² + y² = '+G.r+'.</span>')});
+  }else{
+    steps.push({t:'Look at the picture',h:P('The circle has equation <b>x² + y² = '+G.r2+'</b> and the line is <b>'+lcLineStr(G)+'</b>.')+lcG(G,false)});
+    steps.push({t:'Mark the intersections',h:P('The line meets the circle at two points. Read each one as (x, y).')+lcG(G,true)});
+    const p=G.pts[1];
+    steps.push({t:'Write the coordinates and check',h:ansBox(lcAns(G))+P('Check in the circle: '+br(p[0])+'² + '+br(p[1])+'² = '+(p[0]*p[0])+' + '+(p[1]*p[1])+' = '+G.r2+' <span class="tick">✓</span>')+P('<span class="hint">To find these points by algebra, see Simultaneous Lab.</span>')});
+  }
+  return steps;
+}
+
+/* ================= Graph Lab: real-life graphs ================= */
+const SEGCOL=[COL.o,COL.p,COL.b,COL.g];
+const r1=v=>{const x=Math.round(v*10)/10;return Number.isInteger(x)?String(x):x.toFixed(1);};
+const nice1=v=>Math.abs(v*10-Math.round(v*10))<1e-9;
+const rlGraph=(o)=>graph(Object.assign({equal:false,origin:false,w:560,h:400},o));
+
+function fromParts(tmpl,intro,gHtml,parts,readStep,qWide){
+  const ex={tmpl,wide:true};
+  ex.q=intro+gHtml+'<ol type="a" class="parts">'+parts.map(p=>'<li>'+p.q+'</li>').join('')+'</ol>';
+  ex.steps=[readStep].concat(...parts.map((p,i)=>p.steps.map((s,j)=>({t:'('+String.fromCharCode(97+i)+') '+s.t,h:s.h}))));
+  const pick1=pick(parts.filter(p=>p.ok!==false));
+  ex.qp=intro+gHtml+P('<b>'+pick1.q+'</b>');
+  ex.fin=ansBox(pick1.a);
+  ex.psteps=pick1.steps;
+  ex.key=intro+pick1.q+gHtml.length;
+  return ex;
+}
+
+/* ---------- distance-time ---------- */
+const ACT=[{who:'Ella',p:'she',v:'cycles',sp:[8,12,16,20]},{who:'Tom',p:'he',v:'walks',sp:[4,6]},{who:'Mr Evans',p:'he',v:'drives',sp:[24,32,36,40]},{who:'Aisha',p:'she',v:'cycles',sp:[8,12,16]}];
+function genDist(level){
+  return make(()=>{
+    const A=pick(ACT),mins=level===2,u=mins?15:0.5,hr=t=>mins?t/60:t;
+    const sp=A.sp.filter(s=>!mins||s%4===0);if(!sp.length)return null;
+    const sA=pick(sp),tA=u*rnd(2,mins?6:4),dA=sA*hr(tA);
+    if(!Number.isInteger(dA))return null;
+    const tR=u*rnd(1,mins?4:2),kind=pick(['return','onward']);
+    let tC,dC;
+    if(kind==='return'){tC=u*rnd(mins?2:1,mins?6:4);const sC=dA/hr(tC);if(!Number.isInteger(sC)||sC>60)return null;dC=-dA;}
+    else{tC=u*rnd(mins?2:1,mins?5:3);dC=pick(sp)*hr(tC);if(!Number.isInteger(dC))return null;}
+    const pts=[[0,0],[tA,dA],[tA+tR,dA],[tA+tR+tC,dA+dC]],T=pts[3][0],D=Math.max.apply(null,pts.map(p=>p[1]));
+    const total=kind==='return'?2*dA:dA+dC;
+    if(D>30||T>(mins?180:6)||D<8||!nice1(total/hr(T)))return null;
+    return {A,mins,pts,kind,tA,dA,tR,T,total,sA};
+  });
+}
+function distFig(J,o){
+  o=o||{};
+  const xm=J.mins?30:1,xmax=Math.ceil(J.T/xm)*xm,D=Math.max.apply(null,J.pts.map(p=>p[1])),ymax=Math.ceil(D/5)*5;
+  const items=[];
+  for(let i=0;i<3;i++)items.push({t:'poly',pts:[J.pts[i],J.pts[i+1]],col:o.hl===undefined?COL.b:(o.hl===i?COL.o:'#9fb3d1'),w:o.hl===i?4:3});
+  if(o.tri!==undefined){const a=J.pts[o.tri],b=J.pts[o.tri+1];items.push({t:'poly',pts:[a,[b[0],a[1]],b],col:COL.p,dash:true,w:2.4});}
+  if(o.mark)o.mark.forEach(m=>items.push({t:'pt',x:m[0],y:m[1],col:COL.r,r:5.5,label:m[2],dx:8,dy:-9}));
+  if(o.seglab)J.pts.slice(0,3).forEach((p,i)=>{const q=J.pts[i+1];items.push({t:'text',x:(p[0]+q[0])/2,y:(p[1]+q[1])/2,s:'ABC'[i],col:SEGCOL[i],dx:i===0?-12:i===1?0:12,dy:i===1?-9:0,size:17,anchor:'middle'});});
+  return rlGraph({xmin:0,xmax,ymin:0,ymax,gx:J.mins?15:0.5,lx:xm,gy:1,ly:5,xlab:J.mins?'Time (minutes)':'Time (hours)',ylab:'Distance from home (km)',items,alt:'distance-time graph'});
+}
+const hrsTxt=h=>(h===1?'1 hour':r1(h)+' hours');
+const tU=(J,t)=>J.mins?t+' minutes':hrsTxt(t);
+function distParts(J){
+  const {A,mins,pts,kind,tA,dA,tR,T,total,sA}=J,hr=t=>mins?t/60:t;
+  const hrs=t=>mins?'<b>'+t+' minutes = '+r1(t/60)+' hours</b>':'';
+  const pr=A.p==='she'?'her':'his';
+  const parts=[];
+  parts.push({q:'For how long was '+A.who+' stationary?',a:tU(J,tR),steps:[
+    {t:'Find the flat part',h:P('When the line is <b>flat</b>, the distance is not changing, so '+A.who+' has <b>stopped</b>.')+distFig(J,{hl:1})},
+    {t:'Time stopped',h:workBox(['from '+pts[1][0]+' to '+pts[2][0]+(mins?' minutes':' hours'),'time = '+pts[2][0]+' '+MINUS+' '+pts[1][0]+' = <b>'+tU(J,tR)+'</b>'])+ansBox(tU(J,tR))}]});
+  const spl=[
+    P('Speed = '+frHtml('distance','time')+'. Use the <b>first part</b> of the journey.'),
+    workBox(['distance = '+dA+' km','time = '+(mins?tA+' minutes = '+hrsTxt(tA/60):hrsTxt(tA)),'speed = '+dA+' '+DIVS+' '+r1(hr(tA))+' = <b>'+sA+' km/h</b>'])];
+  parts.push({q:'Work out '+A.who+'’s speed during the first part of the journey.',a:sA+' km/h',steps:[
+    {t:'Pick the first part',h:P('The gradient of a distance–time graph is the <b>speed</b>. Look at the first sloping section.')+distFig(J,{hl:0,tri:0})},
+    {t:'Speed = distance ÷ time',h:spl.join('')+(mins?P('<span class="hint">Speed is in km/h, so change minutes to hours (divide by 60).</span>'):'')+ansBox(sA+' km/h')}]});
+  const Th=hr(T);
+  parts.push({q:'Work out '+A.who+'’s average speed for the whole journey.',a:r1(total/Th)+' km/h',steps:[
+    {t:'Total distance travelled',h:P('Average speed = '+frHtml('total distance','total time')+'.')+(kind==='return'?P(A.who+' went '+dA+' km away and then '+dA+' km back, so the <b>total distance</b> is not zero.')+workBox(['total distance = '+dA+' + '+dA+' = <b>'+total+' km</b>']):workBox(['total distance = <b>'+total+' km</b>']))+distFig(J,{seglab:true})},
+    {t:'Total time and average speed',h:workBox(['total time = '+(mins?T+' minutes = '+hrsTxt(Th):hrsTxt(T)),'average speed = '+total+' '+DIVS+' '+r1(Th)+' = <b>'+r1(total/Th)+' km/h</b>'])+ansBox(r1(total/Th)+' km/h')}]});
+  const tq=pts[1][0];
+  parts.push({q:'How far from home was '+A.who+' after '+tU(J,tq)+'?',a:dA+' km',ok:true,steps:[
+    {t:'Read up from the time',h:P('Find <b>'+tU(J,tq)+'</b> on the time axis, go straight up to the graph, then across to the distance axis.')+distFig(J,{mark:[[tq,dA,'']]})},
+    {t:'Read the distance',h:ansBox(dA+' km')}]});
+  return parts;
+}
+function genDistEx(level){
+  const J=genDist(level),{A}=J;
+  const intro=P(A.who+' '+A.v+' from home. The graph shows '+(A.p==='she'?'her':'his')+' journey.');
+  const parts=distParts(J);
+  const read=[{t:'Read the story of the graph',h:P('<b>A</b> slopes up: moving away from home. <b>B</b> is flat: stopped. <b>C</b> '+(J.kind==='return'?'slopes down: coming back home.':'slopes up again: moving further away.'))+distFig(J,{seglab:true})}];
+  const ex=fromParts('Distance–time graphs',intro,distFig(J),parts,read[0]);
+  return ex;
+}
+
+/* ---------- speed-time ---------- */
+function genSpeedG(level){
+  return make(()=>{
+    const t1=pick([4,5,6,8,10]),a=rnd(1,3),v=a*t1,t2=pick([5,10,15,20]),d=pick([1,2,3,4,5]);
+    if(v>30||v%d)return null;
+    const t3=v/d,T=t1+t2+t3;
+    if(t3<3||t3>20||T>50)return null;
+    return {t1,a,v,t2,d,t3,T,who:pick(['A train','A car','A cyclist','A tram'])};
+  });
+}
+function speedFig(S,o){
+  o=o||{};
+  const pts=[[0,0],[S.t1,S.v],[S.t1+S.t2,S.v],[S.T,0]],items=[];
+  const xm=Math.ceil(S.T/5)*5,ym=Math.ceil(S.v/5)*5+(S.v%5===0?5:0);
+  if(o.shade)items.push({t:'poly',pts:pts.slice(),fill:'rgba(244,123,63,.22)',col:COL.o,w:3});
+  else for(let i=0;i<3;i++)items.push({t:'poly',pts:[pts[i],pts[i+1]],col:o.hl===i?COL.o:(o.hl===undefined?COL.b:'#9fb3d1'),w:o.hl===i?4.4:3});
+  if(o.tri!==undefined){const a=pts[o.tri],b=pts[o.tri+1];items.push({t:'poly',pts:[a,[b[0],a[1]],b],col:COL.p,dash:true,w:2.4});}
+  if(o.mark)o.mark.forEach(m=>items.push({t:'pt',x:m[0],y:m[1],col:COL.r,r:5.5,label:m[2],dx:8,dy:-9}));
+  if(o.split){items.push({t:'poly',pts:[[S.t1,0],[S.t1,S.v]],col:COL.grey,dash:true,w:1.6});items.push({t:'poly',pts:[[S.t1+S.t2,0],[S.t1+S.t2,S.v]],col:COL.grey,dash:true,w:1.6});
+    items.push({t:'text',x:S.t1/2,y:S.v/3,s:'1',col:COL.k,size:18,anchor:'middle'},{t:'text',x:S.t1+S.t2/2,y:S.v/2,s:'2',col:COL.k,size:18,anchor:'middle'},{t:'text',x:S.t1+S.t2+S.t3/2,y:S.v/3,s:'3',col:COL.k,size:18,anchor:'middle'});}
+  return rlGraph({xmin:0,xmax:xm,ymin:0,ymax:ym,gx:1,lx:5,gy:1,ly:5,xlab:'Time (seconds)',ylab:'Speed (m/s)',items,alt:'speed-time graph'});
+}
+function speedParts(S){
+  const {t1,a,v,t2,d,t3,T}=S,parts=[];
+  parts.push({q:'What was the constant speed?',lvl:1,a:v+' m/s',steps:[{t:'Find the flat part',h:P('The flat section means the speed is <b>constant</b>. Read across to the speed axis.')+speedFig(S,{hl:1,mark:[[t1,v,v+' m/s']]})+ansBox(v+' m/s')}]});
+  parts.push({q:'Work out the acceleration during the first '+t1+' seconds.',lvl:1,a:a+' m/s²',steps:[
+    {t:'Acceleration is the gradient',h:P('On a speed–time graph, <b>gradient = acceleration</b> = change in speed ÷ time.')+speedFig(S,{hl:0,tri:0})},
+    {t:'Work it out',h:workBox(['acceleration = '+frHtml('change in speed','time')+' = '+frHtml(v,t1)+' = <b>'+a+' m/s²</b>'])+ansBox(a+' m/s²')}]});
+  parts.push({q:'Work out the deceleration at the end.',lvl:1,a:d+' m/s²',steps:[
+    {t:'The last section slopes down',h:P('A downward slope is <b>deceleration</b>. Use the size of the gradient.')+speedFig(S,{hl:2,tri:2})},
+    {t:'Work it out',h:workBox(['deceleration = '+frHtml(v,t3)+' = <b>'+d+' m/s²</b>'])+ansBox(d+' m/s²')}]});
+  const A1=t1*v/2;
+  parts.push({q:'Work out the distance travelled in the first '+t1+' seconds.',lvl:2,a:r1(A1)+' m',steps:[
+    {t:'Distance = area under the graph',h:P('The first '+t1+' seconds form a <b>triangle</b>.')+speedFig(S,{split:true,hl:0})},
+    {t:'Area of the triangle',h:workBox(['area = ½ '+TIMES+' base '+TIMES+' height','= ½ '+TIMES+' '+t1+' '+TIMES+' '+v+' = <b>'+r1(A1)+' m</b>'])+ansBox(r1(A1)+' m')}]});
+  const A2=v*t2,A3=t3*v/2,tot=A1+A2+A3;
+  parts.push({q:'Work out the total distance travelled.',lvl:2,a:r1(tot)+' m',steps:[
+    {t:'Split the area under the graph',h:P('Distance travelled = <b>area under the graph</b>. Split it into a triangle (1), a rectangle (2) and a triangle (3).')+speedFig(S,{shade:true,split:true})},
+    {t:'Find each area',h:workBox(['1: ½ '+TIMES+' '+t1+' '+TIMES+' '+v+' = '+r1(A1),'2: '+t2+' '+TIMES+' '+v+' = '+A2,'3: ½ '+TIMES+' '+t3+' '+TIMES+' '+v+' = '+r1(A3)])},
+    {t:'Add them up',h:workBox(['total = '+r1(A1)+' + '+A2+' + '+r1(A3)+' = <b>'+r1(tot)+' m</b>'])+P('<span class="hint">Check: this is also a trapezium with parallel sides '+T+' and '+t2+': ½('+T+' + '+t2+') '+TIMES+' '+v+' = '+r1((T+t2)*v/2)+'.</span>')+ansBox(r1(tot)+' m')}]});
+  return parts;
+}
+function genSpeedEx(level){
+  const S=genSpeedG(level),all=speedParts(S);
+  const parts=level===1?all.filter(p=>p.lvl===1):all.filter(p=>p.lvl===2||p.q.indexOf('acceleration')>=0);
+  const intro=P(S.who+' travels between two stations. The graph shows its speed.');
+  const ex=fromParts('Speed–time graphs',intro,speedFig(S),parts,{t:'Read the axes',h:P('The <b>x-axis</b> is time in seconds and the <b>y-axis</b> is speed in metres per second. The journey has three parts: speeding up, constant speed, slowing down.')+speedFig(S,{split:true})});
+  return ex;
+}
+
+/* ---------- conversion graphs ---------- */
+const CONV=[
+  {a:'miles',b:'km',k:1.6,c0:0,aMax:50,bMax:80,gx:5,lx:10,gy:4,ly:8,av:[10,15,20,25,30,35,40,45]},
+  {a:'£',b:'€',k:1.2,c0:0,aMax:50,bMax:60,gx:5,lx:10,gy:3,ly:6,av:[10,15,20,25,30,35,40,45],note:'Use £1 = €1.20.'},
+  {a:'inches',b:'cm',k:2.5,c0:0,aMax:20,bMax:50,gx:2,lx:4,gy:5,ly:10,av:[4,6,8,10,12,14,16,18]},
+  {a:'°C',b:'°F',k:1.8,c0:32,aMax:40,bMax:110,gx:5,lx:10,gy:2,ly:10,av:[10,20,30,40],temp:true}
+];
+function genConv(level){
+  return make(()=>{
+    const C=pick(CONV),A=pick(C.av);
+    const B=C.k*A+C.c0;if(!Number.isInteger(Math.round(B*1e6)/1e6)||Math.abs(B-Math.round(B))>1e-9)return null;
+    let A2=pick(C.av.filter(x=>x!==A));
+    return {C,A,B:Math.round(B),A2,B2:Math.round(C.k*A2+C.c0)};
+  });
+}
+function convFig(V,o){
+  o=o||{};const C=V.C,items=[{t:'line',m:C.k,c:C.c0,col:COL.o}];
+  if(o.a2b)items.push({t:'poly',pts:[[V.A,0],[V.A,V.B],[0,V.B]],col:COL.p,dash:true,w:2.4},{t:'pt',x:V.A,y:V.B,col:COL.r,r:5,label:o.a2b===2?V.B+' '+C.b:''});
+  if(o.b2a)items.push({t:'poly',pts:[[0,V.B2],[V.A2,V.B2],[V.A2,0]],col:COL.p,dash:true,w:2.4},{t:'pt',x:V.A2,y:V.B2,col:COL.r,r:5,label:o.b2a===2?V.A2+' '+C.a:''});
+  if(o.tri)items.push({t:'poly',pts:[[0,C.c0],[C.aMax,C.c0],[C.aMax,C.k*C.aMax+C.c0]],col:COL.p,dash:true,w:2.4});
+  return rlGraph({xmin:0,xmax:C.aMax,ymin:0,ymax:C.bMax,gx:C.gx,lx:C.lx,gy:C.gy,ly:C.ly,xlab:C.a,ylab:C.b,items,alt:'conversion graph'});
+}
+function convParts(V){
+  const C=V.C,parts=[];
+  parts.push({q:'Use the graph to convert '+V.A+' '+C.a+' to '+C.b+'.',lvl:1,a:V.B+' '+C.b,steps:[
+    {t:'Start on the '+C.a+' axis',h:P('Find <b>'+V.A+'</b> on the '+C.a+' axis (across the bottom). Go <b>up</b> to the line, then <b>across</b> to the '+C.b+' axis.')+convFig(V,{a2b:1})},
+    {t:'Read the '+C.b+' value',h:convFig(V,{a2b:2})+ansBox(V.A+' '+C.a+' = '+V.B+' '+C.b)}]});
+  parts.push({q:'Use the graph to convert '+V.B2+' '+C.b+' to '+C.a+'.',lvl:1,a:V.A2+' '+C.a,steps:[
+    {t:'Start on the '+C.b+' axis',h:P('This time start on the <b>'+C.b+'</b> axis (up the side) at <b>'+V.B2+'</b>. Go <b>across</b> to the line, then <b>down</b> to the '+C.a+' axis.')+convFig(V,{b2a:1})},
+    {t:'Read the '+C.a+' value',h:convFig(V,{b2a:2})+ansBox(V.B2+' '+C.b+' = '+V.A2+' '+C.a)}]});
+  const top=C.k*C.aMax+C.c0,rise=top-C.c0;
+  if(C.temp){
+    parts.push({q:'Find the gradient and the y-intercept of the graph, and write a rule to convert °C to °F.',lvl:2,a:'gradient 1.8, intercept 32: °F = 1.8 '+TIMES+' °C + 32',steps:[
+      {t:'The y-intercept',h:P('The line crosses the °F axis at <b>32</b>: water freezes at 0°C = 32°F.')+convFig(V,{})},
+      {t:'The gradient',h:P('Draw a triangle and work out rise ÷ run.')+convFig(V,{tri:1})+workBox(['gradient = '+frHtml(r1(rise),C.aMax)+' = <b>1.8</b>'])+P('Every 1°C is 1.8°F.')},
+      {t:'Write the rule',h:ansBox('°F = 1.8 '+TIMES+' °C + 32')}]});
+  }else{
+    parts.push({q:'Work out the gradient of the graph. What does it tell you?',lvl:2,a:'gradient '+C.k+': 1 '+C.a+' = '+C.k+' '+C.b,steps:[
+      {t:'Draw a triangle',h:P('Choose two points on the line, far apart. This line goes through the origin, so one point can be (0, 0).')+convFig(V,{tri:1})},
+      {t:'Rise ÷ run',h:workBox(['gradient = '+frHtml(r1(rise),C.aMax)+' = <b>'+C.k+'</b>'])+P('The gradient is the number of '+C.b+' for <b>1 '+C.a+'</b>.')+ansBox('1 '+C.a+' = '+C.k+' '+C.b)+(C.note?P('<span class="hint">'+C.note+'</span>'):'')}]});
+  }
+  return parts;
+}
+function genConvEx(level){
+  const V=genConv(level),all=convParts(V);
+  const parts=level===1?all.filter(p=>p.lvl===1):all;
+  const intro=P('The graph converts between '+V.C.a+' and '+V.C.b+'.'+(V.C.note?' '+V.C.note:''));
+  return fromParts('Conversion graphs',intro,convFig(V),parts,{t:'Read the axes',h:P('The <b>'+V.C.a+'</b> are along the bottom and the <b>'+V.C.b+'</b> up the side. Check the scale: each square is '+V.C.gx+' '+V.C.a+' across and '+V.C.gy+' '+V.C.b+' up.')+convFig(V)});
+}
+
+/* ---------- cost graphs ---------- */
+const COSTCTX=[
+  {n:'miles',who:'two taxi companies',fare:'fare',u:'mile',A:'Taxi A',B:'Taxi B'},
+  {n:'days',who:'two tool hire shops',fare:'cost',u:'day',A:'Shop A',B:'Shop B'},
+  {n:'hours',who:'two plumbers',fare:'bill',u:'hour',A:'Plumber A',B:'Plumber B'}
+];
+function genCost(level){
+  return make(()=>{
+    const C=pick(COSTCTX),r2=rnd(1,3),d=rnd(1,3),ra=r2+d,fa=rnd(2,6),n0=rnd(3,6),fb=fa+d*n0;
+    const xmax=2*n0,top=fb+r2*xmax,top2=fa+ra*xmax,ymax=Math.ceil(Math.max(top,top2)/5)*5;
+    if(ymax>40)return null;
+    return {C,ra,rb:r2,fa,fb,n0,y0:fa+ra*n0,xmax,ymax,N:n0+rnd(1,Math.max(1,xmax-n0-1))};
+  });
+}
+function costFig(K,o){
+  o=o||{};
+  const items=[];
+  items.push({t:'poly',pts:[[0,K.fa],[K.xmax,K.fa+K.ra*K.xmax]],col:COL.o,w:3.2},{t:'poly',pts:[[0,K.fb],[K.xmax,K.fb+K.rb*K.xmax]],col:COL.b,w:3.2});
+  items.push({t:'text',x:K.xmax*.12,y:K.fa+K.ra*K.xmax*.12,s:K.C.A,col:COL.o,dx:6,dy:18,anchor:'start'},{t:'text',x:K.xmax*.12,y:K.fb+K.rb*K.xmax*.12,s:K.C.B,col:COL.b,dx:-6,dy:-10,anchor:'start'});
+  if(o.fixed)items.push({t:'pt',x:0,y:K.fa,col:COL.r,r:5.5,label:'£'+K.fa,dx:10,dy:-8});
+  if(o.cross)items.push({t:'poly',pts:[[K.n0,0],[K.n0,K.y0],[0,K.y0]],col:COL.p,dash:true,w:2.2},{t:'pt',x:K.n0,y:K.y0,col:COL.r,r:6.5,label:'('+K.n0+', £'+K.y0+')',dx:10,dy:18});
+  if(o.tri)items.push({t:'poly',pts:[[0,K.fb],[K.xmax,K.fb],[K.xmax,K.fb+K.rb*K.xmax]],col:COL.p,dash:true,w:2.2});
+  if(o.at)items.push({t:'poly',pts:[[K.N,0],[K.N,K.fa+K.ra*K.N]],col:COL.p,dash:true,w:2},{t:'pt',x:K.N,y:K.fa+K.ra*K.N,col:COL.o,r:5},{t:'pt',x:K.N,y:K.fb+K.rb*K.N,col:COL.b,r:5});
+  return rlGraph({xmin:0,xmax:K.xmax,ymin:0,ymax:K.ymax,gx:1,lx:K.xmax>8?2:1,gy:1,ly:5,xlab:'Number of '+K.C.n,ylab:'Cost (£)',items,alt:'cost graph'});
+}
+function costParts(K){
+  const C=K.C,parts=[];
+  parts.push({q:'What is the fixed charge for '+C.A+'?',lvl:1,a:'£'+K.fa,steps:[
+    {t:'Look at the y-intercept',h:P('The fixed charge is the cost when <b>0 '+C.n+'</b> are used: where the line crosses the cost axis.')+costFig(K,{fixed:true})+ansBox('£'+K.fa)}]});
+  parts.push({q:'Work out the cost per '+C.u+' for '+C.B+'.',lvl:1,a:'£'+K.rb+' per '+C.u,steps:[
+    {t:'The gradient is the cost per '+C.u,h:P('Draw a triangle on the '+C.B+' line and work out rise ÷ run.')+costFig(K,{tri:true})},
+    {t:'Rise ÷ run',h:workBox(['rise = '+(K.fb+K.rb*K.xmax)+' '+MINUS+' '+K.fb+' = '+(K.rb*K.xmax),'run = '+K.xmax,'gradient = '+frHtml(K.rb*K.xmax,K.xmax)+' = <b>'+K.rb+'</b>'])+ansBox('£'+K.rb+' per '+C.u)}]});
+  parts.push({q:'For how many '+C.n+' is the '+C.fare+' the same for both, and what is that '+C.fare+'?',lvl:2,a:K.n0+' '+C.n+', £'+K.y0,steps:[
+    {t:'Where the lines cross',h:P('The costs are equal where the two lines <b>intersect</b>.')+costFig(K,{cross:true})},
+    {t:'Read the coordinates',h:ansBox(K.n0+' '+C.n+', cost £'+K.y0)}]});
+  const cA=K.fa+K.ra*K.N,cB=K.fb+K.rb*K.N;
+  parts.push({q:'Which is cheaper for '+K.N+' '+C.n+', and by how much?',lvl:2,a:C.B+', by £'+(cA-cB),steps:[
+    {t:'Compare the heights at '+K.N+' '+C.n,h:P('Go up from <b>'+K.N+'</b> on the bottom axis. The <b>lower</b> line is cheaper.')+costFig(K,{at:true})},
+    {t:'Read both costs',h:workBox([C.A+': £'+cA,C.B+': £'+cB,'difference = £'+cA+' '+MINUS+' £'+cB+' = <b>£'+(cA-cB)+'</b>'])+ansBox(C.B+' is cheaper, by £'+(cA-cB))}]});
+  return parts;
+}
+function genCostEx(level){
+  const K=genCost(level),all=costParts(K),parts=level===1?all.filter(p=>p.lvl===1):all.filter(p=>p.lvl===2);
+  const intro=P('The graph shows the '+K.C.fare+'s charged by '+K.C.who+'.');
+  return fromParts('Cost graphs',intro,costFig(K),parts,{t:'Read the graph',h:P('Each line shows how the cost grows. The <b>y-intercept</b> is a fixed charge and the <b>gradient</b> is the extra cost for each '+K.C.u+'.')+costFig(K)});
+}
+
+/* ---------- filling containers ---------- */
+const SHAPES={
+  cyl:{name:'cylinder',lvl:1,r:h=>.4,desc:'It is the <b>same width</b> all the way up, so the water rises at a <b>constant rate</b>: a straight line.'},
+  coneDown:{name:'cone with its point at the bottom',lvl:1,r:h=>.06+.58*h,desc:'It is <b>narrow at the bottom</b> and widens, so the depth rises <b>quickly at first</b> and then more slowly: a curve that gets less steep.'},
+  coneUp:{name:'cone with its point at the top',lvl:1,r:h=>.62-.56*h,desc:'It is <b>wide at the bottom</b> and narrows, so the depth rises <b>slowly at first</b> and then faster: a curve that gets steeper.'},
+  round:{name:'round bowl',lvl:1,r:h=>.06+.56*Math.sqrt(Math.max(0,1-Math.pow(2*h-1,2))),desc:'It is narrow at the bottom, widest in the middle and narrow at the top, so the graph is <b>steep, then shallow, then steep</b> again.'},
+  bottle:{name:'bottle with a narrow neck',lvl:2,r:h=>h<.45?.55:h<.65?.55-(h-.45)/.2*.33:.22,desc:'It has a <b>wide body and a narrow neck</b>. The wide part fills slowly (shallow gradient) and the neck fills quickly (steep gradient).'},
+  stepped:{name:'stepped container, wide below and narrow above',lvl:2,r:h=>h<.5?.6:.28,desc:'The wide cylinder fills slowly, so the first part is a <b>shallow straight line</b>. The narrow cylinder fills quickly, so the second part is a <b>steeper straight line</b>.'},
+  wideTop:{name:'stepped container, narrow below and wide above',lvl:2,r:h=>h<.5?.25:.6,desc:'The narrow cylinder fills quickly, so the first part is a <b>steep straight line</b>. The wide cylinder fills slowly, so the second part is a <b>shallower straight line</b>.'}
+};
+function shapeCurve(name){
+  const f=SHAPES[name].r,N=400,V=[0];
+  for(let i=1;i<=N;i++){const h=(i-.5)/N,r=f(h);V.push(V[i-1]+r*r/N);}
+  const tot=V[N];return V.map((v,i)=>[v/tot,i/N]);
+}
+function shapeFig(name){
+  const f=SHAPES[name].r,pts=[],n=60;
+  for(let i=0;i<=n;i++){const h=i/n;pts.push([f(h)]);}
+  const W=150,H=170,cx=W/2,y0=H-14,sc=80,sh=140;
+  let left='',right='';
+  for(let i=0;i<=n;i++){const h=i/n,r=f(h);left+=(cx-r*sc).toFixed(1)+','+(y0-h*sh).toFixed(1)+' ';right=(cx+r*sc).toFixed(1)+','+(y0-h*sh).toFixed(1)+' '+right;}
+  return '<svg class="gsvg sm" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="a container shaped like a '+SHAPES[name].name+'"><polyline points="'+left+right+'" fill="#e9f1fb" stroke="'+COL.b+'" stroke-width="3" stroke-linejoin="round"/></svg>';
+}
+function optFig(name){
+  return graph({xmin:0,xmax:1,ymin:0,ymax:1,equal:false,origin:false,bare:true,w:170,h:170,ml:12,mr:12,mt:12,mb:12,cls:'sm',alt:'depth against time',items:[{t:'poly',pts:shapeCurve(name),col:COL.o,w:3.4}]});
+}
+function genCont(level){
+  return make(()=>{
+    const names=Object.keys(SHAPES),pool=names.filter(n=>level===1?SHAPES[n].lvl===1:SHAPES[n].lvl===2);
+    const right=pick(pool),others=shuffle(names.filter(n=>n!==right)).slice(0,2);
+    const order=shuffle([right].concat(others));
+    return {right,order,letter:'ABC'[order.indexOf(right)]};
+  });
+}
+function contOpts(K,o){
+  o=o||{};
+  return '<div class="opts">'+K.order.map((n,i)=>'<figure>'+optFig(n)+'<div'+(o.reveal&&n===K.right?' class="tick"':'')+'>'+'ABC'[i]+(o.reveal&&n===K.right?' ✓':'')+'</div></figure>').join('')+'</div><p class="hint" style="text-align:center">Each graph shows <b>depth</b> (up) against <b>time</b> (across).</p>';
+}
+function genContEx(level){
+  const K=genCont(level),S=SHAPES[K.right];
+  const intro=P('Water is poured into this container at a constant rate. Which graph shows how the depth of the water changes with time?');
+  const fig='<div class="opts">'+shapeFig(K.right)+'</div>';
+  const ex={tmpl:'Filling containers',wide:true};
+  ex.q=intro+fig+contOpts(K);
+  ex.qp=ex.q;
+  ex.fin=ansBox('Graph '+K.letter)+P(S.desc);
+  const wrong=K.order.map((n,i)=>[n,i]).filter(x=>x[0]!==K.right);
+  ex.steps=[
+    {t:'Look at the shape',h:P('Think about how <b>wide</b> the container is at each height.')+fig},
+    {t:'Think about the rate',h:P('Water is poured in at a <b>constant rate</b>. Where the container is <b>wide</b>, the depth rises <b>slowly</b> (shallow gradient). Where it is <b>narrow</b>, the depth rises <b>quickly</b> (steep gradient).')},
+    {t:'Describe the graph',h:P('This container is a '+S.name+'.')+P(S.desc)},
+    {t:'Choose the graph',h:contOpts(K,{reveal:true})+ansBox('Graph '+K.letter)+P('<span class="hint">'+wrong.map(w=>'Graph '+'ABC'[w[1]]+' is for a '+SHAPES[w[0]].name+'.').join(' ')+'</span>')}
+  ];
+  ex.psteps=ex.steps.slice(1);
+  ex.key=K.right+K.order.join('');
+  return ex;
+}
+
+/* ================= Graph Lab: sections, rendering, events ================= */
+const SECS=[['lines','Straight lines'],['inter','Intersections'],['real','Real-life graphs']];
+const TASKS={
+  lines:[['grad','Gradient'],['eqn','Equation of a line'],['draw','Draw a line'],['twopts','Through two points'],['parperp','Parallel and perpendicular']],
+  inter:[['ll','Line and line'],['lq','Line and quadratic'],['lc','Line and circle']],
+  real:[['dist','Distance–time'],['speed','Speed–time'],['conv','Conversion'],['cost','Cost'],['cont','Containers']]
+};
+const LEVELS={
+  grad:[{id:1,lab:'Positive whole number'},{id:2,lab:'Negative whole number'},{id:3,lab:'Fractions'},{id:0,lab:'Mixed'}],
+  eqn:[{id:1,lab:'Positive whole gradient'},{id:2,lab:'Negative or fractional'},{id:3,lab:'Negative fractions'},{id:0,lab:'Mixed'}],
+  draw:[{id:1,lab:'y = mx + c'},{id:2,lab:'Negative and fractions'},{id:3,lab:'ax + by = c'},{id:0,lab:'Mixed'}],
+  twopts:[{id:1,lab:'Positive whole gradient'},{id:2,lab:'Negative or fractional'},{id:0,lab:'Mixed'}],
+  parperp:[{id:1,lab:'Parallel'},{id:2,lab:'Perpendicular'},{id:3,lab:'Fractional gradients'},{id:0,lab:'Mixed'}],
+  ll:[{id:1,lab:'Positive coordinates'},{id:2,lab:'Any quadrant'},{id:3,lab:'Includes parallel lines'},{id:0,lab:'Mixed'}],
+  lq:[{id:1,lab:'Solve = 0'},{id:2,lab:'Solve = a number'},{id:3,lab:'Solve = a line'},{id:0,lab:'Mixed'}],
+  lc:[{id:1,lab:'Equation from graph'},{id:2,lab:'Horizontal and vertical lines'},{id:3,lab:'Diagonal lines'},{id:0,lab:'Mixed'}],
+  dist:[{id:1,lab:'Time in hours'},{id:2,lab:'Time in minutes'},{id:0,lab:'Mixed'}],
+  speed:[{id:1,lab:'Reading and acceleration'},{id:2,lab:'Area under the graph'},{id:0,lab:'Mixed'}],
+  conv:[{id:1,lab:'Reading values'},{id:2,lab:'Gradient and rule'},{id:0,lab:'Mixed'}],
+  cost:[{id:1,lab:'Reading one line'},{id:2,lab:'Comparing two'},{id:0,lab:'Mixed'}],
+  cont:[{id:1,lab:'Curved containers'},{id:2,lab:'Straight sides and necks'},{id:0,lab:'Mixed'}]
+};
+const WATCH={
+  grad:['Gradient = <b>rise ÷ run</b>, not run ÷ rise.','Going <b>down</b> from left to right gives a <b>negative</b> gradient.','Read the scale on each axis: a square is not always 1.'],
+  eqn:['<b>c</b> is where the line crosses the <b>y-axis</b>.','Write the gradient as a simplified fraction.','Always check with a second point.'],
+  draw:['Plot <b>three</b> points: if they are not in a straight line, check your table.','Extend the line across the whole grid with a ruler.','For ax + by = c, find where the line crosses each axis.'],
+  twopts:['Gradient = difference in y ÷ difference in x, <b>in the same order</b> on top and bottom.','Use brackets with negative numbers.','Check using the second point.'],
+  parperp:['Parallel lines have the <b>same</b> gradient.','Perpendicular: flip the fraction and <b>change the sign</b>.','Use the given point to find <b>c</b>: do not reuse the old c.'],
+  ll:['Read <b>x first</b>, then y.','Check the point in both equations.','Parallel lines have the same gradient and never meet.'],
+  lq:['Solving <i>x</i>² + … = 0 means looking at the <b>x-axis</b>.','Solving an equation that equals a number: draw a <b>horizontal line</b> at that height.','Give the <b>x-values</b> only, unless asked for coordinates.'],
+  lc:['A circle centred on the origin is <b>x² + y² = r²</b>: square the radius.','Read each intersection as (x, y).','A line can meet a circle at 0, 1 (tangent) or 2 points.'],
+  dist:['The <b>gradient</b> is the speed. A <b>flat</b> line means stopped.','Average speed = <b>total distance ÷ total time</b>.','Change minutes to hours when the speed is in km/h.'],
+  speed:['The <b>gradient</b> is the acceleration. <b>Area</b> under the graph is the distance.','A flat line is <b>constant speed</b>, not stopped.','Split awkward areas into triangles and rectangles.'],
+  conv:['Check which axis you start on.','Draw guide lines with a ruler.','The gradient is the conversion rate; the y-intercept is any starting value.'],
+  cost:['The <b>y-intercept</b> is the fixed charge. The <b>gradient</b> is the cost per unit.','Where the lines cross, the costs are equal.','The <b>lower</b> line is the cheaper option.'],
+  cont:['Wide parts fill <b>slowly</b> (shallow gradient). Narrow parts fill <b>quickly</b> (steep gradient).','Straight sides give straight lines; curved sides give curves.','Look for changes in width.']
+};
+const RELATED={inter:1,lines:0};
+
+const state={sec:'lines',task:{lines:'grad',inter:'ll',real:'dist'},lvl:{},mode:'teach',step:1,ex:null,qs:[],shown:{}};
+Object.keys(LEVELS).forEach(k=>state.lvl[k]=1);
+const curTask=()=>state.task[state.sec];
+
+function genEx(task,lvl){
+  const Ls=LEVELS[task],L=lvl===0?pick(Ls.filter(l=>l.id!==0)).id:lvl;
+  const tmpl=Ls.find(l=>l.id===L).lab;
+  let ex;
+  const graphQ=(txt,g)=>P(txt)+g;
+  switch(task){
+    case 'grad':{const G=genGrad(L);ex={q:graphQ('Find the gradient of this line.',gradPrompt(G)),steps:gradSteps(G),fin:ansBox('gradient = '+rHtml(G.m)),wide:true,key:rTxt(G.m)+G.c};break;}
+    case 'eqn':{const G=genEqn(L);ex={q:graphQ('Find the equation of this line.',lineG(W6,[{t:'line',m:mv(G.m),c:G.c,col:COL.o}])),steps:eqnSteps(G),fin:ansBox(lineEq(G.m,G.c)),wide:true,key:rTxt(G.m)+G.c};break;}
+    case 'draw':{const G=genDraw(L),Ld=drawLine(G);ex={q:graphQ('Draw the graph of <b>'+drawEq(G)+'</b>.',lineG(W8,[])),steps:drawSteps(G),fin:ansBox(drawEq(G))+lineG(W8,[{t:'line',m:Ld.m,c:Ld.c,col:COL.o}].concat(gdots(G.pts))),wide:true,key:drawEq(G)};break;}
+    case 'twopts':{const G=genTwo(L);ex={q:P('Find the equation of the straight line through the points <b>A '+pt(G.P[0],G.P[1])+'</b> and <b>B '+pt(G.Q[0],G.Q[1])+'</b>.'),steps:twoSteps(G),fin:ansBox(lineEq(G.m,G.c)),key:pt(G.P[0],G.P[1])+pt(G.Q[0],G.Q[1])};break;}
+    case 'parperp':{const G=genPP(L),par=G.kind==='par';ex={q:P('The line <b>L</b> has equation <b>'+lineEq(G.m,G.c)+'</b>.')+P('Find the equation of the line that is <b>'+(par?'parallel':'perpendicular')+'</b> to L and passes through <b>A '+pt(G.A[0],G.A[1])+'</b>.'),steps:ppSteps(G),fin:ansBox(lineEq(G.m2,G.c2)),key:lineEq(G.m,G.c)+G.kind+G.A};break;}
+    case 'll':{const G=genLL(L);ex={q:graphQ('Use the graph to solve the simultaneous equations <b>'+lineEq(G.L[0].m,G.L[0].c)+'</b> and <b>'+lineEq(G.L[1].m,G.L[1].c)+'</b>.'+(L===3?' If there is no solution, say why.':''),llGraph(G,false)),steps:llSteps(G),fin:G.par?ansBox('No solution: the lines are parallel'):ansBox('x = '+num(G.x)+',&nbsp; y = '+num(G.y))+llGraph(G,true),wide:true,key:G.L[0].c+','+G.L[1].c+G.L[0].m+G.L[1].m};break;}
+    case 'lq':{const G=genLQ(L);ex={q:lqPrompt(G)+lqG(G,false),steps:lqSteps(G),fin:ansBox('x = '+num(G.xs[0])+'&nbsp; or &nbsp;x = '+num(G.xs[1]))+lqG(G,true),wide:true,key:G.b+','+G.c+','+G.k+G.m+G.xs};break;}
+    case 'lc':{const G=genLC(L);ex={q:lcPrompt(G)+lcG(G,false),steps:lcSteps(G),fin:ansBox(lcAns(G))+lcG(G,true),wide:true,key:G.lvl+','+G.r2+','+(G.k||'')+(G.m||'')+(G.kind||'')};break;}
+    case 'dist':ex=genDistEx(L);break;
+    case 'speed':ex=genSpeedEx(L);break;
+    case 'conv':ex=genConvEx(L);break;
+    case 'cost':ex=genCostEx(L);break;
+    default:ex=genContEx(L);
+  }
+  ex.tmpl=ex.tmpl&&ex.tmpl!==tmpl?ex.tmpl+': '+tmpl:tmpl;
+  ex.task=task;
+  return ex;
+}
+function newEx(){const t=curTask();state.ex=genEx(t,state.lvl[t]);state.step=1;}
+function resetPractise(){
+  const t=curTask(),seen={},qs=[];let guard=0;
+  while(qs.length<6&&guard++<80){const e=genEx(t,state.lvl[t]);if(seen[e.key])continue;seen[e.key]=1;qs.push(e);}
+  state.qs=qs;state.shown={};
+}
+
+/* ---------- rendering ---------- */
+function stepsHtml(steps,n){
+  return steps.slice(0,n).map((s,i)=>'<div class="step'+(n<999&&i===n-1?' cur':'')+'"><h3><span class="num">'+(i+1)+'</span>'+s.t+'</h3>'+s.h+'</div>').join('');
+}
+function watchOut(){
+  if(!settings.watch)return '';
+  return '<details class="watch"><summary>Watch out!</summary><ul>'+WATCH[curTask()].map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';
+}
+function related(){
+  return state.sec==='inter'?'<div class="crumb">Related: <a href="../simultaneous-lab/">Simultaneous Lab</a> to find these solutions by algebra.</div>':'';
+}
+function renderChrome(){
+  $('#brand').textContent=BRANDING?'LoadsOfMaths':'';
+  $('#secTabs').innerHTML=SECS.map(s=>'<button class="tab'+(state.sec===s[0]?' on':'')+'" data-sec="'+s[0]+'">'+s[1]+'</button>').join('');
+  $('#taskRow').innerHTML='<div class="chips">'+TASKS[state.sec].map(t=>'<button class="chip'+(curTask()===t[0]?' on':'')+'" data-task="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>';
+  $('#levels').innerHTML='<span class="lab">Level:</span>'+LEVELS[curTask()].map(l=>'<button class="chip'+(state.lvl[curTask()]===l.id?' on':'')+'" data-lvl="'+l.id+'">'+l.lab+'</button>').join('');
+  $('#modeTabs').innerHTML=[['teach','Teach it'],['practise','Practise it']].map(m=>'<button class="tab'+(state.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>').join('');
+}
+function renderTeach(){
+  const ex=state.ex,steps=ex.steps;
+  if(state.step>steps.length)state.step=steps.length;
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+ex.tmpl+'</span><span style="flex:1"></span><button class="btn pri" id="newEx">New example</button></div>'+ex.q+'</div>';
+  h+='<div id="steps">'+stepsHtml(steps,state.step)+'</div>';
+  h+='<div class="nav"><button class="btn" id="back"'+(state.step<=1?' disabled':'')+'>Back</button><button class="btn pri" id="next"'+(state.step>=steps.length?' disabled':'')+'>Next step</button>'+
+    '<span class="prog">Step '+state.step+' of '+steps.length+'</span><span style="flex:1"></span><button class="btn" id="showAll">Show all</button><button class="btn" id="restart">Restart</button></div>'+watchOut()+related();
+  $('#view').innerHTML=h;
+}
+function renderPractise(){
+  if(!state.qs.length)resetPractise();
+  let h='<div class="card"><div class="ctl"><span class="tmpl">'+TASKS[state.sec].find(t=>t[0]===curTask())[1]+'</span><span style="flex:1"></span><button class="btn pri" id="newQs">New questions</button><button class="btn" id="revAll">Reveal all</button><button class="btn" id="hideAll">Hide all</button></div></div>';
+  const wide=state.qs.some(q=>q.wide);
+  h+='<div class="qgrid'+(wide?' wide':'')+'">';
+  state.qs.forEach((ex,i)=>{
+    h+='<div class="qc"><h4>'+(i+1)+'</h4><div class="typ">'+ex.tmpl+'</div>'+(ex.qp||ex.q)+
+      '<button class="btn" data-rev="'+i+'">'+(state.shown[i]?'Hide answer':'Reveal answer')+'</button>'+
+      (state.shown[i]?'<div class="ans">'+ex.fin+(settings.work?'<details class="own"><summary>Show working</summary>'+stepsHtml(ex.psteps||ex.steps,999)+'</details>':'')+'</div>':'')+'</div>';
+  });
+  $('#view').innerHTML=h+'</div>'+watchOut()+related();
+}
+function render(){renderChrome();if(state.mode==='teach')renderTeach();else renderPractise();}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.sec){state.sec=t.dataset.sec;newEx();state.qs=[];render();return;}
+  if(t.dataset.task){state.task[state.sec]=t.dataset.task;newEx();state.qs=[];render();return;}
+  if(t.dataset.lvl!==undefined){state.lvl[curTask()]=+t.dataset.lvl;newEx();state.qs=[];render();return;}
+  if(t.dataset.mode){state.mode=t.dataset.mode;if(state.mode==='practise'&&!state.qs.length)resetPractise();render();return;}
+  if(t.dataset.rev!==undefined){const i=+t.dataset.rev;state.shown[i]=!state.shown[i];render();return;}
+  switch(t.id){
+    case 'newEx':newEx();render();break;
+    case 'next':state.step++;render();{const c=document.querySelector('.step.cur');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'nearest'});}break;
+    case 'back':state.step=Math.max(1,state.step-1);render();break;
+    case 'showAll':state.step=9999;render();break;
+    case 'restart':state.step=1;render();break;
+    case 'newQs':resetPractise();render();break;
+    case 'revAll':state.qs.forEach((q,i)=>state.shown[i]=true);render();break;
+    case 'hideAll':state.shown={};render();break;
+    case 'setBtn':$('#settings').classList.toggle('hide');break;
+    case 'setClose':$('#settings').classList.add('hide');break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(state.mode!=='teach')return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){const b=$('#next');if(b&&!b.disabled){b.click();e.preventDefault();}}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){const b=$('#back');if(b&&!b.disabled){b.click();e.preventDefault();}}
+});
+[['setWatch','watch'],['setWork','work']].forEach(([id,k])=>{
+  $('#'+id).checked=settings[k];
+  $('#'+id).addEventListener('change',e=>{settings[k]=e.target.checked;saveS();render();});
+});
+if(DEV){window.__s=window.__gl={genEx,state,SECS,TASKS,LEVELS,render,resetPractise,newEx,SHAPES,genCircleCases:circleCases};}
+newEx();render();
+
+})();
+</script>
+</body>
+</html>

@@ -56,6 +56,8 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Mind Reader | `mind-reader/` |
 | Not There | `not-there/` |
 | nth Term | `nth-term/` |
+| Graph Lab | `graph-lab/` |
+| Simultaneous Lab | `simultaneous-lab/` |
 | Nul Points! | `nul-points/` |
 | Number Forensics | `number-forensics/` |
 | Number Memory Game | `number-memory-game/` |
@@ -87,6 +89,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Times Tables Tile Match | `times-tables-tile-match/` |
 | Toast | `toast/` |
 | Tracey | `tracey/` |
+| Transformation Lab | `transformation-lab/` |
 | Triangle Tangle | `triangle-tangle/` |
 | Trio | `trio/` |
 | Units, Tens and Hundreds | `units-tens-hundreds/` |
