@@ -91,9 +91,9 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Toast | `toast/` |
 | Tracey | `tracey/` |
 | Transformation Lab | `transformation-lab/` |
-| Vector Lab | `vector-lab/` |
 | Triangle Tangle | `triangle-tangle/` |
 | Trio | `trio/` |
+| Vector Lab | `vector-lab/` |
 | Units, Tens and Hundreds | `units-tens-hundreds/` |
 | Venn Diagrams | `venn-diagrams/` |
 | Whack-A-Prime | `whack-a-prime/` |
