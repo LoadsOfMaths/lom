@@ -38,6 +38,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Fraction Fight Night | `fraction-fight-night/` |
 | Funky Functions | `funky-functions/` |
 | Goods Inwards | `goods-inwards/` |
+| Graph Lab | `graph-lab/` |
 | Hanoi | `hanoi/` |
 | HCF and LCM with Venn Diagrams | `hcf-lcm-venn/` |
 | Heads or Tails | `heads-or-tails/` |
@@ -58,8 +59,6 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Mind Reader | `mind-reader/` |
 | Not There | `not-there/` |
 | nth Term | `nth-term/` |
-| Graph Lab | `graph-lab/` |
-| Simultaneous Lab | `simultaneous-lab/` |
 | Nul Points! | `nul-points/` |
 | Number Forensics | `number-forensics/` |
 | Number Memory Game | `number-memory-game/` |
@@ -70,7 +69,6 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Pentomino Explorer | `pentomino-explorer/` |
 | Pi-Rate Pete’s Circle Tour | `pi-rate-pete/` |
 | Potato | `potato/` |
-| The Power of Two | `power-of-two/` |
 | Prime Factor Circles | `prime-factor-circles/` |
 | Prime Products | `prime-products/` |
 | Prime Quest | `prime-quest/` |
@@ -81,13 +79,15 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Ratio Mode | `ratio-mode/` |
 | Reading Scales | `reading-scales/` |
 | Recite Pi | `recite-pi/` |
+| Simultaneous Lab | `simultaneous-lab/` |
 | Slider | `slider/` |
 | Sports Day | `sports-day/` |
 | Substitution | `substitution/` |
 | Super Fun Maths Quiz | `super-fun-maths-quiz/` |
-| Tap In | `tap-in/` |
 | Tangram Explorer | `tangram-explorer/` |
+| Tap In | `tap-in/` |
 | The Choice | `the-choice/` |
+| The Power of Two | `power-of-two/` |
 | Times Tables Quiz | `times-tables-quiz/` |
 | Times Tables Tile Match | `times-tables-tile-match/` |
 | Toast | `toast/` |
