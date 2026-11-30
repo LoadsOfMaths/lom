@@ -661,6 +661,17 @@ function wrap(ctx,text,maxW){
   for(const w of words){ const t=cur?cur+' '+w:w; if(!cur||ctx.measureText(t).width<=maxW) cur=t; else{out.push(cur);cur=w;} }
   if(cur) out.push(cur); return out;
 }
+// Run names together, breaking lines only BETWEEN names (a name is never split, unless it is wider than the line on its own)
+function wrapNames(ctx,names,sep,maxW){
+  const out=[]; let cur='';
+  names.forEach(n=>{
+    const t=cur?cur+sep+n:n;
+    if(!cur||ctx.measureText(t).width<=maxW){ cur=t; return; }
+    out.push(cur); cur=n;
+  });
+  if(cur) out.push(cur);
+  return out.flatMap(l=>ctx.measureText(l).width>maxW&&names.length>0&&!l.includes(sep.trim())?wrap(ctx,l,maxW):[l]);
+}
 function fitFont(ctx,text,weight,size,fam,maxW,min=24){ let s=size; ctx.font=F(weight,s,fam); while(ctx.measureText(text).width>maxW&&s>min){s-=2;ctx.font=F(weight,s,fam);} return s; }
 function shade(hex,amt){ const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
   const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
@@ -812,7 +823,7 @@ function drawThanks(ctx){
     blocks.forEach(bl=>{
       if(bl.type==='gap'){ out.push({type:'gap',h:30*k}); tot+=30*k; }
       else if(bl.type==='h'){ ctx.font=F('bold',40*k,head); const ls=wrap(ctx,bl.text.toUpperCase(),CW-60); const h=ls.length*40*k*1.25+34*k; out.push({type:'h',ls,h,k}); tot+=h+14*k; }
-      else { ctx.font=F('normal',46*k,fam); const ls=wrap(ctx,bl.names.join('   ·   '),CW-60); const h=ls.length*46*k*1.28; out.push({type:'n',ls,h,k}); tot+=h+(S.thanks.join?18*k:6*k); }
+      else { ctx.font=F('normal',46*k,fam); const ls=wrapNames(ctx,bl.names,'   ·   ',CW-60); const h=ls.length*46*k*1.28; out.push({type:'n',ls,h,k}); tot+=h+(S.thanks.join?18*k:6*k); }
     });
     return {out,tot};
   };
