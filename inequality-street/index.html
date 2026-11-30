@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inequality Street</title>
+<style>
+:root{
+  --orange:#F47B3F; --blue:#3F73B8; --ink:#1d2a44; --grey:#6b7686; --line:#d3dcea;
+  --good:#2e9e5b; --bad:#d64545; --soft:#eef3fb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  font-family:"Super Bouncer","Baloo 2","Arial Rounded MT Bold","Trebuchet MS",Verdana,sans-serif;
+  color:var(--ink); min-height:100vh;
+  background-color:#e3ecf8;
+  background-image:linear-gradient(rgba(63,115,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(63,115,184,.08) 1px,transparent 1px);
+  background-size:28px 28px;
+  -webkit-text-size-adjust:100%;overflow-x:hidden;
+}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--ink);color:#fff;flex-wrap:wrap}
+.titlewrap{display:flex;align-items:center;gap:12px}
+.qi{background:var(--orange);color:#fff;font-size:1.3rem;border-radius:10px;padding:4px 10px;letter-spacing:1px;transform:rotate(-4deg);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+h1{margin:0;font-size:clamp(1.3rem,3.4vw,2rem);font-weight:700;letter-spacing:.5px}
+h1 span{color:#ffcf9f}
+.brand{font-size:1rem;letter-spacing:.3px}
+.brand .g{color:#aeb7c6}.brand .o{color:var(--orange)}.brand .b{color:#8fb5f0}
+.hazard{height:10px;background:repeating-linear-gradient(135deg,var(--orange) 0 14px,var(--ink) 14px 28px)}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 12px 40px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 150px;font:inherit;font-size:1.1rem;padding:12px 10px;border:0;border-radius:14px 14px 4px 4px;background:#cfdbee;color:var(--ink);cursor:pointer;min-height:50px;touch-action:manipulation}
+.tab.on{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--orange)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{font:inherit;border:0;background:#fff;color:var(--blue);padding:9px 14px;cursor:pointer;min-height:44px;touch-action:manipulation}
+.seg button.on{background:var(--blue);color:#fff}
+.lvs{display:inline-flex;gap:6px;align-items:center}
+.lvs b{font-weight:400;color:var(--grey);margin-right:2px}
+.lv{font:inherit;width:44px;height:44px;border-radius:50%;border:2px solid var(--orange);background:#fff;color:var(--orange);cursor:pointer;touch-action:manipulation}
+.lv.on{background:var(--orange);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px}
+.lvcap{width:100%;color:var(--grey);font-size:1rem}
+.card{position:relative;background:#fff;border-radius:18px;padding:26px 20px 20px;box-shadow:0 6px 0 rgba(29,42,68,.15),0 12px 30px rgba(29,42,68,.12);margin-top:16px}
+.card:before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:28px;margin-left:-55px;background:#3a4560;border-radius:9px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.prompt{font-size:1.15rem;color:var(--grey);margin:0 0 6px}
+.qbig{font-size:clamp(2rem,6vw,3.6rem);display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 8px;min-height:1.3em}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:1.3em;height:1.3em;border:4px dashed var(--orange);border-radius:14px;color:var(--orange);padding:0 6px}
+.slot.ok{border:4px solid var(--good);color:var(--good)}.slot.no{border:4px solid var(--bad);color:var(--bad)}
+.n.a{color:var(--blue)}.n.b{color:var(--orange)}
+.fig{position:relative;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+svg.nl{max-width:1000px;margin:0 auto}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.btn{font:inherit;font-size:1.1rem;border:0;border-radius:12px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--blue);color:#fff;touch-action:manipulation;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.orange{background:var(--orange)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.big{font-size:2.4rem;min-width:110px;padding:6px 26px}
+.btn[disabled]{opacity:.4;cursor:default}
+.fb{min-height:3em;text-align:center;font-size:1.25rem;margin:6px 0}
+.fb .ok{color:var(--good)}.fb .no{color:var(--bad)}
+.stamp{position:absolute;right:7%;top:6px;border:4px double var(--blue);color:var(--blue);font-size:clamp(.95rem,2.4vw,1.5rem);padding:2px 12px;border-radius:10px;transform:rotate(-9deg);letter-spacing:3px;background:rgba(255,255,255,.7);opacity:.9;animation:stamp .35s ease-out;pointer-events:none}
+@keyframes stamp{from{transform:rotate(-9deg) scale(2.2);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.9}}
+.note{background:var(--soft);border-left:6px solid var(--blue);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:1.05rem;line-height:1.45}
+.note.o{border-left-color:var(--orange);background:#fff4ec}
+.ans{font-size:clamp(1.8rem,5vw,3rem);text-align:center;color:var(--blue);margin:6px 0}
+.split{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.split .left{flex:1 1 300px;min-width:0}
+.split .right{flex:1 1 440px;max-width:600px;min-width:0;margin:0 auto}
+.ineqlist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.chip{display:inline-block;font-size:clamp(1.4rem,3.6vw,2.2rem);background:var(--soft);border:3px solid var(--line);border-radius:12px;padding:4px 14px;width:fit-content}
+.chip i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px;vertical-align:middle}
+.hint{font-size:.95rem;color:var(--grey)}
+.tpinfo{min-height:2.6em;font-size:1rem;margin-top:6px;text-align:center}
+.tpinfo .t{color:var(--good)}.tpinfo .f{color:var(--bad)}
+.stepper{display:inline-flex;align-items:center;gap:8px;font-size:2rem}
+.stepper button{font:inherit;width:46px;height:46px;border-radius:50%;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;touch-action:manipulation}
+.stepper span{min-width:2.2em;text-align:center}
+.builder{display:flex;flex-wrap:wrap;gap:12px 18px;justify-content:center;align-items:center;margin:8px 0 4px;font-size:2rem}
+.symcard{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:6px 0 14px}
+.symcard div{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:1.05rem}
+.symcard b{font-size:1.7rem;color:var(--orange);margin-right:8px;font-weight:400}
+.work{font-size:clamp(1.3rem,3.4vw,2.1rem);margin:8px 0;text-align:left}
+.work small{display:inline-block;background:var(--orange);color:#fff;font-size:.8rem;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:middle}
+.sol{font-size:clamp(1.4rem,3.6vw,2.3rem);color:var(--blue);margin:6px 0}
+@media (max-width:640px){
+  .wrap{padding:10px 8px 30px}.card{padding:22px 12px 14px}.btn.big{font-size:2rem;min-width:90px}
+  .top{padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="titlewrap"><div class="qi">&lt;&gt;</div><h1>Inequality <span>Street</span></h1></div>
+  <div class="brand" id="brand"></div>
+</header>
+<div class="hazard"></div>
+<div class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <section class="bar" id="bar"></section>
+  <section class="card" id="main"></section>
+</div>
+
+<script>
+(function(){
+'use strict';
+const SHOW_BRANDING=true;   // set to false for school-use copies without LoadsOfMaths branding
+const MINUS='−';
+const f=n=>n<0?MINUS+(-n):String(n);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r;};
+const OPS=['<','≤','>','≥'];
+const OPW={'<':'less than','≤':'less than or equal to','>':'greater than','≥':'greater than or equal to'};
+const strict=op=>op==='<'||op==='>';
+const isUp=op=>op==='>'||op==='≥';
+const holds=(a,op,b)=>op==='<'?a<b:op==='≤'?a<=b:op==='>'?a>b:a>=b;
+const ORANGE='#F47B3F',BLUE='#3F73B8',INK='#1d2a44';
+const PAL=['#3F73B8','#F47B3F','#8a4fbf','#1f9d8f'];
+
+const LV={
+  line:['Which symbol: < or >?','True or false?','One end, open circles','One end, open and closed circles','Both ends'],
+  region:['Vertical and horizontal lines','Sloping lines','Two inequalities','Bounding a region','Find the inequalities'],
+  quad:['Already factorised','Factorise first','Bigger numbers','Special cases']
+};
+const TABNAME={line:'1 · Number lines',region:'2 · Regions',quad:'3 · Quadratics'};
+
+const S={tab:'line',mode:'practise',lv:{line:1,region:1,quad:1},drawStyle:'mixed',shade:'wanted',eq:false,notation:'ineq',
+  q:null,rev:false,step:0,tp:null,
+  tb:{ends:1,op:'>',val:3,lo:-2,hi:3,op1:'<',op2:'≤'}};
+
+/* ================= NUMBER LINE SVG ================= */
+function nlSVG(o){
+  const W=1000,m=60,marks=o.marks||[];
+  const ax=marks.length?104:80, H=marks.length?170:150;
+  const lo=o.lo,hi=o.hi,dx=(W-2*m)/(hi-lo),X=v=>m+(v-lo)*dx,col=ORANGE;
+  const ticks=o.ticks||range(lo,hi), labels=o.labels||ticks;
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="nl" role="img" aria-label="Number line">`;
+  s+=`<line x1="12" y1="${ax}" x2="${W-12}" y2="${ax}" stroke="${INK}" stroke-width="4"/>`;
+  s+=`<polygon points="${W-2},${ax} ${W-26},${ax-11} ${W-26},${ax+11}" fill="${INK}"/><polygon points="2,${ax} 26,${ax-11} 26,${ax+11}" fill="${INK}"/>`;
+  for(const v of ticks) s+=`<line x1="${X(v)}" y1="${ax-11}" x2="${X(v)}" y2="${ax+11}" stroke="${INK}" stroke-width="3"/>`;
+  const fs=ticks.length>18?24:30;
+  for(const v of labels) s+=`<text x="${X(v)}" y="${ax+46}" font-size="${fs}" text-anchor="middle" fill="${INK}" font-weight="bold">${f(v)}</text>`;
+  const circ=[];
+  for(const it of (o.items||[])){
+    if(it.k==='ray'){
+      const x0=X(it.from),tip=it.dir>0?W-4:4,base=it.dir>0?W-34:34;
+      s+=`<line x1="${x0}" y1="${ax}" x2="${base}" y2="${ax}" stroke="${col}" stroke-width="10"/>`;
+      s+=`<polygon points="${tip},${ax} ${base},${ax-20} ${base},${ax+20}" fill="${col}"/>`;
+      circ.push([x0,it.closed]);
+    }else if(it.k==='seg'){
+      s+=`<line x1="${X(it.a)}" y1="${ax}" x2="${X(it.b)}" y2="${ax}" stroke="${col}" stroke-width="10"/>`;
+      circ.push([X(it.a),it.ca],[X(it.b),it.cb]);
+    }else if(it.k==='all'){
+      s+=`<line x1="34" y1="${ax}" x2="${W-34}" y2="${ax}" stroke="${col}" stroke-width="10"/>`;
+      s+=`<polygon points="${W-4},${ax} ${W-34},${ax-20} ${W-34},${ax+20}" fill="${col}"/><polygon points="4,${ax} 34,${ax-20} 34,${ax+20}" fill="${col}"/>`;
+    }else if(it.k==='dot'){ circ.push([X(it.v),it.closed]); }
+  }
+  for(const [x,c] of circ) s+=`<circle cx="${x}" cy="${ax}" r="15" fill="${c?col:'#fff'}" stroke="${col}" stroke-width="7"/>`;
+  for(const mk of marks){
+    s+=`<circle cx="${X(mk.v)}" cy="${ax}" r="12" fill="${mk.color}"/><text x="${X(mk.v)}" y="${ax-26}" font-size="36" text-anchor="middle" fill="${mk.color}" font-weight="bold">${mk.label}</text>`;
+  }
+  return s+'</svg>';
+}
+
+/* ================= TAB 1: NUMBER LINES ================= */
+function windowFor(){const lo=pick([-7,-5,-3,-1,0]);return{lo,hi:lo+14};}
+function genLine(lv){
+  if(lv===1){const a=R(-9,9);let b=R(-9,9);while(b===a)b=R(-9,9);return{t:'cmp',a,b,right:a<b?'<':'>',ans:null};}
+  if(lv===2){const a=R(-9,9),b=Math.random()<.3?a:R(-9,9),op=pick(OPS);return{t:'tf',a,b,op,truth:holds(a,op,b),ans:null};}
+  const w=windowFor(),v=pick(['x','x','x','x','y','n','t','a']);let I;
+  if(lv<=4){const op=lv===3?pick(['<','>']):pick(OPS);I={k:1,op,val:R(w.lo+3,w.hi-3)};}
+  else{const lo=R(w.lo+2,w.hi-4),hi=R(lo+2,w.hi-2);I={k:2,lo,hi,op1:pick(['<','≤']),op2:pick(['<','≤'])};}
+  const mode=S.drawStyle==='mixed'?pick(['draw','write']):S.drawStyle;
+  return{t:'nl',w,v,I,mode};
+}
+function inText(I,v){return I.k===1?`${v} ${I.op} ${f(I.val)}`:`${f(I.lo)} ${I.op1} ${v} ${I.op2} ${f(I.hi)}`;}
+function inItems(I){
+  if(I.k===1)return[{k:'ray',from:I.val,dir:isUp(I.op)?1:-1,closed:!strict(I.op)}];
+  return[{k:'seg',a:I.lo,b:I.hi,ca:I.op1==='≤',cb:I.op2==='≤'}];
+}
+function circ(closed){return closed?'a closed (filled) circle':'an open circle';}
+function inWords(I,v){
+  if(I.k===1){const c=!strict(I.op);
+    return `${v} is ${OPW[I.op]} ${f(I.val)}. ${f(I.val)} is ${c?'included, so draw a closed (filled) circle':'not included, so draw an open circle'}, then draw the arrow ${isUp(I.op)?'to the right (bigger numbers)':'to the left (smaller numbers)'}.`;}
+  const c1=I.op1==='≤',c2=I.op2==='≤';
+  return `${v} is greater than${c1?' or equal to':''} ${f(I.lo)} (${c1?'closed':'open'} circle) and less than${c2?' or equal to':''} ${f(I.hi)} (${c2?'closed':'open'} circle). Join the two circles with a line.`;
+}
+const WORDS=['Sweet!','Awesome!','Good job!','Correct!','Nice one!','Magic!','Brilliant!','Spot on!','Cracking!','Lovely!','Smashing!','Top notch!'];
+function sw(){if(!S.sw)S.sw=pick(WORDS);return S.sw;}
+function newWord(){let w;do{w=pick(WORDS);}while(w===S.sw);S.sw=w;}
+function stampHTML(){return S.rev?`<div class="stamp">${sw()}</div>`:'';}
+
+function renderLine(){
+  if(S.mode==='teach')return teachLine();
+  const q=S.q,lv=S.lv.line;
+  if(q.t==='cmp'){
+    const done=q.ans!==null,ok=q.ans===q.right;
+    return `<p class="prompt">Which symbol makes this statement true?</p>
+    <div class="qbig"><span class="n a">${f(q.a)}</span><span class="slot ${done?(ok?'ok':'no'):''}">${done?q.ans:'?'}</span><span class="n b">${f(q.b)}</span></div>
+    ${nlSVG({lo:-10,hi:10,marks:[{v:q.a,label:f(q.a),color:BLUE},{v:q.b,label:f(q.b),color:ORANGE}]})}
+    <div class="btnrow"><button class="btn big" onclick="A.cmp('<')" ${done?'disabled':''}>&lt;</button><button class="btn big" onclick="A.cmp('>')" ${done?'disabled':''}>&gt;</button></div>
+    <div class="fb">${done?(ok?'<span class="ok">✓ Correct! </span>':'<span class="no">✗ Not quite. </span>')+`${f(q.a)} ${q.right} ${f(q.b)}: ${f(q.a)} is ${OPW[q.right]} ${f(q.b)}.<br><span class="hint">The number further to the right on a number line is the bigger one.</span>`:'<span class="hint">Tip: the point of the symbol faces the smaller number.</span>'}</div>
+    <div class="btnrow"><button class="btn orange" onclick="A.nq()">Next question</button></div>`;
+  }
+  if(q.t==='tf'){
+    const done=q.ans!==null,ok=q.ans===q.truth,rel=q.a<q.b?'less than':q.a>q.b?'greater than':'equal to';
+    return `<p class="prompt">True or false?</p>
+    <div class="qbig"><span>${f(q.a)} ${q.op} ${f(q.b)}</span></div>
+    <div class="btnrow"><button class="btn" onclick="A.tf(true)" ${done?'disabled':''}>True</button><button class="btn orange" onclick="A.tf(false)" ${done?'disabled':''}>False</button></div>
+    <div class="fb">${done?(ok?'<span class="ok">✓ Correct! </span>':'<span class="no">✗ Not quite. </span>')+`${f(q.a)} is ${rel} ${f(q.b)}, so ${f(q.a)} ${q.op} ${f(q.b)} is <b>${q.truth?'TRUE':'FALSE'}</b>.`:'<span class="hint">≤ means “less than <u>or equal to</u>” and ≥ means “greater than <u>or equal to</u>”.</span>'}</div>
+    <div class="btnrow"><button class="btn orange" onclick="A.nq()">Next question</button></div>`;
+  }
+  // number line questions
+  const items=inItems(q.I),txt=inText(q.I,q.v);
+  let body;
+  if(q.mode==='draw'){
+    body=`<p class="prompt">Draw this inequality on a number line in your book:</p>
+      <div class="qbig">${txt}</div>
+      <div class="fig">${nlSVG({lo:q.w.lo,hi:q.w.hi,items:S.rev?items:[]})}${stampHTML()}</div>
+      ${S.rev?`<div class="note">${inWords(q.I,q.v)}</div>`:''}`;
+  }else{
+    body=`<p class="prompt">Write down the inequality shown on the number line (use the letter ${q.v}):</p>
+      <div class="fig">${nlSVG({lo:q.w.lo,hi:q.w.hi,items})}${stampHTML()}</div>
+      ${S.rev?`<div class="ans">${txt}</div><div class="note">${inWords(q.I,q.v)}</div>`:`<div class="ans" style="color:#c5cfdf">${q.v} ?</div>`}`;
+  }
+  return body+`<div class="btnrow"><button class="btn" onclick="A.rev()">${S.rev?'Hide answer':'Reveal answer'}</button><button class="btn orange" onclick="A.nq()">New question</button></div>`;
+}
+
+function teachLine(){
+  const t=S.tb,I=t.ends===1?{k:1,op:t.op,val:t.val}:{k:2,lo:t.lo,hi:t.hi,op1:t.op1,op2:t.op2};
+  const st=(key,d,val)=>`<span class="stepper"><button onclick="A.tbStep('${key}',-1)" aria-label="decrease">${MINUS}</button><span>${f(val)}</span><button onclick="A.tbStep('${key}',1)" aria-label="increase">+</button></span>`;
+  const sg=(key,opts,cur)=>`<span class="seg">${opts.map(o=>`<button class="${cur===o?'on':''}" onclick="A.tbSet('${key}','${o}')">${o}</button>`).join('')}</span>`;
+  let b;
+  if(t.ends===1) b=`<span>x</span>${sg('op',OPS,t.op)}${st('val',0,t.val)}`;
+  else b=`${st('lo',0,t.lo)}${sg('op1',['<','≤'],t.op1)}<span>x</span>${sg('op2',['<','≤'],t.op2)}${st('hi',0,t.hi)}`;
+  return `<div class="symcard">
+      <div><b>&lt;</b>less than</div><div><b>&gt;</b>greater than</div>
+      <div><b>≤</b>less than or equal to</div><div><b>≥</b>greater than or equal to</div></div>
+    <p class="hint" style="margin:0 0 8px">The point of the symbol faces the smaller number. An <b>open circle</b> ○ means “not included” (&lt; or &gt;). A <b>closed circle</b> ● means “included” (≤ or ≥).</p>
+    <div class="btnrow" style="margin-top:0"><span class="seg"><button class="${t.ends===1?'on':''}" onclick="A.tbSet('ends',1)">One end</button><button class="${t.ends===2?'on':''}" onclick="A.tbSet('ends',2)">Both ends</button></span></div>
+    <div class="builder">${b}</div>
+    <div class="ans">${inText(I,'x')}</div>
+    ${nlSVG({lo:-8,hi:8,items:inItems(I)})}
+    <div class="note">${inWords(I,'x')}</div>`;
+}
+
+/* ================= GEOMETRY (TAB 2) ================= */
+const LIM=6;
+const mkV=a=>({t:'v',a}),mkH=b=>({t:'h',b}),mkS=(mn,md,c)=>({t:'s',mn,md,c});
+function mText(mn,md){const sg=mn<0?MINUS:'',a=Math.abs(mn);return md===1?sg+(a===1?'':a)+'x':sg+'½x';}
+function slopeStr(L){return mText(L.mn,L.md)+(L.c>0?` + ${L.c}`:L.c<0?` ${MINUS} ${-L.c}`:'');}
+function lineEq(L){return L.t==='v'?'x = '+f(L.a):L.t==='h'?'y = '+f(L.b):'y = '+slopeStr(L);}
+function ineqStr(I){
+  const L=I.L;
+  if(L.t==='v')return `x ${I.op} ${f(L.a)}`;
+  if(L.t==='h')return `y ${I.op} ${f(L.b)}`;
+  if(I.alt&&L.mn===-1&&L.md===1)return `x + y ${I.op} ${f(L.c)}`;
+  return `y ${I.op} ${slopeStr(L)}`;
+}
+function hpOf(I){
+  const L=I.L;let A,B,C;
+  if(L.t==='v'){A=1;B=0;C=-L.a;}else if(L.t==='h'){A=0;B=1;C=-L.b;}else{A=-L.mn;B=L.md;C=-L.md*L.c;}
+  return isUp(I.op)?[A,B,C]:[-A,-B,-C];
+}
+function holdsAt(I,x,y){const[A,B,C]=hpOf(I),v=A*x+B*y+C;return strict(I.op)?v>0:v>=0;}
+function clip(poly,h){
+  const[A,B,C]=h,out=[],n=poly.length;
+  for(let i=0;i<n;i++){
+    const p=poly[i],q=poly[(i+1)%n],fp=A*p[0]+B*p[1]+C,fq=A*q[0]+B*q[1]+C;
+    if(fp>=-1e-9)out.push(p);
+    if((fp>1e-9&&fq<-1e-9)||(fp<-1e-9&&fq>1e-9)){const t=fp/(fp-fq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);}
+  }
+  return out;
+}
+const box=L=>[[-L,-L],[L,-L],[L,L],[-L,L]];
+function region(ineqs,L){let p=box(L);for(const I of ineqs){p=clip(p,hpOf(I));if(!p.length)break;}return p;}
+function area(p){let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1];}return Math.abs(a)/2;}
+function lineEnds(L){
+  if(L.t==='v')return[[L.a,-LIM],[L.a,LIM]];
+  if(L.t==='h')return[[-LIM,L.b],[LIM,L.b]];
+  const m=L.mn/L.md,x1=(-LIM-L.c)/m,x2=(LIM-L.c)/m,a=Math.max(-LIM,Math.min(x1,x2)),b=Math.min(LIM,Math.max(x1,x2));
+  return[[a,m*a+L.c],[b,m*b+L.c]];
+}
+function listStr(ineqs,merge){
+  const used=new Set(),out=[];
+  if(merge)for(const ax of['v','h']){
+    const lows=ineqs.filter(I=>I.L.t===ax&&isUp(I.op)),ups=ineqs.filter(I=>I.L.t===ax&&!isUp(I.op));
+    if(lows.length===1&&ups.length===1){
+      const lo=lows[0],hi=ups[0],lv=ax==='v'?lo.L.a:lo.L.b,hv=ax==='v'?hi.L.a:hi.L.b;
+      if(lv<hv){out.push(`${f(lv)} ${lo.op==='>'?'<':'≤'} ${ax==='v'?'x':'y'} ${hi.op} ${f(hv)}`);used.add(lo);used.add(hi);}
+    }
+  }
+  for(const I of ineqs)if(!used.has(I))out.push(ineqStr(I));
+  return out;
+}
+
+/* ---------- generation ---------- */
+function randIneq(L,alt){
+  const up=Math.random()<.5,st=Math.random()<.5;
+  return{L,op:up?(st?'>':'≥'):(st?'<':'≤'),alt:!!alt};
+}
+function randS(slopes,cr){const[mn,md]=pick(slopes);return mkS(mn,md,R(-cr,cr));}
+function niceVert(p){return p.every(v=>Math.abs(v[0]*2-Math.round(v[0]*2))<1e-6&&Math.abs(v[1]*2-Math.round(v[1]*2))<1e-6);}
+function boundedOK(ineqs){
+  const p=region(ineqs,40);if(p.length<3)return false;
+  if(!p.every(v=>Math.abs(v[0])<=LIM+1e-6&&Math.abs(v[1])<=LIM+1e-6))return false;
+  const a=area(p);if(a<4||a>70||!niceVert(p))return false;
+  for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];if(Math.hypot(p[i][0]-q[0],p[i][1]-q[1])<1)return false;}
+  for(let i=0;i<ineqs.length;i++){
+    const rest=ineqs.filter((_,j)=>j!==i);
+    if(area(region(rest,40))<a+1e-6)return false;
+  }
+  return true;
+}
+const SL_ALL=[[1,1],[-1,1],[2,1],[-2,1],[1,2],[-1,2]];
+const SL_EASY=[[1,1],[-1,1],[2,1],[-2,1]];
+function genRegion(lv){
+  for(let tries=0;tries<30000;tries++){
+    let ineqs;
+    if(lv===1){ineqs=[randIneq(Math.random()<.5?mkV(R(-5,5)):mkH(R(-5,5)))];}
+    else if(lv===2){ineqs=[randIneq(randS(SL_EASY,4))];}
+    else if(lv===3){
+      const ty=pick(['strip','quad','quad','wedge','wedge']);
+      if(ty==='strip'){
+        const vert=Math.random()<.5,a=R(-5,3),b=R(a+2,5),mk=vert?mkV:mkH,st1=Math.random()<.5,st2=Math.random()<.5;
+        ineqs=[{L:mk(a),op:st1?'>':'≥',alt:false},{L:mk(b),op:st2?'<':'≤',alt:false}];
+      }else if(ty==='quad')ineqs=[randIneq(mkV(R(-4,4))),randIneq(mkH(R(-4,4)))];
+      else ineqs=[randIneq(Math.random()<.5?mkV(R(-4,4)):mkH(R(-4,4))),randIneq(randS(SL_EASY,3))];
+    }else{
+      const n=lv===4?(Math.random()<.75?3:4):(Math.random()<.6?3:4);
+      const lines=[];
+      for(let i=0;i<n;i++){
+        const r=Math.random();
+        lines.push(r<.28?mkV(R(-5,5)):r<.56?mkH(R(-5,5)):randS(lv===4?SL_EASY:SL_ALL,5));
+      }
+      if(lv===4&&!lines.some(l=>l.t!=='s'))continue;
+      ineqs=lines.map(L=>randIneq(L,L.t==='s'&&L.mn===-1&&L.md===1&&Math.random()<.4));
+    }
+    const key=ineqs.map(ineqStr).join('|');
+    let ok;
+    if(lv<=2){const a=area(region(ineqs,LIM));ok=a>=12&&a<=132;}
+    else if(lv===3){
+      const p=region(ineqs,LIM),a=area(p);
+      ok=a>=8&&a<=100&&(ineqs.every(I=>I.L.t==='v'||I.L.t==='h')&&ineqs[0].L.t===ineqs[1].L.t?true:p.some(v=>Math.abs(v[0])<LIM-.01&&Math.abs(v[1])<LIM-.01&&Math.abs(v[0]*2-Math.round(v[0]*2))<1e-6&&Math.abs(v[1]*2-Math.round(v[1]*2))<1e-6));
+    }else ok=boundedOK(ineqs);
+    if(ok)return{t:'rg',lv,ineqs,key};
+  }
+  return{t:'rg',lv,ineqs:[randIneq(mkV(1))],key:'fallback'};
+}
+
+/* ---------- grid drawing ---------- */
+const GX=34,GU=41,GW=560;
+const PX=x=>GX+(x+LIM)*GU,PY=y=>GX+(LIM-y)*GU;
+const polyPath=p=>p.map((v,i)=>(i?'L':'M')+PX(v[0]).toFixed(1)+' '+PY(v[1]).toFixed(1)).join(' ')+' Z';
+function gridSVG(o){
+  const ineqs=o.ineqs;
+  let s=`<svg viewBox="0 0 ${GW} ${GW}" id="grid" role="img" aria-label="Coordinate grid" ${o.tap?'onclick="A.gridClick(event)" style="cursor:crosshair"':''}>`;
+  s+=`<defs><pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#5b6678" stroke-width="3.5"/></pattern></defs>`;
+  s+=`<rect x="${GX}" y="${GX}" width="${12*GU}" height="${12*GU}" fill="#fff"/>`;
+  for(let i=-LIM;i<=LIM;i++){
+    s+=`<line x1="${PX(i)}" y1="${GX}" x2="${PX(i)}" y2="${PX(LIM)}" stroke="#d3dcea" stroke-width="1.5"/><line x1="${GX}" y1="${PY(i)}" x2="${PX(LIM)}" y2="${PY(i)}" stroke="#d3dcea" stroke-width="1.5"/>`;
+  }
+  // shading
+  const win=box(LIM);
+  if(o.final){
+    const p=region(ineqs,LIM);
+    if(o.mode==='wanted'){if(p.length)s+=`<path d="${polyPath(p)}" fill="${ORANGE}" fill-opacity=".38"/>`;}
+    else{s+=`<path d="${polyPath(win)} ${p.length?polyPath(p):''}" fill="url(#hatch)" fill-rule="evenodd" opacity=".8"/>`;}
+  }else{
+    ineqs.forEach((I,i)=>{
+      if(!o.each[i])return;
+      const h=hpOf(I);
+      if(o.mode==='wanted'){const p=clip(win,h);if(p.length)s+=`<path d="${polyPath(p)}" fill="${ORANGE}" fill-opacity=".2"/>`;}
+      else{const p=clip(win,[-h[0],-h[1],-h[2]]);if(p.length)s+=`<path d="${polyPath(p)}" fill="url(#hatch)" opacity=".55"/>`;}
+    });
+  }
+  // axes
+  const ax='#1d2a44';
+  s+=`<line x1="${GX-10}" y1="${PY(0)}" x2="${GW-8}" y2="${PY(0)}" stroke="${ax}" stroke-width="3"/><line x1="${PX(0)}" y1="${GW-GX+10}" x2="${PX(0)}" y2="8" stroke="${ax}" stroke-width="3"/>`;
+  s+=`<polygon points="${GW-4},${PY(0)} ${GW-18},${PY(0)-7} ${GW-18},${PY(0)+7}" fill="${ax}"/><polygon points="${PX(0)},3 ${PX(0)-7},17 ${PX(0)+7},17" fill="${ax}"/>`;
+  s+=`<text x="${GW-14}" y="${PY(0)+24}" font-size="18" font-style="italic" fill="${ax}">x</text><text x="${PX(0)+12}" y="22" font-size="18" font-style="italic" fill="${ax}">y</text>`;
+  for(let i=-LIM;i<=LIM;i++){
+    if(i===0){s+=`<text x="${PX(0)-14}" y="${PY(0)+17}" font-size="14" text-anchor="middle" fill="${ax}">0</text>`;continue;}
+    s+=`<line x1="${PX(i)}" y1="${PY(0)-5}" x2="${PX(i)}" y2="${PY(0)+5}" stroke="${ax}" stroke-width="2"/><text x="${PX(i)}" y="${PY(0)+20}" font-size="14" text-anchor="middle" fill="${ax}">${f(i)}</text>`;
+    s+=`<line x1="${PX(0)-5}" y1="${PY(i)}" x2="${PX(0)+5}" y2="${PY(i)}" stroke="${ax}" stroke-width="2"/><text x="${PX(0)-9}" y="${PY(i)+5}" font-size="14" text-anchor="end" fill="${ax}">${f(i)}</text>`;
+  }
+  // lines
+  ineqs.forEach((I,i)=>{
+    if(!o.lines[i])return;
+    const[a,b]=lineEnds(I.L),lab=o.labels[i],c=lab?PAL[i%4]:'#2a3550',w=(o.hi===i)?7:4.5;
+    s+=`<line x1="${PX(a[0])}" y1="${PY(a[1])}" x2="${PX(b[0])}" y2="${PY(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${strict(I.op)?'stroke-dasharray="3 11"':''}/>`;
+  });
+  ineqs.forEach((I,i)=>{
+    if(!o.lines[i]||!o.labels[i])return;
+    const L=I.L,c=PAL[i%4];let x,y,anc='end';
+    if(L.t==='v'){x=PX(L.a)+(L.a>2?-8:8);y=GX+22;anc=L.a>2?'end':'start';}
+    else if(L.t==='h'){x=PX(LIM)-6;y=PY(L.b)-9;}
+    else{
+      const[a,b]=lineEnds(L),m=L.mn/L.md,t=[.84,.3,.62,.45][i%4];
+      const xx=PX(a[0]+(b[0]-a[0])*t),yy=PY(a[1]+(b[1]-a[1])*t);
+      if(xx<GW-140){anc='start';x=xx+12;y=yy+(m>0?24:-10);}
+      else{anc='end';x=xx-12;y=yy+(m>0?-10:24);}
+    }
+    s+=`<text x="${x}" y="${y}" font-size="19" font-weight="bold" text-anchor="${anc}" fill="${c}" stroke="#fff" stroke-width="5" paint-order="stroke">${lineEq(L)}</text>`;
+  });
+  if(o.labelR){
+    const p=region(ineqs,LIM);
+    if(p.length&&area(p)>1.2){const cx=p.reduce((a,v)=>a+v[0],0)/p.length,cy=p.reduce((a,v)=>a+v[1],0)/p.length;
+      s+=`<text x="${PX(cx)}" y="${PY(cy)+9}" font-size="28" font-weight="bold" text-anchor="middle" fill="${INK}" stroke="#fff" stroke-width="5" paint-order="stroke">R</text>`;}
+  }
+  const marker=(pt,ok,col)=>`<circle cx="${PX(pt[0])}" cy="${PY(pt[1])}" r="9" fill="${col}" stroke="#fff" stroke-width="3"/><text x="${PX(pt[0])+13}" y="${PY(pt[1])-10}" font-size="16" font-weight="bold" fill="${col}" stroke="#fff" stroke-width="4" paint-order="stroke">(${f(pt[0])}, ${f(pt[1])}) ${ok===null?'':ok?'✓':'✗'}</text>`;
+  if(o.testMark)s+=marker(o.testMark.pt,o.testMark.ok,o.testMark.ok?'#2e9e5b':'#d64545');
+  if(o.tp){const ok=ineqs.every(I=>holdsAt(I,o.tp[0],o.tp[1]));s+=marker(o.tp,o.hideTP?null:ok,o.hideTP?'#555':(ok?'#2e9e5b':'#d64545'));}
+  return s+'</svg>';
+}
+
+/* ---------- region view ---------- */
+function regionSteps(q){
+  const s=[];
+  if(q.lv===5){q.ineqs.forEach((I,i)=>s.push({k:'id',i}));s.push({k:'fin'});return s;}
+  q.ineqs.forEach((I,i)=>{s.push({k:'line',i});s.push({k:'test',i});});s.push({k:'fin'});return s;
+}
+function testPointFor(I){
+  for(const p of[[0,0],[1,0],[0,1],[1,1],[-1,0],[0,-1],[2,0],[2,2],[-2,0]]){
+    const[A,B,C]=hpOf(I);if(A*p[0]+B*p[1]+C!==0)return p;
+  }
+  return[3,3];
+}
+function substText(I,p){
+  const L=I.L,[x,y]=p;
+  const truth=holdsAt(I,x,y);
+  let lhs,rhs;
+  if(L.t==='v'){lhs=`x = ${f(x)}`;return`${lhs}: is ${f(x)} ${I.op} ${f(L.a)}? ${truth?'Yes':'No'}.`;}
+  if(L.t==='h'){return`y = ${f(y)}: is ${f(y)} ${I.op} ${f(L.b)}? ${truth?'Yes':'No'}.`;}
+  if(I.alt&&L.mn===-1&&L.md===1)return`x + y = ${f(x+y)}: is ${f(x+y)} ${I.op} ${f(L.c)}? ${truth?'Yes':'No'}.`;
+  const r=L.mn*x/L.md+L.c;
+  return`y = ${f(y)} and ${slopeStr(L)} = ${f(r)}: is ${f(y)} ${I.op} ${f(r)}? ${truth?'Yes':'No'}.`;
+}
+function lineWhyText(I){
+  const st=strict(I.op);
+  return st?`The inequality is strict (${I.op}), so the line is <b>dotted</b>: points on the line are not included.`:`The inequality has ${I.op}, so the line is <b>solid</b>: points on the line are included.`;
+}
+function fracStr(mn,md){return md===1?f(mn):(mn<0?MINUS:'')+'½';}
+function idText(I,i){
+  const L=I.L,st=strict(I.op),lt=st?'dotted':'solid';
+  const colourName=['blue','orange','purple','teal'][i%4];
+  let t=`<b>The ${colourName} line.</b> `;
+  if(L.t==='v')t+=`It is vertical and passes through x = ${f(L.a)}, so its equation is ${lineEq(L)}. R is to the ${isUp(I.op)?'right':'left'} of it, and the line is ${lt}, so the inequality is <b>${ineqStr(I)}</b>.`;
+  else if(L.t==='h')t+=`It is horizontal and passes through y = ${f(L.b)}, so its equation is ${lineEq(L)}. R is ${isUp(I.op)?'above':'below'} it, and the line is ${lt}, so the inequality is <b>${ineqStr(I)}</b>.`;
+  else{
+    const x1=L.md,y1=L.mn+L.c;
+    t+=`It crosses the y-axis at (0, ${f(L.c)}) so c = ${f(L.c)}. It also passes through (${x1}, ${f(y1)}): the gradient is (${f(y1)} ${MINUS} ${f(L.c)}) ÷ (${x1} ${MINUS} 0) = ${fracStr(L.mn,L.md)}. So the line is ${lineEq(L)}. R is ${isUp(I.op)?'above':'below'} it and the line is ${lt}, so: <b>${ineqStr({L,op:I.op,alt:false})}</b>.`;
+    if(I.alt)t+=` (This can also be written ${ineqStr(I)}.)`;
+  }
+  return t;
+}
+
+function regionView(q){
+  const lv=q.lv,teach=S.mode==='teach',n=q.ineqs.length;
+  const o={ineqs:q.ineqs,mode:S.shade,lines:Array(n).fill(false),labels:Array(n).fill(false),each:Array(n).fill(false),final:false,labelR:false,hi:-1,tp:S.tp,tap:true,testMark:null};
+  let text='';const steps=regionSteps(q),done=steps.slice(0,S.step),cur=done[done.length-1];
+  if(!teach){
+    if(lv===5){o.lines.fill(true);o.final=true;o.labelR=true;o.tap=S.rev;o.hideTP=false;if(S.rev)o.labels.fill(true);if(!S.rev)o.tp=null;}
+    else if(S.rev){o.lines.fill(true);o.labels.fill(true);o.final=true;o.labelR=true;}
+  }else{
+    if(lv===5){o.lines.fill(true);o.final=true;o.labelR=true;o.tap=false;o.tp=null;
+      done.forEach(st=>{if(st.k==='id')o.labels[st.i]=true;});
+      if(cur&&cur.k==='id'){o.hi=cur.i;text=idText(q.ineqs[cur.i],cur.i);}
+      if(cur&&cur.k==='fin')text=`<b>Put it together.</b> R is defined by all of these inequalities at once: ${listStr(q.ineqs,false).join(', ')}.`;
+      if(!cur)text='Look at the lines and the shading. Step through to find the equation of each line and decide which inequality sign it needs.';
+    }else{
+      done.forEach(st=>{
+        if(st.k==='line'){o.lines[st.i]=true;o.labels[st.i]=true;}
+        if(st.k==='test')o.each[st.i]=true;
+        if(st.k==='fin'){o.final=true;o.labelR=true;}
+      });
+      if(cur){
+        const I=q.ineqs[cur.i];
+        if(cur.k==='line'){o.hi=cur.i;text=`<b>Step ${Math.floor(S.step/2)+1}: draw the line ${lineEq(I.L)}.</b> ${I.alt?`(Rearranging ${ineqStr(I)} gives y = ${slopeStr(I.L)}.) `:''}${lineWhyText(I)}`;}
+        if(cur.k==='test'){
+          const p=testPointFor(I),ok=holdsAt(I,p[0],p[1]);o.testMark={pt:p,ok};
+          const wanted=S.shade==='wanted';
+          text=`<b>Test a point.</b> Try (${f(p[0])}, ${f(p[1])}). ${substText(I,p)} ${ok?`So (${f(p[0])}, ${f(p[1])}) is on the wanted side.`:`So (${f(p[0])}, ${f(p[1])}) is on the unwanted side.`} ${wanted?(ok?'Shade the side containing this point.':'Shade the other side.'):(ok?'Shade (hatch) the other side, as it is unwanted.':'Shade (hatch) the side containing this point, as it is unwanted.')}`;
+        }
+        if(cur.k==='fin')text=S.shade==='wanted'?`<b>Finished.</b> R is where all the shaded regions overlap. Pick a point inside R and check it satisfies every inequality.`:`<b>Finished.</b> Everything unwanted is hatched, so R is the region left clear. Pick a point inside R and check it satisfies every inequality.`;
+      }else text='Step through to see how to draw each line and decide where to shade.';
+    }
+  }
+  return{o,text,steps};
+}
+
+function tpInfo(q,o){
+  if(!o.tap||!S.tp)return'<span class="hint">Tap the grid to test a point.</span>';
+  const[x,y]=S.tp,res=q.ineqs.map(I=>[ineqStr(I),holdsAt(I,x,y)]);
+  const all=res.every(r=>r[1]);
+  return`<b>(${f(x)}, ${f(y)})</b> &nbsp;`+res.map(r=>`<span class="${r[1]?'t':'f'}">${r[0]} ${r[1]?'✓':'✗'}</span>`).join(' &nbsp; ')+`<br>${all?'<span class="t"><b>Inside R</b></span>':'<span class="f"><b>Not in R</b></span>'}`;
+}
+
+function renderRegion(){
+  const q=S.q,teach=S.mode==='teach',lv=q.lv,{o,text,steps}=regionView(q);
+  const wanted=S.shade==='wanted';
+  let left;
+  if(lv===5){
+    left=`<p class="prompt">Region R is shown on the grid${wanted?' (shaded)':' (the unshaded region; hatched areas are unwanted)'}.</p>
+      <div class="qbig" style="justify-content:flex-start;font-size:clamp(1.5rem,3.6vw,2.3rem)">Write down the inequalities that define R.</div>
+      <p class="hint">Dotted line: &lt; or &gt;. Solid line: ≤ or ≥.</p>
+      ${S.rev&&!teach?`<div class="ineqlist">${q.ineqs.map((I,i)=>`<div class="chip"><i style="background:${PAL[i%4]}"></i>${ineqStr(I)}</div>`).join('')}</div>`:''}`;
+  }else{
+    const lst=listStr(q.ineqs,true);
+    left=`<p class="prompt">${wanted?`Draw the line${q.ineqs.length>1?'s':''} and shade the region R that satisfies`:`Draw the line${q.ineqs.length>1?'s':''} and shade the <b>unwanted</b> region${q.ineqs.length>1?'s':''}, leaving R clear, where`}:</p>
+      <div class="ineqlist">${lst.map(s=>`<div class="chip">${s}</div>`).join('')}</div>
+      <p class="hint">Dotted line: &lt; or &gt;. Solid line: ≤ or ≥.</p>`;
+  }
+  let ctrl;
+  if(teach){
+    const N=steps.length;
+    ctrl=`<div class="btnrow" style="justify-content:flex-start"><button class="btn ghost" onclick="A.tstep(-1)" ${S.step<=0?'disabled':''}>◀ Back</button><button class="btn" onclick="A.tstep(1)" ${S.step>=N?'disabled':''}>Next step ▶</button><button class="btn orange" onclick="A.nq()">New example</button></div>
+      ${text?`<div class="note">${text}</div>`:''}`;
+  }else{
+    ctrl=`<div class="btnrow" style="justify-content:flex-start"><button class="btn" onclick="A.rev()">${S.rev?'Hide answer':'Reveal answer'}</button><button class="btn orange" onclick="A.nq()">New question</button></div>`;
+  }
+  const stamp=(!teach&&S.rev)||(teach&&S.step>=steps.length)?`<div class="stamp">${sw()}</div>`:'';
+  return`<div class="split"><div class="left">${left}${ctrl}</div>
+    <div class="right"><div class="fig">${gridSVG(o)}${stamp}</div><div class="tpinfo" id="tpinfo">${tpInfo(q,o)}</div></div></div>`;
+}
+
+/* ================= TAB 3: QUADRATICS ================= */
+function quadStr(b,c){
+  let s='x²';
+  if(b!==0)s+=(b>0?' + ':` ${MINUS} `)+(Math.abs(b)===1?'':Math.abs(b))+'x';
+  if(c!==0)s+=(c>0?' + ':` ${MINUS} `)+Math.abs(c);
+  return s;
+}
+function facStr(p,q){
+  const br=r=>r===0?'x':r>0?`(x ${MINUS} ${r})`:`(x + ${-r})`;
+  if(p===q)return br(p)+'²';
+  if(p===0)return'x'+br(q);
+  if(q===0)return'x'+br(p);
+  return br(p)+br(q);
+}
+function genQuad(lv){
+  const op=pick(S.eq?['<','>','≤','≥']:['<','>']);
+  let p,q,kind='gen';
+  if(lv<=3){
+    const M=lv===3?9:6;
+    do{p=R(-M,M);q=R(-M,M);}while(p===q||p===0||q===0||p+q===0||(lv===3&&Math.abs(p*q)<12));
+  }else{
+    kind=pick(['dots','nocon','rep','dots','nocon','rep']);
+    if(kind==='dots'){const a=R(2,9);p=-a;q=a;}
+    else if(kind==='nocon'){const b=R(2,9)*pick([1,-1]);p=Math.min(0,-b);q=Math.max(0,-b);}
+    else{p=q=R(1,8)*pick([1,-1]);}
+  }
+  if(p>q)[p,q]=[q,p];
+  return{t:'qd',lv,p,q,b:-(p+q),c:p*q,op,kind};
+}
+function solveQ(p,q,op){
+  const incl=!strict(op),below=op==='<'||op==='≤',le=incl?'≤':'<',ge=incl?'≥':'>';
+  if(p<q){
+    if(below)return{ty:'between',ineq:`${f(p)} ${le} x ${le} ${f(q)}`,set:`{x : ${f(p)} ${le} x ${le} ${f(q)}}`,items:[{k:'seg',a:p,b:q,ca:incl,cb:incl}]};
+    return{ty:'outside',ineq:`x ${le} ${f(p)} or x ${ge} ${f(q)}`,set:`{x : x ${le} ${f(p)}} ∪ {x : x ${ge} ${f(q)}}`,items:[{k:'ray',from:p,dir:-1,closed:incl},{k:'ray',from:q,dir:1,closed:incl}]};
+  }
+  if(below)return incl?{ty:'point',ineq:`x = ${f(p)}`,set:`{${f(p)}}`,items:[{k:'dot',v:p,closed:true}]}:{ty:'none',ineq:'No solutions',set:'∅ (the empty set)',items:[]};
+  return incl?{ty:'all',ineq:'All values of x',set:'{x : x ∈ ℝ}',items:[{k:'all'}]}:{ty:'notp',ineq:`x ≠ ${f(p)}`,set:`{x : x ≠ ${f(p)}}`,items:[{k:'all'},{k:'dot',v:p,closed:false}]};
+}
+function sketchSVG(q,solved){
+  const{p,q:r,op}=q,W=700,H=380,ml=40,mr=40;
+  const lo=Math.min(p,r,0),hi=Math.max(p,r,0),span=Math.max(hi-lo,2),pad=Math.max(1.5,span*.35);
+  const xl=lo-pad,xr=hi+pad,X=x=>ml+(x-xl)/(xr-xl)*(W-ml-mr);
+  const fx=x=>(x-p)*(x-r),edge=Math.max(fx(xl),fx(xr)),depth=p===r?0:((r-p)/2)**2;
+  let ys=150/edge;if(depth>0){ys=Math.max(ys,60/depth);ys=Math.min(ys,120/depth);}
+  const Y0=215,Y=v=>Y0-v*ys,sol=solveQ(p,r,op),incl=!strict(op);
+  const curve=(a,b)=>{let d='';const n=Math.max(30,Math.round(120*(b-a)/(xr-xl)));for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(fx(x)).toFixed(1)+' ';}return d;};
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sketch of the quadratic"><defs><clipPath id="cp"><rect x="0" y="6" width="${W}" height="${H-10}"/></clipPath></defs>`;
+  s+=`<line x1="12" y1="${Y0}" x2="${W-10}" y2="${Y0}" stroke="${INK}" stroke-width="3"/><polygon points="${W-3},${Y0} ${W-18},${Y0-8} ${W-18},${Y0+8}" fill="${INK}"/>`;
+  s+=`<line x1="${X(0)}" y1="${H-6}" x2="${X(0)}" y2="10" stroke="${INK}" stroke-width="3"/><polygon points="${X(0)},3 ${X(0)-8},18 ${X(0)+8},18" fill="${INK}"/>`;
+  s+=`<text x="${W-12}" y="${Y0+28}" font-size="22" font-style="italic" fill="${INK}">x</text><text x="${X(0)+12}" y="26" font-size="22" font-style="italic" fill="${INK}">y</text>`;
+  s+=`<g clip-path="url(#cp)"><path d="${curve(xl,xr)}" fill="none" stroke="${BLUE}" stroke-width="5" stroke-linecap="round"/>`;
+  if(solved){
+    const hl=[];
+    if(sol.ty==='between')hl.push([p,r]);else if(sol.ty==='outside')hl.push([xl,p],[r,xr]);else if(sol.ty==='all'||sol.ty==='notp')hl.push([xl,xr]);
+    for(const[a,b]of hl)s+=`<path d="${curve(a,b)}" fill="none" stroke="${ORANGE}" stroke-width="9" stroke-linecap="round" opacity=".85"/>`;
+    for(const[a,b]of hl)s+=`<line x1="${X(a)}" y1="${Y0}" x2="${X(b)}" y2="${Y0}" stroke="${ORANGE}" stroke-width="9"/>`;
+    if(sol.ty==='point'||sol.ty==='none'){}
+  }
+  s+='</g>';
+  const roots=p===r?[p]:[p,r];
+  roots.forEach((rt,i)=>{
+    const col=solved?ORANGE:INK,closed=solved?incl&&sol.ty!=='none'&&sol.ty!=='notp':true;
+    const fill=solved?(closed?ORANGE:'#fff'):INK;
+    s+=`<circle cx="${X(rt)}" cy="${Y0}" r="10" fill="${fill}" stroke="${solved?ORANGE:INK}" stroke-width="5"/>`;
+    const anchor=p===r?'middle':(i===0?'end':'start'),dx=p===r?0:(i===0?-12:12);
+    s+=`<text x="${X(rt)+dx}" y="${Y0+34}" font-size="26" font-weight="bold" text-anchor="${anchor}" fill="${INK}" stroke="#fff" stroke-width="5" paint-order="stroke">${f(rt)}</text>`;
+  });
+  if(q.c!==0){const cy=Y(q.c);if(cy>14&&cy<H-12)s+=`<circle cx="${X(0)}" cy="${cy}" r="7" fill="${BLUE}" stroke="#fff" stroke-width="3"/><text x="${X(0)+12}" y="${cy+(q.c>0?-4:22)}" font-size="20" fill="${BLUE}" stroke="#fff" stroke-width="4" paint-order="stroke">(0, ${f(q.c)})</text>`;}
+  return s+'</svg>';
+}
+function quadSteps(q){return q.lv===1?['roots','sketch','solution']:['factorise','roots','sketch','solution'];}
+const STEPLBL={factorise:'Factorise',roots:'Find the roots',sketch:'Sketch the curve',solution:'Write the solution'};
+function quadComment(q,k){
+  const{p,q:r,b,c,op}=q,below=op==='<'||op==='≤';
+  if(k==='factorise'){
+    if(q.kind==='dots')return`Difference of two squares: ${quadStr(b,c)} = ${facStr(p,r)}.`;
+    if(q.kind==='nocon')return`There is no constant term, so take out a common factor of x.`;
+    if(q.kind==='rep')return`This is a perfect square: the two numbers that multiply to ${f(c)} and add to ${f(b)} are both ${f(-p)}.`;
+    return`Find two numbers that multiply to ${f(c)} and add to ${f(b)}: they are ${f(-p)} and ${f(-r)}.`;
+  }
+  if(k==='roots')return p===r?`The brackets are identical, so there is one repeated root. The curve touches the x-axis at x = ${f(p)}.`:`Each bracket can be zero, so set each bracket = 0. These are where the curve crosses the x-axis.`;
+  if(k==='sketch')return`The x² term is positive, so the curve is a happy (U-shaped) parabola. It crosses the x-axis at the roots. Only the shape matters in a sketch.`;
+  const sol=solveQ(p,r,op);
+  if(p===r)return below?(op==='<'?`The curve never goes below the x-axis, so there are no solutions.`:`The curve only touches the x-axis, so the only solution is the root itself.`):(op==='>'?`The curve is above the x-axis everywhere except at the root, which is excluded.`:`The curve is above or on the x-axis for every x.`);
+  return`We want ${quadStr(b,c)} ${op} 0, so look for where the curve is ${below?'<b>below</b>':'<b>above</b>'} the x-axis${strict(op)?'':' (or on it)'}. That is ${sol.ty==='between'?'between the roots':'outside the roots'}. ${strict(op)?'The inequality is strict, so the roots use open circles.':'The inequality includes equals, so the roots use closed circles.'}`;
+}
+function renderQuad(){
+  const q=S.q,teach=S.mode==='teach',steps=quadSteps(q),shown=steps.slice(0,S.step),has=k=>shown.includes(k);
+  const expr=q.lv===1?`${facStr(q.p,q.q)} ${q.op} 0`:`${quadStr(q.b,q.c)} ${q.op} 0`;
+  const cm=k=>teach?`<div class="note o">${quadComment(q,k)}</div>`:'';
+  let h=`<p class="prompt">Solve:</p><div class="qbig" style="justify-content:flex-start">${expr}</div>`;
+  if(has('factorise'))h+=`<div class="work"><small>Factorise</small>${quadStr(q.b,q.c)} = ${facStr(q.p,q.q)}</div>${cm('factorise')}`;
+  if(has('roots'))h+=`<div class="work"><small>Roots</small>${q.p===q.q?`x = ${f(q.p)} (repeated)`:`x = ${f(q.p)} &nbsp;or&nbsp; x = ${f(q.q)}`}</div>${cm('roots')}`;
+  const solved=has('solution');
+  if(has('sketch')){
+    h+=`<div class="fig" style="max-width:700px;margin:6px auto 0">${sketchSVG(q,solved)}${solved?`<div class="stamp">${sw()}</div>`:''}</div>${solved?'':cm('sketch')}`;
+  }
+  if(solved){
+    const sol=solveQ(q.p,q.q,q.op),lo=Math.min(q.p,q.q,0),hi=Math.max(q.p,q.q,0),pad=Math.max(1.5,(hi-lo)*.2);
+    const tk=[...new Set([q.p,q.q,0])];
+    h+=cm('solution');
+    h+=`<div class="sol">${S.notation!=='set'?`<div>${sol.ineq}</div>`:''}${S.notation!=='ineq'?`<div style="color:${S.notation==='both'?'#8a4fbf':BLUE}">${sol.set}</div>`:''}</div>`;
+    h+=nlSVG({lo:lo-pad,hi:hi+pad,ticks:tk,items:sol.items});
+  }
+  const next=steps[S.step];
+  h+=`<div class="btnrow"><button class="btn" onclick="A.qnext()" ${next?'':'disabled'}>${next?'Next: '+STEPLBL[next]+' ▶':'All steps shown'}</button>
+    <button class="btn ghost" onclick="A.qall()" ${next?'':'disabled'}>Show everything</button>
+    <button class="btn orange" onclick="A.nq()">New question</button></div>`;
+  return h;
+}
+
+/* ================= CONTROLS & RENDER ================= */
+function segHTML(items,cur,fn){return`<span class="seg">${items.map(([v,l])=>`<button class="${cur===v?'on':''}" onclick="${fn}('${v}')">${l}</button>`).join('')}</span>`;}
+function render(){
+  document.getElementById('tabs').innerHTML=Object.keys(TABNAME).map(k=>`<button class="tab ${S.tab===k?'on':''}" onclick="A.tab('${k}')">${TABNAME[k]}</button>`).join('');
+  let b=segHTML([['teach','Teach it'],['practise','Practise it']],S.mode,'A.mode');
+  const tab=S.tab,showLv=!(tab==='line'&&S.mode==='teach');
+  if(showLv)b+=`<span class="lvs"><b>Level</b>${LV[tab].map((n,i)=>`<button class="lv ${S.lv[tab]===i+1?'on':''}" title="${n}" onclick="A.lvl(${i+1})">${i+1}</button>`).join('')}</span>`;
+  if(tab==='line'&&S.mode==='practise'&&S.lv.line>=3)b+=segHTML([['draw','Draw it'],['write','Write it'],['mixed','Mixed']],S.drawStyle,'A.dstyle');
+  if(tab==='region')b+=`<span class="lvs"><b>Shade</b></span>`+segHTML([['wanted','Wanted'],['unwanted','Unwanted']],S.shade,'A.shade');
+  if(tab==='quad'){
+    b+=`<label class="chk"><input type="checkbox" ${S.eq?'checked':''} onchange="A.eq(this.checked)"> Include ≤ and ≥</label>`;
+    b+=segHTML([['ineq','Inequality'],['set','Set'],['both','Both']],S.notation,'A.notation');
+  }
+  if(showLv)b+=`<div class="lvcap">Level ${S.lv[tab]}: ${LV[tab][S.lv[tab]-1]}</div>`;
+  document.getElementById('bar').innerHTML=b;
+  document.getElementById('main').innerHTML=tab==='line'?renderLine():tab==='region'?renderRegion():renderQuad();
+}
+function newQ(){
+  S.rev=false;S.step=0;S.tp=null;newWord();
+  if(S.tab==='line')S.q=genLine(S.lv.line);
+  else if(S.tab==='region')S.q=genRegion(S.lv.region);
+  else S.q=genQuad(S.lv.quad);
+}
+const A={
+  tab(t){S.tab=t;newQ();render();},
+  mode(m){S.mode=m;S.rev=false;S.step=0;S.tp=null;if(S.tab!=='line'&&!S.q)newQ();render();},
+  lvl(n){S.lv[S.tab]=n;newQ();render();},
+  dstyle(v){S.drawStyle=v;newQ();render();},
+  shade(v){S.shade=v;render();},
+  eq(v){S.eq=v;newQ();render();},
+  notation(v){S.notation=v;render();},
+  nq(){newQ();render();},
+  rev(){S.rev=!S.rev;if(S.rev)newWord();render();},
+  cmp(sym){if(S.q.ans!==null)return;S.q.ans=sym;render();},
+  tf(v){if(S.q.ans!==null)return;S.q.ans=v;render();},
+  tbSet(k,v){S.tb[k]=(k==='ends')?+v:v;fixTb();render();},
+  tbStep(k,d){S.tb[k]+=d;fixTb();render();},
+  tstep(d){const N=regionSteps(S.q).length;S.step=clamp(S.step+d,0,N);render();},
+  qnext(){S.step=Math.min(S.step+1,quadSteps(S.q).length);render();},
+  qall(){S.step=quadSteps(S.q).length;render();},
+  gridClick(e){
+    const svg=document.getElementById('grid'),r=svg.getBoundingClientRect(),k=GW/r.width;
+    const x=Math.round((e.clientX-r.left)*k-GX)/GU-LIM,y=LIM-((e.clientY-r.top)*k-GX)/GU;
+    const px=Math.round(((e.clientX-r.left)*k-GX)/GU-LIM),py=Math.round(LIM-((e.clientY-r.top)*k-GX)/GU);
+    if(Math.abs(px)>LIM||Math.abs(py)>LIM)return;
+    S.tp=(S.tp&&S.tp[0]===px&&S.tp[1]===py)?null:[px,py];
+    render();
+  }
+};
+function fixTb(){
+  const t=S.tb;t.val=clamp(t.val,-6,6);t.lo=clamp(t.lo,-6,5);t.hi=clamp(t.hi,-5,6);
+  if(t.hi<=t.lo)t.hi=t.lo+1;
+}
+window.A=A;
+window.QI={genLine,genRegion,genQuad,solveQ,region,area,ineqStr,listStr,hpOf,holdsAt,S,newQ,render};
+
+if(SHOW_BRANDING)document.getElementById('brand').innerHTML='<span class="g">www.</span><span class="o">loads</span><span class="g">of</span><span class="b">maths</span><span class="g">.co.uk</span>';
+newQ();render();
+})();
+</script>
+</body>
+</html>

@@ -47,6 +47,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Hot Seat! | `hot-seat/` |
 | How Big’s A Million? | `how-big-is-a-million/` |
 | In the Middle | `in-the-middle/` |
+| Inequality Street | `inequality-street/` |
 | Interesting Interest | `interesting-interest/` |
 | Jelly Bean Disco | `jelly-bean-disco/` |
 | Karate Tables | `karate-tables/` |
