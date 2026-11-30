@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decimal Head | LoadsOfMaths</title>
+<style>
+:root{--blue:#1e6fd9;--blue-d:#164f9c;--orange:#f08a00;--grey:#6f757d;--ink:#1d2733;--green:#1f9d55;--red:#d64040;--pin:#e0262d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Anak Orang','Trebuchet MS','Segoe UI',Arial,sans-serif;background:linear-gradient(#e6f1ff,#fafdff);color:var(--ink);min-height:100vh;font-size:18px}
+h1,h2,.title,.tab,.lvl,button{font-family:'Super Bouncer','Baloo 2','Trebuchet MS','Segoe UI',Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#fff;border-bottom:4px solid var(--blue);flex-wrap:wrap}
+header svg{width:96px;height:80px;flex:none}
+.title{font-size:2.1rem;color:var(--blue);line-height:1;font-weight:800}
+.sub{color:var(--grey);font-size:1rem;margin-top:2px}
+.spacer{flex:1}
+#gear{background:#fff;border:2px solid var(--blue);color:var(--blue);border-radius:12px;font-size:1.05rem;padding:8px 14px;cursor:pointer}
+.tabs{display:flex;gap:8px;padding:12px 18px 0}
+.tab{border:none;background:#d6e6fb;color:var(--blue-d);font-size:1.25rem;padding:10px 22px;border-radius:14px 14px 0 0;cursor:pointer;font-weight:700}
+.tab.on{background:#fff;color:var(--blue);box-shadow:0 -3px 0 var(--orange) inset}
+main{background:#fff;margin:0 18px;border-radius:0 14px 14px 14px;padding:14px 18px 20px;box-shadow:0 4px 14px rgba(30,111,217,.12)}
+.nojot{background:#fff4e0;border:2px dashed var(--orange);color:#8a4b00;border-radius:12px;padding:8px 14px;font-size:1.05rem;margin-bottom:12px;text-align:center}
+.nojot b{color:#c05a00}
+button{cursor:pointer}
+.btn{border:none;border-radius:12px;padding:11px 20px;font-size:1.15rem;background:var(--blue);color:#fff;font-weight:700;box-shadow:0 3px 0 var(--blue-d)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--blue-d)}
+.btn.orange{background:var(--orange);box-shadow:0 3px 0 #b86800}
+.btn.green{background:var(--green);box-shadow:0 3px 0 #146c3a}
+.btn.grey{background:#8a9099;box-shadow:0 3px 0 #5f656c}
+.btn[disabled]{opacity:.4;cursor:default}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:10px}
+.ctrl label{display:flex;align-items:center;gap:8px;font-size:1.05rem}
+.ctrl input[type=text],.ctrl select{font:inherit;font-size:1.2rem;padding:6px 10px;border:2px solid #b8cbe6;border-radius:10px;width:140px}
+.ctrl select{width:auto}
+.seg{display:flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden}
+.seg button{border:none;background:#fff;color:var(--blue);font-size:1.5rem;padding:4px 18px;font-weight:800}
+.seg button.on{background:var(--blue);color:#fff}
+.gridcard{background:#f3f8ff;border:2px solid #c9dcf5;border-radius:16px;padding:12px 10px 10px;position:relative}
+.gridhost{overflow-x:auto;padding-top:30px}
+.grid{position:relative;margin:0 auto}
+.hdrow{display:flex}
+.hd{height:3.6em;display:flex;align-items:flex-end;justify-content:center;text-align:center;color:var(--grey);line-height:1.05;padding-bottom:3px;word-break:break-all}
+.row{position:relative;border-radius:0 0 8px 8px;overflow:visible}
+.colbg{position:absolute;top:0;bottom:0;border-left:1px solid rgba(0,0,0,.08)}
+.colbg.int{background:#e1eeff}
+.colbg.dec{background:#fff1d6}
+.tile,.hold{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:800;border-radius:10px}
+.tile{background:var(--blue);color:#fff;z-index:2;transition:left .8s cubic-bezier(.5,0,.25,1);box-shadow:0 3px 0 var(--blue-d)}
+.noanim .tile{transition:none}
+.hold{border:3px dashed var(--orange);color:var(--orange);opacity:0;transition:opacity .25s;z-index:1}
+.hold.on{opacity:1;transition-delay:.7s}
+.noanim .hold,.noanim .hold.on{transition:none}
+.fixline{position:absolute;top:-6px;bottom:0;width:4px;margin-left:-2px;background:var(--pin);z-index:3;border-radius:2px}
+.fixdot{position:absolute;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--pin);z-index:4;border:2px solid #fff}
+.fixtag{position:absolute;top:-30px;transform:translateX(-50%);background:var(--pin);color:#fff;font-size:.9rem;padding:2px 10px;border-radius:10px;white-space:nowrap;z-index:5;font-weight:700}
+.readout{text-align:center;font-size:2rem;font-weight:800;margin-top:10px;color:var(--ink);min-height:2.4rem}
+.readout .arrow{color:var(--grey);margin:0 8px}
+.cover{position:absolute;inset:0;background:rgba(230,241,255,.97);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:20;text-align:center;padding:20px}
+.cover[hidden],[hidden]{display:none!important}
+.cover .big{font-size:1.7rem;color:var(--blue);font-weight:800;font-family:'Super Bouncer','Baloo 2','Trebuchet MS',sans-serif}
+.narr{background:#fffbe8;border-left:6px solid var(--orange);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:1.2rem;line-height:1.45;min-height:5.2em}
+.narr b{color:var(--blue-d)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.levels{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lvl{border:3px solid var(--blue);background:#fff;color:var(--blue);border-radius:14px;padding:6px 16px;font-size:1.05rem;text-align:center;line-height:1.15;font-weight:700}
+.lvl small{display:block;font-size:.8rem;color:var(--grey);font-weight:400}
+.lvl.on{background:var(--blue);color:#fff}
+.lvl.on small{color:#dbe9ff}
+.meta{display:flex;justify-content:space-between;color:var(--grey);font-size:1.1rem;margin-bottom:6px}
+.thought{background:#f3f8ff;border:3px solid #bcd3f2;border-radius:30px;padding:16px 20px;text-align:center;margin-bottom:12px}
+.qtext{font-size:3rem;font-weight:800;color:var(--ink);font-family:'Super Bouncer','Baloo 2','Trebuchet MS',sans-serif;letter-spacing:1px}
+.mental{color:var(--grey);font-size:1.05rem;margin-top:4px}
+.hint{color:#8a4b00;background:#fff4e0;border-radius:10px;padding:8px 12px;margin:8px auto 0;max-width:640px;font-size:1.1rem}
+.qwrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.ans{min-width:260px;min-height:64px;border:3px solid var(--blue);border-radius:14px;font-size:2.4rem;font-weight:800;text-align:center;padding:4px 14px;margin-bottom:10px;background:#fff;font-family:'Super Bouncer','Baloo 2','Trebuchet MS',sans-serif}
+.ans.ph{color:#b8c3d4}
+.ans.good{border-color:var(--green);background:#e7f8ee}
+.ans.bad{border-color:var(--red);background:#fdeaea}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:8px;justify-content:center}
+.keys button{height:62px;border:none;border-radius:12px;background:#dbe9ff;color:var(--blue-d);font-size:1.7rem;font-weight:800;box-shadow:0 3px 0 #a9c3ea}
+.keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #a9c3ea}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.feedback{text-align:center;font-size:1.6rem;font-weight:800;min-height:2rem;margin:6px 0}
+.feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}
+.pnote{text-align:center;font-size:1.15rem;color:var(--ink);margin-top:6px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.results{text-align:center;padding:20px}
+.results .score{font-size:4rem;font-weight:800;color:var(--blue);font-family:'Super Bouncer','Baloo 2','Trebuchet MS',sans-serif}
+footer{text-align:center;padding:16px;color:var(--grey);font-size:1rem}
+.lom b{color:var(--orange)}.lom i{color:var(--grey);font-style:normal}.lom u{color:var(--blue);text-decoration:none;font-weight:700}
+.lom b,.lom u{font-weight:800}
+.overlay{position:fixed;inset:0;background:rgba(20,40,70,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:14px}
+.panel{background:#fff;border-radius:18px;padding:20px 24px;max-width:480px;width:100%}
+.panel h2{margin:0 0 10px;color:var(--blue)}
+.panel .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;font-size:1.1rem}
+@media (max-width:640px){body{font-size:16px}main{margin:0 6px;padding:10px}.qtext{font-size:2.1rem}.title{font-size:1.6rem}.tabs{padding:10px 6px 0}.keys{grid-template-columns:repeat(3,64px)}.keys button{height:54px}}
+</style>
+</head>
+<body>
+
+<header>
+<svg viewBox="0 0 130 100" aria-hidden="true">
+  <ellipse cx="46" cy="62" rx="34" ry="35" fill="#ffd9a8" stroke="#c98a45" stroke-width="3"/>
+  <circle cx="36" cy="58" r="4.5" fill="#1d2733"/><circle cx="58" cy="58" r="4.5" fill="#1d2733"/>
+  <path d="M33 76 Q46 86 59 76" fill="none" stroke="#1d2733" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="82" cy="40" r="4" fill="#fff" stroke="#1e6fd9" stroke-width="2"/>
+  <circle cx="91" cy="29" r="6" fill="#fff" stroke="#1e6fd9" stroke-width="2"/>
+  <ellipse cx="102" cy="13" rx="27" ry="13" fill="#fff" stroke="#1e6fd9" stroke-width="2.5"/>
+  <text x="102" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#1e6fd9" font-family="Trebuchet MS,Arial">×100</text>
+</svg>
+<div>
+  <div class="title">Decimal Head</div>
+  <div class="sub">The digits slide. The decimal point stays put.</div>
+</div>
+<div class="spacer"></div>
+<button id="gear">⚙ Settings</button>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-tab="teach">Teach it</button>
+  <button class="tab" data-tab="practise">Practise it</button>
+</div>
+
+<main>
+<div class="nojot"><b>Head work only.</b> No pen, no paper, no jottings: picture the grid in your head and watch the digits slide.</div>
+
+<!-- TEACH -->
+<section id="tab-teach">
+  <div class="ctrl">
+    <label>Number <input type="text" id="tnum" value="3.74" inputmode="decimal" autocomplete="off"></label>
+    <div class="seg" id="topSeg"><button data-op="×" class="on">×</button><button data-op="÷">÷</button></div>
+    <label>by <select id="tpow"></select></label>
+    <button class="btn orange" id="tnew">New example</button>
+    <label><input type="checkbox" id="thide"> Think first (hide the grid)</label>
+  </div>
+  <div class="gridcard">
+    <div class="gridhost" id="tgrid"></div>
+    <div class="readout" id="treadout"></div>
+    <div class="cover" id="tcover" hidden>
+      <div class="big">Picture the grid in your head.</div>
+      <div>Where does each digit start? Which way will it slide? How far?</div>
+      <button class="btn orange" id="treveal">Reveal the grid</button>
+    </div>
+  </div>
+  <div class="narr" id="tnarr"></div>
+  <div class="btns">
+    <button class="btn grey" id="treset">⟲ Reset</button>
+    <button class="btn" id="tstep">Slide one place</button>
+    <button class="btn green" id="tall">Slide all the way</button>
+  </div>
+</section>
+
+<!-- PRACTISE -->
+<section id="tab-practise" hidden>
+  <div class="levels" id="levels"></div>
+  <div id="qarea">
+    <div class="meta"><span id="qnum"></span><span id="qscore"></span></div>
+    <div class="thought">
+      <div class="qtext" id="qtext"></div>
+      <div class="mental" id="qmental">Do it in your head. Picture the digits sliding along the grid.</div>
+      <div class="hint" id="qhint" hidden></div>
+    </div>
+    <div id="typeArea" class="qwrap">
+      <div>
+        <div class="ans ph" id="ans">?</div>
+        <div class="keys" id="keys"></div>
+      </div>
+    </div>
+    <div class="actions" id="actions"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="gridcard" id="pcard" hidden>
+      <div class="gridhost" id="pgrid"></div>
+      <div class="pnote" id="pnote"></div>
+    </div>
+  </div>
+  <div class="results" id="results" hidden></div>
+</section>
+</main>
+
+<footer><span class="lom"><i>www.</i><b>loads</b><i>of</i><u>maths</u><i>.co.uk</i></span></footer>
+
+<div class="overlay" id="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+    <div class="row2"><span>Questions</span>
+      <div class="seg" id="sOp"><button data-v="×">×</button><button data-v="÷">÷</button><button data-v="mixed">Mixed</button></div></div>
+    <div class="row2"><span>Answering</span>
+      <div class="seg" id="sMode"><button data-v="type">Type it</button><button data-v="class">Class reveal</button></div></div>
+    <div class="row2"><span>Include whole numbers</span><input type="checkbox" id="sWhole" style="width:24px;height:24px"></div>
+    <div style="text-align:right"><button class="btn" id="sClose">Done</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var NB=' ';
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;return e;}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pl(n,w){return n+' '+w+(n===1?'':'s');}
+
+/* ---------- settings ---------- */
+var S={op:'mixed',mode:'type',whole:true};
+try{var sv=JSON.parse(localStorage.getItem('decimalHead')||'null');if(sv){S.op=sv.op||S.op;S.mode=sv.mode||S.mode;S.whole=sv.whole!==false;}}catch(e){}
+function saveS(){try{localStorage.setItem('decimalHead',JSON.stringify(S));}catch(e){}}
+
+/* ---------- number helpers (all string based, no floating point) ---------- */
+function group(s){
+  var p=s.split('.'),i=p[0],d=p[1];
+  if(i.length>=5)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,NB);
+  if(d!==undefined&&d.length>=5)d=d.replace(/(\d{3})(?=\d)/g,'$1'+NB);
+  return d!==undefined?i+'.'+d:i;
+}
+function powStr(k){return group('1'+new Array(k+1).join('0'));}
+function normNum(raw){
+  raw=String(raw).replace(/[\s ,]/g,'');
+  var m=/^(\d*)\.?(\d*)$/.exec(raw);
+  if(!m||(m[1]===''&&m[2]===''))return null;
+  var i=m[1].replace(/^0+/,'');if(i==='')i='0';
+  var d=m[2].replace(/0+$/,'');
+  return d?i+'.'+d:i;
+}
+function tilesOf(s){
+  var p=s.split('.'),i=p[0],d=p[1]||'',all=[],x;
+  for(x=0;x<i.length;x++)all.push({d:+i[x],e:i.length-1-x});
+  for(x=0;x<d.length;x++)all.push({d:+d[x],e:-(x+1)});
+  var a=0,b=all.length-1;
+  while(a<=b&&all[a].d===0)a++;
+  while(b>=a&&all[b].d===0)b--;
+  return all.slice(a,b+1);
+}
+function shifted(t,delta){return t.map(function(x){return {d:x.d,e:x.e+delta};});}
+function range(t){
+  var hi=0,lo=0;t.forEach(function(x){if(x.e>hi)hi=x.e;if(x.e<lo)lo=x.e;});
+  return {hi:hi,lo:lo};
+}
+function strFrom(t){
+  var r=range(t),m={};t.forEach(function(x){m[x.e]=x.d;});
+  var s='';
+  for(var e=r.hi;e>=r.lo;e--){s+=(m[e]!==undefined?m[e]:0);if(e===0&&r.lo<0)s+='.';}
+  return s;
+}
+function holdersOf(t){
+  var r=range(t),m={},h=[];t.forEach(function(x){m[x.e]=1;});
+  for(var e=r.hi;e>=r.lo;e--)if(!m[e])h.push(e);
+  return h;
+}
+function makeModel(num,op,k){
+  var tiles=tilesOf(num),dir=op==='×'?1:-1;
+  return {num:num,op:op,k:k,dir:dir,tiles:tiles,answer:strFrom(shifted(tiles,dir*k))};
+}
+
+/* ---------- question generator ---------- */
+var LEVELS=[null,
+  {name:'Level 1',sub:'10',pows:[1],dp:2},
+  {name:'Level 2',sub:'10, 100',pows:[1,2],dp:2},
+  {name:'Level 3',sub:'up to 1 000',pows:[1,2,3],dp:3},
+  {name:'Level 4',sub:'up to 1 000 000',pows:[1,2,3,4,5,6],dp:4}];
+function genNum(level){
+  var i,s;
+  if(S.whole&&Math.random()<0.12){
+    var len=rnd(1,4);s=String(rnd(1,9));
+    for(i=1;i<len;i++)s+=rnd(0,9);
+    if(len>=2&&Math.random()<0.25)s=s.slice(0,-1)+'0';
+    return s;
+  }
+  var dp=rnd(1,LEVELS[level].dp);
+  var il=[0,1,1,1,2,2,3][rnd(0,6)];
+  var ip='';
+  if(il>0){ip=String(rnd(1,9));for(i=1;i<il;i++)ip+=rnd(0,9);}else ip='0';
+  var dec='';
+  for(i=0;i<dp-1;i++)dec+=rnd(0,9);
+  dec+=rnd(1,9);
+  return ip+'.'+dec;
+}
+function genQ(level,prev){
+  var q,tries=0;
+  do{
+    var op=S.op==='mixed'?(Math.random()<0.5?'×':'÷'):S.op;
+    var pw=LEVELS[level].pows;
+    q={num:genNum(level),op:op,k:pw[rnd(0,pw.length-1)]};
+    tries++;
+  }while(prev&&prev.num===q.num&&prev.op===q.op&&prev.k===q.k&&tries<10);
+  return q;
+}
+
+/* ---------- the place value grid ---------- */
+function headLabel(e){
+  if(e>=0)return ('1'+new Array(e+1).join('0')).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  return '0.'+new Array(-e).join('0')+'1';
+}
+function buildGrid(host,model,startShift){
+  var hi=0,lo=-1,s;
+  for(s=0;s<=model.k;s++){
+    shifted(model.tiles,model.dir*s).forEach(function(x){if(x.e>hi)hi=x.e;if(x.e<lo)lo=x.e;});
+  }
+  var n=hi-lo+1;
+  var avail=Math.max(280,host.clientWidth-12);
+  var cw=Math.max(34,Math.min(78,Math.floor(avail/n)));
+  host.innerHTML='';
+  var g=el('div','grid noanim');
+  g.style.width=(n*cw)+'px';
+  var hd=el('div','hdrow'),row=el('div','row');
+  var rowH=Math.round(cw*1.4);
+  row.style.height=rowH+'px';
+  var holds={},tileEls=[];
+  function place(node,e){
+    node.style.left=((hi-e)*cw+3)+'px';
+    node.style.width=(cw-6)+'px';
+    node.style.height=Math.round(cw*1.15)+'px';
+    node.style.top='5px';
+    node.style.fontSize=Math.round(cw*0.7)+'px';
+  }
+  for(var e=hi,i=0;e>=lo;e--,i++){
+    var h=el('div','hd');h.style.width=cw+'px';h.style.fontSize=Math.max(9,Math.round(cw*0.2))+'px';h.textContent=headLabel(e);hd.appendChild(h);
+    var c=el('div','colbg '+(e>=0?'int':'dec'));c.style.left=(i*cw)+'px';c.style.width=cw+'px';row.appendChild(c);
+    var ho=el('div','hold');ho.textContent='0';place(ho,e);row.appendChild(ho);holds[e]=ho;
+  }
+  model.tiles.forEach(function(t){
+    var te=el('div','tile');te.textContent=t.d;row.appendChild(te);tileEls.push({el:te,t:t});
+  });
+  var x=(hi+1)*cw;
+  var line=el('div','fixline');line.style.left=x+'px';
+  var dot=el('div','fixdot');dot.style.left=x+'px';dot.style.top=(hd.offsetHeight+rowH-20)+'px';
+  var tag=el('div','fixtag');tag.style.left=x+'px';tag.textContent='decimal point: fixed';
+  g.appendChild(hd);g.appendChild(row);g.appendChild(line);g.appendChild(tag);
+  row.appendChild(dot);
+  line.style.top='-6px';
+  host.appendChild(g);
+  // the fixed line must span header + row
+  line.style.height=(hd.offsetHeight+rowH+6)+'px';line.style.bottom='auto';
+  dot.style.top=(rowH-20)+'px';
+  function setShift(sh){
+    var cur=shifted(model.tiles,model.dir*sh);
+    tileEls.forEach(function(o){place(o.el,o.t.e+model.dir*sh);});
+    var hl=holdersOf(cur),on={};hl.forEach(function(e2){on[e2]=1;});
+    Object.keys(holds).forEach(function(k2){holds[k2].classList.toggle('on',!!on[k2]);});
+    return strFrom(cur);
+  }
+  setShift(startShift||0);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.remove('noanim');});});
+  return {setShift:setShift};
+}
+
+/* ---------- tabs ---------- */
+var activeTab='teach';
+$$('.tab').forEach(function(b){
+  b.addEventListener('click',function(){
+    activeTab=b.getAttribute('data-tab');
+    $$('.tab').forEach(function(x){x.classList.toggle('on',x===b);});
+    $('#tab-teach').hidden=activeTab!=='teach';
+    $('#tab-practise').hidden=activeTab!=='practise';
+    if(activeTab==='teach')teachBuild();else practiseRefreshGrid();
+  });
+});
+
+/* ---------- TEACH ---------- */
+var T={num:'3.74',op:'×',k:2,s:0,model:null,grid:null};
+(function(){
+  var sel=$('#tpow');
+  for(var k=1;k<=6;k++){var o=el('option');o.value=k;o.textContent=powStr(k);sel.appendChild(o);}
+  sel.value=2;
+})();
+function teachBuild(){
+  T.model=makeModel(T.num,T.op,T.k);
+  T.s=0;
+  T.grid=buildGrid($('#tgrid'),T.model,0);
+  teachUpdate(false);
+}
+function teachUpdate(animate){
+  var m=T.model,s=T.s,txt;
+  var cur=T.grid.setShift(s);
+  var dirW=m.op==='×'?'left':'right';
+  var P=powStr(m.k);
+  var ro=$('#treadout');
+  if(s===0)ro.innerHTML=group(m.num);
+  else ro.innerHTML=group(m.num)+'<span class="arrow">→</span>'+group(cur);
+  if(s===0){
+    txt='Here is <b>'+group(m.num)+'</b> on the place value grid. The decimal point is <b>fixed</b>: it stays exactly where it is. Only the digits slide.<br>'+
+      (m.op==='×'?'Multiplying by <b>'+P+'</b> makes every digit '+P+' times bigger, so each digit moves to a bigger column.':'Dividing by <b>'+P+'</b> makes every digit '+P+' times smaller, so each digit moves to a smaller column.')+
+      ' '+P+' has '+pl(m.k,'zero')+', so every digit slides <b>'+pl(m.k,'place')+' '+dirW+'</b>.';
+  }else if(s<m.k){
+    txt='Slide '+s+' of '+m.k+': every digit has gone '+pl(s,'place')+' '+dirW+'. It now reads <b>'+group(cur)+'</b>. '+(m.k-s)+' more to go.';
+  }else{
+    var gaps=holdersOf(shifted(m.tiles,m.dir*m.k)).length;
+    txt='All '+m.k+' slides done. '+(gaps?'The empty places are filled with <b>zero holders</b> so every digit stays in the right column.':'No gaps to fill this time.')+
+      '<br><b>'+group(m.num)+' '+m.op+' '+P+' = '+group(m.answer)+'</b>';
+  }
+  $('#tnarr').innerHTML=txt;
+  $('#tstep').disabled=$('#tall').disabled=s>=m.k||!$('#tcover').hidden;
+  $('#treset').disabled=s===0;
+}
+function teachCover(){
+  var hide=$('#thide').checked;
+  $('#tcover').hidden=!hide;
+  teachUpdate(false);
+}
+$('#tstep').addEventListener('click',function(){if(T.s<T.model.k){T.s++;teachUpdate(true);}});
+$('#tall').addEventListener('click',function(){T.s=T.model.k;teachUpdate(true);});
+$('#treset').addEventListener('click',function(){teachBuild();});
+$('#treveal').addEventListener('click',function(){$('#tcover').hidden=true;teachUpdate(false);});
+$('#thide').addEventListener('change',function(){teachBuild();teachCover();});
+$$('#topSeg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    T.op=b.getAttribute('data-op');
+    $$('#topSeg button').forEach(function(x){x.classList.toggle('on',x===b);});
+    teachBuild();teachCover();
+  });
+});
+$('#tpow').addEventListener('change',function(){T.k=+this.value;teachBuild();teachCover();});
+$('#tnum').addEventListener('change',function(){
+  var n=normNum(this.value);
+  if(n===null||/^0\.?$/.test(n)||n.replace('.','').replace(/^0+/,'').length>8||!/[1-9]/.test(n)){
+    this.value=group(T.num).replace(/ /g,'');return;
+  }
+  T.num=n;this.value=n;teachBuild();teachCover();
+});
+$('#tnew').addEventListener('click',function(){
+  var saveWhole=S.whole;
+  T.num=genNum(4);
+  T.op=Math.random()<0.5?'×':'÷';
+  T.k=rnd(1,4);
+  $('#tnum').value=T.num;$('#tpow').value=T.k;
+  $$('#topSeg button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-op')===T.op);});
+  S.whole=saveWhole;
+  teachBuild();teachCover();
+});
+
+/* ---------- PRACTISE ---------- */
+var P={level:1,idx:0,score:0,q:null,m:null,phase:'ask',input:'',grid:null,total:10,hint:false};
+function buildLevels(){
+  var h=$('#levels');h.innerHTML='';
+  for(var l=1;l<=4;l++){
+    (function(l){
+      var b=el('button','lvl'+(P.level===l?' on':''));
+      b.innerHTML=LEVELS[l].name+'<small>× ÷ '+LEVELS[l].sub+'</small>';
+      b.addEventListener('click',function(){P.level=l;startRound();});
+      h.appendChild(b);
+    })(l);
+  }
+}
+(function buildKeys(){
+  var k=$('#keys');
+  ['7','8','9','4','5','6','1','2','3','.','0','⌫'].forEach(function(c){
+    var b=el('button');b.textContent=c;b.addEventListener('click',function(){key(c);});k.appendChild(b);
+  });
+})();
+function key(c){
+  if(P.phase!=='ask'||S.mode!=='type')return;
+  if(c==='⌫')P.input=P.input.slice(0,-1);
+  else if(c==='.'){if(P.input.indexOf('.')<0)P.input+=P.input===''?'0.':'.';}
+  else if(P.input.length<16)P.input+=c;
+  showAns();
+}
+function showAns(){
+  var a=$('#ans');
+  a.className='ans'+(P.input===''?' ph':'');
+  a.textContent=P.input===''?'?':P.input;
+}
+function startRound(){
+  P.idx=0;P.score=0;P.q=null;
+  $('#results').hidden=true;$('#qarea').hidden=false;
+  buildLevels();nextQ();
+}
+function nextQ(){
+  P.q=genQ(P.level,P.q);
+  P.m=makeModel(P.q.num,P.q.op,P.q.k);
+  P.phase='ask';P.input='';P.hint=false;P.grid=null;
+  $('#qnum').textContent='Question '+(P.idx+1)+' of '+P.total;
+  $('#qscore').textContent='Score: '+P.score;
+  $('#qtext').textContent=group(P.q.num)+' '+P.q.op+' '+powStr(P.q.k)+' = ?';
+  $('#qhint').hidden=true;
+  $('#feedback').textContent='';$('#feedback').className='feedback';
+  $('#pcard').hidden=true;
+  $('#typeArea').hidden=S.mode!=='type';
+  showAns();
+  renderActions();
+}
+function renderActions(){
+  var a=$('#actions');a.innerHTML='';
+  function add(txt,cls,fn){var b=el('button','btn '+cls);b.textContent=txt;b.addEventListener('click',fn);a.appendChild(b);return b;}
+  if(P.phase==='ask'){
+    add('Hint','orange',showHint);
+    if(S.mode==='type')add('Check','green',check);
+    else add('Reveal the answer','green',reveal);
+  }else{
+    if(S.mode==='class'&&!P.marked){
+      add('✔ I got it','green',function(){mark(true);});
+      add('✘ Not yet','grey',function(){mark(false);});
+    }else{
+      add(P.idx+1>=P.total?'See my score':'Next question','',advance);
+    }
+  }
+}
+function showHint(){
+  var m=P.m,w=m.op==='×'?'bigger':'smaller',d=m.op==='×'?'LEFT':'RIGHT';
+  var h=$('#qhint');
+  h.innerHTML='Every digit gets '+powStr(m.k)+' times '+w+', so slide each digit <b>'+pl(m.k,'place')+' '+d+'</b> ('+powStr(m.k)+' has '+pl(m.k,'zero')+'). The decimal point stays fixed.';
+  h.hidden=false;
+}
+function showGridFor(){
+  var m=P.m;
+  $('#pcard').hidden=false;
+  P.grid=buildGrid($('#pgrid'),m,0);
+  $('#pnote').innerHTML=group(m.num)+' '+m.op+' '+powStr(m.k)+' = <b>'+group(m.answer)+'</b><br><span style="color:#6f757d">Each digit slid '+pl(m.k,'place')+' '+(m.op==='×'?'left':'right')+'; the decimal point stayed fixed.</span>';
+  setTimeout(function(){if(P.grid)P.grid.setShift(m.k);},650);
+}
+function practiseRefreshGrid(){
+  if(!$('#pcard').hidden&&P.m){P.grid=buildGrid($('#pgrid'),P.m,P.m.k);}
+}
+function flash(msg){
+  var f=$('#feedback');f.textContent=msg;f.className='feedback bad shake';
+  setTimeout(function(){f.classList.remove('shake');},400);
+}
+function check(){
+  if(P.phase!=='ask')return;
+  var n=normNum(P.input);
+  if(n===null||P.input==='.'){flash('Type your answer first.');return;}
+  var ok=n===P.m.answer;
+  P.phase='shown';P.marked=true;
+  if(ok)P.score++;
+  var a=$('#ans');a.className='ans '+(ok?'good':'bad');
+  var f=$('#feedback');
+  f.className='feedback '+(ok?'good':'bad');
+  f.textContent=ok?'✔ Correct!':'Not quite. The answer is '+group(P.m.answer);
+  $('#qscore').textContent='Score: '+P.score;
+  $('#qhint').hidden=true;
+  showGridFor();renderActions();
+}
+function reveal(){
+  P.phase='shown';P.marked=false;
+  $('#qhint').hidden=true;
+  var f=$('#feedback');f.className='feedback';f.textContent=group(P.m.num)+' '+P.m.op+' '+powStr(P.m.k)+' = '+group(P.m.answer);
+  showGridFor();renderActions();
+}
+function mark(ok){
+  if(ok)P.score++;
+  P.marked=true;
+  $('#qscore').textContent='Score: '+P.score;
+  advance();
+}
+function advance(){
+  P.idx++;
+  if(P.idx>=P.total)return finish();
+  nextQ();
+}
+function finish(){
+  $('#qarea').hidden=true;
+  var r=$('#results');r.hidden=false;
+  var sc=P.score,msg=sc===10?'Perfect head work!':sc>=8?'Brilliant, your mental grid is strong.':sc>=5?'Good going. Picture the slide a little more clearly.':'Keep picturing the digits sliding. Try the Teach it tab again.';
+  r.innerHTML='<div class="score">'+sc+' / '+P.total+'</div><div style="font-size:1.4rem;margin:8px 0 16px">'+msg+'</div>';
+  var wrap=el('div','btns');
+  var again=el('button','btn green');again.textContent='Play again';again.addEventListener('click',startRound);wrap.appendChild(again);
+  if(sc>=8&&P.level<4){var up=el('button','btn orange');up.textContent='Next level';up.addEventListener('click',function(){P.level++;startRound();});wrap.appendChild(up);}
+  r.appendChild(wrap);
+}
+document.addEventListener('keydown',function(e){
+  if(activeTab!=='practise'||!$('#settings').hidden)return;
+  if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(P.phase==='ask'&&S.mode==='type'){
+    if(/^[0-9.]$/.test(e.key)){key(e.key);e.preventDefault();}
+    else if(e.key==='Backspace'){key('⌫');e.preventDefault();}
+    else if(e.key==='Enter'){check();e.preventDefault();}
+  }else if(P.phase==='shown'&&e.key==='Enter'&&(S.mode==='type'||P.marked)){advance();e.preventDefault();}
+});
+
+/* ---------- settings dialog ---------- */
+function syncSettings(){
+  $$('#sOp button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===S.op);});
+  $$('#sMode button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===S.mode);});
+  $('#sWhole').checked=S.whole;
+}
+$('#gear').addEventListener('click',function(){syncSettings();$('#settings').hidden=false;});
+$('#sClose').addEventListener('click',function(){$('#settings').hidden=true;saveS();startRound();});
+$$('#sOp button').forEach(function(b){b.addEventListener('click',function(){S.op=b.getAttribute('data-v');syncSettings();});});
+$$('#sMode button').forEach(function(b){b.addEventListener('click',function(){S.mode=b.getAttribute('data-v');syncSettings();});});
+$('#sWhole').addEventListener('change',function(){S.whole=this.checked;});
+
+/* ---------- resize ---------- */
+var rt;
+window.addEventListener('resize',function(){
+  clearTimeout(rt);
+  rt=setTimeout(function(){
+    if(activeTab==='teach'){var s=T.s;T.grid=buildGrid($('#tgrid'),T.model,s);}
+    else practiseRefreshGrid();
+  },200);
+});
+
+/* ---------- go ---------- */
+teachBuild();
+startRound();
+})();
+</script>
+</body>
+</html>

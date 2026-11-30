@@ -28,6 +28,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Dance Floor Filler | `dance-floor-filler/` |
 | Data Lab | `data-lab/` |
 | Dave | `dave/` |
+| Decimal Head | `decimal-head/` |
 | Dice Games | `dice-games/` |
 | Double Pendulum | `double-pendulum/` |
 | Erno | `erno/` |
