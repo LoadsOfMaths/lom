@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipping Forecast | LoadsOfMaths</title>
+<style>
+:root{--orange:#f58220;--grey:#6d6e71;--blue:#1b75bc;--ink:#243044;--bg:#f3f6fb;--line:#d3dcea;--navy:#0f3b5f;--sea:#eaf4fb;
+ --good:#238a4c;--bad:#d64545}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+header{background:#fff;border-bottom:5px solid var(--orange);display:flex;align-items:center;gap:14px;padding:8px 18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1rem;white-space:nowrap}
+.logo .o{color:var(--orange)}.logo .g{color:var(--grey)}.logo .b{color:var(--blue)}
+h1{margin:0;font-size:2.1rem;color:var(--navy);flex:1;text-align:center;font-family:'Super Bouncer','Trebuchet MS',sans-serif;letter-spacing:.5px}
+h1 span{color:var(--orange)}
+.seg{display:inline-flex;border:3px solid var(--blue);border-radius:30px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--blue);font-family:inherit;font-weight:700;font-size:1rem;padding:8px 18px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 0}
+nav button{font-family:inherit;font-weight:700;font-size:1rem;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+nav button svg{width:26px;height:26px;display:block}
+nav button.on{border-color:var(--orange);background:#fff4e8}
+main{padding:12px 18px 96px;max-width:1240px;margin:0 auto}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin:10px 0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px}
+.pills .lab{font-weight:700;color:var(--grey)}
+.pill{font-family:inherit;font-weight:700;font-size:.95rem;border:3px solid var(--blue);color:var(--blue);background:#fff;border-radius:22px;padding:6px 14px;cursor:pointer}
+.pill.on{background:var(--blue);color:#fff}
+button.btn{font-family:inherit;font-weight:700;font-size:1rem;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;background:#e7edf6;color:var(--ink)}
+button.btn.primary{background:var(--orange);color:#fff}
+button.btn.green{background:var(--good);color:#fff}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;color:var(--ink);cursor:pointer}
+.chk input{width:1.1rem;height:1.1rem;accent-color:var(--orange)}
+.split{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(300px,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:1fr}}
+.chartcol{position:sticky;top:6px}
+@media (max-width:860px){.chartcol{position:static}}
+svg.chart{width:100%;height:auto;display:block;border-radius:16px;border:2px solid var(--line);background:var(--sea);max-height:78vh}
+svg.chart text{font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif}
+.qnum{font-weight:700;color:var(--grey);font-size:.9rem;letter-spacing:.5px;text-transform:uppercase}
+.qtext{font-size:1.3rem;line-height:1.45;margin:4px 0 10px}
+.qtext b{color:var(--navy)}
+.fields{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:6px 0}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:.85rem;color:var(--grey);font-weight:700}
+.field .in{display:flex;align-items:center;gap:6px}
+.field input{font-family:inherit;font-size:1.8rem;text-align:center;border:3px solid var(--line);border-radius:10px;width:8rem;padding:3px;color:var(--ink);background:#fff}
+.field input:focus{outline:none;border-color:var(--orange)}
+.field input.ok{border-color:var(--good);background:#eaf7ef}
+.field input.bad{border-color:var(--bad);background:#fdeeee}
+.field .u{font-size:1.4rem;color:var(--grey);font-weight:700}
+.choices{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.choices button{font-family:inherit;font-weight:800;font-size:1.3rem;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:10px 20px;cursor:pointer;min-width:4.2rem}
+.choices button:hover:not(:disabled){border-color:var(--blue)}
+.choices button.wrong{opacity:.35;border-style:dashed;border-color:var(--bad)}
+.choices button.right{border-color:var(--good);background:#eaf7ef}
+.fdbk{font-size:1.15rem;font-weight:700;min-height:1.6em;margin:6px 0}
+.fdbk.good{color:var(--good)}.fdbk.bad{color:var(--bad)}.fdbk.hint{color:#c25f00}
+.sol{margin-top:6px}
+.sol ol{margin:6px 0 0;padding-left:1.4rem}
+.sol li{margin:6px 0;line-height:1.45;font-size:1.05rem;animation:pop .3s ease-out}
+.sol li.final{font-weight:700;color:var(--navy)}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.teach .stext{font-size:1.35rem;line-height:1.5;min-height:6.5em}
+.teach .stext b{color:var(--navy)}
+.teach .ctrl{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.dots i.on{background:var(--orange)}
+.note{font-size:.95rem;color:var(--grey)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:4px solid var(--orange);padding:8px 14px;display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .score{font-weight:800;color:var(--navy);font-size:1.05rem;margin-right:10px}
+footer{text-align:center;color:var(--grey);font-size:.85rem;padding:6px 14px 90px;line-height:1.4}
+footer em{font-style:italic}
+/* chart styles */
+.chart .leg{stroke:var(--blue);stroke-width:3.2;stroke-linecap:round;fill:none}
+.chart .ac{stroke:var(--orange);stroke-width:3;stroke-dasharray:8 6;fill:none;stroke-linecap:round}
+.chart .hintline{stroke:#c25f00;stroke-width:2;stroke-dasharray:3 6;fill:none}
+.chart .ray{stroke:var(--navy);stroke-width:2.4;fill:none}
+.chart .nl{stroke:var(--navy);stroke-width:1.6;stroke-dasharray:6 5;fill:none}
+.chart .arcl{fill:none;stroke:var(--orange);stroke-width:2.6}
+.chart .arcl.b{stroke:var(--blue)}
+.chart .arcl.g{stroke:var(--good)}
+.chart .sector{fill:rgba(245,130,32,.22);stroke:none}
+.chart .gl{stroke:#cfe0ec;stroke-width:1}
+.chart .gl.m{stroke:#b7cfdf}
+.chart text.lb{font-size:14px;font-weight:800;fill:var(--navy);paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round}
+.chart text.lb.o{fill:#c25f00}.chart text.lb.b{fill:var(--blue)}.chart text.lb.g{fill:var(--good)}
+.chart text.lb.big{font-size:17px}
+.chart text.dg{font-size:12px;font-weight:700;fill:var(--navy)}
+.chart text.dg.s{font-size:10px}
+.chart text.ax{font-size:10px;fill:#5b7a92}
+.chart .grab{cursor:grab;touch-action:none}
+.chart .handle{cursor:grab;touch-action:none}
+@media (max-width:640px){html{font-size:15px}h1{font-size:1.6rem;flex-basis:100%;order:3}nav button{padding:6px 10px}.field input{width:6.5rem;font-size:1.5rem}}
+@media (min-width:1500px){html{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><span class="g">www.</span><span class="o">loads</span><span class="g">of</span><span class="b">maths</span><span class="g">.co.uk</span></span>
+  <h1>Shipping <span>Forecast</span></h1>
+  <div class="seg" id="modeSeg"><button data-mode="teach">Teach it</button><button data-mode="practise">Practise it</button></div>
+</header>
+<nav id="tabs" aria-label="Topics"></nav>
+<main id="panel"></main>
+<div class="bar" id="bar"></div>
+<footer id="forecast"></footer>
+<script>
+(()=>{
+'use strict';
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const coin=(p=.5)=>Math.random()<p;
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const mod=x=>((x%360)+360)%360;
+const b3=n=>String(Math.round(mod(n))%360).padStart(3,'0')+'°';
+const angDiff=(a,b)=>{const d=Math.abs(mod(a)-mod(b));return d>180?360-d:d};
+const vec=(th,d)=>({x:d*Math.sin(rad(th)),y:d*Math.cos(rad(th))});
+const add=(p,v)=>({x:p.x+v.x,y:p.y+v.y});
+const brg=(p,q)=>mod(deg(Math.atan2(q.x-p.x,q.y-p.y)));
+const dist=(p,q)=>Math.hypot(q.x-p.x,q.y-p.y);
+const f1=x=>(Math.round(x*10)/10).toFixed(1);
+const f2=x=>(Math.round(x*100)/100).toFixed(2);
+const mn=s=>s.replace(/-/g,'−');
+
+/* ================= the forecast (footer) ================= */
+const AREAS=['Viking','North Utsire','South Utsire','Forties','Cromarty','Forth','Tyne','Dogger','Fisher','German Bight','Humber','Thames','Dover','Wight','Portland','Plymouth','Biscay','Trafalgar','FitzRoy','Sole','Lundy','Fastnet','Irish Sea','Shannon','Rockall','Malin','Hebrides','Bailey','Fair Isle','Faeroes','Southeast Iceland'];
+function forecast(){
+  const a=pick(AREAS);let b=pick(AREAS);while(b===a)b=pick(AREAS);
+  const w=pick(['Northerly','Northeasterly','Easterly','Southeasterly','Southerly','Southwesterly','Westerly','Northwesterly','Cyclonic']);
+  const f=pick(['3 or 4','4 or 5','5 to 7','6 to gale 8','3 or 4, occasionally 5','5, increasing 7 later']);
+  const wx=pick(['Fair','Showers','Rain','Thundery showers','Fog patches','Squally showers','Rain later']);
+  const v=pick(['Good','Good, occasionally poor','Moderate or good','Moderate, occasionally poor','Poor']);
+  return 'And now the shipping forecast. <em>'+a+', '+b+': '+w+' '+f+'. '+wx+'. '+v+'.</em>';
+}
+
+/* ================= drawing ================= */
+const SVGNS='http://www.w3.org/2000/svg';
+function fitMap(pts,W,H,pad,extraTop){
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  let minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const w=Math.max(maxx-minx,1e-6),h=Math.max(maxy-miny,1e-6);
+  let k=Math.min((W-2*pad)/w,(H-2*pad)/h);
+  if(extraTop){ // leave room for north arrows above the top points
+    const top=maxy+extraTop/k;
+    k=Math.min((W-2*pad)/w,(H-2*pad)/Math.max(top-miny,1e-6));
+    maxy=maxy+extraTop/k;
+  }
+  const cx=(minx+maxx)/2,cy=(miny+maxy)/2;
+  return {W,H,k,X:x=>W/2+(x-cx)*k,Y:y=>H/2-(y-cy)*k,inv:(px,py)=>({x:(px-W/2)/k+cx,y:cy-(py-H/2)/k})};
+}
+function gridMap(W,range,pad){
+  const k=(W-2*pad)/range;
+  return {W,H:W,k,range,pad,X:x=>pad+x*k,Y:y=>W-pad-y*k,inv:(px,py)=>({x:(px-pad)/k,y:(W-pad-py)/k}),isGrid:true};
+}
+function bg(m){
+  let s='<rect width="'+m.W+'" height="'+m.H+'" fill="#eaf4fb"/>';
+  if(m.isGrid){
+    for(let v=0;v<=m.range;v+=10){
+      const cl=v%50===0?'gl m':'gl';
+      s+='<line class="'+cl+'" x1="'+m.X(v)+'" y1="'+m.Y(0)+'" x2="'+m.X(v)+'" y2="'+m.Y(m.range)+'"/><line class="'+cl+'" x1="'+m.X(0)+'" y1="'+m.Y(v)+'" x2="'+m.X(m.range)+'" y2="'+m.Y(v)+'"/>';
+      if(v%20===0){s+='<text class="ax" x="'+m.X(v)+'" y="'+(m.Y(0)+14)+'" text-anchor="middle">'+v+'</text><text class="ax" x="'+(m.X(0)-6)+'" y="'+(m.Y(v)+3)+'" text-anchor="end">'+v+'</text>';}
+    }
+    s+='<text class="ax" x="'+m.X(m.range)+'" y="'+(m.Y(0)+27)+'" text-anchor="end">km (one square = 10 km)</text>';
+  }else{
+    for(let x=0;x<=m.W;x+=40)s+='<line class="gl" x1="'+x+'" y1="0" x2="'+x+'" y2="'+m.H+'"/>';
+    for(let y=0;y<=m.H;y+=40)s+='<line class="gl" x1="0" y1="'+y+'" x2="'+m.W+'" y2="'+y+'"/>';
+  }
+  return s;
+}
+function T(x,y,t,cls,anchor){return '<text class="'+(cls||'lb')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+(anchor||'middle')+'" dominant-baseline="middle">'+t+'</text>';}
+function dial(cx,cy,r,o){
+  o=o||{};
+  let s='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+(o.fill||'rgba(255,255,255,.6)')+'" stroke="#0f3b5f" stroke-width="2"/>';
+  const lf=o.fs||12;
+  for(let a=0;a<360;a+=5){
+    const big=a%30===0,mid=a%10===0,l=big?(o.small?9:13):mid?(o.small?6:8):(o.small?3:4);
+    const sn=Math.sin(rad(a)),cs=Math.cos(rad(a));
+    s+='<line x1="'+(cx+r*sn).toFixed(1)+'" y1="'+(cy-r*cs).toFixed(1)+'" x2="'+(cx+(r-l)*sn).toFixed(1)+'" y2="'+(cy-(r-l)*cs).toFixed(1)+'" stroke="#0f3b5f" stroke-width="'+(big?1.8:1)+'"/>';
+    if(big&&!o.nolabels){
+      const rr=r+(o.small?11:o.labr||17);
+      s+='<text class="dg'+(o.small?' s':'')+'" x="'+(cx+rr*sn).toFixed(1)+'" y="'+(cy-rr*cs).toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" style="font-size:'+lf+'px">'+String(a).padStart(3,'0')+'</text>';
+    }
+  }
+  return s;
+}
+const ICON={
+  ship:'<path d="M-15 3H15L10 13H-10Z" fill="#1b4f7c" stroke="#0f2f4d" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 -18V3" stroke="#0f2f4d" stroke-width="2"/><path d="M2.5 -17L14 0H2.5Z" fill="#fff" stroke="#0f2f4d" stroke-width="1.5" stroke-linejoin="round"/><path d="M-2.5 -12L-11 0H-2.5Z" fill="#f58220" stroke="#0f2f4d" stroke-width="1.3" stroke-linejoin="round"/>',
+  light:'<path d="M-7 14L-4.5 -8H4.5L7 14Z" fill="#fff" stroke="#8a1f1f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-5.6 3.5H5.6L6.4 9H-6.4Z" fill="#d64545"/><path d="M-4 -8H4V-13H-4Z" fill="#ffd23f" stroke="#8a1f1f" stroke-width="1.3"/><path d="M-5.5 -13H5.5L0 -19Z" fill="#8a1f1f"/><path d="M-9 -10L-15 -13M9 -10L15 -13M-9 -6L-15 -5M9 -6L15 -5" stroke="#e0a800" stroke-width="1.5" stroke-linecap="round"/>',
+  port:'<path d="M-12 8H12V12H-12Z" fill="#8a6a3a" stroke="#4d3a1d" stroke-width="1.3"/><path d="M-9 8V-6H9V8Z" fill="#fff" stroke="#0f2f4d" stroke-width="1.5"/><path d="M-11 -6L0 -15L11 -6Z" fill="#d64545" stroke="#8a1f1f" stroke-width="1.3" stroke-linejoin="round"/><rect x="-2.5" y="-1" width="5" height="9" fill="#1b75bc"/>',
+  buoy:'<path d="M-8 6L0 -10L8 6Z" fill="#d64545" stroke="#8a1f1f" stroke-width="1.5" stroke-linejoin="round"/><path d="M-10 6H10V11H-10Z" fill="#fff" stroke="#8a1f1f" stroke-width="1.5"/><circle cy="-13" r="3" fill="#ffd23f" stroke="#8a1f1f" stroke-width="1.2"/>',
+  dot:'<circle r="5" fill="#0f3b5f" stroke="#fff" stroke-width="1.5"/>'
+};
+function iconSvg(m,i){
+  const x=m.X(i.p.x),y=m.Y(i.p.y),sc=i.sc||1;
+  let s='<g'+(i.id?' id="'+i.id+'"':'')+(i.cls?' class="'+i.cls+'"':'')+' transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+sc+')">'+ICON[i.type]+'</g>';
+  if(i.label)s+=T(x+(i.lx===undefined?20:i.lx),y+(i.ly===undefined?-16:i.ly),i.label,'lb big');
+  return s;
+}
+function lineSvg(m,l){
+  const x1=m.X(l.a.x),y1=m.Y(l.a.y),x2=m.X(l.b.x),y2=m.Y(l.b.y);
+  let s='<line class="'+(l.cls||'leg')+'" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>';
+  if(l.label){
+    const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+    let nx=-dy/len,ny=dx/len;
+    if(l.away){const ax=m.X(l.away.x)-mx,ay=m.Y(l.away.y)-my;if(nx*ax+ny*ay>0){nx=-nx;ny=-ny;}}
+    s+=T(mx+nx*(l.off||20),my+ny*(l.off||20),l.label,'lb '+(l.lcls||''));
+  }
+  return s;
+}
+function northSvg(m,p,len){
+  const x=m.X(p.x),y=m.Y(p.y);
+  return '<line class="nl" x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+(y-len).toFixed(1)+'"/><path d="M'+(x-5).toFixed(1)+' '+(y-len+9).toFixed(1)+'L'+x.toFixed(1)+' '+(y-len).toFixed(1)+'L'+(x+5).toFixed(1)+' '+(y-len+9).toFixed(1)+'" fill="none" stroke="#0f3b5f" stroke-width="1.8"/>'+T(x,y-len-10,'N','lb');
+}
+function arcPath(cx,cy,r,from,to){
+  const span=mod(to-from);
+  const sx=cx+r*Math.sin(rad(from)),sy=cy-r*Math.cos(rad(from));
+  const ex=cx+r*Math.sin(rad(to)),ey=cy-r*Math.cos(rad(to));
+  return {d:'M'+sx.toFixed(1)+' '+sy.toFixed(1)+'A'+r+' '+r+' 0 '+(span>180?1:0)+' 1 '+ex.toFixed(1)+' '+ey.toFixed(1),span,sx,sy,ex,ey};
+}
+function arcSvg(m,a){
+  const cx=m.X(a.at.x),cy=m.Y(a.at.y),r=a.r||30;
+  const ap=arcPath(cx,cy,r,a.from,a.to);
+  if(ap.span<0.01)return '';
+  let s='';
+  if(a.sector)s+='<path class="sector" d="M'+cx.toFixed(1)+' '+cy.toFixed(1)+'L'+ap.sx.toFixed(1)+' '+ap.sy.toFixed(1)+ap.d.replace(/^M[^A]*/,'')+'Z"/>';
+  s+='<path class="arcl '+(a.cls||'')+'" d="'+ap.d+'"/>';
+  if(a.label){
+    const mid=a.from+ap.span/2,lr=a.lr||r+19;
+    s+=T(cx+lr*Math.sin(rad(mid)),cy-lr*Math.cos(rad(mid)),a.label,'lb '+(a.lcls||a.cls||'o'));
+  }
+  return s;
+}
+function wrap(m,inner,id,extra){return '<svg class="chart" id="'+(id||'chart')+'" viewBox="0 0 '+m.W+' '+m.H+'" role="img" aria-label="Diagram"'+(extra||'')+'>'+inner+'</svg>';}
+function scene(o){
+  const W=o.W||420,H=o.H||420;
+  const m=o.map||fitMap(o.pts,W,H,o.pad||60,o.nlen?o.nlen+22:0);
+  let s=bg(m);
+  if(o.dial)s+=dial(m.X(o.dial.p.x),m.Y(o.dial.p.y),o.dial.r,o.dial);
+  (o.lines||[]).forEach(l=>s+=lineSvg(m,l));
+  (o.north||[]).forEach(p=>s+=northSvg(m,p,o.nlen||60));
+  (o.arcs||[]).forEach(a=>s+=arcSvg(m,a));
+  (o.icons||[]).forEach(i=>s+=iconSvg(m,i));
+  if(o.extra)s+=o.extra(m);
+  return {svg:wrap(m,s,o.id),m};
+}
+
+/* a journey A -> B -> C described by two bearings */
+function journey(b1,d1,b2,d2,o){
+  o=o||{};
+  const A={x:0,y:0},B=vec(b1,d1),C=add(B,vec(b2,d2));
+  const lines=[
+    {a:A,b:B,cls:'leg',label:o.l1===undefined?d1+' km':o.l1,away:C,lcls:'b'},
+    {a:B,b:C,cls:'leg',label:o.l2===undefined?d2+' km':o.l2,away:A,lcls:'b'}
+  ];
+  if(o.ac)lines.push({a:A,b:C,cls:'ac',label:o.acLabel||'?',away:B,lcls:'o'});
+  const arcs=[{at:A,from:0,to:b1,r:30,label:b3(b1),cls:'o'},{at:B,from:0,to:b2,r:30,label:b3(b2),cls:'o'}];
+  const t=mod(b2-b1),ba=mod(b1+180);
+  if(o.angB!==undefined){
+    arcs.push(t<180?{at:B,from:b2,to:ba,r:20,label:o.angB,cls:'g',sector:true,lr:42}:{at:B,from:ba,to:b2,r:20,label:o.angB,cls:'g',sector:true,lr:42});
+  }
+  if(o.angA!==undefined){
+    const ba2=brg(A,C);
+    arcs.push(t<180?{at:A,from:b1,to:ba2,r:44,label:o.angA,cls:'g',lr:62}:{at:A,from:ba2,to:b1,r:44,label:o.angA,cls:'g',lr:62});
+  }
+  return scene({pts:[A,B,C],north:[A,B],nlen:58,lines,arcs,
+    icons:[{p:A,type:o.homeIcon||'port',label:'A',lx:-18,ly:-14},{p:B,type:'dot',label:'B',lx:16,ly:-12},{p:C,type:'ship',label:'C',lx:22,ly:-18,sc:.8}],pad:62,W:440,H:440});
+}
+function solveJ(b1,d1,b2,d2){
+  const A={x:0,y:0},B=vec(b1,d1),C=add(B,vec(b2,d2));
+  const AC=dist(A,C),bAC=brg(A,C),bCA=mod(bAC+180);
+  const t=mod(b2-b1),right=t<180,Bang=right?180-t:t-180;
+  const Aang=deg(Math.acos(Math.max(-1,Math.min(1,(d1*d1+AC*AC-d2*d2)/(2*d1*AC)))));
+  return {A,B,C,AC,bAC,bCA,t,right,Bang,Aang,ba:mod(b1+180)};
+}
+
+/* compass rose for the compass tab */
+const PTS8=[['N',0,'north'],['NE',45,'north-east'],['E',90,'east'],['SE',135,'south-east'],['S',180,'south'],['SW',225,'south-west'],['W',270,'west'],['NW',315,'north-west']];
+function rose(o){
+  const W=420,cx=210,cy=210,r=118;
+  const m={W,H:W,X:x=>x,Y:y=>y,k:1};
+  let s=bg(m);
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="rgba(255,255,255,.6)" stroke="#0f3b5f" stroke-width="2"/>';
+  PTS8.forEach(p=>{
+    const sn=Math.sin(rad(p[1])),cs=Math.cos(rad(p[1])),card=p[1]%90===0;
+    if(o.spokes!==false)s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+r*sn).toFixed(1)+'" y2="'+(cy-r*cs).toFixed(1)+'" stroke="'+(card?'#8aa7bd':'#c4d6e3')+'" stroke-width="'+(card?2:1.2)+'"/>';
+    if(o.names&&(!o.only||o.only.includes(p[1]))){const rr=r+20;s+=T(cx+rr*sn,cy-rr*cs,p[0],'lb big');}
+  });
+  (o.marks||[]).forEach(mk=>{
+    const sn=Math.sin(rad(mk.b)),cs=Math.cos(rad(mk.b));
+    s+='<line class="ray" x1="'+cx+'" y1="'+cy+'" x2="'+(cx+(r-4)*sn).toFixed(1)+'" y2="'+(cy-(r-4)*cs).toFixed(1)+'" style="stroke:'+(mk.col||'#0f3b5f')+';stroke-width:'+(mk.w||3.4)+'"/>';
+    s+='<path d="M'+(cx+(r+2)*sn).toFixed(1)+' '+(cy-(r+2)*cs).toFixed(1)+'L'+(cx+(r-14)*sn-7*cs).toFixed(1)+' '+(cy-(r-14)*cs-7*sn).toFixed(1)+'L'+(cx+(r-14)*sn+7*cs).toFixed(1)+' '+(cy-(r-14)*cs+7*sn).toFixed(1)+'Z" fill="'+(mk.col||'#0f3b5f')+'"/>';
+    if(mk.label){const rr=r+(mk.lr||26);s+=T(cx+rr*sn,cy-rr*cs,mk.label,'lb big '+(mk.cls||'o'));}
+  });
+  if(o.arcFrom!==undefined){
+    const ap=arcPath(cx,cy,o.arcR||52,o.arcFrom,o.arcTo);
+    s+='<path class="arcl '+(o.arcCls||'')+'" d="'+ap.d+'"/>';
+    const e=ap.span>1?rad(o.arcTo):0;
+    const ex=ap.ex,ey=ap.ey,tx=Math.cos(e),ty=Math.sin(e); // tangent (clockwise) on screen
+    s+='<path d="M'+ex.toFixed(1)+' '+ey.toFixed(1)+'L'+(ex-tx*10+ty*5).toFixed(1)+' '+(ey-ty*10-tx*5).toFixed(1)+'L'+(ex-tx*10-ty*5).toFixed(1)+' '+(ey-ty*10+tx*5).toFixed(1)+'Z" fill="#f58220"/>';
+    if(o.arcLabel){const mid=o.arcFrom+ap.span/2,lr=(o.arcR||52)-22;s+=T(cx+lr*Math.sin(rad(mid)),cy-lr*Math.cos(rad(mid)),o.arcLabel,'lb o');}
+  }
+  s+='<g transform="translate('+cx+' '+(cy+2)+') scale(1.25)">'+ICON.ship+'</g>';
+  return {svg:wrap(m,s),m};
+}
+
+/* ================= tabs ================= */
+const TABS=[
+  {id:'compass',name:'Compass',lv:['N, E, S, W','Eight compass points','Turning through angles'],
+   ic:'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#0f3b5f" stroke-width="2"/><path d="M13 4L16 13L13 22L10 13Z" fill="#f58220"/><path d="M13 4L16 13H10Z" fill="#d64545"/></svg>'},
+  {id:'measure',name:'Measure it',lv:['Read it (tens)','Read it (fives)','Draw it'],
+   ic:'<svg viewBox="0 0 26 26"><path d="M2 22A11 11 0 0 1 24 22Z" fill="#fff" stroke="#0f3b5f" stroke-width="2"/><path d="M13 22L19 10" stroke="#f58220" stroke-width="2.4"/></svg>'},
+  {id:'back',name:'Back bearings',lv:['Add 180°','Subtract 180°','Mixed','Angle at the turn'],
+   ic:'<svg viewBox="0 0 26 26"><path d="M4 20L20 6" stroke="#1b75bc" stroke-width="2.4"/><path d="M20 6L14 7M20 6L19 12" stroke="#1b75bc" stroke-width="2.4" fill="none"/><path d="M4 20L10 19M4 20L5 14" stroke="#f58220" stroke-width="2.4" fill="none"/></svg>'},
+  {id:'plot',name:'Plot the course',lv:['One leg','Two legs','Two lighthouses'],
+   ic:'<svg viewBox="0 0 26 26"><path d="M3 3V23H23" fill="none" stroke="#0f3b5f" stroke-width="1.6"/><path d="M6 20L13 11L20 14" fill="none" stroke="#1b75bc" stroke-width="2.4"/><circle cx="20" cy="14" r="3" fill="#f58220"/></svg>'},
+  {id:'calc',name:'Calculate it',lv:['Due N, E, S, W','Right-angled turn','Cosine rule','Journey home'],
+   ic:'<svg viewBox="0 0 26 26"><path d="M3 22L22 22L22 5Z" fill="none" stroke="#0f3b5f" stroke-width="2"/><path d="M19 22V19H22" fill="none" stroke="#0f3b5f" stroke-width="1.5"/><path d="M7 22A5 5 0 0 0 5.4 19" stroke="#f58220" stroke-width="2" fill="none"/></svg>'}
+];
+const S={tab:'compass',mode:'teach',lv:{compass:1,measure:1,back:1,plot:1,calc:1},ti:0,q:null,score:0,done:0,streak:0,strict:true,readout:false,prot:true};
+const tabInfo=()=>TABS.find(t=>t.id===S.tab);
+
+/* ================= TEACH ================= */
+const GM=gridMap(480,100,38);
+function teachSteps(id){
+  if(id==='compass')return [
+    {t:'A <b>bearing</b> tells you which way to go. It is an angle measured from <b>north</b>, turning <b>clockwise</b>.',
+      s:()=>rose({names:true,only:[0],marks:[{b:0,label:'000°',col:'#0f3b5f'}]}).svg},
+    {t:'<b>North</b> is 000°. A quarter turn clockwise (90°) faces <b>east</b>: 090°.',
+      s:()=>rose({names:true,only:[0,90],marks:[{b:0,label:'000°',col:'#0f3b5f'},{b:90,label:'090°',col:'#f58220'}],arcFrom:0,arcTo:90,arcLabel:'90°'}).svg},
+    {t:'Half a turn (180°) faces <b>south</b>: 180°. Three quarters of a turn (270°) faces <b>west</b>: 270°.',
+      s:()=>rose({names:true,only:[0,90,180,270],marks:[{b:0,label:'000°',col:'#0f3b5f'},{b:90,label:'090°',col:'#0f3b5f'},{b:180,label:'180°',col:'#f58220'},{b:270,label:'270°',col:'#f58220'}],arcFrom:0,arcTo:180,arcR:70,arcLabel:'180°'}).svg},
+    {t:'Halfway between them: <b>NE</b> is 045°, <b>SE</b> is 135°, <b>SW</b> is 225° and <b>NW</b> is 315°.',
+      s:()=>rose({names:true,marks:[45,135,225,315].map(b=>({b,label:b3(b),col:'#f58220'}))}).svg},
+    {t:'Bearings always have <b>three figures</b>, so we write 7° as <b>007°</b> and 45° as <b>045°</b>. A turn that goes past 360° starts again at 000°.',
+      s:()=>rose({names:true,only:[0],marks:[{b:7,label:'007°',col:'#f58220'},{b:45,label:'045°',col:'#f58220'}],arcFrom:0,arcTo:45,arcR:60,arcLabel:'45°'}).svg}
+  ];
+  if(id==='measure'){
+    const A={x:0,y:0},B=vec(72,6),pts=[A,B];
+    const base=(o)=>scene(Object.assign({pts:[{x:-6,y:-6},{x:6,y:6}],W:440,H:440,pad:70,icons:[{p:A,type:'ship',label:'A',lx:-18,ly:-14},{p:B,type:'light',label:'B',lx:18,ly:-18}]},o));
+    const m=fitMap([{x:-7,y:-7},{x:7,y:7}],440,440,60);
+    return [
+      {t:'Here is a ship at <b>A</b> and a lighthouse at <b>B</b>. We want <b>the bearing of B from A</b>. The word <b>from</b> tells you where to start: at A.',
+        s:()=>base({map:m,lines:[]}).svg},
+      {t:'Draw a <b>north line</b> through A (straight up the page).',
+        s:()=>base({map:m,north:[A],nlen:120}).svg},
+      {t:'Join A to B. The bearing is the angle <b>clockwise</b> from the north line to the line AB.',
+        s:()=>base({map:m,north:[A],nlen:120,lines:[{a:A,b:B,cls:'leg'}],arcs:[{at:A,from:0,to:72,r:60,label:'?',cls:'o'}]}).svg},
+      {t:'Put the centre of your protractor on A with 0° on the north line. Read round <b>clockwise</b> to the line: <b>072°</b>.',
+        s:()=>base({map:m,dial:{p:A,r:100,small:true,fs:11},north:[A],nlen:150,lines:[{a:A,b:B,cls:'leg'}],arcs:[{at:A,from:0,to:72,r:60,label:'72°',cls:'o'}]}).svg},
+      {t:'The bearing of B from A is <b>072°</b>. Careful: measuring the other way round gives 288° (that is 360° − 72°), which is <b>wrong</b>. Bearings go clockwise.',
+        s:()=>base({map:m,north:[A],nlen:120,lines:[{a:A,b:B,cls:'leg'}],arcs:[{at:A,from:0,to:72,r:60,label:'072°',cls:'o'},{at:A,from:72,to:360,r:34,label:'288° ✗',cls:'b',lr:40,lcls:'b'}]}).svg}
+    ];
+  }
+  if(id==='back'){
+    const A={x:0,y:0},B=vec(50,7),pts=[A,B];
+    const m=fitMap([{x:-1,y:-3},{x:6,y:9}],440,440,60,50);
+    const icons=[{p:A,type:'ship',label:'A',lx:-18,ly:-14},{p:B,type:'light',label:'B',lx:18,ly:-18}];
+    const Bs={x:B.x,y:B.y-4.5};
+    return [
+      {t:'The bearing of <b>B from A</b> is <b>050°</b>. Now we want the <b>back bearing</b>: the bearing of <b>A from B</b>, going the opposite way.',
+        s:()=>scene({map:m,north:[A],nlen:70,lines:[{a:A,b:B,cls:'leg'}],arcs:[{at:A,from:0,to:50,r:44,label:'050°',cls:'o'}],icons}).svg},
+      {t:'Stand at B and draw a north line there. The two north lines are <b>parallel</b>.',
+        s:()=>scene({map:m,north:[A,B],nlen:70,lines:[{a:A,b:B,cls:'leg'}],arcs:[{at:A,from:0,to:50,r:44,label:'050°',cls:'o'}],icons}).svg},
+      {t:'Extend B’s north line <b>downwards</b> (that is south). Alternate angles between parallel lines are equal, so the angle between south and BA is also <b>50°</b>.',
+        s:()=>scene({map:m,north:[A,B],nlen:70,lines:[{a:A,b:B,cls:'leg'},{a:B,b:{x:B.x,y:B.y-7},cls:'nl'}],arcs:[{at:A,from:0,to:50,r:44,label:'050°',cls:'o'},{at:B,from:180,to:230,r:40,label:'50°',cls:'g',lr:60}],icons}).svg},
+      {t:'From north clockwise to south is 180°, then another 50° round to BA. So the bearing of A from B is 180° + 50° = <b>230°</b>.',
+        s:()=>scene({map:m,north:[A,B],nlen:70,lines:[{a:A,b:B,cls:'leg'}],arcs:[{at:A,from:0,to:50,r:44,label:'050°',cls:'o'},{at:B,from:0,to:230,r:34,label:'230°',cls:'b',lr:54,lcls:'b'}],icons}).svg},
+      {t:'<b>Rule:</b> a back bearing is always <b>180° different</b>. If the bearing is less than 180°, <b>add</b> 180°. If it is more than 180°, <b>subtract</b> 180°. Example: 250° becomes 250° − 180° = 070°.',
+        s:()=>rose({names:false,marks:[{b:50,label:'050°',col:'#f58220'},{b:230,label:'230°',col:'#1b75bc',cls:'b'}]}).svg}
+    ];
+  }
+  if(id==='plot'){
+    const A={x:30,y:30},P1=add(A,vec(130,40)),P2=add(P1,vec(40,30));
+    const icons=(extra)=>[{p:A,type:'port',label:'A',lx:-18,ly:-14}].concat(extra||[]);
+    const L1={x:20,y:20},L2={x:80,y:25};
+    const bb1=70,bb2=330;
+    // intersection of rays from L1 on 070 and L2 on 330
+    const u1={x:Math.sin(rad(bb1)),y:Math.cos(rad(bb1))},u2={x:Math.sin(rad(bb2)),y:Math.cos(rad(bb2))};
+    const cr=(a,b)=>a.x*b.y-a.y*b.x,dd={x:L2.x-L1.x,y:L2.y-L1.y};
+    const s1=cr(dd,u2)/cr(u1,u2),T3=add(L1,{x:u1.x*s1,y:u1.y*s1});
+    const r=(a,b,len)=>({a,b:add(a,vec(b,len)),cls:'ray'});
+    return [
+      {t:'<b>Plot the course.</b> A ship leaves harbour <b>A</b> and sails <b>40 km on a bearing of 130°</b>. Each square on the chart is 10 km. Start by drawing a north line at A.',
+        s:()=>scene({map:GM,icons:icons(),extra:m=>northSvg(m,A,70)}).svg},
+      {t:'Measure <b>130° clockwise</b> from the north line and draw a line out from A.',
+        s:()=>scene({map:GM,dial:{p:A,r:70,small:true,fs:10},icons:icons(),lines:[r(A,130,70)],extra:m=>northSvg(m,A,70)+arcSvg(m,{at:A,from:0,to:130,r:36,label:'130°',cls:'o'})}).svg},
+      {t:'Measure <b>40 km</b> along the line: 4 squares. Mark the ship there.',
+        s:()=>scene({map:GM,icons:icons([{p:P1,type:'ship'}]),lines:[{a:A,b:P1,cls:'leg',label:'40 km',lcls:'b'}],extra:m=>northSvg(m,A,70)}).svg},
+      {t:'<b>A second leg:</b> “then 30 km on a bearing of 040°”. Draw a <b>new north line at the ship</b> and measure 040° from <i>that</i>, then 30 km along it. Every leg starts from the end of the last one.',
+        s:()=>scene({map:GM,icons:icons([{p:P1,type:'dot'},{p:P2,type:'ship'}]),lines:[{a:A,b:P1,cls:'leg',label:'40 km',lcls:'b'},{a:P1,b:P2,cls:'leg',label:'30 km',lcls:'b'}],extra:m=>northSvg(m,A,50)+northSvg(m,P1,60)+arcSvg(m,{at:P1,from:0,to:40,r:34,label:'040°',cls:'o'})}).svg},
+      {t:'<b>Two lighthouses:</b> a ship is on a bearing of <b>070°</b> from lighthouse A and <b>330°</b> from lighthouse B. Draw a bearing line from each lighthouse. The ship is where the two lines <b>cross</b>.',
+        s:()=>scene({map:GM,icons:[{p:L1,type:'light',label:'A',lx:-18,ly:-14},{p:L2,type:'light',label:'B',lx:18,ly:-14},{p:T3,type:'ship'}],lines:[r(L1,bb1,s1),r(L2,bb2,dist(L2,T3))],extra:m=>northSvg(m,L1,50)+northSvg(m,L2,50)+arcSvg(m,{at:L1,from:0,to:bb1,r:34,label:'070°',cls:'o'})+arcSvg(m,{at:L2,from:0,to:bb2,r:34,label:'330°',cls:'o',lr:56})}).svg}
+    ];
+  }
+  // calc
+  const e1=[40,30,130,40],e2=[70,60,150,45];
+  const J1=solveJ(40,30,130,40),J2=solveJ(70,60,150,45);
+  const st=[];
+  st.push({t:'<b>Worked example.</b> A ship sails <b>30 km on a bearing of 040°</b>, then <b>40 km on a bearing of 130°</b>. How far is it from its start A, and on what bearing? <i>Always sketch it first</i>, with a north line at each turn.',
+    s:()=>journey(40,30,130,40,{ac:true}).svg});
+  st.push({t:'<b>Angle at B.</b> The bearing of A from B (the back bearing) is 040° + 180° = 220°. The ship then heads 130°, so angle ABC = 220° − 130° = <b>90°</b>. A right angle, so use Pythagoras.',
+    s:()=>journey(40,30,130,40,{ac:true,angB:'90°'}).svg});
+  st.push({t:'<b>Distance.</b> AC² = 30² + 40² = 2500, so <b>AC = '+f1(J1.AC)+' km</b>.',
+    s:()=>journey(40,30,130,40,{ac:true,acLabel:f1(J1.AC)+' km',angB:'90°'}).svg});
+  st.push({t:'<b>Bearing.</b> In the right-angled triangle, tan A = 40 ÷ 30, so A = <b>'+f1(J1.Aang)+'°</b>. The ship is turning to the right, so the bearing of C from A is 040° + '+f1(J1.Aang)+'° = <b>'+b3(J1.bAC)+'</b> (nearest degree).',
+    s:()=>journey(40,30,130,40,{ac:true,acLabel:f1(J1.AC)+' km',angB:'90°',angA:f1(J1.Aang)+'°'}).svg});
+  st.push({t:'<b>When it is not a right angle:</b> 60 km on 070°, then 45 km on 150°. Back bearing at B = 250°, so angle ABC = 250° − 150° = <b>'+J2.Bang+'°</b>. Now use the <b>cosine rule</b>.',
+    s:()=>journey(70,60,150,45,{ac:true,angB:J2.Bang+'°'}).svg});
+  st.push({t:'AC² = 60² + 45² − 2 × 60 × 45 × cos '+J2.Bang+'° = '+f1(J2.AC*J2.AC)+', so <b>AC = '+f1(J2.AC)+' km</b>.',
+    s:()=>journey(70,60,150,45,{ac:true,acLabel:f1(J2.AC)+' km',angB:J2.Bang+'°'}).svg});
+  st.push({t:'<b>Sine rule</b> for angle A: sin A ÷ 45 = sin '+J2.Bang+'° ÷ '+f1(J2.AC)+', so A = <b>'+f1(J2.Aang)+'°</b>. The bearing of C from A is 070° + '+f1(J2.Aang)+'° = <b>'+b3(J2.bAC)+'</b>. To go home, add or subtract 180°: <b>'+b3(J2.bCA)+'</b>.',
+    s:()=>journey(70,60,150,45,{ac:true,acLabel:f1(J2.AC)+' km',angB:J2.Bang+'°',angA:f1(J2.Aang)+'°'}).svg});
+  return st;
+}
+
+/* ================= PRACTISE: generators ================= */
+const NAME=Object.fromEntries(PTS8.map(p=>[p[0],p[2]]));
+const mkIn=(label,kind,ans,tol,unit)=>({label,kind,ans,tol:tol||0,unit:unit||''});
+const wrongNote='A bearing is measured <b>clockwise from north</b> and written with three figures.';
+
+function genCompass(l){
+  if(l<=2){
+    const set=l===1?PTS8.filter(p=>p[1]%90===0):PTS8,p=pick(set);
+    if(coin()){
+      const r=rose({names:true,marks:[{b:p[1],col:'#f58220'}]});
+      return {kind:'inputs',svg:r.svg,prompt:'A ship sails <b>'+p[2]+'</b>. What is its bearing?',
+        inputs:[mkIn('Bearing','bearing',p[1],0,'°')],
+        hint:'Start at north (000°) and count clockwise: east is 090°, south is 180°, west is 270°.',
+        steps:['Bearings start at north, 000°, and go <b>clockwise</b>.','The ship sails <b>'+p[2]+'</b>.','So the bearing is <b>'+b3(p[1])+'</b>.']};
+    }
+    const r=rose({names:false,marks:[{b:p[1],col:'#f58220',label:b3(p[1]),cls:'o'}]});
+    const opts=set.map(x=>({label:x[0],val:x[0]}));
+    return {kind:'choice',svg:r.svg,prompt:'A ship sails on a bearing of <b>'+b3(p[1])+'</b>. Which compass point is that?',
+      choices:opts,correct:p[0],
+      hint:'North is 000°, east 090°, south 180°, west 270°. Halfway between two of these is a diagonal point.',
+      steps:['Bearings start at north, 000°, and go <b>clockwise</b>.',b3(p[1])+' is '+(p[1]%90===0?'exactly one of the four main points':'halfway between '+b3(p[1]-45)+' and '+b3(p[1]+45)+'')+'.','It is <b>'+p[2]+'</b> ('+p[0]+').']};
+  }
+  const x=rint(1,23)*15,amt=rint(1,11)*15,cw=coin(),raw=cw?x+amt:x-amt,ans=mod(raw);
+  const r=rose({names:true,only:[0,90,180,270],marks:[{b:x,label:b3(x),col:'#0f3b5f',cls:'b'}]});
+  const st=['The ship starts on <b>'+b3(x)+'</b>.',cw?'Turning <b>clockwise</b> adds: '+x+'° + '+amt+'° = '+raw+'°.':'Turning <b>anticlockwise</b> subtracts: '+x+'° − '+amt+'° = '+mn(String(raw))+'°.'];
+  if(raw>=360)st.push('That is more than 360°, so subtract a full turn: '+raw+'° − 360° = '+ans+'°.');
+  else if(raw<0)st.push('That is negative, so add a full turn: '+mn(String(raw))+'° + 360° = '+ans+'°.');
+  st.push('The new bearing is <b>'+b3(ans)+'</b>.');
+  return {kind:'inputs',svg:r.svg,prompt:'A ship is heading on a bearing of <b>'+b3(x)+'</b>. It turns <b>'+amt+'°</b> '+(cw?'clockwise':'anticlockwise')+'. What is its new bearing?',
+    inputs:[mkIn('New bearing','bearing',ans,0,'°')],
+    hint:cw?'Turning clockwise means the bearing gets bigger. If you pass 360° start again from 0°.':'Turning anticlockwise means the bearing gets smaller. If you go below 0° add 360°.',steps:st};
+}
+
+function genMeasure(l){
+  const th=l===1?rint(1,35)*10:rint(1,71)*5;
+  const W=440,c=220,r=130,m={W,H:W,X:x=>x,Y:y=>y,k:1};
+  let s=bg(m);
+  s+=dial(c,c,r,{labr:19,fs:13});
+  s+=northSvg(m,{x:c,y:c},r+34).replace(/class="nl"/,'class="nl"');
+  if(l<3){
+    const bx=c+(r+40)*Math.sin(rad(th)),by=c-(r+40)*Math.cos(rad(th));
+    s+='<line class="leg" x1="'+c+'" y1="'+c+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'"/>';
+    s+='<g transform="translate('+c+' '+c+')">'+ICON.ship+'</g>'+T(c-20,c+22,'A','lb big');
+    s+='<g transform="translate('+bx.toFixed(1)+' '+by.toFixed(1)+') scale(.9)">'+ICON.light+'</g>'+T(bx+(Math.sin(rad(th))>=0?22:-22),by-14,'B','lb big');
+    const tol=l===1?2:3;
+    return {kind:'inputs',svg:wrap(m,s),prompt:'Use the dial to read the <b>bearing of B from A</b>.',
+      inputs:[mkIn('Bearing of B from A','bearing',th,tol,'°')],
+      hint:'Start at A, at north (000°) at the top, and read <b>clockwise</b> round the dial to where the line crosses the ring.',
+      steps:['Start at A. North is the 000° mark at the top of the dial.','Read <b>clockwise</b> to where line AB crosses the dial.','It crosses at '+b3(th)+'. The bearing of B from A is <b>'+b3(th)+'</b>.']};
+  }
+  // draw it: drag the arm
+  const target=pick([20,35,55,70,95,110,125,140,155,170,200,215,230,245,260,290,305,320,335,350].concat([rint(2,70)*5]).filter(x=>x>10&&x<350));
+  let start;do{start=rint(0,23)*15;}while(angDiff(start,target)<60);
+  return {kind:'draw',svg:null,base:s,m,c,r,target,tol:4,arm:start,
+    prompt:'Draw the line from A on a bearing of <b>'+b3(target)+'</b>. Drag the orange handle round the dial, then press Check.',
+    hint:'Find '+b3(target)+' on the dial, counting <b>clockwise</b> from the 000° at the top.',
+    steps:['Start at A. North is the 000° mark at the top of the dial.','Count <b>clockwise</b> round to '+b3(target)+'.','Draw the line from A through that mark. The line should point to <b>'+b3(target)+'</b>.']};
+}
+function drawArmSvg(q){
+  const c=q.c,L=q.r+50,a=q.arm,hx=c+L*Math.sin(rad(a)),hy=c-L*Math.cos(rad(a));
+  let s=q.base;
+  if(q.show){const tx=c+(L)*Math.sin(rad(q.target)),ty=c-L*Math.cos(rad(q.target));s+='<line x1="'+c+'" y1="'+c+'" x2="'+tx.toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="#238a4c" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>';}
+  s+='<line id="arm" class="leg" x1="'+c+'" y1="'+c+'" x2="'+hx.toFixed(1)+'" y2="'+hy.toFixed(1)+'"/>';
+  s+='<g transform="translate('+c+' '+c+')">'+ICON.ship+'</g>'+T(c-20,c+22,'A','lb big');
+  s+='<circle id="handle" class="handle" cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="15" fill="#f58220" stroke="#fff" stroke-width="3"/>';
+  if(S.readout||q.done)s+=T(c,q.c+q.r+58,'Arm: '+b3(a),'lb big o').replace('<text','<text id="armread"');
+  return wrap(q.m,s);
+}
+
+function genBack(l){
+  if(l<=3){
+    let th;
+    if(l===1)th=rint(2,34)*5;else if(l===2)th=rint(38,70)*5;else{do{th=rint(1,359);}while(th===180||th%180===0);}
+    const ans=mod(th+180),d=rint(5,9),A={x:0,y:0},B=vec(th,d);
+    const sc=scene({pts:[A,B],north:[A],nlen:64,lines:[{a:A,b:B,cls:'leg'}],arcs:[{at:A,from:0,to:th,r:42,label:b3(th),cls:'o',lr:60}],
+      icons:[{p:A,type:'ship',label:'A',lx:-18,ly:-14},{p:B,type:'light',label:'B',lx:18,ly:-18}],pad:70,W:440,H:440});
+    const less=th<180;
+    return {kind:'inputs',svg:sc.svg,
+      prompt:l===3?'The bearing of the lighthouse B from the ship A is <b>'+b3(th)+'</b>. What is the bearing of the ship A from the lighthouse B?':'The bearing of <b>B from A</b> is <b>'+b3(th)+'</b>. What is the bearing of <b>A from B</b>?',
+      inputs:[mkIn('Bearing of A from B','bearing',ans,0,'°')],
+      hint:'The back bearing is exactly 180° different. '+(less?'This bearing is less than 180°, so add 180°.':'This bearing is more than 180°, so subtract 180°.'),
+      steps:['The bearing of A from B is the <b>back bearing</b>. It is exactly 180° different (the north lines are parallel, so alternate angles are equal).',less?b3(th)+' is less than 180°, so <b>add</b> 180°: '+th+'° + 180° = '+(th+180)+'°.':b3(th)+' is more than 180°, so <b>subtract</b> 180°: '+th+'° − 180° = '+(th-180)+'°.','The bearing of A from B is <b>'+b3(ans)+'</b>.']};
+  }
+  // level 4: the angle at B
+  let b1,t;
+  do{b1=rint(2,70)*5;t=rint(6,30)*5;}while(t===180||(t>150&&t<210));
+  const b2=mod(b1+t),J=solveJ(b1,10,b2,10),Bang=J.Bang,ba=J.ba,diff=Math.abs(ba-b2);
+  const sc=journey(b1,10,b2,10,{angB:'?',l1:'',l2:''});
+  return {kind:'inputs',svg:sc.svg,prompt:'A ship sails from A to B on a bearing of <b>'+b3(b1)+'</b>. It turns at B and sails to C on a bearing of <b>'+b3(b2)+'</b>. Find the <b>angle ABC</b>.',
+    inputs:[mkIn('Angle ABC','angle',Bang,0,'°')],
+    hint:'First find the bearing of A from B (the back bearing), then find the angle between that and the bearing of C from B.',
+    steps:['Back bearing: the bearing of A from B is '+b1+'° '+(b1<180?'+':'−')+' 180° = <b>'+b3(ba)+'</b>.','Angle ABC is the angle between BA (bearing '+b3(ba)+') and BC (bearing '+b3(b2)+').',
+      diff>180?'The difference is '+Math.max(ba,b2)+'° − '+Math.min(ba,b2)+'° = '+diff+'°, which is more than 180°, so the angle inside the triangle is 360° − '+diff+'° = '+Bang+'°.':'Angle ABC = '+Math.max(ba,b2)+'° − '+Math.min(ba,b2)+'° = <b>'+Bang+'°</b>.',
+      'Angle ABC = <b>'+Bang+'°</b>.']};
+}
+
+function intersectRays(L1,b1,L2,b2){
+  const u1={x:Math.sin(rad(b1)),y:Math.cos(rad(b1))},u2={x:Math.sin(rad(b2)),y:Math.cos(rad(b2))};
+  const cr=(a,b)=>a.x*b.y-a.y*b.x,dd={x:L2.x-L1.x,y:L2.y-L1.y},den=cr(u1,u2);
+  if(Math.abs(den)<1e-9)return null;
+  const s=cr(dd,u2)/den,t=cr(dd,u1)/den;
+  if(s<=0||t<=0)return null;
+  return {P:add(L1,{x:u1.x*s,y:u1.y*s}),s,t};
+}
+function genPlot(l){
+  const inR=p=>p.x>=6&&p.x<=94&&p.y>=6&&p.y<=94;
+  if(l<=2){
+    for(let g=0;g<500;g++){
+      const A={x:rint(2,8)*10,y:rint(2,8)*10};let P=A,ok=true;const legs=[];
+      for(let i=0;i<l;i++){const b=rint(1,71)*5,d=rint(3,6)*5,n=add(P,vec(b,d));if(!inR(n)){ok=false;break;}legs.push({b,d,to:n,from:P});P=n;}
+      if(!ok)continue;
+      if(l===2&&angDiff(legs[0].b,legs[1].b)>150)continue;
+      const txt=legs.map((x,i)=>(i===0?'sails ':'then sails ')+'<b>'+x.d+' km</b> on a bearing of <b>'+b3(x.b)+'</b>').join(', ');
+      return {kind:'plot',A,legs,targets:legs.map(x=>x.to),leg:0,path:[A],cur:{x:A.x,y:A.y},tol:3.5,hints:0,
+        prompt:'A ship leaves harbour A and '+txt+'. Each square is 10 km. Drag the ship to where it ends up, then press Check.',
+        hint:'Draw (or imagine) a north line at the start of the leg, measure the bearing clockwise, then measure the distance along it.',
+        steps:legs.map((x,i)=>'Leg '+(i+1)+': from '+(i===0?'A':'the ship’s last position')+', measure <b>'+b3(x.b)+'</b> clockwise from north, then go <b>'+x.d+' km</b> ('+x.d/10+' squares).').concat(['The ship ends up where the last leg finishes (shown in green).'])};
+    }
+  }
+  for(let g=0;g<2000;g++){
+    const L1={x:rint(2,8)*10,y:rint(2,8)*10},L2={x:rint(2,8)*10,y:rint(2,8)*10},P={x:rint(20,80),y:rint(20,80)};
+    if(dist(L1,L2)<30||dist(L1,P)<15||dist(L2,P)<15)continue;
+    const b1=Math.round(brg(L1,P)),b2=Math.round(brg(L2,P));
+    if(angDiff(b1,b2)<40||angDiff(b1,b2)>140)continue;
+    const I=intersectRays(L1,b1,L2,b2);if(!I||!inR(I.P))continue;
+    return {kind:'plot',A:null,L1,L2,b1,b2,targets:[I.P],leg:0,path:[],cur:{x:50,y:6},tol:3.5,hints:0,lights:true,
+      prompt:'The ship is on a bearing of <b>'+b3(b1)+'</b> from lighthouse A and on a bearing of <b>'+b3(b2)+'</b> from lighthouse B. Drag the ship to its position, then press Check.',
+      hint:'Draw a bearing line from each lighthouse (use the hint button). The ship is where the two lines cross.',
+      steps:['From lighthouse A, draw a north line and measure <b>'+b3(b1)+'</b> clockwise. Draw a line out along it.','From lighthouse B, do the same with <b>'+b3(b2)+'</b>.','The ship is where the two lines <b>cross</b> (shown in green).']};
+  }
+}
+function plotSvg(q){
+  const m=GM;let s=bg(m);
+  const rays=[];
+  const protAt=[];
+  if(q.lights){
+    protAt.push(q.L1,q.L2);
+    if(q.hints>=1)rays.push({a:q.L1,b:q.b1});
+    if(q.hints>=2)rays.push({a:q.L2,b:q.b2});
+  }else{
+    protAt.push(q.path[q.path.length-1]);
+    if(q.hints>=1){const lg=q.legs[q.leg];rays.push({a:q.path[q.path.length-1],b:lg.b});}
+  }
+  if(S.prot)protAt.forEach(p=>{s+=dial(m.X(p.x),m.Y(p.y),q.lights?52:68,{small:true,fs:9,fill:'rgba(255,255,255,.45)'});});
+  rays.forEach(r=>{const e=add(r.a,vec(r.b,150));s+='<line class="hintline" x1="'+m.X(r.a.x)+'" y1="'+m.Y(r.a.y)+'" x2="'+m.X(e.x)+'" y2="'+m.Y(e.y)+'"/>';});
+  if(q.lights){
+    s+=iconSvg(m,{p:q.L1,type:'light',label:'A',lx:-18,ly:-16})+iconSvg(m,{p:q.L2,type:'light',label:'B',lx:-18,ly:-16});
+  }else{
+    for(let i=0;i<q.path.length-1;i++)s+='<line class="leg" x1="'+m.X(q.path[i].x)+'" y1="'+m.Y(q.path[i].y)+'" x2="'+m.X(q.path[i+1].x)+'" y2="'+m.Y(q.path[i+1].y)+'"/>';
+    for(let i=1;i<q.path.length-1;i++)s+=iconSvg(m,{p:q.path[i],type:'dot'});
+    s+=iconSvg(m,{p:q.A,type:'port',label:'A',lx:-18,ly:-16});
+  }
+  if(q.show){ // reveal the answer in green
+    const pts=q.lights?[]:[q.A].concat(q.targets);
+    for(let i=0;i<pts.length-1;i++)s+='<line class="leg" style="stroke:#238a4c" x1="'+m.X(pts[i].x)+'" y1="'+m.Y(pts[i].y)+'" x2="'+m.X(pts[i+1].x)+'" y2="'+m.Y(pts[i+1].y)+'"/>';
+    if(q.lights){[[q.L1,q.b1],[q.L2,q.b2]].forEach(a=>{const e=add(a[0],vec(a[1],dist(a[0],q.targets[0])));s+='<line class="leg" style="stroke:#238a4c" x1="'+m.X(a[0].x)+'" y1="'+m.Y(a[0].y)+'" x2="'+m.X(e.x)+'" y2="'+m.Y(e.y)+'"/>';});}
+    q.targets.forEach(t=>{s+='<circle cx="'+m.X(t.x)+'" cy="'+m.Y(t.y)+'" r="9" fill="none" stroke="#238a4c" stroke-width="3"/>';});
+  }
+  if(!q.done){
+    const from=q.lights?null:q.path[q.path.length-1];
+    if(from)s+='<line id="rubber" class="ac" x1="'+m.X(from.x)+'" y1="'+m.Y(from.y)+'" x2="'+m.X(q.cur.x)+'" y2="'+m.Y(q.cur.y)+'" style="stroke-width:2"/>';
+    s+='<circle cx="'+m.X(q.cur.x)+'" cy="'+m.Y(q.cur.y)+'" r="24" fill="rgba(245,130,32,.18)" stroke="#f58220" stroke-width="2" stroke-dasharray="4 4" class="grab" id="shipring"/>';
+    s+=iconSvg(m,{p:q.cur,type:'ship',cls:'grab',id:'ship'});
+    if(S.readout&&from){s+=T(m.X(q.cur.x)+30,m.Y(q.cur.y)+28,b3(brg(from,q.cur))+', '+f1(dist(from,q.cur))+' km','lb o').replace('<text','<text id="plread"');}
+  }else{
+    q.targets.forEach((t,i)=>{if(i===q.targets.length-1||true)s+='';});
+    const last=q.targets[q.targets.length-1];
+    s+=iconSvg(m,{p:last,type:'ship'});
+  }
+  return wrap(m,s);
+}
+
+function genCalc(l){
+  let b1,d1,b2,d2,cardinal=false;
+  if(l===1){
+    b1=pick([0,90,180,270]);b2=mod(b1+pick([90,-90]));d1=rint(2,8)*5;d2=rint(2,8)*5;cardinal=true;
+  }else if(l===2){
+    b1=rint(1,71)*5;b2=mod(b1+pick([90,-90]));d1=rint(3,16)*5;d2=rint(3,16)*5;
+  }else{
+    b1=rint(1,71)*5;
+    let t;do{t=rint(6,30)*5;}while(t===180||(t>150&&t<210));
+    b2=mod(b1+t);d1=rint(3,16)*5;d2=rint(3,16)*5;
+    if(l===3&&d2>d1){const x=d1;d1=d2;d2=x;}
+    if(l===3&&d1===d2)d1+=5;
+  }
+  const J=solveJ(b1,d1,b2,d2);
+  const w=b=>cardinal?({0:'due north',90:'due east',180:'due south',270:'due west'})[b]:'on a bearing of <b>'+b3(b)+'</b>';
+  const cw=b=>cardinal?'<b>'+w(b)+'</b>':w(b);
+  const home=l===4;
+  const sc=journey(b1,d1,b2,d2,{ac:true,acLabel:'?'});
+  const pr='A ship sails '+(cardinal?'<b>'+d1+' km '+w(b1)+'</b>, then <b>'+d2+' km '+w(b2)+'</b>':'<b>'+d1+' km</b> '+w(b1)+', then <b>'+d2+' km</b> '+w(b2))+'. ';
+  const inputs=home?[mkIn('Distance home','dist',J.AC,0.15,'km'),mkIn('Bearing home','bearing',J.bCA,1,'°')]:[mkIn('Distance from A','dist',J.AC,0.15,'km'),mkIn('Bearing of C from A','bearing',J.bAC,1,'°')];
+  const prompt=pr+(home?'It then sails <b>straight back to A</b>. Find (a) the distance it sails home, to 1 decimal place, and (b) the <b>bearing</b> it must follow, to the nearest degree.':'Find (a) the distance of the ship from A, to 1 decimal place, and (b) the <b>bearing of C from A</b>, to the nearest degree.');
+  const st=[];
+  const plus=J.right?'+':'−';
+  if(l<=2){
+    st.push('Sketch the journey. The bearings differ by 90° ('+b3(b1)+' → '+b3(b2)+'), so the angle at B is a <b>right angle</b>: use Pythagoras and trigonometry.');
+    st.push('AC² = '+d1+'² + '+d2+'² = '+(d1*d1+d2*d2)+', so <b>AC = '+f1(J.AC)+' km</b> (1 d.p.).');
+    st.push('tan A = '+d2+' ÷ '+d1+', so A = tan⁻¹('+f2(d2/d1)+') = <b>'+f1(J.Aang)+'°</b>.');
+    st.push('The ship turned '+(J.right?'right':'left')+' at B, so the bearing of C from A is '+b1+'° '+plus+' '+f1(J.Aang)+'° = '+f1(J.bAC)+'°. To the nearest degree the bearing is <b>'+b3(J.bAC)+'</b>.');
+  }else{
+    st.push('Sketch the journey. The back bearing of A from B is '+b1+'° '+(b1<180?'+':'−')+' 180° = '+b3(J.ba)+'. So angle ABC is the difference between '+b3(J.ba)+' and '+b3(b2)+': <b>'+J.Bang+'°</b>.');
+    st.push('Cosine rule: AC² = '+d1+'² + '+d2+'² − 2 × '+d1+' × '+d2+' × cos '+J.Bang+'° = '+f1(J.AC*J.AC)+', so <b>AC = '+f1(J.AC)+' km</b> (1 d.p.).');
+    if(l===3)st.push('Sine rule: sin A ÷ '+d2+' = sin '+J.Bang+'° ÷ '+f1(J.AC)+', so sin A = '+f2(Math.sin(rad(J.Bang))*d2/J.AC)+' and A = <b>'+f1(J.Aang)+'°</b> (A is acute because BC is not the longest side).');
+    else st.push('Cosine rule for angle A: cos A = ('+d1+'² + '+f1(J.AC)+'² − '+d2+'²) ÷ (2 × '+d1+' × '+f1(J.AC)+'), so A = <b>'+f1(J.Aang)+'°</b>.');
+    st.push('The ship turned '+(J.right?'right':'left')+' at B, so C lies '+(J.right?'clockwise':'anticlockwise')+' of AB. The bearing of C from A is '+b1+'° '+plus+' '+f1(J.Aang)+'° = '+f1(J.bAC)+'°, which is <b>'+b3(J.bAC)+'</b> to the nearest degree.');
+  }
+  if(home)st.push('The way home is the <b>back bearing</b> of '+b3(J.bAC)+': '+(J.bAC<180?'add':'subtract')+' 180°. The ship sails <b>'+f1(J.AC)+' km</b> on a bearing of <b>'+b3(J.bCA)+'</b>.');
+  else st.push('Answers: (a) <b>'+f1(J.AC)+' km</b>, (b) <b>'+b3(J.bAC)+'</b>.');
+  return {kind:'inputs',svg:sc.svg,prompt,inputs,J,
+    hint:l<=2?'The turn at B is a right angle. Use Pythagoras for the distance and tan for an angle, then add or subtract it from the first bearing.':'Find angle ABC first (use the back bearing). Then use the cosine rule for AC, the sine rule for angle A, and add or subtract A from the first bearing.',
+    steps:st};
+}
+function genQ(){
+  const id=S.tab,l=S.lv[id];
+  const q=({compass:genCompass,measure:genMeasure,back:genBack,plot:genPlot,calc:genCalc})[id](l);
+  q.tries=0;q.helped=false;q.done=false;q.shown=0;q.id=id;q.l=l;q.partOk=[];
+  S.q=q;
+}
+
+/* ================= checking ================= */
+function parseNum(raw){
+  const t=String(raw).trim().replace(/[°º]|km|degrees?/gi,'').replace(/\s+/g,'').replace(',','.').replace('−','-');
+  if(!/^-?\d*\.?\d+$/.test(t))return null;
+  return {v:parseFloat(t),str:t};
+}
+function evalInput(inp,raw){
+  const p=parseNum(raw);if(!p)return {st:'empty'};
+  if(inp.kind==='bearing'&&(p.v<0||p.v>=360))return {st:'bad'};
+  const diff=inp.kind==='bearing'?angDiff(p.v,inp.ans):Math.abs(p.v-inp.ans);
+  if(diff<=inp.tol+1e-9){
+    if(inp.kind==='bearing'&&S.strict&&!/^\d{3}(\.\d+)?$/.test(p.str))return {st:'fmt'};
+    return {st:'ok'};
+  }
+  return {st:'bad'};
+}
+function say(k,h){const f=$('#fdbk');if(f){f.className='fdbk '+k;f.innerHTML=h;}}
+const GOOD=['Good.','Good. Visibility excellent.','Fair. Good.','Correct. Good, occasionally excellent.'];
+const OKAY=['Moderate: correct this time.','Correct. Moderate, becoming good.'];
+function complete(ok){
+  const q=S.q;if(q.done)return;
+  q.done=true;S.done++;
+  if(ok&&q.tries===0&&!q.helped){S.score++;S.streak++;}else S.streak=0;
+  renderBar();
+}
+function finishOk(){
+  const q=S.q,first=q.tries===0&&!q.helped;
+  complete(true);
+  say('good',first?pick(GOOD):pick(OKAY));
+  const nb=$('#nextBtn');if(nb)nb.disabled=false;
+}
+function wrongMsg(extra){
+  const q=S.q;q.tries++;S.streak=0;
+  say(q.tries>=2?'hint':'bad',(q.tries>=2?'Hint: '+q.hint:'Poor. Not quite, have another go.')+(extra?' '+extra:''));
+  renderBar();
+}
+function checkInputs(){
+  const q=S.q;if(q.done)return;
+  const ins=q.inputs;let all=true,fmt=false,empty=false,anyBad=false;
+  ins.forEach((inp,i)=>{
+    const el=$('#in'+i);if(!el)return;
+    if(q.partOk[i]){return;}
+    const r=evalInput(inp,el.value);
+    if(r.st==='ok'){q.partOk[i]=true;el.className='ok';el.readOnly=true;}
+    else{all=false;if(r.st==='fmt'){fmt=true;el.className='bad';}else if(r.st==='empty'){empty=true;}else{anyBad=true;el.className='bad';}}
+  });
+  if(all){
+    finishOk();
+    const J=q.J;if(J){say('good',$('#fdbk').innerHTML+' AC = '+f1(J.AC)+' km, bearing '+b3(J.bAC)+'.');}
+    return;
+  }
+  if(empty&&!anyBad&&!fmt){say('hint','Type an answer in each box, then press Check.');return;}
+  if(fmt&&!anyBad){say('hint','Right size of angle. Now write it with <b>three figures</b>, for example 045°.');return;}
+  wrongMsg(ins.length>1&&q.partOk.some(Boolean)?'(The green box is right.)':'');
+}
+function chooseOpt(v){
+  const q=S.q;if(q.done)return;
+  const btns=document.querySelectorAll('.choices button');
+  if(v===q.correct){btns.forEach(b=>{if(b.dataset.v===v)b.classList.add('right');b.disabled=true;});finishOk();}
+  else{btns.forEach(b=>{if(b.dataset.v===v){b.classList.add('wrong');b.disabled=true;}});wrongMsg();}
+}
+function checkDraw(){
+  const q=S.q;if(q.done)return;
+  if(angDiff(q.arm,q.target)<=q.tol){q.arm=q.target;finishOk();redrawChart();}
+  else{
+    const off=angDiff(q.arm,q.target);
+    wrongMsg(off>90?'Remember: count <b>clockwise</b> from north at the top.':'');
+  }
+}
+function checkPlot(){
+  const q=S.q;if(q.done)return;
+  const tgt=q.targets[q.leg];
+  if(dist(q.cur,tgt)<=q.tol){
+    q.path.push(tgt);q.cur={x:tgt.x,y:tgt.y};
+    if(q.leg===q.targets.length-1){q.show=false;finishOk();}
+    else{q.leg++;q.hints=0;say('good','Good: first leg done. Now the second leg, starting from the ship’s new position.');}
+    redrawChart();
+  }else{
+    const from=q.lights?null:q.path[q.path.length-1];
+    let extra='';
+    if(from){const lg=q.legs[q.leg];const bErr=angDiff(brg(from,q.cur),lg.b),dd=dist(from,q.cur);
+      if(bErr>5)extra='The direction looks off: check the bearing, measured clockwise from north.';
+      else extra=dd>lg.d?'The ship is too far from the start of the leg.':'The ship is not far enough along the line.';}
+    else extra='Check that the ship is on both bearing lines.';
+    wrongMsg(extra);
+  }
+}
+function check(){
+  const q=S.q;if(!q||S.mode!=='practise')return;
+  if(q.kind==='inputs')checkInputs();else if(q.kind==='draw')checkDraw();else if(q.kind==='plot')checkPlot();
+}
+function showWorking(){
+  const q=S.q;if(!q||q.done&&q.shown>=q.steps.length)return;
+  q.helped=true;q.shown++;
+  if(q.shown>=q.steps.length){
+    if(!q.done){complete(false);}
+    if(q.kind==='draw'){q.arm=q.arm;q.show=true;redrawChart();}
+    if(q.kind==='plot'){q.show=true;redrawChart();}
+    if(q.kind==='choice'){document.querySelectorAll('.choices button').forEach(b=>{b.disabled=true;if(b.dataset.v===q.correct)b.classList.add('right');});}
+  }
+  renderSol();renderBar();
+}
+function nextQ(){genQ();renderPractise();}
+
+/* ================= rendering ================= */
+function renderTabs(){
+  $('#tabs').innerHTML=TABS.map(t=>'<button data-tab="'+t.id+'" class="'+(S.tab===t.id?'on':'')+'">'+t.ic+t.name+'</button>').join('');
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+}
+function renderBar(){
+  const bar=$('#bar');
+  if(S.mode==='teach'){
+    const steps=teachSteps(S.tab);
+    bar.innerHTML='<button class="btn" id="tPrev"'+(S.ti===0?' disabled':'')+'>◀ Back</button><button class="btn primary" id="tNext">'+(S.ti>=steps.length-1?'Practise this ▶':'Next ▶')+'</button>';
+    return;
+  }
+  const q=S.q;
+  const moreWork=q&&!(q.done&&q.shown>=q.steps.length);
+  bar.innerHTML='<span class="score">★ '+S.score+' / '+S.done+(S.streak>1?' · streak '+S.streak:'')+'</span>'+
+    '<button class="btn green" id="checkBtn"'+(q&&q.done?' disabled':'')+'>Check</button>'+
+    (q&&q.kind==='plot'?'<button class="btn" id="hintBtn"'+(q.done?' disabled':'')+'>Guide line</button>':'')+
+    '<button class="btn" id="workBtn"'+(moreWork?'':' disabled')+'>'+(q&&q.shown>0?'Next step':'Show working')+'</button>'+
+    '<button class="btn primary" id="nextBtn"'+(q&&q.done?'':' disabled')+'>Next question ▶</button>';
+}
+function renderSol(){
+  const q=S.q,el=$('#sol');if(!el)return;
+  if(!q.shown){el.innerHTML='';return;}
+  el.innerHTML='<ol>'+q.steps.slice(0,q.shown).map((s,i)=>'<li'+(i===q.steps.length-1?' class="final"':'')+'>'+s+'</li>').join('')+'</ol>';
+}
+function redrawChart(){
+  const q=S.q,c=$('#chartbox');if(!c)return;
+  if(q.kind==='draw')c.innerHTML=drawArmSvg(q);
+  else if(q.kind==='plot')c.innerHTML=plotSvg(q);
+}
+function renderTeach(){
+  const steps=teachSteps(S.tab);S.ti=Math.max(0,Math.min(S.ti,steps.length-1));
+  const st=steps[S.ti];
+  $('#panel').innerHTML='<div class="split teach"><div class="chartcol" id="chartbox">'+st.s()+'</div><div><div class="card"><div class="qnum">Step '+(S.ti+1)+' of '+steps.length+'</div><div class="stext">'+st.t+'</div>'+
+    '<div class="ctrl"><div class="dots">'+steps.map((_,i)=>'<i class="'+(i===S.ti?'on':'')+'"></i>').join('')+'</div></div></div>'+
+    '<div class="note">Use Back and Next at the bottom, or the arrow keys.</div></div></div>';
+  renderBar();
+}
+function renderPractise(){
+  const info=tabInfo(),q=S.q;
+  let h='<div class="pills"><span class="lab">Level</span>'+info.lv.map((n,i)=>'<button class="pill'+(S.lv[S.tab]===i+1?' on':'')+'" data-lv="'+(i+1)+'">'+(i+1)+': '+n+'</button>').join('')+
+    '<span style="flex:1"></span>'+
+    (S.tab!=='measure'?'':'<label class="chk"><input type="checkbox" id="optRead"'+(S.readout?' checked':'')+'> Show live reading</label>')+
+    (S.tab==='plot'?'<label class="chk"><input type="checkbox" id="optProt"'+(S.prot?' checked':'')+'> Protractors</label><label class="chk"><input type="checkbox" id="optRead"'+(S.readout?' checked':'')+'> Show live reading</label>':'')+
+    '<label class="chk"><input type="checkbox" id="optStrict"'+(S.strict?' checked':'')+'> Three figures needed</label></div>';
+  h+='<div class="split"><div class="chartcol" id="chartbox">'+(q.kind==='draw'?drawArmSvg(q):q.kind==='plot'?plotSvg(q):q.svg)+'</div><div class="card"><div class="qnum">Question '+(S.done+(q.done?0:1))+'</div><div class="qtext">'+q.prompt+'</div>';
+  if(q.kind==='inputs'){
+    h+='<div class="fields">'+q.inputs.map((inp,i)=>'<div class="field"><label for="in'+i+'">'+(q.inputs.length>1?'('+'ab'[i]+') ':'')+inp.label+'</label><div class="in"><input id="in'+i+'" inputmode="decimal" autocomplete="off" maxlength="8"><span class="u">'+inp.unit+'</span></div></div>').join('')+'</div>';
+  }else if(q.kind==='choice'){
+    h+='<div class="choices">'+q.choices.map(c=>'<button data-v="'+c.val+'">'+c.label+'</button>').join('')+'</div>';
+  }
+  h+='<div class="fdbk" id="fdbk" aria-live="polite"></div><div class="sol" id="sol"></div></div></div>';
+  $('#panel').innerHTML=h;
+  renderSol();renderBar();
+  $('#forecast').innerHTML=forecast();
+  const f=$('#in0');if(f&&!q.done)f.focus({preventScroll:true});
+}
+function render(){
+  renderTabs();
+  if(S.mode==='teach')renderTeach();
+  else{if(!S.q||S.q.id!==S.tab||S.q.l!==S.lv[S.tab])genQ();renderPractise();}
+}
+
+/* ================= interaction ================= */
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const q=S.q;if(S.mode!=='practise'||!q||q.done)return;
+  const svg=e.target.closest&&e.target.closest('svg.chart');if(!svg)return;
+  if(q.kind==='draw'&&e.target.id==='handle'){drag='arm';}
+  else if(q.kind==='plot'&&(e.target.closest('#ship')||e.target.id==='shipring')){drag='ship';}
+  else return;
+  e.preventDefault();try{svg.setPointerCapture(e.pointerId);}catch(_){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const q=S.q,svg=$('#chart');if(!svg||!q)return;
+  const p=svgPt(svg,e);
+  if(drag==='arm'){
+    q.arm=Math.round(mod(deg(Math.atan2(p.x-q.c,-(p.y-q.c)))));
+    const c=q.c,L=q.r+50,hx=c+L*Math.sin(rad(q.arm)),hy=c-L*Math.cos(rad(q.arm));
+    $('#arm').setAttribute('x2',hx.toFixed(1));$('#arm').setAttribute('y2',hy.toFixed(1));
+    const h=$('#handle');h.setAttribute('cx',hx.toFixed(1));h.setAttribute('cy',hy.toFixed(1));
+    const ar=$('#armread');if(ar)ar.textContent='Arm: '+b3(q.arm);
+  }else{
+    const k=GM.inv(p.x,p.y);
+    q.cur={x:Math.max(0,Math.min(100,Math.round(k.x))),y:Math.max(0,Math.min(100,Math.round(k.y)))};
+    movePlot(q);
+  }
+});
+function movePlot(q){
+  const px=GM.X(q.cur.x),py=GM.Y(q.cur.y);
+  const sh=$('#ship');if(sh)sh.setAttribute('transform','translate('+px.toFixed(1)+' '+py.toFixed(1)+') scale(1)');
+  const rg=$('#shipring');if(rg){rg.setAttribute('cx',px.toFixed(1));rg.setAttribute('cy',py.toFixed(1));}
+  const rb=$('#rubber');if(rb){rb.setAttribute('x2',px.toFixed(1));rb.setAttribute('y2',py.toFixed(1));}
+  const rd=$('#plread');
+  if(rd&&!q.lights){const from=q.path[q.path.length-1];rd.setAttribute('x',(px+30).toFixed(1));rd.setAttribute('y',(py+28).toFixed(1));rd.textContent=b3(brg(from,q.cur))+', '+f1(dist(from,q.cur))+' km';}
+}
+function endDrag(){drag=null;}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){S.tab=b.dataset.tab;S.ti=0;S.q=null;render();window.scrollTo(0,0);}
+  else if(b.dataset.mode){S.mode=b.dataset.mode;S.ti=0;S.q=null;render();}
+  else if(b.dataset.lv){S.lv[S.tab]=+b.dataset.lv;genQ();renderPractise();}
+  else if(b.dataset.v!==undefined&&b.closest('.choices'))chooseOpt(b.dataset.v);
+  else if(b.id==='checkBtn')check();
+  else if(b.id==='workBtn')showWorking();
+  else if(b.id==='hintBtn'){const q=S.q;if(q&&!q.done){q.hints=Math.min(q.hints+1,q.lights?2:1);q.helped=true;redrawChart();}}
+  else if(b.id==='nextBtn')nextQ();
+  else if(b.id==='tPrev'){S.ti--;renderTeach();}
+  else if(b.id==='tNext'){const n=teachSteps(S.tab).length;if(S.ti>=n-1){S.mode='practise';S.q=null;render();}else{S.ti++;renderTeach();}}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='optStrict')S.strict=e.target.checked;
+  else if(e.target.id==='optProt'){S.prot=e.target.checked;redrawChart();}
+  else if(e.target.id==='optRead'){S.readout=e.target.checked;redrawChart();}
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(S.mode==='teach'){
+    if(e.key==='ArrowRight'){const n=teachSteps(S.tab).length;if(S.ti<n-1){S.ti++;renderTeach();}}
+    else if(e.key==='ArrowLeft'){if(S.ti>0){S.ti--;renderTeach();}}
+    return;
+  }
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(S.q&&S.q.done)nextQ();else check();
+  }
+});
+
+/* test hooks */
+window.SF={S,TABS,genQ,genCalc,genBack,genMeasure,genCompass,genPlot,solveJ,journey,check,evalInput,teachSteps,render,rose,b3,brg,vec,intersectRays,nextQ,plotSvg,drawArmSvg};
+$('#forecast').innerHTML=forecast();
+render();
+})();
+</script>
+</body>
+</html>

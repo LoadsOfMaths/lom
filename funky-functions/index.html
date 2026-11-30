@@ -131,6 +131,41 @@ footer{text-align:center;margin-top:14px;font:bold 12px "Courier New",monospace;
 
 @media(max-width:600px){.pill{padding:6px 11px;min-height:40px}#tabs{gap:6px}#top{justify-content:center}.opts.pairs{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---------- additions for Funky Functions 2 ---------- */
+.fm{position:relative;width:calc(var(--s)*2.2);height:var(--s);flex:none;filter:drop-shadow(0 0 7px rgba(255,255,255,.35)) drop-shadow(4px 5px 0 rgba(0,0,0,.4))}
+.fm svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.fm.act{animation:pulse 1s ease-in-out infinite;filter:drop-shadow(0 0 16px var(--butter)) drop-shadow(4px 5px 0 rgba(0,0,0,.4))}
+.fm.hid .flab{color:#5a2a8a}
+.flab{position:absolute;top:50%;transform:translate(-50%,-50%);font-family:Impact,"Arial Black",sans-serif;font-weight:900;color:var(--ink);white-space:nowrap;line-height:1;text-align:center;letter-spacing:.5px}
+.mtag{position:absolute;left:4%;top:calc(var(--s)*-.27);font:900 calc(var(--s)*.25)/1 Impact,"Arial Black",sans-serif;color:var(--butter);text-shadow:0 0 8px var(--hot),2px 2px 0 var(--ink);letter-spacing:1px}
+.row.tags{margin-top:calc(var(--s)*.3)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.15}
+.fr .nu{padding:0 .2em .05em;border-bottom:.09em solid currentColor}
+.fr .de{padding:.05em .2em 0}
+.ex{font:900 clamp(20px,2.7vw,32px)/1.2 Impact,"Arial Black",sans-serif;letter-spacing:.5px}
+sub{font-size:.62em;line-height:0}
+.key.sm{font-size:clamp(20px,2.4vw,28px)}
+#pad.p2 .key.ok{grid-column:span 2}
+.tbl{border-collapse:collapse;margin:6px auto 0;font-size:.9em}
+.tbl td,.tbl th{border:2px solid rgba(255,255,255,.6);padding:2px 10px;text-align:center}
+.tbl th{color:var(--butter)}
+.hl{color:var(--butter);text-shadow:0 0 8px var(--butter)}
+
+#parts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.cw{width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.cwrow{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.cwrow label{font:900 clamp(22px,3vw,34px) Impact,"Arial Black",sans-serif;color:var(--butter);text-shadow:0 0 8px var(--hot)}
+.cwrow input{font:700 clamp(20px,2.6vw,30px) "Courier New",monospace;min-width:0;width:min(420px,70vw);padding:6px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.cwrow input:focus{outline:3px solid var(--cyan)}
+.cwerr{min-height:1.4em;text-align:center;color:#ffb3e6;font-weight:700}
+.cwpre{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cwtool{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700}
+.cwtool input{font:700 22px "Courier New",monospace;width:5em;padding:4px 8px;border:3px solid var(--ink);border-radius:10px;text-align:center}
+.cwv{text-align:center;font-weight:700;font-size:clamp(16px,2vw,22px);line-height:1.4;min-height:2.8em}
+.cwv.yes{color:var(--mint);text-shadow:0 0 10px var(--mint)}
+.cwv.no{color:#ffd1f0}
+.tbl td.ok{color:var(--mint);font-weight:900}
+.tbl{font-size:clamp(14px,1.8vw,20px)}
 </style>
 </head>
 <body>
@@ -161,6 +196,7 @@ footer{text-align:center;margin-top:14px;font:bold 12px "Courier New",monospace;
   <header>
     <h1>Funky Functions</h1>
     <div class="tag">&#10022; number machines &#10022; do it &#8226; undo it &#10022;</div>
+    <div id="parts"><button class="pill c1 on" data-part="1">Part 1 &middot; Number machines</button><button class="pill c2" data-part="2">Part 2 &middot; Functions f(x)</button></div>
   </header>
   <div id="top">
     <nav id="tabs" role="tablist" aria-label="Activities"></nav>
@@ -202,6 +238,24 @@ footer{text-align:center;margin-top:14px;font:bold 12px "Courier New",monospace;
   </div>
 </div>
 
+<script>
+window.FFR={part:1,h:{}};
+(function(){
+  function setPart(n){FFR.part=n;document.querySelectorAll('#parts button').forEach(function(b){b.classList.toggle('on',+b.dataset.part===n);});var h=FFR.h[n];if(h&&h.enter)h.enter();}
+  FFR.setPart=setPart;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');
+    if(b&&b.dataset.part){setPart(+b.dataset.part);return;}
+    if(b&&b.dataset.act==='motion'){FFR.h[1].click(e);return;}
+    var h=FFR.h[FFR.part];if(h&&h.click)h.click(e);
+  });
+  document.addEventListener('keydown',function(e){
+    var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+    var h=FFR.h[FFR.part];if(h&&h.key)h.key(e);
+  });
+  document.addEventListener('input',function(e){var h=FFR.h[FFR.part];if(h&&h.input)h.input(e);});
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -797,7 +851,8 @@ function demoClose(){$('#demo').classList.remove('show');}
 function demoOpenQ(){return $('#demo').classList.contains('show');}
 
 /* ================= events ================= */
-document.addEventListener('click',function(e){
+FFR.h[1]={};
+FFR.h[1].click=function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.dataset.tab!==undefined){setTab(+b.dataset.tab);}
   else if(b.dataset.lv!==undefined){setLevel(+b.dataset.lv);}
@@ -810,8 +865,8 @@ document.addEventListener('click',function(e){
   else if(b.dataset.demo==='next'){if(D.i>=D.steps.length-1)demoClose();else{D.i++;demoDraw();}}
   else if(b.dataset.demo==='prev'){if(D.i>0){D.i--;demoDraw();}}
   else if(b.dataset.demo==='close'){demoClose();}
-});
-document.addEventListener('keydown',function(e){
+};
+FFR.h[1].key=function(e){
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(demoOpenQ()){
     if(e.key==='Escape')demoClose();
@@ -822,7 +877,7 @@ document.addEventListener('keydown',function(e){
   if(e.key>='0'&&e.key<='9'){key(e.key);}
   else if(e.key==='Backspace'){e.preventDefault();key('del');}
   else if(e.key==='Enter'){e.preventDefault();if(S.done)next();else key('ok');}
-});
+};
 var still=false;
 try{var sv=localStorage.getItem('ff_still');if(sv!==null)still=sv==='1';else if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)still=true;}catch(err){}
 function applyMotion(){document.body.classList.toggle('still',still);var m=$('#motion');m.textContent=still?'Animation: OFF':'Animation: ON';m.setAttribute('aria-pressed',String(!still));}
@@ -836,8 +891,693 @@ var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeou
 window.FF={S:S,TABS:TABS,key:key,submit:submit,choose:choose,next:next,reveal:reveal,setTab:setTab,setLevel:setLevel,numTarget:numTarget,curStep:curStep,
   op:op,apply:apply,inv:inv,lab:lab,same:same,traceBack:traceBack,genSingle:genSingle,genFunc:genFunc,genOpp:genOpp,genChain:genChain,
   demoSteps:demoSteps,demoOpen:demoOpen,demoDraw:demoDraw,D:D,SC:SC,CC:CC,sentence:sentence};
-newQ();draw();
+FFR.h[1].enter=function(){$('#pad').innerHTML=padHTML;applyMotion();if(!S.q)newQ();draw();};
+FFR.h[1].enter();
 })();
+</script>
+<script>
+
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s);};
+var rnd=function(a,b){return a+Math.floor(Math.random()*(b-a+1));};
+var pick=function(a){return a[Math.floor(Math.random()*a.length)];};
+var coin=function(){return Math.random()<.5;};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ================= number and algebra text ================= */
+function mm(s){return String(s).replace(/-/g,'−');}
+function V(v){return v<0?'('+mm(v)+')':String(v);}
+function fmt(x){if(Number.isInteger(x))return mm(x);return mm(String(Math.round(x*1000)/1000));}
+function dp2(x){return mm((Math.round(x*100)/100).toFixed(2));}
+function coef(c,v,first){var a=Math.abs(c),body=(a===1?'':a)+v;return first?(c<0?'−':'')+body:' '+(c<0?'−':'+')+' '+body;}
+function cst(c,first){var a=Math.abs(c);return first?(c<0?'−':'')+a:' '+(c<0?'−':'+')+' '+a;}
+function poly(terms){var s='',first=true;terms.forEach(function(t){if(!t[0])return;s+=t[1]?coef(t[0],t[1],first):cst(t[0],first);first=false;});return s||'0';}
+function lin(a,b){return poly([[a,'x'],[b,'']]);}
+function quad(a,b,c){return poly([[a,'x²'],[b,'x'],[c,'']]);}
+function fr(n,d){return '<span class="fr"><span class="nu">'+n+'</span><span class="de">'+d+'</span></span>';}
+function plainLen(h){return h.replace(/<[^>]+>/g,'').length;}
+
+/* ================= function objects ================= */
+/* nm = name, h = html rule, ev = evaluate, sub = "put v in" text */
+function Flin(a,b,nm){
+  return {nm:nm||'f',kind:'lin',a:a,b:b,h:lin(a,b),ev:function(x){return a*x+b;},
+    sub:function(v){return (a===1?'':a+' × ')+V(v)+(b?(b>0?' + ':' − ')+Math.abs(b):'');}};
+}
+function Fdiv(a,nm){return {nm:nm||'f',kind:'div',a:a,h:fr('x',a),ev:function(x){return x/a;},sub:function(v){return V(v)+' ÷ '+a;}};}
+function Fsq(a,b,nm){
+  return {nm:nm||'f',kind:'sq',a:a,b:b,h:quad(a,0,b),ev:function(x){return a*x*x+b;},
+    sub:function(v){return (a===1?'':a+' × ')+V(v)+'²'+(b?(b>0?' + ':' − ')+Math.abs(b):'');}};
+}
+function FdivLin(a,b,nm){return {nm:nm||'f',kind:'divlin',a:a,b:b,h:fr(lin(1,b),a),ev:function(x){return (x+b)/a;},sub:function(v){return '('+V(v)+(b>0?' + ':' − ')+Math.abs(b)+') ÷ '+a;}};}
+function Fbr(a,b,nm){return {nm:nm||'f',kind:'br',a:a,b:b,h:a+'('+lin(1,b)+')',ev:function(x){return a*(x+b);},sub:function(v){return a+' × ('+V(v)+(b>0?' + ':' − ')+Math.abs(b)+')';}};}
+function Fneg(c,nm){return {nm:nm||'f',kind:'neg',c:c,h:poly([[c,''],[-1,'x']]),ev:function(x){return c-x;},sub:function(v){return c+' − '+V(v);}};}
+function Frec(c,nm){return {nm:nm||'f',kind:'rec',c:c,h:fr(c,'x'),ev:function(x){return c/x;},sub:function(v){return c+' ÷ '+V(v);}};}
+function opt(h,ev,ok){return {h:h,ev:ev,ok:!!ok};}
+function qEv(a,b,c){return function(x){return a*x*x+b*x+c;};}
+function lEv(a,b){return function(x){return a*x+b;};}
+var TESTS=[2,3,1,4,5,-1,6,7,-2];
+function distinctFrom(list,cand){return list.every(function(o){return TESTS.some(function(t){return Math.abs(o.ev(t)-cand.ev(t))>1e-9;});});}
+function pickWrong(correct,cands,n){
+  var out=[],all=[correct];
+  shuffle(cands).forEach(function(c){if(out.length<n&&isFinite(c.ev(2))&&distinctFrom(all,c)){out.push(c);all.push(c);}});
+  var g=0;
+  while(out.length<n&&g++<50){var a=rnd(-6,6)||2,b=rnd(-9,9),c=opt(lin(a,b),lEv(a,b));if(distinctFrom(all,c)){out.push(c);all.push(c);}}
+  return out;
+}
+
+/* ================= generators ================= */
+function genEval(l){
+  var fn,x,mode='out',t;
+  if(l===1){
+    t=pick(['add','sub','mul','div']);
+    if(t==='add')fn=Flin(1,rnd(2,9));
+    else if(t==='sub')fn=Flin(1,-rnd(2,9));
+    else if(t==='mul')fn=Flin(rnd(2,9),0);
+    else{var d=rnd(2,6);fn=Fdiv(d);x=d*rnd(2,9);}
+    if(x===undefined)x=rnd(2,12);
+  }else if(l===2){fn=Flin(rnd(2,9),pick([-1,1])*rnd(1,9));x=rnd(1,10);}
+  else if(l===3){
+    if(coin()){fn=Flin(rnd(2,5),pick([-1,1])*rnd(1,9));x=-rnd(1,6);}
+    else{fn=Fsq(rnd(1,3),pick([-1,1])*rnd(1,9));x=pick([-1,1])*rnd(1,6);}
+  }else{fn=Flin(rnd(2,6),pick([-1,1])*rnd(1,9));x=rnd(-4,10);mode='in';}
+  var y=fn.ev(x),q={kind:'num',fn:fn,x:x,y:y,mode:mode,c:rnd(0,3)};
+  if(mode==='out'){
+    q.prompt='f(x) = <b>'+fn.h+'</b>. Find <b>f('+mm(x)+')</b>.';
+    q.parts=[{ans:y}];
+    q.explain='f('+mm(x)+') = '+fn.sub(x)+' = <b>'+fmt(y)+'</b>.';
+    q.hint1='Not quite. Put the number in place of x, then work it out.';
+    q.hint2='Hint: work out '+fn.sub(x)+'.'+(fn.kind==='sq'&&x<0?' Remember a negative number squared is positive.':'');
+  }else{
+    q.prompt='f(x) = <b>'+fn.h+'</b>. Find the value of <b>x</b> when <b>f(x) = '+fmt(y)+'</b>.';
+    q.parts=[{ans:x}];
+    q.explain='Work backwards: '+fmt(y)+' '+(fn.b>0?'−':'+')+' '+Math.abs(fn.b)+' = '+fmt(y-fn.b)+', then '+fmt(y-fn.b)+' ÷ '+fn.a+' = <b>'+fmt(x)+'</b>. Check: f('+fmt(x)+') = '+fn.sub(x)+' = '+fmt(y)+' ✓';
+    q.hint1='Not quite. Run the machine backwards: undo the last step first.';
+    q.hint2='Hint: first '+(fn.b>0?'subtract ':'add ')+Math.abs(fn.b)+' to '+fmt(y)+', then divide by '+fn.a+'.';
+  }
+  return q;
+}
+
+function opFn(nm){
+  var t=pick(['add','sub','mul']);
+  return t==='add'?Flin(1,rnd(2,9),nm):t==='sub'?Flin(1,-rnd(2,6),nm):Flin(rnd(2,5),0,nm);
+}
+function compLin(F,G){return {a:F.a*G.a,b:F.a*G.b+F.b};} // F after G
+function genComp(l){
+  var q={kind:'num',c:rnd(0,3)},f,g,ask,first,second,x,mid,ans,i;
+  if(l<=2){
+    for(i=0;i<300;i++){
+      if(l===1){f=opFn('f');g=opFn('g');if(f.kind==='lin'&&g.kind==='lin'&&f.a===g.a&&f.b===g.b)continue;ask='fg';x=rnd(3,10);}
+      else{f=Flin(rnd(2,5),pick([-1,1])*rnd(1,9),'f');g=Flin(rnd(2,5),pick([-1,1])*rnd(1,9),'g');ask=coin()?'fg':'gf';x=rnd(-3,8);}
+      first=ask==='fg'?g:f;second=ask==='fg'?f:g;
+      mid=first.ev(x);ans=second.ev(mid);
+      if(l===1&&(mid<1||ans<1))continue;
+      break;
+    }
+    q.f=f;q.g=g;q.ask=ask;q.first=first;q.second=second;q.x=x;q.mid=mid;q.y=ans;
+    q.prompt='f(x) = <b>'+f.h+'</b> and g(x) = <b>'+g.h+'</b>. Find <b>'+ask+'('+mm(x)+')</b>.';
+    q.parts=[{ans:ans}];
+    q.explain=ask+' means <b>'+first.nm+' first, then '+second.nm+'</b>. '+first.nm+'('+mm(x)+') = '+first.sub(x)+' = '+fmt(mid)+', then '+second.nm+'('+fmt(mid)+') = '+second.sub(mid)+' = <b>'+fmt(ans)+'</b>.';
+    q.hint1='Not quite. '+(ask==='fg'?'fg means do g first, then f.':'gf means do f first, then g.');
+    q.hint2='Hint: '+first.nm+'('+mm(x)+') = '+first.sub(x)+'. Put that answer into '+second.nm+'.';
+    return q;
+  }
+  var truth,correct,wrongs,tpl;
+  if(l===3){
+    f=Flin(rnd(2,5),pick([-1,1])*rnd(1,9),'f');g=Flin(pick([-1,1])*rnd(2,5),pick([-1,1])*rnd(1,9),'g');
+    ask=coin()?'fg':'gf';first=ask==='fg'?g:f;second=ask==='fg'?f:g;
+    var C=compLin(second,first),D=compLin(first,second);
+    correct=opt(lin(C.a,C.b),lEv(C.a,C.b),true);
+    wrongs=pickWrong(correct,[
+      opt(lin(D.a,D.b),lEv(D.a,D.b)),
+      opt(lin(C.a,first.b+second.b),lEv(C.a,first.b+second.b)),
+      opt(lin(f.a+g.a,f.b+g.b),lEv(f.a+g.a,f.b+g.b)),
+      opt(lin(C.a,second.a*first.b-second.b),lEv(C.a,second.a*first.b-second.b))],3);
+  }else{
+    tpl=pick(['sqadd','linsq','ff']);
+    if(tpl==='sqadd'){
+      var c=pick([-1,1])*rnd(1,5);f=Fsq(1,0,'f');g=Flin(1,c,'g');ask=coin()?'fg':'gf';
+      var fgq=opt(quad(1,2*c,c*c),qEv(1,2*c,c*c)),gfq=opt(quad(1,0,c),qEv(1,0,c));
+      correct=ask==='fg'?Object.assign({},fgq,{ok:true}):Object.assign({},gfq,{ok:true});
+      wrongs=pickWrong(correct,ask==='fg'?[gfq,opt(quad(1,0,c*c),qEv(1,0,c*c)),opt(quad(1,2*c,c),qEv(1,2*c,c)),opt(quad(1,c,c*c),qEv(1,c,c*c))]:[fgq,opt(quad(1,0,c*c),qEv(1,0,c*c)),opt(quad(1,0,-c),qEv(1,0,-c)),opt(quad(1,2*c,c),qEv(1,2*c,c))],3);
+    }else if(tpl==='linsq'){
+      var a=rnd(2,4),b=pick([-1,1])*rnd(1,6);f=Flin(a,b,'f');g=Fsq(1,0,'g');ask=coin()?'fg':'gf';
+      var fgq2=opt(quad(a,0,b),qEv(a,0,b)),gfq2=opt(quad(a*a,2*a*b,b*b),qEv(a*a,2*a*b,b*b));
+      correct=ask==='fg'?Object.assign({},fgq2,{ok:true}):Object.assign({},gfq2,{ok:true});
+      wrongs=pickWrong(correct,ask==='fg'?[gfq2,opt(quad(a*a,0,b),qEv(a*a,0,b)),opt(quad(a,0,b*b),qEv(a,0,b*b)),opt(quad(a,b,0),qEv(a,b,0))]:[fgq2,opt(quad(a*a,0,b*b),qEv(a*a,0,b*b)),opt(quad(a*a,0,b),qEv(a*a,0,b)),opt(quad(a,0,b*b),qEv(a,0,b*b))],3);
+    }else{
+      var a2=rnd(2,4),b2=pick([-1,1])*rnd(1,7);f=Flin(a2,b2,'f');g=f;ask='ff';
+      correct=opt(lin(a2*a2,a2*b2+b2),lEv(a2*a2,a2*b2+b2),true);
+      wrongs=pickWrong(correct,[opt(lin(a2*a2,2*b2),lEv(a2*a2,2*b2)),opt(lin(2*a2,2*b2),lEv(2*a2,2*b2)),opt(lin(a2*a2,a2*b2),lEv(a2*a2,a2*b2)),opt(lin(a2*a2,b2),lEv(a2*a2,b2))],3);
+    }
+    first=ask==='gf'?f:(ask==='ff'?f:g);second=ask==='fg'?f:(ask==='gf'?g:f);
+  }
+  if(l===3){first=ask==='fg'?g:f;second=ask==='fg'?f:g;}
+  q.kind='opt';q.f=f;q.g=g;q.ask=ask;q.first=first;q.second=second;
+  q.options=shuffle([correct].concat(wrongs));
+  q.optPre=ask+'(x) = ';
+  var truthf=function(x){return second.ev(first.ev(x));};
+  q.truth=truthf;q.optIn=function(t){return t;};
+  q.testText=function(t){var m=first.ev(t);return first.nm+'('+t+') = '+fmt(m)+', then '+second.nm+'('+fmt(m)+') = '+fmt(truthf(t))+', so '+ask+'('+t+') = '+fmt(truthf(t));};
+  q.prompt='f(x) = <b>'+f.h+'</b> and g(x) = <b>'+g.h+'</b>. Find <b>'+ask+'(x)</b>.';
+  if(ask==='ff')q.prompt='f(x) = <b>'+f.h+'</b>. Find <b>ff(x)</b>.';
+  q.explain=ask+'(x) means '+(ask==='ff'?'do f twice':'<b>'+first.nm+' first, then '+second.nm+'</b>')+': '+second.nm+'('+first.h+') = <b class="hl">'+correct.h+'</b>.';
+  q.hint1='Not quite. '+(ask==='fg'?'fg(x) = f(g(x)): put g(x) into f.':ask==='gf'?'gf(x) = g(f(x)): put f(x) into g.':'ff(x) = f(f(x)): put f(x) into f.');
+  q.hint2='Hint: replace every x in '+second.nm+'(x) = '+second.h+' with ('+first.h+').';
+  q.correct=correct;
+  return q;
+}
+
+function genInv(l){
+  var q={c:rnd(0,3)},f,x,k,t;
+  if(l<=2){
+    if(l===1){t=pick(['add','sub','mul']);f=t==='add'?Flin(1,rnd(2,9)):t==='sub'?Flin(1,-rnd(2,9)):Flin(rnd(2,9),0);x=rnd(2,12);}
+    else{f=Flin(rnd(2,6),pick([-1,1])*rnd(1,9));x=rnd(-3,10);}
+    k=f.ev(x);
+    q.kind='num';q.f=f;q.x=x;q.k=k;q.parts=[{ans:x}];
+    q.prompt='f(x) = <b>'+f.h+'</b>. Find <b>f⁻¹('+fmt(k)+')</b>.';
+    q.explain='f⁻¹ <b>undoes</b> f. '+(f.b?'Undo the '+(f.b>0?'+':'−')+' '+Math.abs(f.b)+' first: '+fmt(k)+' '+(f.b>0?'−':'+')+' '+Math.abs(f.b)+' = '+fmt(k-f.b)+(f.a!==1?', then undo the × '+f.a+': '+fmt(k-f.b)+' ÷ '+f.a:'')+' = ':'Undo × '+f.a+': '+fmt(k)+' ÷ '+f.a+' = ')+'<b>'+fmt(x)+'</b>. Check: f('+fmt(x)+') = '+f.sub(x)+' = '+fmt(k)+' ✓';
+    q.hint1='Not quite. f⁻¹ undoes f, so run the machine backwards.';
+    q.hint2=f.b?'Hint: first '+(f.b>0?'subtract ':'add ')+Math.abs(f.b)+(f.a!==1?', then divide by '+f.a:'')+'.':'Hint: divide '+fmt(k)+' by '+f.a+'.';
+    return q;
+  }
+  var correct,wrongs,a,b;
+  if(l===3){
+    a=rnd(2,5);b=pick([-1,1])*rnd(1,9);f=Flin(a,b);
+    correct=opt(fr(lin(1,-b),a),function(x){return (x-b)/a;},true);
+    wrongs=pickWrong(correct,[
+      opt(fr(lin(1,b),a),function(x){return (x+b)/a;}),
+      opt(fr('x',a)+(b>0?' − ':' + ')+Math.abs(b),function(x){return x/a-b;}),
+      opt(lin(a,-b),lEv(a,-b)),
+      opt(fr(1,lin(a,b)),function(x){return 1/(a*x+b);})],3);
+  }else{
+    var tp=pick(['divlin','br','neg','rec']);
+    if(tp==='divlin'){a=rnd(2,5);b=pick([-1,1])*rnd(1,6);f=FdivLin(a,b);
+      correct=opt(lin(a,-b),lEv(a,-b),true);
+      wrongs=pickWrong(correct,[opt(lin(a,b),lEv(a,b)),opt(a+'('+lin(1,-b)+')',function(x){return a*(x-b);}),opt(fr(lin(1,-b),a),function(x){return (x-b)/a;}),opt(lin(1,-a*b),lEv(1,-a*b))],3);}
+    else if(tp==='br'){a=rnd(2,5);b=pick([-1,1])*rnd(1,6);f=Fbr(a,b);
+      correct=opt(fr('x',a)+(b>0?' − ':' + ')+Math.abs(b),function(x){return x/a-b;},true);
+      wrongs=pickWrong(correct,[opt(fr(lin(1,b),a),function(x){return (x+b)/a;}),opt(fr('x',a)+(b>0?' + ':' − ')+Math.abs(b),function(x){return x/a+b;}),opt(a+'('+lin(1,-b)+')',function(x){return a*(x-b);}),opt(fr(lin(1,-b),a),function(x){return (x-b)/a;})],3);}
+    else if(tp==='neg'){var c=rnd(2,9);f=Fneg(c);
+      correct=opt(poly([[c,''],[-1,'x']]),function(x){return c-x;},true);
+      wrongs=pickWrong(correct,[opt(lin(1,-c),lEv(1,-c)),opt(lin(1,c),lEv(1,c)),opt(fr(1,poly([[c,''],[-1,'x']])),function(x){return 1/(c-x);}),opt(poly([[-1,'x'],[-c,'']]),lEv(-1,-c))],3);}
+    else{var c2=rnd(2,9);f=Frec(c2);
+      correct=opt(fr(c2,'x'),function(x){return c2/x;},true);
+      wrongs=pickWrong(correct,[opt(fr('x',c2),function(x){return x/c2;}),opt(c2+'x',lEv(c2,0)),opt(lin(1,-c2),lEv(1,-c2)),opt(poly([[c2,''],[-1,'x']]),function(x){return c2-x;})],3);}
+  }
+  q.kind='opt';q.f=f;q.options=shuffle([correct].concat(wrongs));q.optPre='f⁻¹(x) = ';q.correct=correct;
+  q.optIn=function(t){return f.ev(t);};q.truth=function(t){return t;};
+  q.testText=function(t){return 'f('+t+') = '+fmt(f.ev(t))+', so f⁻¹('+fmt(f.ev(t))+') should take you back to '+t;};
+  q.prompt='f(x) = <b>'+f.h+'</b>. Find <b>f⁻¹(x)</b>.';
+  var selfInv=f.kind==='neg'||f.kind==='rec';
+  q.explain=selfInv?'This function is its own inverse: f⁻¹(x) = <b class="hl">'+correct.h+'</b>. Check: f(f(x)) = x.':'Write y = '+f.h+', make x the subject, then swap y for x: f⁻¹(x) = <b class="hl">'+correct.h+'</b>.';
+  q.hint1='Not quite. Undo the steps of f in reverse order, using opposites.';
+  q.hint2='Hint: a good test is to check that f⁻¹(f(2)) takes you back to 2.';
+  return q;
+}
+
+var ITERS=[
+ {tpl:'√(X + 6)',f:function(x){return Math.sqrt(x+6);},eq:'x² = x + 6',st:[1,2,3]},
+ {tpl:'<sup>3</sup>√(X + 1)',f:function(x){return Math.cbrt(x+1);},eq:'x³ − x − 1 = 0',st:[1,2]},
+ {tpl:'<sup>3</sup>√(5 − X)',f:function(x){return Math.cbrt(5-x);},eq:'x³ + x − 5 = 0',st:[1,2]},
+ {tpl:'√(2X + 5)',tplv:'√(2 × X + 5)',f:function(x){return Math.sqrt(2*x+5);},eq:'x² − 2x − 5 = 0',st:[1,2,3]},
+ {tpl:'1 + '+fr(1,'X'),f:function(x){return 1+1/x;},eq:'x² = x + 1',st:[1,2]},
+ {tpl:'<sup>3</sup>√(X + 3)',f:function(x){return Math.cbrt(x+3);},eq:'x³ − x − 3 = 0',st:[1,2]}
+];
+function limitOf(f,x){for(var i=0;i<200;i++)x=f(x);return x;}
+function iterH(tpl,xs){return tpl.replace(/X/g,xs);}
+function genIter(l){
+  var q={kind:'num',c:rnd(0,3)},it,x1,i;
+  if(l===1){
+    var a=rnd(2,4),b=pick([-1,1])*rnd(1,5);
+    it={tpl:poly([[a,'X'],[b,'']]),tplv:a+' \u00d7 X'+(b>0?' + ':' \u2212 ')+Math.abs(b),f:function(x){return a*x+b;}};
+    x1=rnd(1,3);
+    q.eq=null;
+  }else{it=pick(ITERS);x1=pick(it.st);}
+  q.it=it;q.x1=x1;
+  var v=[x1];for(i=0;i<6;i++)v.push(it.f(v[i]));
+  q.vals=v;
+  var rule='x<sub>n+1</sub> = '+iterH(it.tpl,'x<sub>n</sub>');
+  q.rule=rule;q.mh=iterH(it.tpl,'x');
+  if(l<=2){
+    q.parts=[{ans:v[1],tol:l===1?0:.011,dp:l===1?0:2},{ans:v[2],tol:l===1?0:.011,dp:l===1?0:2}];
+    q.prompt=(l===1?'':'Use your calculator’s ANS key. ')+'<b>'+rule+'</b> and <b>x<sub>1</sub> = '+x1+'</b>. Find <b>x<sub>2</sub></b> and <b>x<sub>3</sub></b>'+(l===1?'.':' to 2 decimal places.');
+    q.partExplain=[
+      'x<sub>2</sub> = '+iterH(it.tplv||it.tpl,V(v[0]))+' = <b>'+(l===1?fmt(v[1]):dp2(v[1]))+'</b>.',
+      'x<sub>3</sub> = '+iterH(it.tplv||it.tpl,V(l===1?v[1]:dp2(v[1])))+' = <b>'+(l===1?fmt(v[2]):dp2(v[2]))+'</b>.'];
+    q.explain=q.partExplain.join(' ');
+    q.hint1='Not quite. Put the last answer back into the machine: x<sub>n</sub> is the number that goes in.';
+    q.hint2=l===1?'Hint: x<sub>2</sub> = '+iterH(it.tplv||it.tpl,V(v[0]))+'.':'Hint: press '+fmt(v[0])+' = on your calculator, then type the rule using ANS for x, and press = each time.';
+  }else{
+    var lim=limitOf(it.f,x1);
+    q.lim=lim;q.parts=[{ans:lim,tol:.0051,dp:2}];
+    q.prompt='The equation <b>'+it.eq+'</b> has a solution that can be found using <b>'+rule+'</b> with <b>x<sub>1</sub> = '+x1+'</b>. Keep iterating until the answer settles. What is the solution, to 2 decimal places?';
+    var rows='<table class="tbl"><tr><th>n</th><th>x<sub>n</sub></th></tr>';
+    for(i=0;i<6;i++)rows+='<tr><td>'+(i+1)+'</td><td>'+(Math.round(v[i]*100000)/100000).toFixed(5).replace(/0+$/,'').replace(/\.$/,'')+'</td></tr>';
+    rows+='</table>';
+    q.explain='Keep feeding each answer back in: the values settle down to <b>'+dp2(lim)+'</b> (to 2 d.p.).'+rows;
+    q.hint1='Not quite. Keep going: the numbers should stop changing in the first 2 decimal places.';
+    q.hint2='Hint: type '+x1+' =, then use ANS in the rule and keep pressing = until the first two decimals stop changing.';
+  }
+  return q;
+}
+
+/* ================= drawing ================= */
+function bub(b){
+  var txt=(b.v===null||b.v===undefined||b.v==='')?'?':String(b.v),len=txt.length;
+  return '<div class="bub '+(b.k||'')+' l'+(len>3?4:len)+'"'+(b.id?' id="'+b.id+'"':'')+'><span>'+txt+'</span></div>';
+}
+function arr(dir){return '<svg class="arr'+(dir==='b'?' lf':'')+'" viewBox="0 0 40 20" aria-hidden="true"><path d="M3 10H31M24 3L35 10L24 17"/></svg>';}
+function fmach(o){
+  var dir=o.dir||'f';
+  var pts=dir==='f'?'4,4 150,4 216,50 150,96 4,96':'216,4 70,4 4,50 70,96 216,96';
+  var gloss=dir==='f'?'8,8 148,8 188,30 8,30':'212,8 72,8 32,30 212,30';
+  var cx=dir==='f'?'35%':'64%';
+  var len=plainLen(o.h||'?');
+  var hasFr=(o.h||'').indexOf('class="fr"')>=0;
+  var fs=Math.min(hasFr?.34:.46,2.3/Math.max(len,1));
+  return '<div class="fm '+(o.k||'')+'" role="img" aria-label="'+(dir==='f'?'machine ':'backwards machine ')+(o.nm||'')+'">'+
+    (o.tag?'<span class="mtag">'+o.tag+'</span>':'')+
+    '<svg viewBox="0 0 220 100" aria-hidden="true"><polygon points="'+pts+'" fill="url(#mg'+(o.c||0)+')" stroke="#240046" stroke-width="5" stroke-linejoin="round"/><polygon points="'+gloss+'" fill="#fff" opacity=".28"/></svg>'+
+    '<span class="flab" style="left:'+cx+';font-size:calc(var(--s)*'+fs.toFixed(3)+')">'+(o.h===undefined?'?':o.h)+'</span></div>';
+}
+function row(items,o){
+  o=o||{};var dir=o.dir||'f',h='',units=0,tags=false;
+  items.forEach(function(it,i){
+    if(i>0){h+=arr(dir);units+=.4;}
+    if(it.b){h+=bub(it.b);units+=.85;}
+    else{var m=Object.assign({dir:dir},it.m);if(m.tag)tags=true;h+=fmach(m);units+=2.2;}
+  });
+  return '<div class="row fit'+(tags?' tags':'')+'" data-units="'+units.toFixed(3)+'" data-max="'+(o.max||100)+'" data-pad="'+(o.pad||0)+'">'+h+'</div>';
+}
+function fit(){
+  var els=document.querySelectorAll('.fit');
+  for(var i=0;i<els.length;i++){
+    var el=els[i],p=el.parentElement,w=(p?p.clientWidth:0)-parseFloat(el.dataset.pad||0)-8;
+    var max=parseFloat(el.dataset.max),u=parseFloat(el.dataset.units);
+    var s=Math.max(20,Math.min(max,(w>0?w:800)/u));
+    el.style.setProperty('--s',s.toFixed(1)+'px');
+  }
+}
+
+/* ================= state ================= */
+var TABS=[
+  {id:'eval',name:'1 · f(x)',win:'F_OF_X.EXE',lv:['One step','Two steps','Negatives & squares','Find x']},
+  {id:'comp',name:'2 · fg(x)',win:'COMPOSITE.EXE',lv:['One step each','Two steps each','Find fg(x)','Squares & ff(x)']},
+  {id:'inv',name:'3 · f⁻¹(x)',win:'INVERSE.EXE',lv:['Numbers, easy','Numbers, two steps','Find f⁻¹(x)','Trickier f⁻¹(x)']},
+  {id:'iter',name:'4 · Round & round',win:'ITERATE.EXE',lv:['Whole numbers','Roots & reciprocals','Where does it settle?']},
+  {id:'cw',name:'5 · Function mode',win:'FUNCTION_MODE.EXE',lv:[]}
+];
+var S={tab:0,lv:[1,1,1,1,1],score:0,streak:0,q:null,buf:'',pi:0,errs:0,done:false,msg:null,revealed:false};
+function T(){return TABS[S.tab];}
+function tid(){return T().id;}
+function isNum(){return !!S.q&&S.q.kind==='num';}
+function newQ(){
+  var id=tid(),l=S.lv[S.tab],q;
+  if(id==='cw'){S.q={kind:'cw'};S.buf='';S.msg=null;S.done=false;return;}
+  S.buf='';S.msg=null;S.done=false;S.errs=0;S.revealed=false;S.pi=0;
+  q=({eval:genEval,comp:genComp,inv:genInv,iter:genIter})[id](l);
+  q.wrong={};q.known=q.parts?q.parts.map(function(){return false;}):[];
+  S.q=q;
+}
+function padActive(){return isNum()&&!S.done;}
+
+/* ================= stage ================= */
+function B(v,k,id){return {v:v,k:k,id:id};}
+function actB(){return B(S.buf?mm(S.buf):null,'act','actb');}
+function okK(){return S.revealed?'rev':'ok';}
+function stageHTML(){
+  var q=S.q,id=tid(),l=S.lv[S.tab],h='';
+  if(id==='eval'){
+    var inB,outB;
+    if(q.mode==='out'){inB=B(fmt(q.x),'given');outB=S.done?B(fmt(q.y),okK()):actB();}
+    else{inB=S.done?B(fmt(q.x),okK()):actB();outB=B(fmt(q.y),'given');}
+    return row([{b:inB},{m:{h:q.fn.h,nm:'f',c:q.c,tag:'f'}},{b:outB}],{max:120});
+  }
+  if(id==='comp'){
+    var mf={h:q.first.h,c:0,tag:q.first.nm,nm:q.first.nm},ms={h:q.second.h,c:1,tag:q.second.nm,nm:q.second.nm};
+    if(q.kind==='num'){
+      var mid=S.done?B(fmt(q.mid),okK()):B(null,'hid'),out=S.done?B(fmt(q.y),okK()):actB();
+      return row([{b:B(fmt(q.x),'given')},{m:mf},{b:mid},{m:ms},{b:out}],{max:92});
+    }
+    var ob=S.done?B(q.ask+'(x)',okK()):B(null,'hid');
+    if(q.ask==='ff'){ms.c=0;}
+    return row([{b:B('x','given')},{m:mf},{m:ms},{b:ob}],{max:100});
+  }
+  if(id==='inv'){
+    var f=q.f;
+    if(q.kind==='num'){
+      h+='<div class="cap">forwards &#9654;&#9654;</div>'+row([{b:B(null,'hid')},{m:{h:f.h,c:q.c,tag:'f',nm:'f'}},{b:B(fmt(q.k),'given')}],{max:100});
+      h+='<div class="cap">&#9664;&#9664; backwards</div>'+row([{b:S.done?B(fmt(q.x),okK()):actB()},{m:{h:'?',c:q.c,tag:'f⁻¹',nm:'inverse',k:'hid'}},{b:B(fmt(q.k),'given')}],{dir:'b',max:100});
+      return h;
+    }
+    h+='<div class="cap">forwards &#9654;&#9654;</div>'+row([{b:B('x','given')},{m:{h:f.h,c:q.c,tag:'f',nm:'f'}},{b:B('f(x)','given')}],{max:96});
+    h+='<div class="cap">&#9664;&#9664; backwards</div>'+row([{b:B('x',S.done?okK():'hid')},{m:{h:S.done?q.correct.h:'?',c:q.c,tag:'f⁻¹',nm:'inverse',k:S.done?'':'hid'}},{b:B('x','given')}],{dir:'b',max:96});
+    return h;
+  }
+  // iterate
+  var it=q.it,mh={h:q.mh,c:q.c,nm:'rule'};
+  function pb(i,val,dec){return q.known[i]?B(dec?dp2(val):fmt(val),okK()):(S.pi===i&&!S.done?actB():B(null,'hid'));}
+  var dec=S.lv[S.tab]>1;
+  if(l<=2){
+    return '<div class="cap">the answer goes back in &#8635;</div>'+row([{b:B(fmt(q.x1),'given')},{m:mh},{b:pb(0,q.vals[1],dec)},{m:mh},{b:pb(1,q.vals[2],dec)}],{max:92});
+  }
+  return '<div class="cap">x<sub>1</sub> = '+q.x1+', then keep feeding the answer back in &#8635;</div>'+row([{b:B(fmt(q.x1),'given')},{m:mh},{b:B('x₂','given')},{m:mh},{b:B('x₃','given')},{m:mh},{b:pb(0,q.lim,true)}],{max:80})+
+    '<div class="cap">the number it settles to</div>';
+}
+function optionsHTML(){
+  var q=S.q;
+  if(q.kind!=='opt')return '';
+  return '<div class="opts pairs">'+q.options.map(function(o,i){
+    var right=S.done&&o.ok,wrong=q.wrong[i];
+    return '<button class="opt '+(right?'right':wrong?'wrong':'')+'" data-i="'+i+'"'+(S.done||wrong?' disabled':'')+'><span class="ex">'+q.optPre+o.h+'</span></button>';
+  }).join('')+'</div>';
+}
+function promptHTML(){return S.q.prompt;}
+function defaultMsg(){
+  if(S.done)return {k:'info',s:''};
+  if(S.q.kind==='opt')return {k:'info',s:'Tap the answer you think is right.'};
+  if(tid()==='iter'&&S.q.parts.length>1)return {k:'info',s:S.pi===0?'Find x<sub>2</sub> first.':'Now x<sub>3</sub>.'};
+  return {k:'info',s:'Type your answer on the keypad (± makes a negative), then press OK.'};
+}
+function actionsHTML(){
+  return (S.done?'<button class="pill go" data-act="next">Next &#9654;</button>':'<button class="pill alt" data-act="reveal">Show answer</button>')+
+         '<button class="pill alt2" data-act="demo">Show me</button>';
+}
+function draw(){
+  $('#tabs').innerHTML=TABS.map(function(t,i){return '<button class="pill c'+(i%4)+(i===S.tab?' on':'')+'" data-tab="'+i+'" role="tab" aria-selected="'+(i===S.tab)+'">'+t.name+'</button>';}).join('');
+  if(tid()==='cw'){drawCW();return;}
+  $('#levels').innerHTML=T().lv.map(function(n,i){return '<button class="pill lvl'+(S.lv[S.tab]===i+1?' on':'')+'" data-lv="'+(i+1)+'">Level '+(i+1)+'<small>'+n+'</small></button>';}).join('');
+  $('#winTitle').textContent=T().win;
+  $('#prompt').innerHTML='<div>'+promptHTML()+'</div>';
+  $('#stage').innerHTML=stageHTML();
+  $('#options').innerHTML=optionsHTML();
+  var m=S.msg||defaultMsg(),me=$('#msg');me.className='msg '+m.k;me.innerHTML=m.s;
+  $('#actions').innerHTML=actionsHTML();
+  $('#score').innerHTML='<span>★ '+S.score+'</span><span>Streak '+S.streak+'</span>';
+  $('#padWin').style.display=isNum()?'':'none';
+  $('#pad').className=(padActive()?'':'off')+' p2';
+  fit();
+}
+function shake(){var st=$('#stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}
+function updateActive(){
+  var el=document.getElementById('actb');if(!el)return;
+  var txt=S.buf?mm(S.buf):'?';el.firstChild.textContent=txt;
+  el.className=el.className.replace(/\bl\d\b/,'l'+(txt.length>3?4:txt.length));
+}
+
+/* ================= play ================= */
+function award(){if(S.errs===0&&!S.revealed){S.score++;S.streak++;return ' ★';}return '';}
+function key(k){
+  if(S.done||!isNum())return;
+  if(k==='ok'){submit();return;}
+  if(k==='del')S.buf=S.buf.slice(0,-1);
+  else if(k==='neg')S.buf=S.buf.charAt(0)==='-'?S.buf.slice(1):'-'+S.buf;
+  else if(k==='.'){if(S.buf.indexOf('.')<0)S.buf+=(S.buf===''||S.buf==='-'?'0':'')+'.';}
+  else if(S.buf.replace('-','').length<7)S.buf=(S.buf==='0'?'':S.buf)+k;
+  updateActive();
+}
+function bufVal(){if(!/^-?\d*\.?\d+$/.test(S.buf))return null;return parseFloat(S.buf);}
+function submit(){
+  if(S.done){next();return;}
+  if(!isNum())return;
+  var v=bufVal();if(v===null)return;
+  var p=S.q.parts[S.pi];
+  if(Math.abs(v-p.ans)<=(p.tol||1e-9))good();else bad();
+}
+function good(){
+  var q=S.q,m;
+  S.buf='';q.known[S.pi]=true;S.pi++;
+  if(S.pi>=q.parts.length){
+    S.done=true;m='Correct! '+q.explain+award();
+  }else m='Yes! '+q.partExplain[S.pi-1]+' Now x<sub>3</sub>.';
+  S.msg={k:'good',s:m};draw();
+}
+function bad(){
+  S.errs++;S.streak=0;S.buf='';
+  S.msg={k:'bad',s:S.errs<2?S.q.hint1:S.q.hint2};
+  draw();shake();
+}
+function choose(i){
+  if(S.done)return;
+  var q=S.q,o=q.options[i];
+  if(o.ok){S.done=true;S.msg={k:'good',s:'Yes! '+q.explain+award()};draw();return;}
+  q.wrong[i]=true;S.errs++;S.streak=0;
+  var m=null;
+  for(var j=0;j<TESTS.length&&m===null;j++){
+    var t=TESTS[j];
+    if(tid()==='inv'&&q.f.kind==='rec'&&(t===0))continue;
+    var got=o.ev(q.optIn(t)),want=q.truth(t);
+    if(isFinite(got)&&isFinite(want)&&Math.abs(got-want)>1e-9)m='Test it: '+q.testText(t)+'. Your answer gives '+fmt(Math.round(got*1000)/1000)+' instead of '+fmt(want)+'.';
+  }
+  S.msg={k:'bad',s:m||q.hint1};
+  draw();shake();
+}
+function reveal(){
+  if(S.done)return;
+  var q=S.q;S.revealed=true;S.done=true;S.streak=0;S.buf='';
+  for(var i=0;i<q.known.length;i++)q.known[i]=true;
+  S.msg={k:'info',s:q.explain};
+  draw();
+}
+function next(){newQ();draw();}
+function setTab(i){S.tab=i;newQ();draw();}
+function setLevel(l){S.lv[S.tab]=l;newQ();draw();}
+
+/* ================= show me ================= */
+function demoSteps(id){
+  var s=[],f,g,m,m2;
+  if(id==='eval'){
+    f=Flin(3,2,'f');m={h:f.h,c:0,tag:'f',nm:'f'};
+    return [
+      {cap:'<b>f(x) = '+f.h+'</b> is a rule, like a number machine. It says: take x, <b>multiply by 3</b>, then <b>add 2</b>.',h:row([{b:B('x','given')},{m:m},{b:B('f(x)','hid')}],{max:120})},
+      {cap:'To find <b>f(4)</b>, put 4 in place of x.',h:row([{b:B(4,'given')},{m:m},{b:B(null,'hid')}],{max:120})},
+      {cap:'3 × 4 + 2 = 14, so <b>f(4) = 14</b>.',h:row([{b:B(4,'given')},{m:m},{b:B(14,'ok')}],{max:120})},
+      {cap:'<b>f(x) = 14?</b> Work backwards: 14 − 2 = 12, then 12 ÷ 3 = 4. So <b>x = 4</b>.',h:'<div class="cap">forwards &#9654;&#9654;</div>'+row([{b:B(4,'ok')},{m:m},{b:B(14,'given')}],{max:100})}
+    ];
+  }
+  if(id==='comp'){
+    f=Flin(2,1,'f');g=Flin(1,3,'g');
+    var mg={h:g.h,c:0,tag:'g',nm:'g'},mf={h:f.h,c:1,tag:'f',nm:'f'};
+    return [
+      {cap:'<b>fg(x)</b> means <b>g first, then f</b>: the same as f(g(x)). Read it from the right.',h:row([{b:B('x','given')},{m:mg},{m:mf},{b:B('fg(x)','hid')}],{max:100})},
+      {cap:'<b>fg(4):</b> do g first. g(4) = 4 + 3 = <b>7</b>.',h:row([{b:B(4,'given')},{m:mg},{b:B(7,'ok')},{m:mf},{b:B(null,'hid')}],{max:90})},
+      {cap:'Now put 7 into f. f(7) = 2 × 7 + 1 = <b>15</b>. So fg(4) = 15.',h:row([{b:B(4,'given')},{m:mg},{b:B(7,'ok')},{m:mf},{b:B(15,'ok')}],{max:90})},
+      {cap:'<b>The order matters!</b> gf(4) does f first: f(4) = 9, then g(9) = 12. That is not 15.',h:row([{b:B(4,'given')},{m:{h:f.h,c:1,tag:'f',nm:'f'}},{b:B(9,'ok')},{m:{h:g.h,c:0,tag:'g',nm:'g'}},{b:B(12,'rev')}],{max:90})},
+      {cap:'With algebra, replace x in f with g(x): fg(x) = 2(x + 3) + 1 = <b>2x + 7</b>. Check with 4: 2 × 4 + 7 = 15 ✓',h:row([{b:B('x','given')},{m:mg},{m:mf},{b:B('2x+7','ok')}],{max:100})}
+    ];
+  }
+  if(id==='inv'){
+    f=Flin(3,-4,'f');m={h:f.h,c:0,tag:'f',nm:'f'};
+    return [
+      {cap:'<b>f⁻¹</b> is the machine that <b>undoes</b> f. It runs backwards.',h:'<div class="cap">forwards &#9654;&#9654;</div>'+row([{b:B('x','given')},{m:m},{b:B('f(x)','given')}],{max:96})+'<div class="cap">&#9664;&#9664; backwards</div>'+row([{b:B('x','given')},{m:{h:'?',c:0,tag:'f⁻¹',nm:'inverse',k:'hid'}},{b:B('f(x)','given')}],{dir:'b',max:96})},
+      {cap:'Numbers first: f(5) = 3 × 5 − 4 = 11. So f⁻¹(11) must take you back to <b>5</b>.',h:'<div class="cap">forwards &#9654;&#9654;</div>'+row([{b:B(5,'ok')},{m:m},{b:B(11,'given')}],{max:96})+'<div class="cap">&#9664;&#9664; backwards</div>'+row([{b:B(5,'ok')},{m:{h:'?',c:0,tag:'f⁻¹',nm:'inverse',k:'hid'}},{b:B(11,'given')}],{dir:'b',max:96})},
+      {cap:'Algebra: write <b>y = 3x − 4</b>. Make x the subject: y + 4 = 3x, so <b>x = '+fr('y + 4',3)+'</b>.',h:row([{b:B('x','given')},{m:m},{b:B('y','given')}],{max:100})},
+      {cap:'Swap y for x: <b>f⁻¹(x) = '+fr('x + 4',3)+'</b>. Check: f⁻¹(11) = 15 ÷ 3 = 5 ✓',h:'<div class="cap">&#9664;&#9664; backwards</div>'+row([{b:B('x','ok')},{m:{h:fr('x + 4',3),c:0,tag:'f⁻¹',nm:'inverse'}},{b:B('x','given')}],{dir:'b',max:100})}
+    ];
+  }
+  m={h:'2x + 1',c:2,nm:'rule'};
+  return [
+    {cap:'An <b>iteration</b> feeds the answer back into the same machine. Here x<sub>n+1</sub> = 2x<sub>n</sub> + 1, and x<sub>1</sub> = 1.',h:'<div class="cap">the answer goes back in &#8635;</div>'+row([{b:B(1,'given')},{m:m},{b:B(null,'hid')}],{max:100})},
+    {cap:'x<sub>2</sub> = 2 × 1 + 1 = <b>3</b>',h:'<div class="cap">the answer goes back in &#8635;</div>'+row([{b:B(1,'given')},{m:m},{b:B(3,'ok')}],{max:100})},
+    {cap:'Now put 3 in: x<sub>3</sub> = 2 × 3 + 1 = <b>7</b>',h:'<div class="cap">the answer goes back in &#8635;</div>'+row([{b:B(1,'given')},{m:m},{b:B(3,'ok')},{m:m},{b:B(7,'ok')}],{max:92})},
+    {cap:'On a calculator: press <b>1 =</b>, then type <b>2 × ANS + 1</b> and keep pressing <b>=</b>. Each press gives the next term.',h:'<div class="cap">1, 3, 7, 15, 31, …</div>'}
+  ];
+}
+var D={steps:[],i:0};
+function demoDraw(){
+  var st=D.steps[D.i];
+  $('#demoCap').innerHTML='<div>'+st.cap+'</div>';
+  $('#demoView').innerHTML=st.h;
+  document.querySelector('[data-demo="next"]').textContent=D.i===D.steps.length-1?'Done ✓':'Next ▶';
+  document.querySelector('[data-demo="prev"]').style.visibility=D.i===0?'hidden':'visible';
+  fit();
+}
+function demoOpen(){D.steps=demoSteps(tid());D.i=0;$('#demo').classList.add('show');demoDraw();}
+function demoClose(){$('#demo').classList.remove('show');}
+function demoOpenQ(){return $('#demo').classList.contains('show');}
+
+/* ================= Function mode (ClassWiz-style) ================= */
+var CW={f:'2x+3',g:'(x-3)/2',x:'2',pre:[
+  ['2x+3','(x-3)/2','inverse pair'],
+  ['x^2','sqrt(x)','looks inverse… but only for x≥0'],
+  ['3x-4','3x+4','NOT inverses'],
+  ['x+3','2f(x)','g calls f'],
+  ['1/x','1/x','self-inverse']
+]};
+function cwTok(s){
+  s=s.replace(/\s+/g,'').replace(/−|–/g,'-').replace(/×|·/g,'*').replace(/÷/g,'/').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3').toLowerCase();
+  var t=[],i=0,m;
+  while(i<s.length){
+    var r=s.slice(i);
+    if((m=/^(\d+\.?\d*|\.\d+)/.exec(r))){t.push({t:'n',v:parseFloat(m[1])});i+=m[1].length;}
+    else if((m=/^(sqrt|abs)/.exec(r))){t.push({t:'fn',v:m[1]});i+=m[1].length;}
+    else if((m=/^(pi)/.exec(r))){t.push({t:'n',v:Math.PI});i+=2;}
+    else if(r[0]==='x'){t.push({t:'x'});i++;}
+    else if(r[0]==='f'||r[0]==='g'){t.push({t:'fn',v:r[0]});i++;}
+    else if('+-*/^()'.indexOf(r[0])>=0){t.push({t:r[0]});i++;}
+    else throw new Error('Syntax ERROR');
+  }
+  return t;
+}
+function cwParse(src){
+  var t=cwTok(src),p=0,uses={};
+  if(!t.length)throw new Error('Syntax ERROR');
+  function pk(){return t[p]?t[p].t:null;}
+  function expr(){var a=term();while(pk()==='+'||pk()==='-'){var o=t[p++].t,b=term();a={o:o,a:a,b:b};}return a;}
+  function startsAtom(){var k=pk();return k==='n'||k==='x'||k==='fn'||k==='(';}
+  function term(){var a=unary();for(;;){var k=pk();
+    if(k==='*'||k==='/'){p++;a={o:k,a:a,b:unary()};}
+    else if(startsAtom()){a={o:'*',a:a,b:unary()};}
+    else break;}return a;}
+  function unary(){if(pk()==='-'){p++;return {o:'neg',a:unary()};}if(pk()==='+'){p++;return unary();}return power();}
+  function power(){var a=atom();if(pk()==='^'){p++;a={o:'^',a:a,b:unary()};}return a;}
+  function atom(){var k=pk();
+    if(k==='n')return {o:'n',v:t[p++].v};
+    if(k==='x'){p++;return {o:'x'};}
+    if(k==='fn'){var nm=t[p++].v;
+      if(pk()!=='(')throw new Error('Syntax ERROR');
+      p++;var a=expr();if(pk()!==')')throw new Error('Syntax ERROR');p++;
+      if(nm==='f'||nm==='g')uses[nm]=true;
+      return {o:'fn',n:nm,a:a};}
+    if(k==='('){p++;var e=expr();if(pk()!==')')throw new Error('Syntax ERROR');p++;return e;}
+    throw new Error('Syntax ERROR');}
+  var tree=expr();if(p<t.length)throw new Error('Syntax ERROR');
+  return {tree:tree,uses:uses};
+}
+function cwCompile(fs,gs){
+  var F=cwParse(fs),G=cwParse(gs);
+  if(F.uses.f)throw new Error('f(x) cannot use f');
+  if(G.uses.g)throw new Error('g(x) cannot use g');
+  if(F.uses.g&&G.uses.f)throw new Error('f and g cannot call each other');
+  return {F:F.tree,G:G.tree};
+}
+function cwEval(n,x,C,d){
+  if(d>40)throw new Error('Math ERROR');
+  var v;
+  switch(n.o){
+    case 'n':v=n.v;break;
+    case 'x':v=x;break;
+    case 'neg':v=-cwEval(n.a,x,C,d);break;
+    case '+':v=cwEval(n.a,x,C,d)+cwEval(n.b,x,C,d);break;
+    case '-':v=cwEval(n.a,x,C,d)-cwEval(n.b,x,C,d);break;
+    case '*':v=cwEval(n.a,x,C,d)*cwEval(n.b,x,C,d);break;
+    case '/':var dv=cwEval(n.b,x,C,d);if(dv===0)throw new Error('Math ERROR');v=cwEval(n.a,x,C,d)/dv;break;
+    case '^':v=Math.pow(cwEval(n.a,x,C,d),cwEval(n.b,x,C,d));break;
+    case 'fn':
+      var a=cwEval(n.a,x,C,d);
+      if(n.n==='sqrt'){if(a<0)throw new Error('Math ERROR');v=Math.sqrt(a);}
+      else if(n.n==='abs')v=Math.abs(a);
+      else v=cwEval(n.n==='f'?C.F:C.G,a,C,d+1);
+      break;
+  }
+  if(typeof v!=='number'||!isFinite(v))throw new Error('Math ERROR');
+  return v;
+}
+function cwNum(v){
+  if(Math.abs(v)<1e-9)v=0;
+  var s=String(parseFloat(v.toPrecision(8)));
+  return s.replace('-','−');
+}
+function cwCall(C,w,x){try{return {v:cwEval(w==='f'?C.F:C.G,x,C,0)};}catch(e){return {e:e.message};}}
+function cwCompose(C,outer,inner,x){
+  var a=cwCall(C,inner,x);if(a.e)return a;
+  return cwCall(C,outer,a.v);
+}
+function cwCell(r){return r.e?'<td>'+r.e+'</td>':'<td>'+cwNum(r.v)+'</td>';}
+function cwUpdate(){
+  var out=$('#cwout'),err=$('#cwerr'),ver=$('#cwver');if(!out)return;
+  var C;
+  try{C=cwCompile(CW.f,CW.g);}catch(e){err.textContent=e.message;out.innerHTML='';ver.className='cwv';ver.innerHTML='';return;}
+  err.textContent='';
+  var xs=[1,2,3,4,5],cx=parseFloat(String(CW.x).replace('−','-'));
+  if(CW.x!==''&&isFinite(cx))xs.push(cx);
+  var h='<table class="tbl"><tr><th>x</th><th>f(x)</th><th>g(x)</th><th>f(g(x))</th><th>g(f(x))</th></tr>';
+  var allFG=true,allGF=true,cnt=0;
+  xs.forEach(function(x){
+    var a=cwCall(C,'f',x),b=cwCall(C,'g',x),c=cwCompose(C,'f','g',x),d=cwCompose(C,'g','f',x);
+    var okc=!c.e&&Math.abs(c.v-x)<1e-9,okd=!d.e&&Math.abs(d.v-x)<1e-9;
+    if(!c.e){cnt++;if(!okc)allFG=false;}
+    if(!d.e&&!okd)allGF=false;
+    h+='<tr><td>'+cwNum(x)+'</td>'+cwCell(a)+cwCell(b)+(okc?'<td class="ok">':'<td>')+(c.e?c.e:cwNum(c.v))+'</td>'+(okd?'<td class="ok">':'<td>')+(d.e?d.e:cwNum(d.v))+'</td></tr>';
+  });
+  out.innerHTML=h+'</table>';
+  var anyFG=false,anyGF=false;
+  xs.forEach(function(x){var c=cwCompose(C,'f','g',x),d=cwCompose(C,'g','f',x);if(!c.e)anyFG=true;if(!d.e)anyGF=true;});
+  var msg,cls;
+  if(anyFG&&anyGF&&allFG&&allGF){cls='yes';msg='f(g(x)) = x and g(f(x)) = x in every row, so g looks like the inverse of f. (Try more values, including negatives.)';}
+  else if(!anyFG&&!anyGF){cls='no';msg='Nothing to compare here: try other values of x.';}
+  else{cls='no';msg='Not inverses: f(g(x)) and g(f(x)) are not both equal to x for every x tried. Green cells show where they do give x back.';}
+  ver.className='cwv '+cls;ver.innerHTML=msg;
+}
+function drawCW(){
+  $('#levels').innerHTML='';
+  $('#padWin').style.display='none';
+  $('#winTitle').textContent=T().win;
+  $('#prompt').innerHTML='<div>Type any f(x) and g(x). One may use the other, but not both. Do f and g undo each other?</div>';
+  var m=$('#msg');m.className='msg info';m.innerHTML='Use x, + &minus; &times; &divide; ^ ( ) sqrt( ) and f( ) / g( ). Like the calculator Function mode.';
+  $('#options').innerHTML='';
+  $('#actions').innerHTML='';
+  $('#score').innerHTML='';
+  $('#stage').innerHTML='<div class="cw">'+
+   '<div class="cwrow"><label for="cwf">f(x) =</label><input id="cwf" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+CW.f+'"></div>'+
+   '<div class="cwrow"><label for="cwg">g(x) =</label><input id="cwg" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+CW.g+'"></div>'+
+   '<div class="cwerr" id="cwerr"></div>'+
+   '<div class="cwtool"><label for="cwx">Your own x =</label><input id="cwx" inputmode="decimal" autocomplete="off" value="'+CW.x+'"></div>'+
+   '<div id="cwout"></div><div class="cwv" id="cwver"></div>'+
+   '<div class="cwpre">'+CW.pre.map(function(p,i){return '<button class="pill alt" data-cw="'+i+'">'+p[2]+'</button>';}).join('')+'</div></div>';
+  cwUpdate();
+}
+function cwPreset(i){CW.f=CW.pre[i][0];CW.g=CW.pre[i][1];$('#cwf').value=CW.f;$('#cwg').value=CW.g;cwUpdate();}
+function cwInput(e){
+  var id=e.target&&e.target.id;
+  if(id==='cwf')CW.f=e.target.value;else if(id==='cwg')CW.g=e.target.value;else if(id==='cwx')CW.x=e.target.value;else return;
+  cwUpdate();
+}
+
+/* ================= events ================= */
+FFR.h[2]={};
+FFR.h[2].click=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cw!==undefined){cwPreset(+b.dataset.cw);return;}
+  if(b.dataset.tab!==undefined){setTab(+b.dataset.tab);}
+  else if(b.dataset.lv!==undefined){setLevel(+b.dataset.lv);}
+  else if(b.dataset.key!==undefined){key(b.dataset.key);}
+  else if(b.dataset.i!==undefined){choose(+b.dataset.i);}
+  else if(b.dataset.act==='next'){next();}
+  else if(b.dataset.act==='reveal'){reveal();}
+  else if(b.dataset.act==='demo'){demoOpen();}
+  else if(b.dataset.demo==='next'){if(D.i>=D.steps.length-1)demoClose();else{D.i++;demoDraw();}}
+  else if(b.dataset.demo==='prev'){if(D.i>0){D.i--;demoDraw();}}
+  else if(b.dataset.demo==='close'){demoClose();}
+};
+FFR.h[2].key=function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(demoOpenQ()){
+    if(e.key==='Escape')demoClose();
+    else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();if(D.i>=D.steps.length-1)demoClose();else{D.i++;demoDraw();}}
+    else if(e.key==='ArrowLeft'){if(D.i>0){D.i--;demoDraw();}}
+    return;
+  }
+  if(e.key>='0'&&e.key<='9'){key(e.key);}
+  else if(e.key==='-'){key('neg');}
+  else if(e.key==='.'){key('.');}
+  else if(e.key==='Backspace'){e.preventDefault();key('del');}
+  else if(e.key==='Enter'){e.preventDefault();if(S.done)next();else key('ok');}
+};
+var padHTML='';
+['7','8','9','4','5','6','1','2','3'].forEach(function(k){padHTML+='<button class="key" data-key="'+k+'" aria-label="'+k+'">'+k+'</button>';});
+padHTML+='<button class="key sm" data-key="neg" aria-label="Change sign">±</button><button class="key" data-key="0" aria-label="0">0</button><button class="key sm" data-key="." aria-label="Decimal point">.</button>'+
+  '<button class="key del" data-key="del" aria-label="Delete">DEL</button><button class="key ok" data-key="ok" aria-label="Check answer">OK</button>';
+$('#pad').innerHTML=padHTML;
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fit,60);});
+
+window.FF2={S:S,TABS:TABS,key:key,submit:submit,choose:choose,next:next,reveal:reveal,setTab:setTab,setLevel:setLevel,newQ:newQ,draw:draw,
+  genEval:genEval,genComp:genComp,genInv:genInv,genIter:genIter,demoSteps:demoSteps,demoOpen:demoOpen,demoDraw:demoDraw,D:D,TESTS:TESTS};
+FFR.h[2].enter=function(){$('#pad').innerHTML=padHTML;if(!S.q)newQ();draw();};
+FFR.h[2].input=function(e){cwInput(e);};
+})();
+
 </script>
 </body>
 </html>

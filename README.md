@@ -84,6 +84,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Ratio Mode | `ratio-mode/` |
 | Reading Scales | `reading-scales/` |
 | Recite Pi | `recite-pi/` |
+| Shipping Forecast | `shipping-forecast/` |
 | Simultaneous Lab | `simultaneous-lab/` |
 | Slider | `slider/` |
 | Solid Gold | `solid-gold/` |
