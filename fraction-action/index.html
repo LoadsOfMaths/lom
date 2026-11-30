@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fraction Action | LoadsOfMaths</title>
+<style>
+:root{--orange:#f58220;--grey:#6d6e71;--blue:#1b75bc;--ink:#243044;--bg:#f3f6fb;--line:#d3dcea;
+ --c1:#1b75bc;--c2:#e8710a;--c3:#238a4c;--c4:#8e44ad;--bad:#d64545}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;font-family:'Trebuchet MS','Segoe UI',Verdana,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:5px solid var(--orange);display:flex;align-items:center;gap:14px;padding:8px 18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1rem;white-space:nowrap}
+.logo .o{color:var(--orange)}.logo .g{color:var(--grey)}.logo .b{color:var(--blue)}
+h1{margin:0;font-size:2.1rem;color:var(--blue);flex:1;text-align:center;font-family:'Super Bouncer','Trebuchet MS',sans-serif;letter-spacing:.5px}
+h1 span{color:var(--orange)}
+.seg{display:inline-flex;border:3px solid var(--blue);border-radius:30px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--blue);font:700 1rem inherit;font-family:inherit;padding:8px 18px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 0}
+nav button{font-family:inherit;font-weight:700;font-size:1rem;border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:8px 14px;cursor:pointer}
+nav button .ic{display:inline-block;min-width:1.4em;font-size:1.2em;color:var(--orange)}
+nav button.on{border-color:var(--orange);background:#fff4e8}
+main{padding:12px 18px 90px;max-width:1200px;margin:0 auto}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin:10px 0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pills .lab{font-weight:700;color:var(--grey)}
+.pill{font-family:inherit;font-weight:700;font-size:.95rem;border:3px solid var(--blue);color:var(--blue);background:#fff;border-radius:22px;padding:6px 14px;cursor:pointer}
+.pill.on{background:var(--blue);color:#fff}
+.pill.why{border-color:var(--c4);color:var(--c4)}
+.pill.why.on{background:var(--c4);color:#fff}
+.pill:disabled{opacity:.4;cursor:not-allowed}
+button.btn{font-family:inherit;font-weight:700;font-size:1rem;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;background:#e7edf6;color:var(--ink)}
+button.btn.primary{background:var(--orange);color:#fff}
+button.btn.green{background:var(--c3);color:#fff}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+select{font-family:inherit;font-size:1rem;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--ink);max-width:100%}
+input{font-family:inherit;font-size:1.5rem;text-align:center;border:3px solid var(--line);border-radius:10px;color:var(--ink);background:#fff;width:3.1rem;padding:3px}
+input:focus{outline:none;border-color:var(--orange)}
+input.w{width:3.1rem}
+input.wide{width:4.6rem}
+.opd{display:inline-flex;align-items:center;gap:6px}
+.stk{display:inline-flex;flex-direction:column;align-items:center}
+.stk hr{width:100%;border:0;border-top:4px solid var(--ink);margin:3px 0}
+.bigop{font-size:2.2rem;font-weight:700;color:var(--ink);margin:0 4px}
+.opsel button{font-size:1.8rem;font-weight:700;width:2.4rem;height:2.4rem;border-radius:50%;border:3px solid var(--line);background:#fff;cursor:pointer;margin:0 2px;font-family:inherit}
+.opsel button.on{background:var(--orange);color:#fff;border-color:var(--orange)}
+.dpoint{font-size:2rem;font-weight:700;margin:0 2px}
+.fl{font-size:.8rem;color:var(--grey);text-align:center}
+/* fractions */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .14em;line-height:1.2;font-variant-numeric:tabular-nums}
+.fr>.nu{padding:0 .28em .05em;border-bottom:.09em solid currentColor;white-space:nowrap}
+.fr>.de{padding:.05em .28em 0;white-space:nowrap}
+.fr .fr{font-size:.8em}
+.mx{display:inline-flex;align-items:center;vertical-align:middle}
+.mx>.w{margin-right:.1em}
+.c1{color:var(--c1)}.c2{color:var(--c2)}.c3{color:var(--c3)}.c4{color:var(--c4)}
+.cx{position:relative;display:inline-block;padding-right:.55em}
+.cx s{text-decoration-thickness:.09em;opacity:.8}
+.cx sup{position:absolute;right:0;top:-.5em;font-size:.6em;font-weight:700;color:var(--c4)}
+.fr>.de .cx sup{top:auto;bottom:-.55em}
+.rd{position:relative;display:inline-block}
+.rd::after{content:"";position:absolute;top:.04em;left:50%;width:.13em;height:.13em;margin-left:-.065em;border-radius:50%;background:currentColor}
+/* steps */
+.step{display:flex;gap:12px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;margin:10px 0}
+.step.new{animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.step .no{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.step .body{flex:1;min-width:0}
+.step .t{color:#3a4a62;font-size:1.05rem}
+.eq{font-size:1.9rem;margin:.25em 0;line-height:1.8;overflow-x:auto;overflow-y:hidden}
+.eq.txt{font-size:1.25rem}
+.note{font-size:.95rem;color:#5b6a80;background:#fff8e8;border-left:5px solid var(--orange);padding:6px 10px;margin-top:6px;border-radius:6px}
+.step.final{border-color:var(--c3);background:#effaf2}
+.step.final .no{background:var(--c3)}
+.err{background:#fdecec;border:2px solid var(--bad);color:#8c2323;border-radius:14px;padding:14px 18px;font-size:1.1rem;margin:10px 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:4px solid var(--orange);padding:8px 14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;z-index:5}
+/* bus stop */
+.bus{display:inline-block;font-family:'Courier New',monospace;font-size:2rem;margin:6px 0;padding-top:10px}
+.qrow{display:grid;grid-template-columns:var(--tpl);margin-left:calc(var(--dw) + 3px);color:var(--c3);font-weight:700}
+.drow{display:flex;align-items:flex-end}
+.dv{width:var(--dw);text-align:right;padding-right:.25em;color:var(--c2);font-weight:700}
+.dd{display:grid;grid-template-columns:var(--tpl);border-left:3px solid var(--ink);border-top:3px solid var(--ink);padding-top:.1em}
+.bus .cell{position:relative;text-align:center;min-width:0}
+.bus .dd .cell{color:var(--c1)}
+.bus .car{position:absolute;left:-.05em;top:-.55em;font-size:.5em;color:var(--c2);font-weight:700}
+.bus .rpt .car{color:#fff;background:var(--bad);border-radius:50%;padding:0 .3em}
+.bus .rd::after{top:-.1em}
+/* calculator */
+kbd{display:inline-block;min-width:2.2em;padding:.18em .55em;margin:.15em .12em;border-radius:9px;background:#e9edf3;border:2px solid #9aa7ba;border-bottom-width:5px;font:700 1.05rem 'Trebuchet MS',sans-serif;color:#223;text-align:center}
+kbd .fk{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle}
+kbd .fk i{display:block;width:.6em;height:.42em;border:2px solid #223;border-radius:2px}
+kbd.sh{background:#fde6c9;border-color:#e0a763}
+.lcd{display:inline-block;min-width:290px;background:#d3dcc7;border:4px solid #4a5568;border-radius:10px;padding:6px 14px;font-family:'Courier New',monospace;color:#1d2a1d;text-align:right;margin:4px 0}
+.lcd .l1{font-size:1.15rem;min-height:1.4em}
+.lcd .l2{font-size:2rem;font-weight:700}
+.lcd .fr{font-size:1.4rem}
+/* diagram */
+.fig{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.whole{display:flex;flex:1 1 230px;border:3px solid var(--ink);border-radius:8px;overflow:hidden;height:58px;background:#fff}
+.whole i{flex:1;min-width:0;border-right:1px solid rgba(0,0,0,.18);display:grid;place-items:center;font-style:normal;font-size:.85rem;font-weight:700;color:#233}
+.whole i.pe{border-right:4px solid var(--ink)}
+.whole i.hatch{background:repeating-linear-gradient(45deg,#eee,#eee 4px,#d9d9d9 4px,#d9d9d9 8px)}
+.cap{font-size:1rem;color:#455}
+/* practise */
+.qbig{font-size:2.4rem;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.ans{display:inline-flex;align-items:center;gap:6px}
+.fb{margin-top:10px;font-size:1.2rem;font-weight:700;min-height:1.6em}
+.fb.good{color:var(--c3)}.fb.bad{color:var(--bad)}
+.score{margin-left:auto;font-weight:700;color:var(--grey)}
+.score b{color:var(--c3)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{font-family:inherit;border:2px dashed var(--line);background:#fff;border-radius:12px;padding:4px 10px;font-size:1.1rem;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--orange)}
+.sm{font-size:.9rem;color:var(--grey)}
+footer{text-align:center;color:var(--grey);font-size:.85rem;padding:6px 0 80px}
+@media (max-width:640px){html{font-size:15px}h1{font-size:1.6rem;flex-basis:100%;order:3}.eq{font-size:1.5rem}.qbig{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><span class="g">www.</span><span class="o">loads</span><span class="g">of</span><span class="b">maths</span><span class="g">.co.uk</span></span>
+  <h1>Fraction <span>Action</span></h1>
+  <div class="seg" id="modeSeg"><button data-mode="teach">Teach it</button><button data-mode="practise">Practise it</button></div>
+</header>
+<nav id="tabs"></nav>
+<main id="panel"></main>
+<div class="bar" id="bar"></div>
+<footer>Fraction Action · LoadsOfMaths</footer>
+
+<script>
+(()=>{
+'use strict';
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sp=(x,c)=>c?`<span class="${c}">${x}</span>`:`${x}`;
+const fr=(n,d,c='')=>`<span class="fr ${c}"><span class="nu">${n}</span><span class="de">${d}</span></span>`;
+const mixed=(w,n,d,c='')=>`<span class="mx ${c}"><span class="w">${w}</span>${fr(n,d,c)}</span>`;
+const isMix=o=>o.w>0&&o.n>0;
+const opHTML=(o,c='')=>isMix(o)?mixed(o.w,o.n,o.d,c):(o.d===1?sp(o.n,c):fr(o.n,o.d,c));
+const imp=o=>({n:o.w*o.d+o.n,d:o.d});
+const canc=(old,nw,c='')=>`<span class="cx ${c}"><s>${old}</s><sup>${nw}</sup></span>`;
+const FK='<span class="fk"><i></i><i></i></span>';
+const kbd=(t,cl='')=>`<kbd class="${cl}">${t}</kbd>`;
+const keysOf=s=>String(s).split('').map(ch=>kbd(ch)).join('');
+const PLACES=['tenths','hundredths','thousandths','ten-thousandths','hundred-thousandths','millionths'];
+
+function resHTML(n,d,c='c3'){
+  const neg=n<0,a=Math.abs(n),s=neg?'−':'';
+  if(d===1) return s+sp(a,c);
+  if(a>d){const w=Math.floor(a/d),r=a%d;return `${s}${fr(a,d,c)} = ${s}${mixed(w,r,d,c)}`}
+  return s+fr(a,d,c);
+}
+/* simplify, mixed-number and answer steps for a result n/d (n may be negative) */
+function finish(n,d,c='c3'){
+  const S=[],an=Math.abs(n),s=n<0?'−':'',g=gcd(an,d)||1,f={n:an/g,d:d/g};
+  if(g>1) S.push({t:`Simplify: divide the numerator and the denominator by their highest common factor, ${g}.`,m:[`${s}${fr(an,d,c)} = ${s}${fr(`${an} ÷ ${g}`,`${d} ÷ ${g}`,c)} = ${s}${f.d===1?sp(f.n,c):fr(f.n,f.d,c)}`]});
+  else if(d>1) S.push({t:'Check whether it simplifies: the numerator and denominator have no common factor, so it is already in its simplest form.'});
+  if(f.d>1&&f.n>f.d){
+    const w=Math.floor(f.n/f.d),r=f.n%f.d;
+    S.push({t:'This is an improper (top-heavy) fraction. To write it as a mixed number, divide the numerator by the denominator: the quotient is the whole number and the remainder is the new numerator.',m:[`${f.n} ÷ ${f.d} = ${w} remainder ${r}`,`${s}${fr(f.n,f.d,c)} = ${s}${mixed(w,r,f.d,c)}`]});
+  }
+  S.push({t:'Answer',m:[resHTML(n<0?-f.n:f.n,f.d,c)],final:true,val:{n:n<0?-f.n:f.n,d:f.d}});
+  return S;
+}
+function prep(ops){
+  const lines=[];
+  ops.forEach((o,i)=>{const c=i?'c2':'c1';
+    if(isMix(o)) lines.push(`${opHTML(o,c)} = ${fr(`(${o.w} × ${o.d}) + ${o.n}`,o.d,c)} = ${fr(o.w*o.d+o.n,o.d,c)}`);
+    else if(o.d===1) lines.push(`${sp(o.n,c)} = ${fr(o.n,1,c)}`);
+  });
+  if(!lines.length) return null;
+  return {t:'First get both numbers into fraction form: change a mixed number into an improper fraction (whole number × denominator + numerator, over the same denominator) and write a whole number over 1.',m:lines};
+}
+/* decimals: whole part string I, non-repeating digits, repeating digits */
+function dotted(rep){
+  if(!rep) return '';
+  if(rep.length===1) return `<span class="rd">${rep}</span>`;
+  return `<span class="rd">${rep[0]}</span>${rep.slice(1,-1)}<span class="rd">${rep[rep.length-1]}</span>`;
+}
+const fmtDec=(I,non,rep)=>`${I}${(non||rep)?'.':''}${non}${dotted(rep)}`;
+function expand(I,non,rep,dp=8){
+  let s=non; while(s.length<dp&&rep) s+=rep;
+  if(!rep) return fmtDec(I,non,rep);
+  return `${I}.${s.slice(0,Math.max(dp,non.length+rep.length))}…`;
+}
+function shiftDec(I,non,rep,k){ // multiply by 10^k
+  I=String(I);
+  if(!rep){let s=non;while(s.length<k)s+='0';return {I:String(Number(I+s.slice(0,k))),non:s.slice(k).replace(/0+$/,''),rep:''}}
+  const n=non.length,r=rep.length;
+  let seq=non;while(seq.length<k)seq+=rep;
+  const ip=String(Number(I+seq.slice(0,k)));
+  if(k<=n) return {I:ip,non:non.slice(k),rep};
+  const sh=(k-n)%r;
+  return {I:ip,non:'',rep:rep.slice(sh)+rep.slice(0,sh)};
+}
+function expansion(n,d,max=14){
+  const ip=Math.floor(n/d);let r=n%d;const carry0=r;const seen=new Map(),digits=[],rems=[];let start=-1;
+  while(r!==0&&digits.length<max){
+    if(seen.has(r)){start=seen.get(r);break}
+    seen.set(r,digits.length);
+    r*=10;digits.push(Math.floor(r/d));r%=d;rems.push(r);
+  }
+  return {ip,digits,rems,start,term:r===0,carry0};
+}
+function busStop(n,d,E){
+  const k=E.digits.length,rec=E.start>=0;
+  const nw=String(n).length*.62+.5,dw=String(d).length*.62+.5;
+  const cols=[`${nw}em`,'.45em'];for(let i=0;i<k+(rec?1:0);i++)cols.push('1.15em');
+  let q=`<span class="cell">${E.ip}</span><span class="cell">.</span>`;
+  E.digits.forEach((dg,i)=>{const c=rec&&(i===E.start||i===k-1)?'cell rd':'cell';q+=`<span class="${c}">${dg}</span>`});
+  if(rec) q+=`<span class="cell">…</span>`;
+  let dd=`<span class="cell">${n}</span><span class="cell">.</span>`;
+  for(let i=0;i<k;i++) dd+=`<span class="cell"><sup class="car">${i===0?E.carry0:E.rems[i-1]}</sup>0</span>`;
+  if(rec) dd+=`<span class="cell rpt"><sup class="car">${E.rems[k-1]}</sup>0</span>`;
+  if(!E.term&&!rec) q+=`<span class="cell">…</span>`;
+  return `<div class="bus" style="--dw:${dw}em;--tpl:${cols.join(' ')}"><div class="qrow">${q}</div><div class="drow"><span class="dv">${d}</span><div class="dd">${dd}</div></div></div>`;
+}
+function lcd(l1,l2){return `<div class="lcd"><div class="l1">${l1||'&nbsp;'}</div><div class="l2">${l2||'&nbsp;'}</div></div>`}
+const calcNum=v=>String(Number(v.toPrecision(10)));
+
+/* =========================================================
+   Step builders
+   ========================================================= */
+function stepsAddSub(A,B,op,method){
+  const S=[],a=imp(A),b=imp(B),sg=op==='+'?1:-1,verb=op==='+'?'add':'subtract';
+  const p=prep([A,B]);if(p)S.push(p);
+  const eq0=`${fr(a.n,a.d,'c1')} ${op} ${fr(b.n,b.d,'c2')}`;
+  const L=lcm(a.d,b.d),P=a.d*b.d;
+  if(method==='cd'){
+    const ka=L/a.d,kb=L/b.d;
+    if(a.d===b.d){
+      S.push({t:'The denominators are already the same, so there is no need to change either fraction.',m:[eq0]});
+    }else{
+      const big=Math.max(a.d,b.d),small=Math.min(a.d,b.d),mult=[];
+      for(let m=big;;m+=big){mult.push(m);if(m%small===0)break}
+      S.push({t:`Find a common denominator: the lowest common multiple (LCM) of ${a.d} and ${b.d}. List multiples of the bigger denominator, ${big}, until you reach one that is also a multiple of ${small}.`,
+        m:[`Multiples of ${big}: ${mult.join(', ')}`,`${mult[mult.length-1]} is a multiple of ${small} too, so the LCM is ${sp(L,'c4')}`]});
+      const row=(o,k,c)=>k===1?`${fr(o.n,o.d,c)} already has denominator ${L}`:`${fr(o.n,o.d,c)} = ${fr(`${o.n} × ${k}`,`${o.d} × ${k}`,c)} = ${fr(o.n*k,L,c)}`;
+      S.push({t:`Make equivalent fractions with denominator ${L}: multiply the numerator and the denominator by the same number.`,m:[row(a,ka,'c1'),row(b,kb,'c2')]});
+    }
+    const X=a.n*ka,Y=b.n*kb,num=X+sg*Y;
+    S.push({t:`Now the denominators match, so ${verb} the numerators and keep the denominator the same.`,m:[`${fr(X,L,'c1')} ${op} ${fr(Y,L,'c2')} = ${fr(`${X} ${op} ${Y}`,L)} = ${fr(num,L,'c3')}`]});
+    S.push(...finish(num,L));
+  }else{
+    const X=a.n*b.d,Y=b.n*a.d,num=X+sg*Y;
+    S.push({t:'Multiply the two denominators together. This product is the new common denominator.',m:[`${sp(a.d,'c1')} × ${sp(b.d,'c2')} = ${sp(P,'c4')}`]});
+    S.push({t:'Cross-multiply: multiply each numerator by the OTHER fraction\'s denominator to get the new numerators.',
+      m:[`${sp(a.n,'c1')} × ${sp(b.d,'c2')} = ${sp(X,'c1')}`,`${sp(b.n,'c2')} × ${sp(a.d,'c1')} = ${sp(Y,'c2')}`,
+         `${eq0} = ${fr(`${a.n}×${b.d} ${op} ${b.n}×${a.d}`,`${a.d}×${b.d}`)} = ${fr(`${X} ${op} ${Y}`,P)}`]});
+    S.push({t:`${verb[0].toUpperCase()+verb.slice(1)} the new numerators.`,m:[`${fr(`${X} ${op} ${Y}`,P)} = ${fr(num,P,'c3')}`]});
+    const F=finish(num,P);
+    if(P!==L) F[F.length-1].note=`Compare: the LCM method used denominator ${L}, but this method used ${P}, so the numbers were bigger and needed more cancelling. Cross-multiplying always works and needs no list of multiples.`;
+    else F[F.length-1].note=`Here the product and the LCM happen to be the same, so both methods give the same denominator.`;
+    S.push(...F);
+  }
+  return S;
+}
+function mulCancel(a,b){
+  const S=[],g1=gcd(a.n,b.d),g2=gcd(b.n,a.d);
+  const an=a.n/g1,bd=b.d/g1,bn=b.n/g2,ad=a.d/g2;
+  if(g1===1&&g2===1){
+    S.push({t:'Look for a common factor between any numerator and any denominator (even from different fractions, because it is all one big multiplication). Here there is none, so nothing cancels.',m:[`${fr(a.n,a.d,'c1')} × ${fr(b.n,b.d,'c2')}`,`HCF(${a.n}, ${b.d}) = 1 and HCF(${b.n}, ${a.d}) = 1`]});
+  }else{
+    const notes=[];
+    if(g1>1)notes.push(`${a.n} and ${b.d} are both divisible by ${g1}`);
+    if(g2>1)notes.push(`${b.n} and ${a.d} are both divisible by ${g2}`);
+    S.push({t:'Look for a common factor between any numerator and any denominator (even from different fractions, because it is all one big multiplication). Divide both by it: this is cancelling.',
+      m:[notes.join(' · '),`${fr(g1>1?canc(a.n,an,'c1'):a.n,g2>1?canc(a.d,ad,'c1'):a.d,'c1')} × ${fr(g2>1?canc(b.n,bn,'c2'):b.n,g1>1?canc(b.d,bd,'c2'):b.d,'c2')}`]});
+  }
+  S.push({t:'Now multiply the new numerators together and the new denominators together.',m:[`${fr(an,ad,'c1')} × ${fr(bn,bd,'c2')} = ${fr(`${an} × ${bn}`,`${ad} × ${bd}`)} = ${fr(an*bn,ad*bd,'c3')}`]});
+  return {S,n:an*bn,d:ad*bd};
+}
+function stepsMult(A,B,method){
+  const S=[],a=imp(A),b=imp(B);
+  const p=prep([A,B]);if(p)S.push(p);
+  if(a.n===0||b.n===0){S.push({t:'Anything multiplied by zero is zero.',m:['0'],final:true,val:{n:0,d:1}});return S}
+  if(method==='mc'){
+    const X=a.n*b.n,P=a.d*b.d;
+    S.push({t:'Multiply the numerators together, and multiply the denominators together.',m:[`${fr(a.n,a.d,'c1')} × ${fr(b.n,b.d,'c2')} = ${fr(`${a.n} × ${b.n}`,`${a.d} × ${b.d}`)} = ${fr(X,P,'c3')}`]});
+    const F=finish(X,P);
+    if(gcd(X,P)>1)F[0].note='Tip: multiplying first can give big numbers to cancel. Try the "Cancel first" method, which keeps the numbers small.';
+    S.push(...F);
+  }else{
+    const r=mulCancel(a,b);S.push(...r.S);
+    const F=finish(r.n,r.d);
+    if(F.length&&!F[0].m)F[0].t='Check the answer is fully simplified: because we cancelled first, it already is.';
+    S.push(...F);
+  }
+  return S;
+}
+function fitFigure(a,b){
+  const L=lcm(a.d,b.d),total=a.n*(L/a.d),piece=b.n*(L/b.d),wholes=Math.ceil(total/L);
+  if(wholes*L>96||piece<1||total<1) return null;
+  const cols=['#bcd9f2','#fbd7b0','#bfe6cc','#e1cdee'];
+  let h='<div class="fig">';
+  for(let w=0;w<wholes;w++){
+    h+='<div class="whole">';
+    for(let c=0;c<L;c++){
+      const idx=w*L+c;let cl='',st='',tx='';
+      if(idx<total){
+        const g=Math.floor(idx/piece),full=(g+1)*piece<=total;
+        if(full){st=`background:${cols[g%4]}`;if(idx%piece===0)tx=g+1}else cl='hatch';
+        if(idx%piece===piece-1||idx===total-1)cl+=' pe';
+      }
+      h+=`<i class="${cl}" style="${st}">${tx}</i>`;
+    }
+    h+='</div>';
+  }
+  h+='</div>';
+  const full=Math.floor(total/piece),rem=total-full*piece;
+  const cap=`Each whole is cut into ${L} equal parts. The first fraction is ${total} parts. The second fraction is ${piece} parts, so each coloured group is one copy of it. ${rem===0?`Exactly ${full} group${full===1?'':'s'} fit.`:`${full} full group${full===1?'':'s'} fit, and the hatched part is a leftover ${fr(rem,piece)} of a group.`}`;
+  return {html:h,cap,total,piece,L};
+}
+function stepsDiv(A,B,method){
+  const S=[],a=imp(A),b=imp(B);
+  const p=prep([A,B]);if(p)S.push(p);
+  const flip={n:b.d,d:b.n};
+  if(method==='kfc'){
+    S.push({t:'KEEP the first fraction exactly as it is.',m:[`${fr(a.n,a.d,'c1')} ÷ ${fr(b.n,b.d,'c2')}`,`Keep: ${fr(a.n,a.d,'c1')}`]});
+    S.push({t:'FLIP the second fraction upside-down: swap its numerator and denominator. This is called its reciprocal.',m:[`${fr(b.n,b.d,'c2')}  →  ${fr(b.d,b.n,'c4')}`]});
+    S.push({t:'CHANGE the ÷ sign into a × sign.',m:[`${fr(a.n,a.d,'c1')} × ${fr(flip.n,flip.d,'c4')}`],note:'Why does this work? Use the purple "Why?" buttons above to see three different explanations.'});
+    const r=mulCancel(a,flip);S.push(...r.S);
+    S.push(...finish(r.n,r.d));
+  }else if(method==='rec'){
+    S.push({t:'Start with something familiar. Dividing by 2 is the same as halving, which is multiplying by ½. Dividing by 5 is the same as finding a fifth, which is multiplying by ⅕.',m:[`12 ÷ 2 = 12 × ${fr(1,2)} = 6`,`20 ÷ 5 = 20 × ${fr(1,5)} = 4`],note:'2 and ½ are called reciprocals. So are 5 and ⅕. Two numbers are reciprocals if they multiply to give 1.'});
+    S.push({t:`To find the reciprocal of a fraction, flip it. Check: a fraction times its reciprocal always gives 1.`,m:[`${fr(b.n,b.d,'c2')} × ${fr(b.d,b.n,'c4')} = ${fr(`${b.n} × ${b.d}`,`${b.d} × ${b.n}`)} = ${fr(b.n*b.d,b.d*b.n)} = 1`]});
+    S.push({t:'Write the division as a fraction: the first fraction on top, the second fraction on the bottom.',m:[`${fr(a.n,a.d,'c1')} ÷ ${fr(b.n,b.d,'c2')} = ${fr(fr(a.n,a.d,'c1'),fr(b.n,b.d,'c2'))}`]});
+    S.push({t:'Multiply the top AND the bottom by the reciprocal of the bottom. That is the same as multiplying by 1, so the value does not change, but now the bottom becomes 1.',
+      m:[`${fr(fr(a.n,a.d,'c1'),fr(b.n,b.d,'c2'))} = ${fr(`${fr(a.n,a.d,'c1')} × ${fr(b.d,b.n,'c4')}`,`${fr(b.n,b.d,'c2')} × ${fr(b.d,b.n,'c4')}`)} = ${fr(`${fr(a.n,a.d,'c1')} × ${fr(b.d,b.n,'c4')}`,1)}`]});
+    S.push({t:'Anything divided by 1 is itself, so what is left is the first fraction multiplied by the reciprocal of the second. Dividing by a fraction really IS multiplying by its reciprocal.',m:[`${fr(a.n,a.d,'c1')} ÷ ${fr(b.n,b.d,'c2')} = ${fr(a.n,a.d,'c1')} × ${fr(flip.n,flip.d,'c4')}`]});
+    const r=mulCancel(a,flip);S.push(...r.S);
+    S.push(...finish(r.n,r.d));
+  }else if(method==='cd'){
+    const P=a.d*b.d,X=a.n*b.d,Y=b.n*a.d;
+    S.push({t:'Give both fractions the same denominator (multiply the top and bottom of each by the other fraction\'s denominator).',m:[`${fr(a.n,a.d,'c1')} = ${fr(`${a.n} × ${b.d}`,`${a.d} × ${b.d}`,'c1')} = ${fr(X,P,'c1')}`,`${fr(b.n,b.d,'c2')} = ${fr(`${b.n} × ${a.d}`,`${b.d} × ${a.d}`,'c2')} = ${fr(Y,P,'c2')}`]});
+    S.push({t:`Now we are dividing pieces that are all the same size, so the size of the pieces (the denominator) does not matter. The question "how many lots of ${Y} pieces fit into ${X} pieces?" is just ${X} ÷ ${Y}.`,m:[`${fr(X,P,'c1')} ÷ ${fr(Y,P,'c2')} = ${X} ÷ ${Y} = ${fr(X,Y,'c3')}`]});
+    S.push({t:`Now look at where ${X} and ${Y} came from. The answer is the first fraction multiplied by the second fraction FLIPPED. That is why we invert!`,m:[`${sp(X,'c1')} = ${sp(a.n,'c1')} × ${sp(b.d,'c2')}   and   ${sp(Y,'c2')} = ${sp(a.d,'c1')} × ${sp(b.n,'c2')}`,`${fr(`${a.n} × ${b.d}`,`${a.d} × ${b.n}`)} = ${fr(a.n,a.d,'c1')} × ${fr(b.d,b.n,'c4')}`]});
+    S.push(...finish(X,Y));
+  }else{ // fit
+    const L=lcm(a.d,b.d),X=a.n*(L/a.d),Y=b.n*(L/b.d);
+    S.push({t:'Division asks "how many times does the second fraction fit into the first?"',m:[`How many ${fr(b.n,b.d,'c2')}s fit into ${fr(a.n,a.d,'c1')} ?`]});
+    S.push({t:`Cut every whole into ${L} equal parts (a common denominator) so we can count in the same sized pieces.`,m:[`${fr(a.n,a.d,'c1')} = ${fr(X,L,'c1')}   (${X} parts)`,`${fr(b.n,b.d,'c2')} = ${fr(Y,L,'c2')}   (${Y} parts)`]});
+    const fg=fitFigure(a,b);
+    S.push({t:`Shade ${X} parts, then group them into pieces of ${Y} parts and count the groups.`,
+      html:fg?fg.html+`<div class="cap">${fg.cap}</div>`:'<div class="cap">The picture would be too big to draw here, but the counting idea is exactly the same.</div>',
+      m:[`${X} ÷ ${Y} = ${fr(X,Y,'c3')}`]});
+    S.push({t:'Does that match "flip and multiply"? Let us check the idea works on the original fractions.',m:[`${fr(a.n,a.d,'c1')} × ${fr(b.d,b.n,'c4')} = ${fr(a.n*b.d,a.d*b.n)}`,`and ${X} ÷ ${Y} = ${fr(X,Y)}   ✔  the same!`]});
+    S.push(...finish(a.n*b.d,a.d*b.n));
+  }
+  return S;
+}
+/* ---- fraction -> decimal / percentage ---- */
+function pow10fit(d){let a=0,b=0,x=d;while(x%2===0){x/=2;a++}while(x%5===0){x/=5;b++}return x===1?Math.max(a,b):-1}
+function stepsF2D(o,method){
+  const S=[],w=o.w||0;let n=o.n,d=o.d;
+  if(d===1){
+    return [{t:'A whole number is already a decimal, and to change any decimal to a percentage you multiply by 100.',m:[`${n} = ${n}.0`,`${n} × 100 = ${n*100}%`]},
+      {t:'Answer',m:[`${n} = ${n}.0 = ${n*100}%`],final:true,val:{I:String(n),non:'',rep:''}}];
+  }
+  if(w>0) S.push({t:'This is a mixed number. Keep the whole number safe and convert only the fraction part.',m:[`${opHTML(o,'c1')} = ${w} + ${fr(n,d,'c1')}`]});
+  const g0=gcd(n,d);
+  const E=expansion(n,d),I0=String(w+E.ip);
+  const rec=E.start>=0,term=E.term;
+  const non=rec?E.digits.slice(0,E.start).join(''):E.digits.join(''),rep=rec?E.digits.slice(E.start).join(''):'';
+  const long=!term&&!rec;
+  const decHTML=long?`${I0}.${non}…`:fmtDec(I0,non,rep);
+  const pctSh=long?null:shiftDec(I0,non,rep,2);
+  const pctHTML=pctSh?fmtDec(pctSh.I,pctSh.non,pctSh.rep):'';
+  const pctStep=()=>({t:'To change a decimal to a percentage, multiply by 100: move every digit two places to the left.',
+    m:long?[`The digits go on for a long time, so we would round. ${decHTML} × 100 ≈ ${(((w+n/d)*100)).toFixed(2)}%`]:[`${decHTML} × 100 = ${pctHTML}%`]});
+  const final=(why)=>S.push({t:'Answer',m:[`${opHTML(o,'c1')} = ${decHTML} = ${long?((w+n/d)*100).toFixed(2):pctHTML}%`],final:true,val:{I:I0,non,rep},note:why});
+  if(method==='short'){
+    S.push({t:'A fraction is a division: the numerator divided by the denominator.',m:[`${fr(n,d,'c1')} = ${sp(n,'c1')} ÷ ${sp(d,'c2')}`]});
+    if(n%d===0){
+      S.push({t:`${n} divides exactly by ${d}, so the answer is a whole number.`,m:[`${n} ÷ ${d} = ${E.ip}`]});
+    }else{
+      S.push({t:`Set up a "bus stop". Write ${n} with a decimal point and some extra zeros after it, then divide by ${d}. Each remainder is carried (the small orange number) onto the next zero.`,html:busStop(n,d,E)});
+      if(term) S.push({t:`The remainder reached 0, so the decimal stops (it terminates).`,m:[`${fr(n,d,'c1')} = ${decHTML}`]});
+      else if(rec) S.push({t:`The remainder ${E.rems[E.digits.length-1]} has appeared before, so the digits will repeat forever. We show this by putting dots over the first and last digit of the repeating block.`,m:[`${fr(n,d,'c1')} = ${decHTML}`],note:'Where a recurring block is one digit long, a single dot is used.'});
+      else S.push({t:'The digits carry on for a long time, so we stop and round to a sensible number of decimal places.',m:[`${fr(n,d,'c1')} ≈ ${decHTML}`]});
+    }
+    if(w>0&&n%d!==0) S.push({t:'Add the whole number back on.',m:[`${w} + ${fmtDec(String(E.ip),non,rep)} = ${decHTML}`]});
+    S.push(pctStep());
+    final();
+  }else if(method==='equiv'){
+    const g=gcd(n,d),ns=n/g,ds=d/g;
+    if(g>1)S.push({t:`First simplify the fraction (divide by ${g}) so the denominator is as small as possible.`,m:[`${fr(n,d,'c1')} = ${fr(ns,ds,'c1')}`]});
+    const k=pow10fit(ds);
+    if(k<0){
+      S.push({t:`Can the denominator ${ds} be turned into 10, 100, 1000…? That only works if ${ds} is made from just 2s and 5s. It is not, so this method will not work for ${fr(ns,ds)}.`,m:[`Use the "Short division" or "Calculator" method for this one.`],final:true,val:null});
+      return S;
+    }
+    const m=Math.pow(10,k)/ds,N=ns*m,tenK=Math.pow(10,k);
+    S.push({t:`The denominator ${ds} is made only from 2s and 5s, so it can be turned into ${tenK}. Find what to multiply by: ${tenK} ÷ ${ds} = ${m}.`,m:[`${ds} × ${sp(m,'c4')} = ${tenK}`]});
+    S.push({t:'Multiply the numerator and the denominator by the same number.',m:[`${fr(ns,ds,'c1')} = ${fr(`${ns} × ${m}`,`${ds} × ${m}`,'c1')} = ${fr(N,tenK,'c3')}`]});
+    const sN=String(N).padStart(k+1,'0'),ip=sN.slice(0,sN.length-k),fp=sN.slice(sN.length-k).replace(/0+$/,'');
+    const I=String(w+Number(ip));
+    S.push({t:`${N} ${PLACES[k-1]} is the decimal with ${k} decimal place${k>1?'s':''}: write the digits ${N} with the last digit in the ${PLACES[k-1]} column.`,m:[`${fr(N,tenK,'c3')} = ${fmtDec(String(Number(ip)),fp,'')}`]});
+    if(w>0) S.push({t:'Add the whole number back on.',m:[`${w} + ${fmtDec(String(Number(ip)),fp,'')} = ${fmtDec(I,fp,'')}`]});
+    const decH=fmtDec(I,fp,'');
+    let pct;
+    if(k<=2){
+      const P=N*Math.pow(10,2-k),tot=w*100+P;
+      S.push({t:'"Per cent" means "out of 100". Get the denominator to 100 and the numerator is the percentage.',m:[k===2?`${fr(N,100,'c3')} = ${N}%`:`${fr(N,tenK,'c3')} = ${fr(`${N} × ${100/tenK}`,`${tenK} × ${100/tenK}`)} = ${fr(P,100,'c3')} = ${P}%`]});
+      pct=String(tot);
+      if(w>0) S[S.length-1].m.push(`${w} × 100% + ${P}% = ${tot}%`);
+    }else{
+      const sh=shiftDec(I,fp,'',2);pct=fmtDec(sh.I,sh.non,'');
+      S.push({t:'To change a decimal into a percentage, multiply by 100: move every digit two places to the left.',m:[`${decH} × 100 = ${pct}%`]});
+    }
+    S.push({t:'Answer',m:[`${opHTML(o,'c1')} = ${decH} = ${pct}%`],final:true,val:{I,non:fp,rep:''}});
+  }else{ // calculator
+    const mixedIn=w>0;
+    const ent=mixedIn?kbd('SHIFT','sh')+kbd(FK)+keysOf(w)+kbd('▶')+keysOf(n)+kbd('▼')+keysOf(d)+kbd('▶')+kbd('='):kbd(FK)+keysOf(n)+kbd('▼')+keysOf(d)+kbd('▶')+kbd('=');
+    const gg=gcd(n,d),sn=n/gg,sdn=d/gg,tw=w+Math.floor(sn/sdn),tr=sn%sdn;
+    const fracShown=mixedIn||sn>sdn?(tr?`${mixed(tw,tr,sdn)}`:`${tw}`):(sdn===1?`${sn}`:fr(sn,sdn));
+    S.push({t:`Enter the fraction with the fraction key (a small box over a box, and on older calculators it is labelled a b/c). ${mixedIn?'For a mixed number press SHIFT first, then the fraction key: type the whole number, ▶, the numerator, ▼, the denominator, ▶. ':'Type the numerator, press ▼ to drop to the denominator, type it, then press ▶ to leave the fraction. '}Finish with =.`,
+      html:`<div class="eq txt">${ent}</div>${lcd(opHTML(o)+' =',fracShown)}`,note:`Another way: type ${n} ÷ ${d} =. Key labels are for current Casio-style calculators. Older models have an S⇔D key instead of Format, and other makes have similar keys, so check yours.`});
+    const val=w+n/d;
+    S.push({t:'Press the Format key to switch the display between a fraction and a decimal (choose the decimal option if a menu appears).',html:`<div class="eq txt">${kbd('Format')}</div>${lcd(opHTML(o)+' =',calcNum(val))}`,
+      note:rec||long?'A recurring decimal never ends, so the calculator can only show a rounded version (and it cannot show the dots). If you see a pattern of repeating digits, write the recurring decimal with dots. Use the Format key again to get the exact fraction back.':'The decimal stops, so the calculator shows it exactly.'});
+    S.push({t:'To change to a percentage, multiply by 100 and write the % sign.',html:`<div class="eq txt">${kbd('×')}${keysOf(100)}${kbd('=')}</div>${lcd(calcNum(val)+' × 100',calcNum(val*100))}`,note:'Always check it makes sense. For example, a fraction a bit less than a half should be a bit less than 50%.'});
+    S.push({t:'Answer',m:[`${opHTML(o,'c1')} = ${decHTML} = ${long?calcNum(val*100):pctHTML}%`],final:true,val:{I:I0,non,rep},note:rec?'Dotted notation is how we write the exact value of the recurring decimal.':undefined});
+  }
+  return S;
+}
+/* ---- decimal -> fraction ---- */
+function stepsD2F(I,non,rep,method){
+  const S=[],n=non.length,r=rep.length;
+  const dec=fmtDec(I,non,rep);
+  if(!rep){
+    if(n===0) return [{t:'This is a whole number, so it is already a fraction over 1.',m:[`${I} = ${fr(I,1)}`],final:true,val:{n:Number(I),d:1}}];
+    const den=Math.pow(10,n),num=Number(I+non);
+    S.push({t:`Count the digits after the decimal point: there ${n===1?'is':'are'} ${n}. The last digit is in the ${PLACES[n-1]} column, so the denominator is ${den}.`,m:[`${dec} has ${n} decimal place${n>1?'s':''}  →  denominator ${sp(den,'c4')}`,`Say it in words: "${Number(non)} ${PLACES[n-1]}"`]});
+    S.push({t:`Write all the digits (ignore the decimal point) as the numerator, over ${den}.`,m:[`${dec} = ${fr(num,den,'c1')}`]});
+    S.push(...finish(num,den));
+    return S;
+  }
+  const A=Number(I+non+rep),B=Number(I+non),diff=A-B,coef=Math.pow(10,n)*(Math.pow(10,r)-1);
+  if(method==='nines'){
+    const den=String('9').repeat(r)+'0'.repeat(n);
+    S.push({t:'The shortcut. For a recurring decimal the denominator is as many 9s as there are repeating digits, followed by as many 0s as there are non-repeating digits after the point.',
+      m:[`${r} repeating digit${r>1?'s':''}  →  ${sp('9'.repeat(r),'c4')}${n?`   ${n} non-repeating digit${n>1?'s':''}  →  ${sp('0'.repeat(n),'c2')}`:''}`,`denominator = ${sp('9'.repeat(r),'c4')}${sp('0'.repeat(n),'c2')} = ${den.replace(/^0+/,'')}`]});
+    S.push({t:`The numerator: take all the digits up to the end of ONE repeating block (ignore the point), then subtract the digits that come before the repeating block.`,
+      m:[`${dec}  →  ${sp(A,'c1')} (up to the end of the first block)`,`before the repeating block: ${sp(B,'c2')}`,`${A} − ${B} = ${sp(diff,'c3')}`]});
+    S.push({t:'Put the numerator over the denominator.',m:[`${dec} = ${fr(diff,Number(den),'c3')}`]});
+    S.push(...finish(diff,Number(den)));
+    S[S.length-1].note='This shortcut works because of the algebra method. Try that method to see why.';
+    return S;
+  }
+  // algebra
+  const small=Math.pow(10,n),big=Math.pow(10,n+r);
+  const sS=shiftDec(I,non,rep,n),sB=shiftDec(I,non,rep,n+r);
+  const lab=v=>v===1?'x':v+'x';
+  S.push({t:'Let x equal the recurring decimal.',m:[`x = ${expand(I,non,rep)} = ${dec}`]});
+  S.push({t:`Multiply by powers of 10 to make two numbers with exactly the same recurring part after the decimal point.${n?` First move the decimal point past the ${n} non-repeating digit${n>1?'s':''} (× ${small}), then past one whole repeating block as well (× ${big}).`:` Move the decimal point past one whole repeating block (× ${big}).`}`,
+    m:[`${lab(big)} = ${fmtDec(sB.I,sB.non,sB.rep)}`,`${lab(small)} = ${fmtDec(sS.I,sS.non,sS.rep)}`],note:'Look: after the decimal point both lines now have the same endless tail.'});
+  S.push({t:'Subtract the second line from the first. The endless recurring parts cancel exactly!',m:[`${lab(big)} − ${lab(small)} = ${fmtDec(sB.I,sB.non,sB.rep)} − ${fmtDec(sS.I,sS.non,sS.rep)}`,`${sp(coef+'x','c4')} = ${sp(diff,'c1')}`]});
+  S.push({t:`Divide both sides by ${coef} to find x.`,m:[`x = ${fr(diff,coef,'c3')}`]});
+  S.push(...finish(diff,coef));
+  return S;
+}
+
+/* =========================================================
+   Question generators
+   ========================================================= */
+function coprimeFrac(d){const c=[];for(let n=1;n<d;n++)if(gcd(n,d)===1)c.push(n);return {w:0,n:pick(c),d}}
+function genAddSub(level,opSel){
+  let da,db;
+  if(level===1){const D=[2,3,4,5,6,8,10,12];db=pick(D);const dv=D.filter(x=>x<db&&db%x===0);da=(dv.length&&Math.random()<.7)?pick(dv):db;if(Math.random()<.5)[da,db]=[db,da]}
+  else if(level===2){do{da=rnd(2,9);db=rnd(2,9)}while(da===db||gcd(da,db)!==1)}
+  else if(level===3){do{da=rnd(4,15);db=rnd(4,15)}while(da===db||gcd(da,db)===1||da%db===0||db%da===0)}
+  else{do{da=rnd(3,10);db=rnd(3,10)}while(da===db)}
+  let A=coprimeFrac(da),B=coprimeFrac(db);
+  if(level===4){A.w=rnd(1,4);B.w=rnd(1,3)}
+  const op=opSel==='mix'?pick(['+','−']):opSel;
+  if(op==='−'){const va=imp(A),vb=imp(B);if(va.n*vb.d===vb.n*va.d)return genAddSub(level,opSel);if(va.n*vb.d<vb.n*va.d)[A,B]=[B,A]}
+  return {A,B,op};
+}
+function genMult(level){
+  let A,B;
+  if(level===1){A=coprimeFrac(rnd(2,10));B={w:0,n:rnd(2,9),d:1};if(Math.random()<.5)[A,B]=[B,A]}
+  else if(level===2){A=coprimeFrac(rnd(2,9));B=coprimeFrac(rnd(2,9))}
+  else if(level===3){do{A=coprimeFrac(rnd(6,20));B=coprimeFrac(rnd(6,20))}while(gcd(A.n,B.d)===1&&gcd(B.n,A.d)===1)}
+  else{A=coprimeFrac(rnd(2,8));B=coprimeFrac(rnd(2,8));A.w=rnd(1,4);if(Math.random()<.6)B.w=rnd(1,3)}
+  return {A,B};
+}
+function genDiv(level){
+  let A,B;
+  if(level===1){const t=rnd(0,2);
+    if(t===0){A={w:0,n:rnd(2,6),d:1};B={w:0,n:1,d:pick([2,3,4,5,6,8,10])}}
+    else if(t===1){A=coprimeFrac(rnd(2,9));B={w:0,n:rnd(2,6),d:1}}
+    else{A={w:0,n:1,d:pick([2,3,4,5])};B={w:0,n:rnd(2,4),d:1}}}
+  else if(level===2){do{A=coprimeFrac(rnd(2,9));B=coprimeFrac(rnd(2,9))}while(A.n*B.d===A.d*B.n)}
+  else if(level===3){do{A=coprimeFrac(rnd(6,16));B=coprimeFrac(rnd(6,16))}while(gcd(A.n,B.n)===1&&gcd(A.d,B.d)===1)}
+  else{A=coprimeFrac(rnd(2,8));B=coprimeFrac(rnd(2,8));A.w=rnd(1,4);if(Math.random()<.6)B.w=rnd(1,3)}
+  return {A,B};
+}
+function genF2D(level){
+  let A;
+  if(level===1)A=coprimeFrac(pick([2,4,5,10]));
+  else if(level===2)A=coprimeFrac(pick([8,20,25,40,50]));
+  else if(level===3){A=coprimeFrac(pick([2,4,5,8,10,20,25]));A.w=rnd(1,3);if(Math.random()<.4)A={w:0,n:A.w*A.d+A.n,d:A.d}}
+  else A=coprimeFrac(pick([3,6,7,9,11,12]));
+  return {A};
+}
+function genD2F(level){
+  const dg=k=>{let s='';for(let i=0;i<k;i++)s+=rnd(0,9);return s};
+  const nz=k=>{let s=String(rnd(1,9));for(let i=1;i<k;i++)s+=rnd(0,9);return s};
+  if(level===1){const k=rnd(1,2);let non=nz(k);if(non[non.length-1]==='0')non=non.slice(0,-1)+rnd(1,9);return {I:'0',non,rep:''}}
+  if(level===2){if(Math.random()<.5){let non=dg(3);if(non[2]==='0')non=non.slice(0,2)+rnd(1,9);return {I:'0',non,rep:''}}
+    const k=rnd(1,2);let non=dg(k);if(non[k-1]==='0')non=non.slice(0,k-1)+rnd(1,9);return {I:String(rnd(1,9)),non,rep:''}}
+  if(level===3){return {I:Math.random()<.4?String(rnd(1,5)):'0',non:'',rep:String(rnd(1,8))}}
+  if(level===4){let a,b;do{a=rnd(0,9);b=rnd(0,9)}while(a===b||(a===9&&b===9));return {I:'0',non:'',rep:`${a}${b}`}}
+  let non,rep;do{non=dg(rnd(1,2));rep=dg(rnd(1,2));}while(/^0+$/.test(rep)||/^9+$/.test(rep)||(rep.length===1&&non[non.length-1]===rep)||(rep.length===2&&rep[0]===rep[1]));
+  return {I:Math.random()<.25?String(rnd(1,4)):'0',non,rep};
+}
+
+/* =========================================================
+   Configuration + state
+   ========================================================= */
+const TABS=[
+ {id:'addsub',label:'Add & Subtract',ic:'±'},
+ {id:'mult',label:'Multiply',ic:'×'},
+ {id:'div',label:'Divide',ic:'÷'},
+ {id:'f2d',label:'Fraction → Decimal / %',ic:'%'},
+ {id:'d2f',label:'Decimal → Fraction',ic:'⅓'}];
+const METHODS={
+ addsub:[{id:'cd',label:'Common denominator (LCM)'},{id:'cross',label:'Cross-multiply'}],
+ mult:[{id:'mc',label:'Multiply, then cancel'},{id:'cf',label:'Cancel first'}],
+ div:[{id:'kfc',label:'Keep · Flip · Change'},{id:'fit',label:'Why? How many fit?',why:1},{id:'rec',label:'Why? Reciprocals',why:1},{id:'cd',label:'Why? Common denominator',why:1}],
+ f2d:[{id:'short',label:'Pencil: short division'},{id:'equiv',label:'Pencil: equivalent fraction'},{id:'calc',label:'Calculator'}],
+ d2f:[{id:'main',label:'Place value / algebra'},{id:'nines',label:'Shortcut: nines'}]};
+const LEVELS={
+ addsub:['Same denominator, or one is a multiple of the other','Different denominators, no common factor','Different denominators with a common factor','Mixed numbers'],
+ mult:['Fraction × whole number','Proper fractions','Cancelling opportunities (bigger numbers)','Mixed numbers'],
+ div:['Whole numbers and unit fractions','Proper fractions','Bigger numbers (cross-cancelling)','Mixed numbers'],
+ f2d:['Halves, quarters, fifths, tenths','Eighths, twentieths, 25ths, 40ths, 50ths','Improper fractions and mixed numbers','Recurring decimals (rounded)'],
+ d2f:['Terminating, 1 or 2 decimal places','Terminating: 3 d.p. and whole-number parts','Recurring: one repeating digit','Recurring: two repeating digits','Recurring: non-repeating then repeating']};
+const S={tab:'addsub',mode:'teach',
+ method:{addsub:'cd',mult:'mc',div:'kfc',f2d:'short',d2f:'main'},
+ level:{addsub:2,mult:2,div:2,f2d:1,d2f:1},
+ pOp:'mix',
+ T:{addsub:{A:{w:0,n:3,d:4},B:{w:0,n:5,d:6},op:'+'},mult:{A:{w:0,n:3,d:8},B:{w:0,n:4,d:9}},div:{A:{w:0,n:3,d:4},B:{w:0,n:3,d:8}},f2d:{A:{w:0,n:3,d:8}},d2f:{I:'0',non:'',rep:'27'}},
+ shown:1,steps:[],P:{}};
+TABS.forEach(t=>S.P[t.id]={q:null,right:0,total:0,streak:0,first:true,done:false});
+
+function compute(t,P,method){
+  try{
+    if(t==='addsub'){if(!P.A||!P.B)return {err:BAD};return {steps:stepsAddSub(P.A,P.B,P.op,method)}}
+    if(t==='mult'){if(!P.A||!P.B)return {err:BAD};return {steps:stepsMult(P.A,P.B,method)}}
+    if(t==='div'){if(!P.A||!P.B)return {err:BAD};if(imp(P.B).n===0)return {err:'You cannot divide by zero!'};return {steps:stepsDiv(P.A,P.B,method)}}
+    if(t==='f2d'){if(!P.A)return {err:BAD};if(P.A.n===0)return {err:'Try a fraction with a numerator that is not zero.'};return {steps:stepsF2D(P.A,method)}}
+    if(t==='d2f'){if(P.I===null)return {err:'Type the whole-number part (use 0 if there is none).'};if(!P.non&&!P.rep&&false)return {err:BAD};return {steps:stepsD2F(P.I,P.non,P.rep,method==='nines'&&P.rep?'nines':'main')}}
+  }catch(e){return {err:'Something went wrong with those numbers: '+e.message}}
+}
+const BAD='Type a whole number, a fraction (numerator over denominator, denominator not 0) or a mixed number in each box.';
+function gen(t,level,pop){
+  if(t==='addsub')return genAddSub(level,pop);
+  if(t==='mult')return genMult(level);
+  if(t==='div')return genDiv(level);
+  if(t==='f2d')return genF2D(level);
+  return genD2F(level);
+}
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+function renderTabs(){
+  $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t.id}" class="${S.tab===t.id?'on':''}"><span class="ic">${t.ic}</span>${t.label}</button>`).join('');
+  $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
+}
+function opEditor(key,o){
+  const v=o?(o.d===1&&o.w===0?{w:o.n,n:'',d:''}:{w:o.w||'',n:o.n,d:o.d}):{w:'',n:'',d:''};
+  return `<span class="opd" data-k="${key}"><input class="w" data-f="w" maxlength="3" inputmode="numeric" value="${v.w}" aria-label="whole number"><span class="stk"><input data-f="n" maxlength="3" inputmode="numeric" value="${v.n}" aria-label="numerator"><hr><input data-f="d" maxlength="3" inputmode="numeric" value="${v.d}" aria-label="denominator"></span></span>`;
+}
+function methodPills(){
+  const t=S.tab,hasRep=t==='d2f'&&S.T.d2f.rep;
+  return `<div class="pills"><span class="lab">Approach:</span>`+METHODS[t].map(m=>{
+    let label=m.label;
+    if(t==='d2f'&&m.id==='main')label=S.T.d2f.rep?'Algebra (x, 10x, subtract)':'Place value';
+    const dis=t==='d2f'&&m.id==='nines'&&S.mode==='teach'&&!hasRep;
+    return `<button class="pill ${m.why?'why':''} ${S.method[t]===m.id?'on':''}" data-meth="${m.id}" ${dis?'disabled title="Only for recurring decimals"':''}>${label}</button>`}).join('')+`</div>`;
+}
+function levelSelect(){
+  const t=S.tab;
+  return `<label class="sm">Level <select data-sel="level">${LEVELS[t].map((l,i)=>`<option value="${i+1}" ${S.level[t]===i+1?'selected':''}>${i+1}: ${l}</option>`).join('')}</select></label>`;
+}
+function renderPanel(){
+  renderTabs();
+  const t=S.tab;
+  if(S.mode==='teach'){
+    const T=S.T[t];let ed='';
+    if(t==='addsub')ed=`${opEditor('A',T.A)}<span class="opsel"><button data-act="op" data-v="+" class="${T.op==='+'?'on':''}">+</button><button data-act="op" data-v="−" class="${T.op==='−'?'on':''}">−</button></span>${opEditor('B',T.B)}`;
+    else if(t==='mult')ed=`${opEditor('A',T.A)}<span class="bigop">×</span>${opEditor('B',T.B)}`;
+    else if(t==='div')ed=`${opEditor('A',T.A)}<span class="bigop">÷</span>${opEditor('B',T.B)}`;
+    else if(t==='f2d')ed=`${opEditor('A',T.A)}<span class="bigop">=</span><span class="sm">decimal? percentage?</span>`;
+    else ed=`<span class="stk"><input id="tI" class="wide" maxlength="6" inputmode="numeric" value="${T.I}"><span class="fl">whole part</span></span><span class="dpoint">.</span><span class="stk"><input id="tNon" class="wide" style="width:7rem" maxlength="4" inputmode="numeric" value="${T.non}"><span class="fl">non-repeating digits</span></span><span class="stk"><input id="tRep" class="wide" style="width:7rem;border-color:var(--c4)" maxlength="4" inputmode="numeric" value="${T.rep}"><span class="fl" style="color:var(--c4)">repeating digits</span></span>`;
+    let chips='';
+    if(t==='d2f'){const P=[['0','375',''],['0','','6'],['0','','27'],['0','41','6'],['2','','8'],['0','1','45']];
+      chips=`<div class="chips"><span class="sm">Try:</span>${P.map(p=>`<button class="chip" data-act="preset" data-v="${p.join('|')}">${fmtDec(p[0],p[1],p[2])}</button>`).join('')}</div>`}
+    $('#panel').innerHTML=`<div class="card"><div class="row">${ed}<button class="btn primary" data-act="new">New example</button>${levelSelect()}</div>${chips}<div style="margin-top:10px">${methodPills()}</div></div><div id="steps"></div>`;
+    S.shown=1;renderSteps();
+  }else{
+    const pop=t==='addsub'?`<label class="sm">Sum type <select data-sel="pop"><option value="mix" ${S.pOp==='mix'?'selected':''}>Add and subtract</option><option value="+" ${S.pOp==='+'?'selected':''}>Add only</option><option value="−" ${S.pOp==='−'?'selected':''}>Subtract only</option></select></label>`:'';
+    $('#panel').innerHTML=`<div class="card"><div class="row">${levelSelect()}${pop}<span class="score" id="score"></span></div><div style="margin-top:10px">${methodPills()}<div class="sm" style="margin-top:4px">Your approach is used when you press <b>Show working</b>.</div></div></div><div class="card" id="qcard"></div><div id="work"></div>`;
+    if(!S.P[t].q)newQuestion();else renderQuestion();
+    renderScore();
+  }
+  renderBar();
+}
+function stepHTML(s,i,isNew){
+  const m=(s.m||[]).map(x=>`<div class="eq">${x}</div>`).join('');
+  return `<div class="step ${s.final?'final':''} ${isNew?'new':''}"><div class="no">${s.final?'✓':i+1}</div><div class="body"><div class="t">${s.t}</div>${s.html||''}${m}${s.note?`<div class="note">${s.note}</div>`:''}</div></div>`;
+}
+function renderSteps(){
+  const t=S.tab,res=compute(t,S.T[t],S.method[t]);
+  const box=$('#steps');if(!box)return;
+  if(res.err){box.innerHTML=`<div class="err">${res.err}</div>`;S.steps=[];renderBar();return}
+  S.steps=res.steps;
+  if(S.shown>S.steps.length)S.shown=S.steps.length;
+  box.innerHTML=S.steps.slice(0,S.shown).map((s,i)=>stepHTML(s,i,false)).join('');
+  renderBar();
+}
+function renderBar(){
+  const bar=$('#bar');
+  if(S.mode!=='teach'){bar.style.display='none';return}
+  bar.style.display='flex';
+  const n=S.steps.length;
+  bar.innerHTML=`<button class="btn" data-act="reset">⟲ Restart</button><button class="btn" data-act="prev" ${S.shown<=1?'disabled':''}>◀ Back</button><button class="btn primary" data-act="next" ${S.shown>=n?'disabled':''}>Next step ▶</button><button class="btn green" data-act="all" ${S.shown>=n?'disabled':''}>Show all</button><span class="sm" style="align-self:center">${n?`Step ${Math.min(S.shown,n)} of ${n}`:''}</span>`;
+}
+function stepTo(k,animate){
+  const box=$('#steps');if(!box||!S.steps.length)return;
+  const old=S.shown;S.shown=Math.max(1,Math.min(S.steps.length,k));
+  box.innerHTML=S.steps.slice(0,S.shown).map((s,i)=>stepHTML(s,i,animate&&i>=old&&S.shown>old)).join('');
+  renderBar();
+  if(animate&&S.shown>old){const last=box.lastElementChild;if(last)last.scrollIntoView({behavior:'smooth',block:'center'})}
+}
+
+/* ---------- Practise ---------- */
+function ansFrac(){return `<span class="ans"><input id="aw" class="w" maxlength="3" inputmode="numeric" autocomplete="off" aria-label="whole number part"><span class="stk"><input id="an" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="numerator"><hr><input id="ad" maxlength="5" inputmode="numeric" autocomplete="off" aria-label="denominator"></span></span>`}
+function newQuestion(){
+  const t=S.tab,P=S.P[t];
+  P.q=gen(t,S.level[t],S.pOp);P.first=true;P.done=false;
+  renderQuestion();
+  const w=$('#work');if(w)w.innerHTML='';
+}
+function renderQuestion(){
+  const t=S.tab,q=S.P[t].q,c=$('#qcard');if(!c)return;
+  let qh='',ah='';
+  if(t==='addsub')qh=`${opHTML(q.A,'c1')}<span class="bigop">${q.op}</span>${opHTML(q.B,'c2')}<span class="bigop">=</span>`,ah=ansFrac();
+  else if(t==='mult')qh=`${opHTML(q.A,'c1')}<span class="bigop">×</span>${opHTML(q.B,'c2')}<span class="bigop">=</span>`,ah=ansFrac();
+  else if(t==='div')qh=`${opHTML(q.A,'c1')}<span class="bigop">÷</span>${opHTML(q.B,'c2')}<span class="bigop">=</span>`,ah=ansFrac();
+  else if(t==='f2d'){
+    const r=S.level[t]===4;
+    qh=`<span style="font-size:1.4rem;width:100%">Write ${opHTML(q.A,'c1')} as a decimal and as a percentage.${r?' <span class="sm">(decimal to 3 d.p., percentage to 1 d.p.)</span>':''}</span>`;
+    ah=`<span class="ans"><input id="adec" class="wide" style="width:8rem" autocomplete="off" aria-label="decimal"> <span class="sm">decimal</span></span><span class="ans"><input id="apct" class="wide" style="width:8rem" autocomplete="off" aria-label="percentage"> <span class="sm">%</span></span>`;
+  }else{
+    qh=`<span style="font-size:1.4rem;width:100%">Write ${fmtDec(q.I,q.non,q.rep)} as a fraction in its simplest form.</span>`;
+    ah=ansFrac();
+  }
+  const inline=t==='addsub'||t==='mult'||t==='div';
+  c.innerHTML=(inline?`<div class="qbig">${qh}${ah}</div>`:`<div class="qbig">${qh}</div><div class="qbig" style="font-size:2rem">${ah}</div>`)+`<div class="row"><button class="btn primary" data-act="check">Check</button><button class="btn" data-act="show">Show working</button><button class="btn green" data-act="nextq">Next question ▶</button></div><div class="fb" id="fb"></div>`;
+  const f=$('#an')||$('#adec');if(f)f.focus();
+}
+function renderScore(){
+  const P=S.P[S.tab],e=$('#score');if(!e)return;
+  e.innerHTML=`Right first time: <b>${P.right}</b> / ${P.total} &nbsp;·&nbsp; streak <b>${P.streak}</b>`;
+}
+function readFrac(){
+  const g=id=>{const v=($('#'+id).value||'').trim();return v===''?null:v};
+  const w=g('aw'),n=g('an'),d=g('ad');
+  if([w,n,d].some(x=>x!==null&&!/^\d+$/.test(x)))return {err:'Use whole numbers only in the boxes.'};
+  if(n===null&&d===null){if(w===null)return {err:'Type your answer first.'};return {w:+w,n:0,d:1}}
+  if(n===null||d===null)return {err:'Fill in both the numerator and the denominator.'};
+  if(+d===0)return {err:'The denominator cannot be 0.'};
+  return {w:w===null?0:+w,n:+n,d:+d};
+}
+function checkFrac(exp,a){
+  if(a.err)return {ok:false,msg:a.err,neutral:true};
+  const num=a.w*a.d+a.n;
+  if(num*exp.d!==exp.n*a.d)return {ok:false,msg:'Not quite. Check your working, or press Show working.'};
+  if(a.w>0&&a.n>=a.d&&a.n>0)return {ok:false,msg:'Right value, but in a mixed number the fraction part must be proper (top smaller than bottom).',neutral:true};
+  if(a.n>0&&gcd(a.n,a.d)>1)return {ok:false,msg:'The value is right, but it does not cancel down fully yet. Keep simplifying!',neutral:true};
+  return {ok:true};
+}
+function expected(t,q){
+  if(t==='addsub'){const a=imp(q.A),b=imp(q.B),s=q.op==='+'?1:-1;const n=a.n*b.d+s*b.n*a.d,d=a.d*b.d,g=gcd(n,d)||1;return {n:n/g,d:d/g}}
+  if(t==='mult'){const a=imp(q.A),b=imp(q.B),n=a.n*b.n,d=a.d*b.d,g=gcd(n,d)||1;return {n:n/g,d:d/g}}
+  if(t==='div'){const a=imp(q.A),b=imp(q.B),n=a.n*b.d,d=a.d*b.n,g=gcd(n,d)||1;return {n:n/g,d:d/g}}
+  const A=Number(q.I+q.non+q.rep),B=Number(q.I+q.non);
+  let n,d;if(q.rep){n=A-B;d=Math.pow(10,q.non.length)*(Math.pow(10,q.rep.length)-1)}else{n=A;d=Math.pow(10,q.non.length)}
+  const g=gcd(n,d)||1;return {n:n/g,d:d/g};
+}
+const num$=s=>{s=(s||'').replace(/%/g,'').trim();if(!/^\d*\.?\d+$/.test(s)&&!/^\d+\.$/.test(s))return NaN;return parseFloat(s)};
+function doCheck(){
+  const t=S.tab,P=S.P[t],q=P.q,fb=$('#fb');let r;
+  if(t==='f2d'){
+    const o=q.A,val=o.w+o.n/o.d,rec=S.level[t]===4;
+    const ed=rec?Number(val.toFixed(3)):val,ep=rec?Number((val*100).toFixed(1)):val*100;
+    const d=num$($('#adec').value),p=num$($('#apct').value);
+    if(isNaN(d)||isNaN(p))r={ok:false,neutral:true,msg:'Fill in both the decimal and the percentage (numbers only).'};
+    else{const dok=Math.abs(d-ed)<1e-9,pok=Math.abs(p-ep)<1e-9;
+      if(dok&&pok)r={ok:true};
+      else r={ok:false,msg:(dok?'Decimal ✔ ':'Decimal ✘ ')+'· '+(pok?'Percentage ✔':'Percentage ✘')+(rec&&(!dok||!pok)?' (check the rounding: 3 d.p. and 1 d.p.)':'')+'. Have another go.'};}
+  }else r=checkFrac(expected(t,q),readFrac());
+  if(r.ok){
+    fb.className='fb good';fb.textContent=pick(['Correct! ✔','Spot on! ✔','Brilliant! ✔','Yes! ✔']);
+    if(!P.done){if(P.first){P.right++;P.streak++}P.done=true}
+    if(P.first){P.total++;P.first=false}
+    renderScore();
+  }else{
+    fb.className='fb bad';fb.textContent=r.msg;
+    if(!r.neutral&&P.first){P.total++;P.streak=0;P.first=false;renderScore()}
+  }
+}
+function showWorking(){
+  const t=S.tab,P=S.P[t],q=P.q;
+  const params=t==='addsub'||t==='mult'||t==='div'||t==='f2d'?q:q;
+  const res=compute(t,t==='d2f'?{I:q.I,non:q.non,rep:q.rep}:q,S.method[t]);
+  const w=$('#work');
+  if(res.err){w.innerHTML=`<div class="err">${res.err}</div>`;return}
+  w.innerHTML=res.steps.map((s,i)=>stepHTML(s,i,false)).join('');
+  if(P.first){P.total++;P.streak=0;P.first=false;renderScore()}
+  w.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* =========================================================
+   Events
+   ========================================================= */
+function readBox(box){
+  const v=f=>box.querySelector(`[data-f=${f}]`).value.trim();
+  const w=v('w'),n=v('n'),d=v('d');
+  if([w,n,d].some(x=>x&&!/^\d+$/.test(x)))return null;
+  if(!n&&!d){if(!w)return null;return {w:0,n:+w,d:1}}
+  if(!n||!d||+d===0)return null;
+  if(+n===0)return w?{w:0,n:+w,d:1}:{w:0,n:0,d:1};
+  return {w:+w||0,n:+n,d:+d};
+}
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-tab]');
+  if(tab){S.tab=tab.dataset.tab;S.shown=1;renderPanel();return}
+  const md=e.target.closest('[data-mode]');
+  if(md){S.mode=md.dataset.mode;renderPanel();return}
+  const mt=e.target.closest('[data-meth]');
+  if(mt){S.method[S.tab]=mt.dataset.meth;
+    $$('[data-meth]').forEach(b=>b.classList.toggle('on',b.dataset.meth===S.method[S.tab]));
+    if(S.mode==='teach'){S.shown=1;renderSteps()}else if($('#work')&&$('#work').innerHTML)showWorking();
+    return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act,t=S.tab;
+  if(act==='next')stepTo(S.shown+1,true);
+  else if(act==='prev')stepTo(S.shown-1,false);
+  else if(act==='all')stepTo(S.steps.length,false);
+  else if(act==='reset')stepTo(1,false);
+  else if(act==='op'){S.T.addsub.op=a.dataset.v;$$('.opsel button').forEach(b=>b.classList.toggle('on',b.dataset.v===a.dataset.v));S.shown=1;renderSteps()}
+  else if(act==='new'){
+    const q=gen(t,S.level[t],S.T.addsub.op);
+    if(t==='addsub'){S.T.addsub={A:q.A,B:q.B,op:q.op}}
+    else if(t==='d2f'){S.T.d2f={I:q.I,non:q.non,rep:q.rep}}
+    else S.T[t]=q;
+    renderPanel();
+  }
+  else if(act==='preset'){const [I,non,rep]=a.dataset.v.split('|');S.T.d2f={I,non,rep};renderPanel()}
+  else if(act==='check')doCheck();
+  else if(act==='show')showWorking();
+  else if(act==='nextq'){newQuestion()}
+});
+document.addEventListener('input',e=>{
+  if(S.mode!=='teach')return;
+  const t=S.tab;
+  const box=e.target.closest('.opd');
+  if(box){S.T[t][box.dataset.k]=readBox(box);S.shown=1;renderSteps();
+    $$('[data-meth]').length;return}
+  if(['tI','tNon','tRep'].includes(e.target.id)){
+    e.target.value=e.target.value.replace(/\D/g,'');
+    const T=S.T.d2f;T.I=$('#tI').value||'0';T.non=$('#tNon').value;T.rep=$('#tRep').value;
+    if(!T.rep&&S.method.d2f==='nines')S.method.d2f='main';
+    $$('[data-meth]').forEach(b=>{b.classList.toggle('on',b.dataset.meth===S.method.d2f);if(b.dataset.meth==='nines')b.disabled=!T.rep;if(b.dataset.meth==='main')b.textContent=T.rep?'Algebra (x, 10x, subtract)':'Place value'});
+    S.shown=1;renderSteps();
+  }
+});
+document.addEventListener('change',e=>{
+  const s=e.target.closest('[data-sel]');if(!s)return;
+  if(s.dataset.sel==='level'){S.level[S.tab]=+s.value;if(S.mode==='practise')newQuestion()}
+  if(s.dataset.sel==='pop'){S.pOp=s.value;newQuestion()}
+});
+document.addEventListener('keydown',e=>{
+  const inInput=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if(e.key==='Enter'&&S.mode==='practise'&&inInput){e.preventDefault();doCheck();return}
+  if(S.mode==='teach'&&!inInput){
+    if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();stepTo(S.shown+1,true)}
+    else if(e.key==='ArrowLeft'){e.preventDefault();stepTo(S.shown-1,false)}
+  }
+});
+renderPanel();
+window.FA={S,compute,gen,expected,stepsAddSub,stepsMult,stepsDiv,stepsF2D,stepsD2F,expansion,shiftDec,imp,gcd,TABS,METHODS,LEVELS,genD2F};
+})();
+</script>
+</body>
+</html>

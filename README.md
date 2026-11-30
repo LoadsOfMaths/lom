@@ -34,6 +34,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Factris | `factris/` |
 | Flip! | `flip/` |
 | Fractal Explorer | `fractal-explorer/` |
+| Fraction Action | `fraction-action/` |
 | Fraction Blaster | `fraction-blaster/` |
 | Fraction Fight Night | `fraction-fight-night/` |
 | Funky Functions | `funky-functions/` |
