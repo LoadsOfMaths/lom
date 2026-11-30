@@ -86,6 +86,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Recite Pi | `recite-pi/` |
 | Simultaneous Lab | `simultaneous-lab/` |
 | Slider | `slider/` |
+| Solid Gold | `solid-gold/` |
 | Sports Day | `sports-day/` |
 | Substitution | `substitution/` |
 | Super Fun Maths Quiz | `super-fun-maths-quiz/` |
