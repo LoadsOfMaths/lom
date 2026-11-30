@@ -69,9 +69,17 @@ textarea{resize:vertical}
 .row .bk{display:inline-block;margin:3px 0 0 4px;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:99px}
 .bk.yes{background:#dcfce7;color:#166534}.bk.no{background:#fee2e2;color:#b91c1c}.bk.na{background:#ececf1;color:#5b5668}
 .row .eye{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;font:inherit;font-size:.78rem;font-weight:600;color:var(--acc);cursor:pointer;flex:none}
-.row.hid{opacity:.6;background:#f4f2f7}
-.row.hid .l1{text-decoration:line-through}
-.row.hid .tag{background:#e5e1ec;color:#5b5668}
+.row.unl{opacity:.8;background:#f4f2f7;cursor:pointer}
+.row.unl .tag{background:#e5e1ec;color:#5b5668}
+.row .later,.row .rest{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;font:inherit;font-size:.78rem;font-weight:600;color:var(--acc);cursor:pointer;flex:none}
+.row .later{max-width:74px;line-height:1.15}
+.row.back{border-left-color:#0f766e;background:#f0fdfa}
+.row.back .tag{background:#ccfbf1;color:#0f766e}
+.row.back .num{color:#0f766e}
+.row.back .l1{color:#0f5c56}
+#unlistedBox{margin-top:16px;padding-top:10px;border-top:2px dashed var(--line)}
+#unlistedBox h3{margin:0 0 4px;font-size:1.05rem;color:#5b5668}
+#crewText{font-size:1.15rem;line-height:1.4}
 .row .mv{display:flex;flex-direction:column;gap:3px;flex:none}
 .row .mv button{border:1px solid var(--line);background:#fff;border-radius:6px;width:34px;height:24px;line-height:1;cursor:pointer;color:var(--acc)}
 .row.interval{background:repeating-linear-gradient(45deg,#faf5ff,#faf5ff 10px,#f3eafb 10px,#f3eafb 20px);border-left-color:#7c3aed;border-style:dashed;border-left-style:solid}
@@ -150,12 +158,18 @@ canvas.pv{width:100%;height:auto;display:block;border:1px solid #cfc5dc;box-shad
 
    <div class="card">
      <div class="listhead"><h2>Running order</h2><span id="counts"></span></div>
-     <p class="hint editonly">Hold and drag ☰ (or use the arrows) to slide acts up and down – including the Interval. Tap any act to edit it or add a note.</p>
+     <p class="hint editonly">Hold and drag ☰ (or use the arrows) to slide acts up and down – including the Interval. Tap any act to edit it or add a note. <b>Backstage</b> items (green) are for the crew copy only – they never print in the programme.</p>
      <div id="list"></div>
      <div class="btns editonly">
        <button class="btn" id="btnAdd">+ Add an act</button>
+       <button class="btn" id="btnAddBack">+ Add a backstage item</button>
        <button class="btn" id="btnSwapAll">⇄ Swap person/act on every line</button>
        <button class="btn danger" id="btnClear">Clear list</button>
+     </div>
+     <div id="unlistedBox" hidden>
+       <h3>Unlisted</h3>
+       <p class="hint">Saved for later – not in the programme or the crew copy. Tap one to edit it, or put it back into Act 1 or Act 2.</p>
+       <div id="unlisted"></div>
      </div>
    </div>
 
@@ -168,7 +182,6 @@ canvas.pv{width:100%;height:auto;display:block;border:1px solid #cfc5dc;box-shad
      <label>On each act, show first<select data-k="order"><option value="act-first">Act title, then person</option><option value="name-first">Person, then act title</option></select></label>
      <label class="inl"><input type="checkbox" data-k="numbering"> Number the acts</label>
      <label class="inl"><input type="checkbox" data-k="border"> Decorative border on Act and Thanks pages</label>
-     <label class="inl"><input type="checkbox" data-k="showNotes"> Print the notes on the programme <span class="small">(normally off – notes are for the organisers)</span></label>
      <div class="grid2" style="margin-top:8px">
        <label>Interval heading<input data-k="intervalText"></label>
        <label>Interval detail <span class="small">(or tap the Interval row)</span><input data-k="intervalSub" placeholder="e.g. Hot Drinks and Mince Pies are available in the Canteen"></label>
@@ -280,8 +293,18 @@ canvas.pv{width:100%;height:auto;display:block;border:1px solid #cfc5dc;box-shad
   </div>
 
   <div class="card">
+    <h2>Backstage – Crew copy</h2>
+    <p class="hint">Running order for the crew: the centre pages only (Act 1, Interval, Act 2), with the notes, backing-track status and all the <b>Backstage</b> items in their places, in a big font for low light. Never includes the cover, the Thanks page or Unlisted items.</p>
+    <label>Text size<select data-k="crewSize"><option value="24">Large (24 pt)</option><option value="32">Extra large (32 pt)</option><option value="40">Huge (40 pt)</option><option value="52">Giant (52 pt)</option></select></label>
+    <textarea id="crewText" rows="10" readonly></textarea>
+    <div class="btns"><button class="btn primary" id="btnCrewRtf">Download crew copy (.rtf)</button><button class="btn" id="btnCrewTxt">Download plain text (.txt)</button><button class="btn" id="btnCrewCopy">Copy text</button></div>
+    <p class="small" style="margin-top:6px">The .rtf opens in Pages, Word, Google Docs and most text editors, at the size chosen above. The plain-text version has no size of its own, so set it in your reader.</p>
+    <div id="crewMsg" class="small"></div>
+  </div>
+
+  <div class="card">
     <h2>Running order as plain text</h2>
-    <p class="hint">Copy this, or save the file, and paste it into “Paste your list” on another device. Notes, backing-track status, hidden acts and the Interval come with it.</p>
+    <p class="hint">Copy this, or save the file, and paste it into “Paste your list” on another device. Notes, backing-track status, Backstage items, Unlisted acts and the Interval come with it.</p>
     <textarea id="exportText" rows="10" readonly></textarea>
     <div class="btns"><button class="btn primary" id="btnCopyText">Copy text</button><button class="btn" id="btnSaveText">Save as .txt file</button></div>
     <div id="copyMsg" class="small" style="margin-top:6px"></div>
@@ -301,12 +324,13 @@ canvas.pv{width:100%;height:auto;display:block;border:1px solid #cfc5dc;box-shad
   <div class="box" role="dialog" aria-modal="true">
     <h2 id="mTitle">Edit act</h2>
     <div id="mAct">
-      <label>Person / group<input id="fName" autocomplete="off"></label>
-      <label>Act<input id="fAct" autocomplete="off"></label>
-      <label>Note <span class="small">(for organisers – not printed unless you choose)</span><input id="fNote" autocomplete="off" placeholder="e.g. Needs backing track"></label>
+      <label>This is a<select id="fKind"><option value="show">Show item – printed in the programme</option><option value="back">Backstage item – crew copy only</option></select></label>
+      <label><span id="lName">Person / group</span><input id="fName" autocomplete="off"></label>
+      <label><span id="lAct">Act</span><input id="fAct" autocomplete="off"></label>
+      <label>Note <span class="small">(for the crew copy – never printed in the programme)</span><input id="fNote" autocomplete="off" placeholder="e.g. Needs backing track"></label>
       <div class="chips" id="noteChips"></div>
-      <label class="inl"><input type="checkbox" id="fHide"> Hide from the printed programme <span class="small">(stays in your list)</span></label>
-      <label>Backing track <span class="small">(for organisers – never printed)</span><select id="fBack"><option value="">Not set</option><option value="yes">Yes – we have it</option><option value="no">No – still needed</option><option value="na">Not required</option></select></label>
+      <label class="inl"><input type="checkbox" id="fHide"> Save for later <span class="small">(moves to Unlisted – not printed, not on the crew copy)</span></label>
+      <label id="lBack">Backing track <span class="small">(crew copy only – never printed)</span><select id="fBack"><option value="">Not set</option><option value="yes">Yes – we have it</option><option value="no">No – still needed</option><option value="na">Not required</option></select></label>
     </div>
     <div id="mInt" hidden>
       <label>Interval heading<input id="fIntT"></label>
@@ -365,7 +389,7 @@ const FONTS={
 };
 const DEFAULTS=()=>({
   v:1,title:'Talent Show',subtitle:'Programme',accent:'#6b2c91',font:'classic',
-  order:'act-first',numbering:true,showNotes:false,border:true,
+  order:'act-first',numbering:true,border:true,crewSize:32,
   intervalText:'Interval',intervalSub:'',closingText:'Thank you for coming!',
   items:[],status:'draft',layout:'booklet',
   cover:{img:null,fit:'fill',zoom:100,x:50,y:50,rot:0,bg:'#ffffff',border:0,marks:[],
@@ -384,7 +408,7 @@ function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{
   try{ localStorage.setItem(KEY,JSON.stringify(S)); $('#savedNote').textContent='Auto-saved on this device'; }
   catch(e){ try{ const c=Object.assign({},S,{cover:Object.assign({},S.cover,{img:null})}); localStorage.setItem(KEY,JSON.stringify(c)); $('#savedNote').textContent='Saved (cover picture too big to keep – save a project file)'; }catch(e2){ $('#savedNote').textContent='Could not auto-save here – use the project file'; } }
 },250); }
-function migrate(o){ const c=o&&o.cover; if(c) ['heading','details'].forEach(k=>{ const b=c[k]; if(b&&b.vpos==null&&b.pos) b.vpos=b.pos==='top'?0:b.pos==='middle'?50:100; }); return o; }
+function migrate(o){ if(o&&Array.isArray(o.items)) o.items=o.items.filter(i=>!(i.type==='act'&&i.hidden)).concat(o.items.filter(i=>i.type==='act'&&i.hidden)); const c=o&&o.cover; if(c) ['heading','details'].forEach(k=>{ const b=c[k]; if(b&&b.vpos==null&&b.pos) b.vpos=b.pos==='top'?0:b.pos==='middle'?50:100; }); return o; }
 function loadSaved(){ try{ const t=localStorage.getItem(KEY); if(t) S=merge(DEFAULTS(),migrate(JSON.parse(t))); }catch(e){} }
 
 /* ---------- parsing / exporting the list ---------- */
@@ -397,12 +421,13 @@ function parseText(text,personFirst){
     let line=raw.replace(/ /g,' ').trim(); if(!line) continue;
     if(INTERVAL_RE.test(line)){ if(!sawInt){out.push({id:uid(),type:'interval'});sawInt=true;} continue; }
     line=line.replace(/^(?:\d{1,2}\s*[.)]\s+|\d{1,2}\s+[-–—:]\s+|[•·▪►*-]\s+)/,'');
-    let name='',act='',note='',backing='',hidden=false;
-    if(line.includes('|')){                       // our own export format: name | act | note
-      const f=line.split('|').map(s=>s.trim()); name=f[0]||''; act=f[1]||''; note=f[2]||''; backing=normBacking(f[3]); hidden=/^hid/i.test((f[4]||'').trim());
+    let name='',act='',note='',backing='',hidden=false,kind='show';
+    const flags=f=>{ f.slice(4).forEach(x=>{ x=(x||'').trim(); if(/^(hid|unlist)/i.test(x)) hidden=true; else if(/^back/i.test(x)) kind='back'; }); };
+    if(line.includes('|')){                       // our own export format: name | act | note | backing | Unlisted | Backstage
+      const f=line.split('|').map(s=>s.trim()); name=f[0]||''; act=f[1]||''; note=f[2]||''; backing=normBacking(f[3]); flags(f);
     } else {
       let a,b;
-      if(line.includes('\t')){ const f=line.split(/\t+/).map(s=>s.trim()); a=f[0]||''; b=f[1]||''; note=f[2]||''; backing=normBacking(f[3]); hidden=/^hid/i.test((f[4]||'').trim()); }
+      if(line.includes('\t')){ const f=line.split(/\t+/).map(s=>s.trim()); a=f[0]||''; b=f[1]||''; note=f[2]||''; backing=normBacking(f[3]); flags(f); }
       else{
         const m=line.match(/\s*[\[{]([^\]}]+)[\]}]\s*$/); if(m){note=m[1].trim(); line=line.slice(0,m.index).trim();}
         const mm=line.match(/^(.*?)\s+[-–—]+\s+(.*)$/)||line.match(/^(.*?)\s*[–—]\s*(.*)$/)||line.match(/^([^:]{2,}?):\s+(.*)$/)||line.match(/^(.*?),\s+(.*)$/);
@@ -411,7 +436,7 @@ function parseText(text,personFirst){
       if(personFirst){name=a;act=b;} else {act=a;name=b;}
     }
     if(!name&&!act) continue;
-    out.push({id:uid(),type:'act',name,act,note,backing,hidden});
+    out.push({id:uid(),type:'act',kind,name,act,note,backing,hidden});
   }
   return out;
 }
@@ -423,7 +448,7 @@ function ensureInterval(){
   if(!S.items.some(i=>!isAct(i))) S.items.splice(Math.ceil(acts/2),0,{id:uid(),type:'interval'});
 }
 function exportText(){
-  return S.items.map(i=>isAct(i)?[i.name,i.act,i.note,BACK_LABEL[i.backing]||'',i.hidden?'Hidden':''].join(' | ').replace(/( \| )+$/,''):'--- INTERVAL ---').join('\n');
+  return S.items.map(i=>isAct(i)?[i.name,i.act,i.note,BACK_LABEL[i.backing]||'',i.hidden?'Unlisted':'',i.kind==='back'?'Backstage':''].join(' | ').replace(/( \| )+$/,''):'--- INTERVAL ---').join('\n');
 }
 
 /* ---------- list UI ---------- */
@@ -432,28 +457,42 @@ function lines(it){
   return S.order==='act-first'?(a?[a,n]:[n,'']):(n?[n,a]:[a,'']);
 }
 function mk(tag,cls,text){const e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e;}
-function renderList(){
-  const list=$('#list'); list.innerHTML='';
-  if(!S.items.length){ list.appendChild(mk('div','empty','No acts yet – paste your list above, or add an act.')); updateCounts(); return; }
-  S.items.forEach(it=>{
-    const row=mk('div','row'+(isAct(it)?(it.hidden?' hid':''):' interval')); row.dataset.id=it.id;
-    const h=mk('button','handle editonly','☰'); h.setAttribute('aria-label','Drag to reorder'); h.type='button';
-    row.appendChild(h);
-    if(isAct(it)){
-      row.appendChild(mk('div','num','')); row.appendChild(mk('span','tag',''));
-      const t=mk('div','rtext'); const [l1,l2]=lines(it);
-      t.appendChild(mk('div','l1',l1||'(untitled)')); if(l2) t.appendChild(mk('div','l2',l2));
-      if(it.note) t.appendChild(mk('span','note','⚑ '+it.note));
-      if(it.backing) t.appendChild(mk('span','bk '+it.backing,'♪ Backing track: '+BACK_LABEL[it.backing]));
-      row.appendChild(t);
-    } else {
-      const t=mk('div','rtext'); t.appendChild(mk('div','l1',S.intervalText||'Interval')); if(S.intervalSub) t.appendChild(mk('div','l2',S.intervalSub)); row.appendChild(t);
-    }
-    if(isAct(it)){ const eye=mk('button','eye editonly',it.hidden?'Show':'Hide'); eye.type='button'; eye.title=it.hidden?'Put back in the printed programme':'Leave out of the printed programme'; row.appendChild(eye); }
+const isBack=i=>isAct(i)&&i.kind==='back';
+const isLive=i=>isAct(i)&&!i.hidden&&!isBack(i);   // appears in the printed programme
+function buildRow(it){
+  const unl=isAct(it)&&it.hidden, bk=isBack(it);
+  const row=mk('div','row'+(isAct(it)?(unl?' unl':bk?' back':''):' interval')); row.dataset.id=it.id;
+  if(!unl){ const h=mk('button','handle editonly','☰'); h.setAttribute('aria-label','Drag to reorder'); h.type='button'; row.appendChild(h); }
+  if(isAct(it)){
+    row.appendChild(mk('div','num','')); row.appendChild(mk('span','tag',''));
+    const t=mk('div','rtext');
+    if(bk){ t.appendChild(mk('div','l1',it.name||'(backstage item)')); if(it.act) t.appendChild(mk('div','l2',it.act)); }
+    else { const [l1,l2]=lines(it); t.appendChild(mk('div','l1',l1||'(untitled)')); if(l2) t.appendChild(mk('div','l2',l2)); }
+    if(it.note) t.appendChild(mk('span','note','⚑ '+it.note));
+    if(it.backing&&!bk) t.appendChild(mk('span','bk '+it.backing,'♪ Backing track: '+BACK_LABEL[it.backing]));
+    row.appendChild(t);
+  } else {
+    const t=mk('div','rtext'); t.appendChild(mk('div','l1',S.intervalText||'Interval')); if(S.intervalSub) t.appendChild(mk('div','l2',S.intervalSub)); row.appendChild(t);
+  }
+  if(unl){
+    const r1=mk('button','rest editonly','→ Act 1'), r2=mk('button','rest editonly','→ Act 2');
+    r1.type=r2.type='button'; r1.dataset.side='1'; r2.dataset.side='2'; r1.title='Put back at the end of Act 1'; r2.title='Put back at the end of Act 2';
+    row.append(r1,r2);
+  } else {
+    if(isAct(it)){ const lt=mk('button','later editonly','Save for later'); lt.type='button'; lt.title='Move to Unlisted – left out of the programme and the crew copy'; row.appendChild(lt); }
     const mv=mk('div','mv editonly'); const up=mk('button','','▲'),dn=mk('button','','▼');
     up.type=dn.type='button'; up.dataset.dir='-1'; dn.dataset.dir='1'; up.setAttribute('aria-label','Move up'); dn.setAttribute('aria-label','Move down');
-    mv.append(up,dn); row.appendChild(mv); list.appendChild(row);
-  });
+    mv.append(up,dn); row.appendChild(mv);
+  }
+  return row;
+}
+function renderList(){
+  const list=$('#list'), ul=$('#unlisted'); list.innerHTML=''; ul.innerHTML='';
+  const main=S.items.filter(i=>!(isAct(i)&&i.hidden)), unl=S.items.filter(i=>isAct(i)&&i.hidden);
+  if(!S.items.length){ list.appendChild(mk('div','empty','No acts yet – paste your list above, or add an act.')); }
+  main.forEach(it=>list.appendChild(buildRow(it)));
+  unl.forEach(it=>ul.appendChild(buildRow(it)));
+  $('#unlistedBox').hidden=!unl.length;
   renumberDOM(); updateCounts();
 }
 function renumberDOM(){
@@ -461,15 +500,17 @@ function renumberDOM(){
   $$('#list .row').forEach(r=>{
     if(r.classList.contains('interval')){ side=2; return; }
     r.classList.toggle('side2',side===2);
-    if(r.classList.contains('hid')){ $('.num',r).textContent='–'; $('.tag',r).textContent='Hidden'; return; }
+    if(r.classList.contains('back')){ $('.num',r).textContent='▸'; $('.tag',r).textContent='Backstage'; return; }
     n++; $('.num',r).textContent=n; $('.tag',r).textContent='Act '+side;
   });
+  $$('#unlisted .row').forEach(r=>{ $('.num',r).textContent='–'; $('.tag',r).textContent='Unlisted'; });
 }
 function updateCounts(){
   const idx=S.items.findIndex(i=>!isAct(i)); const cut=idx<0?S.items.length:idx;
-  const shown=i=>isAct(i)&&!i.hidden, a1=S.items.slice(0,cut).filter(shown).length, a2=S.items.slice(cut).filter(shown).length, nHid=S.items.filter(i=>isAct(i)&&i.hidden).length;
-  const notes=S.items.filter(i=>isAct(i)&&i.note).length, needBk=S.items.filter(i=>isAct(i)&&i.backing==='no').length;
-  $('#counts').textContent=S.items.length?`Act 1: ${a1} · Act 2: ${a2}`+(notes?` · ⚑ ${notes} with notes`:'')+(nHid?` · ${nHid} hidden from print`:'')+(needBk?` · ♪ ${needBk} backing track${needBk>1?'s':''} still needed`:''):'';
+  const a1=S.items.slice(0,cut).filter(isLive).length, a2=S.items.slice(cut).filter(isLive).length;
+  const nBack=S.items.filter(i=>isBack(i)&&!i.hidden).length, nUnl=S.items.filter(i=>isAct(i)&&i.hidden).length;
+  const notes=S.items.filter(i=>isAct(i)&&!i.hidden&&i.note).length, needBk=S.items.filter(i=>isAct(i)&&!i.hidden&&!isBack(i)&&i.backing==='no').length;
+  $('#counts').textContent=S.items.length?`Act 1: ${a1} · Act 2: ${a2}`+(nBack?` · ▸ ${nBack} backstage`:'')+(notes?` · ⚑ ${notes} with notes`:'')+(nUnl?` · ${nUnl} unlisted`:'')+(needBk?` · ♪ ${needBk} backing track${needBk>1?'s':''} still needed`:''):'';
 }
 function afterListChange(){ save(); renderList(); renderPreviews(); }
 
@@ -499,35 +540,50 @@ function startDrag(e,row){
     window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',end); window.removeEventListener('pointercancel',end);
     row.classList.remove('dragging'); row.style.transform='';
     const ids=$$('#list .row').map(r=>r.dataset.id); const byId=Object.fromEntries(S.items.map(i=>[i.id,i]));
-    S.items=ids.map(id=>byId[id]); afterListChange();
+    S.items=ids.map(id=>byId[id]).concat(S.items.filter(i=>isAct(i)&&i.hidden)); afterListChange();
   };
   window.addEventListener('pointermove',move); window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end);
   raf=requestAnimationFrame(upd);
 }
 $('#list').addEventListener('pointerdown',e=>{ const h=e.target.closest('.handle'); if(h) startDrag(e,h.closest('.row')); });
-$('#list').addEventListener('click',e=>{
+function rowClick(e){
   if(S.status==='final') return;
   const row=e.target.closest('.row'); if(!row) return;
   if(e.target.closest('.handle')) return;
-  const eyeB=e.target.closest('.eye');
-  if(eyeB){ const it=S.items.find(x=>x.id===row.dataset.id); if(it){ it.hidden=!it.hidden; afterListChange(); } return; }
+  const it=S.items.find(x=>x.id===row.dataset.id); if(!it) return;
+  if(e.target.closest('.later')){ it.hidden=true; S.items=S.items.filter(x=>x!==it).concat(it); afterListChange(); return; }
+  const rs=e.target.closest('.rest');
+  if(rs){ it.hidden=false; S.items=S.items.filter(x=>x!==it);
+    if(rs.dataset.side==='1'){ const k=S.items.findIndex(i=>!isAct(i)); if(k<0) S.items.push(it); else S.items.splice(k,0,it); }
+    else { const k=S.items.findIndex(i=>isAct(i)&&i.hidden); if(k<0) S.items.push(it); else S.items.splice(k,0,it); }
+    ensureInterval(); afterListChange(); return; }
   const b=e.target.closest('.mv button');
   if(b){ const i=S.items.findIndex(x=>x.id===row.dataset.id), j=i+Number(b.dataset.dir);
-    if(j<0||j>=S.items.length) return; [S.items[i],S.items[j]]=[S.items[j],S.items[i]]; afterListChange();
+    if(j<0||j>=S.items.length||(isAct(S.items[j])&&S.items[j].hidden)) return; [S.items[i],S.items[j]]=[S.items[j],S.items[i]]; afterListChange();
     const nr=$(`#list .row[data-id="${row.dataset.id}"]`); if(nr){ const nb=$(`.mv button[data-dir="${b.dataset.dir}"]`,nr); nb&&nb.focus(); } return; }
   openEdit(row.dataset.id);
-});
+}
+$('#list').addEventListener('click',rowClick); $('#unlisted').addEventListener('click',rowClick);
 
 /* edit modal */
 let editing=null;
 const NOTE_CHIPS=['Needs backing track','Who is accompanying this?','Needs microphone','Needs piano','Check spelling','Confirm act length'];
-function openEdit(id){
-  const isNew=!id; let it=id?S.items.find(i=>i.id===id):{id:uid(),type:'act',name:'',act:'',note:'',backing:''};
+function applyKindUI(){
+  const back=$('#fKind').value==='back';
+  $('#lName').textContent=back?'Heading / cue':'Person / group';
+  $('#lAct').textContent=back?'Instructions':'Act';
+  $('#fName').placeholder=back?'e.g. Compere, Scene shift, Lights':'';
+  $('#fAct').placeholder=back?'e.g. Introduce Year 6 Choir, then clear the stage':'';
+  $('#lBack').hidden=back; $('#mSwap').hidden=back;
+}
+$('#fKind').onchange=applyKindUI;
+function openEdit(id,kind){
+  const isNew=!id; let it=id?S.items.find(i=>i.id===id):{id:uid(),type:'act',kind:kind||'show',name:'',act:'',note:'',backing:''};
   editing={it,isNew};
   const act=isAct(it);
   $('#mAct').hidden=!act; $('#mInt').hidden=act; $('#mSwap').hidden=!act; $('#mDel').hidden=isNew||!act;
-  $('#mTitle').textContent=isNew?'Add an act':act?'Edit act':'Interval wording';
-  if(act){ $('#fName').value=it.name; $('#fAct').value=it.act; $('#fNote').value=it.note||''; $('#fBack').value=it.backing||''; $('#fHide').checked=!!it.hidden; }
+  $('#mTitle').textContent=isNew?(it.kind==='back'?'Add a backstage item':'Add an act'):act?(it.kind==='back'?'Edit backstage item':'Edit act'):'Interval wording';
+  if(act){ $('#fKind').value=it.kind==='back'?'back':'show'; $('#fName').value=it.name; $('#fAct').value=it.act; $('#fNote').value=it.note||''; $('#fBack').value=it.backing||''; $('#fHide').checked=!!it.hidden; applyKindUI(); }
   else { $('#fIntT').value=S.intervalText; $('#fIntS').value=S.intervalSub; }
   $('#modal').hidden=false; setTimeout(()=>{ (act?$('#fName'):$('#fIntT')).focus(); },30);
 }
@@ -535,9 +591,12 @@ function closeModal(){ $('#modal').hidden=true; editing=null; }
 function saveModal(){
   if(!editing) return; const it=editing.it;
   if(isAct(it)){
-    it.name=$('#fName').value.trim(); it.act=$('#fAct').value.trim(); it.note=$('#fNote').value.trim(); it.backing=$('#fBack').value; it.hidden=$('#fHide').checked;
+    const wasHidden=!!it.hidden;
+    it.kind=$('#fKind').value==='back'?'back':'show';
+    it.name=$('#fName').value.trim(); it.act=$('#fAct').value.trim(); it.note=$('#fNote').value.trim(); it.backing=it.kind==='back'?'':$('#fBack').value; it.hidden=$('#fHide').checked;
     if(!it.name&&!it.act){ closeModal(); return; }
     if(editing.isNew){ S.items.push(it); ensureInterval(); }
+    else if(it.hidden&&!wasHidden){ S.items=S.items.filter(x=>x!==it).concat(it); }
   } else { S.intervalText=$('#fIntT').value.trim(); S.intervalSub=$('#fIntS').value.trim(); syncInputs(); }
   closeModal(); afterListChange();
 }
@@ -578,7 +637,8 @@ function doImport(replace){
 }
 $('#btnBuild').onclick=()=>doImport(true); $('#btnAppend').onclick=()=>doImport(false);
 $('#btnAdd').onclick=()=>openEdit(null);
-$('#btnSwapAll').onclick=()=>{ S.items.filter(isAct).forEach(i=>{const a=i.name;i.name=i.act;i.act=a;}); afterListChange(); };
+$('#btnAddBack').onclick=()=>openEdit(null,'back');
+$('#btnSwapAll').onclick=()=>{ S.items.filter(i=>isAct(i)&&!isBack(i)).forEach(i=>{const a=i.name;i.name=i.act;i.act=a;}); afterListChange(); };
 $('#btnClear').onclick=()=>{ if(S.items.length&&confirm('Clear the whole line-up?')){ S.items=[]; $('#pasteBox').open=true; afterListChange(); } };
 
 /* draft / final */
@@ -629,7 +689,7 @@ function pageHead(ctx,big){
 function drawActs(ctx,actNo){
   const fam=FONTS[S.font].body, acc=S.accent;
   const idx=S.items.findIndex(i=>!isAct(i)), cut=idx<0?S.items.length:idx;
-  const vis=i=>isAct(i)&&!i.hidden, before=S.items.slice(0,cut).filter(vis), after=S.items.slice(cut).filter(vis);
+  const vis=isLive, before=S.items.slice(0,cut).filter(vis), after=S.items.slice(cut).filter(vis);
   const list=actNo===1?before:after, start=actNo===1?1:before.length+1;
   frame(ctx); pageHead(ctx,'Act '+actNo);
   ctx.font=F('italic',46,fam);
@@ -637,16 +697,15 @@ function drawActs(ctx,actNo){
   const y0=540, footH=actNo===1?220+subLines.length*60:(S.closingText?210:90);
   const availH=H-210-footH-y0;
   const numW=S.numbering?170:0, textX=L+numW, textW=CW-numW-(S.numbering?20:0);
-  const A=56,B=45,N=34,GAP=58;
+  const A=56,B=45,GAP=58;
   const layout=k=>{
     const rows=[]; let tot=0;
     list.forEach(it=>{
       const [l1,l2]=lines(it);
       ctx.font=F('bold',A*k,fam); const L1=wrap(ctx,l1,textW);
       ctx.font=F('italic',B*k,fam); const L2=l2?wrap(ctx,l2,textW):[];
-      let L3=[]; if(S.showNotes&&it.note){ ctx.font=F('normal',N*k,fam); L3=wrap(ctx,'('+it.note+')',textW); }
-      const h=L1.length*A*k*1.2+L2.length*B*k*1.25+L3.length*N*k*1.2;
-      rows.push({L1,L2,L3,h}); tot+=h;
+      const h=L1.length*A*k*1.2+L2.length*B*k*1.25;
+      rows.push({L1,L2,h}); tot+=h;
     });
     tot+=GAP*k*Math.max(0,list.length-1); return {rows,tot};
   };
@@ -666,8 +725,6 @@ function drawActs(ctx,actNo){
     r.L1.forEach(t=>{ y+=A*k*1.2; ctx.fillText(t,x,y-A*k*0.22); });
     ctx.fillStyle='#4a4057'; ctx.font=F('italic',B*k,fam);
     r.L2.forEach(t=>{ y+=B*k*1.25; ctx.fillText(t,x,y-B*k*0.25); });
-    ctx.fillStyle='#8a7d99'; ctx.font=F('normal',N*k,fam);
-    r.L3.forEach(t=>{ y+=N*k*1.2; ctx.fillText(t,x,y-N*k*0.22); });
     y=top+r.h+GAP*k;
   });
   // footer
@@ -809,10 +866,11 @@ function syncInputs(){
 function bindInputs(){
   $$('[data-k]').forEach(el=>{
     const h=()=>{ const k=el.dataset.k;
-      const v=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number')?Number(el.value):el.value;
+      const v=el.type==='checkbox'?el.checked:(el.type==='range'||el.type==='number'||k==='crewSize')?Number(el.value):el.value;
       set(S,k,v);
       if(k==='order'||k==='intervalText'||k==='intervalSub') renderList();
       if(k==='layout') updateTip();
+      if(k==='crewSize') refreshCrew();
       save(); renderPreviews(); };
     el.addEventListener('input',h); el.addEventListener('change',h);
   });
@@ -881,7 +939,7 @@ const GROUP_RE=/\b(year|class|choir|group|band|club|troupe|team|drummers|rockers
 const TITLE_RE=/^(mr|mrs|miss|ms|mx|dr|sir)\.?\s+/i;
 function performersList(){
   const seen=new Set(), people=[], groups=[];
-  S.items.filter(i=>isAct(i)&&!i.hidden).forEach(it=>{
+  S.items.filter(isLive).forEach(it=>{
     (it.name||'').split(/\s*(?:,|&|\+|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean).forEach(n=>{
       const k=n.toLowerCase(); if(seen.has(k)) return; seen.add(k);
       (GROUP_RE.test(n)?groups:people).push(n);
@@ -1020,7 +1078,7 @@ function switchTab(n){
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
   $$('.tab').forEach(t=>t.hidden=t.id!=='tab-'+n);
   if(n==='thanks'&&!S.thanks.perfDone&&!perfSection(S.thanks.text)&&performersList().length) updatePerformers(true);
-  if(n==='export'){ $('#exportText').value=exportText(); updateTip(); }
+  if(n==='export'){ $('#exportText').value=exportText(); refreshCrew(); updateTip(); }
   renderPreviews(); window.scrollTo(0,0);
 }
 $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) switchTab(b.dataset.tab); });
@@ -1045,6 +1103,79 @@ async function restoreCover(){
   coverBase=coverSrc=null;
   if(S.cover.img){ try{ const img=await loadImgUrl(S.cover.img); await setCoverFromImage(img,false); }catch(e){} }
 }
+
+
+/* ---------- Backstage crew copy ---------- */
+function crewModel(){
+  const idx=S.items.findIndex(i=>!isAct(i)), cut=idx<0?S.items.length:idx;
+  const live=i=>isAct(i)&&!i.hidden; let n=0;
+  const conv=it=>{
+    if(isBack(it)) return {t:'back',head:it.name||'',text:it.act||'',note:it.note||''};
+    n++; const [l1,l2]=lines(it);
+    return {t:'show',n,l1,l2,note:it.note||'',bk:(it.backing==='yes'||it.backing==='no')?BACK_LABEL[it.backing]:''};
+  };
+  const act1=S.items.slice(0,cut).filter(live).map(conv), act2=S.items.slice(cut).filter(live).map(conv);
+  return {act1,act2};
+}
+function crewPlain(){
+  const m=crewModel(), o=[]; const title=(S.title||'Show').toUpperCase();
+  o.push(title+' – CREW COPY',''); 
+  const block=(name,list)=>{
+    o.push('=== '+name+' ===','');
+    if(!list.length) o.push('(nothing listed)','');
+    list.forEach(it=>{
+      if(it.t==='back'){ o.push('>>> '+(it.head||'BACKSTAGE').toUpperCase()); if(it.text) o.push('    '+it.text); if(it.note) o.push('    NOTE: '+it.note); o.push(''); }
+      else { o.push(it.n+'. '+(it.l1||'')); if(it.l2) o.push('    '+it.l2); if(it.note) o.push('    NOTE: '+it.note); if(it.bk) o.push('    BACKING TRACK: '+it.bk); o.push(''); }
+    });
+  };
+  block('ACT 1',m.act1);
+  o.push('--- '+(S.intervalText||'Interval').toUpperCase()+' ---'); if(S.intervalSub) o.push(S.intervalSub); o.push('');
+  block('ACT 2',m.act2);
+  o.push('--- END OF SHOW ---');
+  return o.join('\n');
+}
+function rtfEsc(t){
+  return String(t).replace(/[\\{}]/g,c=>'\\'+c).replace(/[^\x00-\x7e]/g,c=>{ let n=c.charCodeAt(0); if(n>32767) n-=65536; return '\\u'+n+'?'; }).replace(/\r?\n/g,'\\line ');
+}
+function crewRtf(){
+  const m=crewModel(), pt=Number(S.crewSize)||32, fs=pt*2, big=fs+16, hug=fs+36;
+  const o=[`{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0\\fswiss\\fcharset0 Arial;}}\\paperw11906\\paperh16838\\margl850\\margr850\\margt850\\margb850\\viewkind4\\uc1\\f0\\fs${fs}`];
+  o.push(`\\pard\\qc\\sa240\\b\\fs${fs} ${rtfEsc((S.title||'Show').toUpperCase())} – CREW COPY\\b0\\par`.replace('–','\\u8211?'));
+  const head=(name,brk)=>o.push(`\\pard${brk?'\\pagebb':''}\\qc\\sb240\\sa240\\b\\fs${hug} ${name}\\b0\\fs${fs}\\par`);
+  const block=(name,list,brk)=>{
+    head(name,brk);
+    if(!list.length) o.push(`\\pard\\qc\\i (nothing listed)\\i0\\par`);
+    list.forEach(it=>{
+      if(it.t==='back'){
+        const bx='\\box\\brdrs\\brdrw30\\brsp100\\li200\\ri200';
+        o.push(`\\pard${bx}\\sb360\\b \\u9658? ${rtfEsc((it.head||'BACKSTAGE').toUpperCase())}\\b0\\par`);
+        if(it.text) o.push(`\\pard${bx} ${rtfEsc(it.text)}\\par`);
+        if(it.note) o.push(`\\pard${bx}\\i NOTE: ${rtfEsc(it.note)}\\i0\\par`);
+        o.push('\\pard\\sb0\\par');
+      } else {
+        o.push(`\\pard\\sb360\\li500\\fi-500\\b ${it.n}.\\tab ${rtfEsc(it.l1)}\\b0\\par`);
+        if(it.l2) o.push(`\\pard\\li500 ${rtfEsc(it.l2)}\\par`);
+        if(it.note) o.push(`\\pard\\li500\\i NOTE: ${rtfEsc(it.note)}\\i0\\par`);
+        if(it.bk) o.push(`\\pard\\li500\\b BACKING TRACK: ${rtfEsc(it.bk)}\\b0\\par`);
+      }
+    });
+  };
+  block('ACT 1',m.act1,false);
+  o.push(`\\pard\\qc\\sb480\\sa120\\brdrt\\brdrs\\brdrw30\\brsp100\\brdrb\\brdrs\\brdrw30\\brsp100\\b ${rtfEsc((S.intervalText||'Interval').toUpperCase())}\\b0\\par`);
+  if(S.intervalSub) o.push(`\\pard\\qc ${rtfEsc(S.intervalSub)}\\par`);
+  block('ACT 2',m.act2,true);
+  o.push(`\\pard\\qc\\sb480\\b END OF SHOW\\b0\\par`);
+  o.push('}');
+  return o.join('\n');
+}
+function refreshCrew(){ $('#crewText').value=crewPlain(); }
+$('#btnCrewRtf').onclick=()=>{ download(new Blob([crewRtf()],{type:'application/rtf'}),slug()+'-crew-copy.rtf'); $('#crewMsg').textContent='Saved the crew copy (.rtf).'; };
+$('#btnCrewTxt').onclick=()=>{ download(new Blob([crewPlain()+'\n'],{type:'text/plain'}),slug()+'-crew-copy.txt'); $('#crewMsg').textContent='Saved the crew copy (.txt).'; };
+$('#btnCrewCopy').onclick=async()=>{
+  const t=crewPlain(), box=$('#crewText'); box.value=t;
+  try{ await navigator.clipboard.writeText(t); $('#crewMsg').textContent='Copied.'; }
+  catch(e){ box.select(); document.execCommand&&document.execCommand('copy'); $('#crewMsg').textContent='Text selected – use your device’s Copy command.'; }
+};
 
 /* ---------- PDF export ---------- */
 function makePDF(pages){
