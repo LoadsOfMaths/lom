@@ -15,7 +15,6 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Baked Bean Sim | `baked-bean-sim/` |
 | Block Shift | `block-shift/` |
 | Bouncer | `bouncer/` |
-| Bounds Lab | `bounds-lab/` |
 | Brain Gym | `brain-gym/` |
 | Bubble Pop | `bubble-pop/` |
 | Calendar Countdown | `calendar-countdown/` |
@@ -63,6 +62,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Nul Points! | `nul-points/` |
 | Number Forensics | `number-forensics/` |
 | Number Memory Game | `number-memory-game/` |
+| Out Of Bounds | `out-of-bounds/` |
 | Over & Under | `over-and-under/` |
 | Pancake Flipper | `pancake-flipper/` |
 | Pelmanism | `pelmanism/` |
