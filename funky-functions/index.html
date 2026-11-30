@@ -166,6 +166,9 @@ sub{font-size:.62em;line-height:0}
 .cwv.no{color:#ffd1f0}
 .tbl td.ok{color:var(--mint);font-weight:900}
 .tbl{font-size:clamp(14px,1.8vw,20px)}
+.tbscroll{max-height:42vh;overflow:auto}
+.cwtool label{font-weight:900;color:var(--butter)}
+.cwtool input{width:4.2em}
 </style>
 </head>
 <body>
@@ -1186,15 +1189,16 @@ var TABS=[
   {id:'comp',name:'2 · fg(x)',win:'COMPOSITE.EXE',lv:['One step each','Two steps each','Find fg(x)','Squares & ff(x)']},
   {id:'inv',name:'3 · f⁻¹(x)',win:'INVERSE.EXE',lv:['Numbers, easy','Numbers, two steps','Find f⁻¹(x)','Trickier f⁻¹(x)']},
   {id:'iter',name:'4 · Round & round',win:'ITERATE.EXE',lv:['Whole numbers','Roots & reciprocals','Where does it settle?']},
-  {id:'cw',name:'5 · Function mode',win:'FUNCTION_MODE.EXE',lv:[]}
+  {id:'cw',name:'5 · Function mode',win:'FUNCTION_MODE.EXE',lv:[]},
+  {id:'tb',name:'6 · Table mode',win:'TABLE_MODE.EXE',lv:[]}
 ];
-var S={tab:0,lv:[1,1,1,1,1],score:0,streak:0,q:null,buf:'',pi:0,errs:0,done:false,msg:null,revealed:false};
+var S={tab:0,lv:[1,1,1,1,1,1],score:0,streak:0,q:null,buf:'',pi:0,errs:0,done:false,msg:null,revealed:false};
 function T(){return TABS[S.tab];}
 function tid(){return T().id;}
 function isNum(){return !!S.q&&S.q.kind==='num';}
 function newQ(){
   var id=tid(),l=S.lv[S.tab],q;
-  if(id==='cw'){S.q={kind:'cw'};S.buf='';S.msg=null;S.done=false;return;}
+  if(id==='cw'||id==='tb'){S.q={kind:'cw'};S.buf='';S.msg=null;S.done=false;return;}
   S.buf='';S.msg=null;S.done=false;S.errs=0;S.revealed=false;S.pi=0;
   q=({eval:genEval,comp:genComp,inv:genInv,iter:genIter})[id](l);
   q.wrong={};q.known=q.parts?q.parts.map(function(){return false;}):[];
@@ -1267,6 +1271,7 @@ function actionsHTML(){
 function draw(){
   $('#tabs').innerHTML=TABS.map(function(t,i){return '<button class="pill c'+(i%4)+(i===S.tab?' on':'')+'" data-tab="'+i+'" role="tab" aria-selected="'+(i===S.tab)+'">'+t.name+'</button>';}).join('');
   if(tid()==='cw'){drawCW();return;}
+  if(tid()==='tb'){drawTB();return;}
   $('#levels').innerHTML=T().lv.map(function(n,i){return '<button class="pill lvl'+(S.lv[S.tab]===i+1?' on':'')+'" data-lv="'+(i+1)+'">Level '+(i+1)+'<small>'+n+'</small></button>';}).join('');
   $('#winTitle').textContent=T().win;
   $('#prompt').innerHTML='<div>'+promptHTML()+'</div>';
@@ -1535,11 +1540,82 @@ function cwInput(e){
   cwUpdate();
 }
 
+/* ================= Table mode (ClassWiz-style) ================= */
+var TB={s:'-2',e:'4',p:'1',pre:[
+  ['x^2-2x-3','',-2,4,1,'roots at −1 and 3'],
+  ['x^3-x-1','',1,2,0.1,'zoom in on a root'],
+  ['x^3-3x','',-3,3,0.5,'a cubic to sketch'],
+  ['x^2','2x+3',-2,4,1,'compare f and g']
+]};
+function tbNum(s){var v=parseFloat(String(s).replace(/−/g,'-'));return v;}
+function tbFmt(v){return cwNum(v).replace('−','-');}
+function tbUpdate(){
+  var out=$('#tbout'),err=$('#tberr'),zb=$('#tbzoom');if(!out)return;
+  out.innerHTML='';zb.innerHTML='';err.textContent='';
+  var blankG=!String(CW.g).replace(/\s/g,'');
+  var C;
+  try{
+    if(!String(CW.f).replace(/\s/g,''))throw new Error('Type f(x) first');
+    var F=cwParse(CW.f),G=cwParse(blankG?'0':CW.g);
+    if(F.uses.f)throw new Error('f(x) cannot use f');
+    if(G.uses.g)throw new Error('g(x) cannot use g');
+    if(F.uses.g&&G.uses.f)throw new Error('f and g cannot call each other');
+    if(F.uses.g&&blankG)throw new Error('f uses g, so g(x) cannot be empty');
+    C={F:F.tree,G:G.tree};
+  }catch(e){err.textContent=e.message;return;}
+  var a=tbNum(TB.s),b=tbNum(TB.e),p=tbNum(TB.p);
+  if(!isFinite(a)||!isFinite(b)||!isFinite(p)){err.textContent='Syntax ERROR (Start, End and Step must be numbers)';return;}
+  if(a>=b){err.textContent='Start must be less than End';return;}
+  if(p<=0){err.textContent='Step must be positive';return;}
+  var n=Math.floor((b-a)/p+1e-9)+1,max=blankG?45:30;
+  if(n>max){err.textContent='Too many rows ('+n+'). The most allowed is '+max+'. Try a bigger step.';return;}
+  var h='<table class="tbl"><tr><th>x</th><th>f(x)</th>'+(blankG?'':'<th>g(x)</th>')+'</tr>',prev=null,changes=[];
+  for(var i=0;i<n;i++){
+    var x=Math.round((a+i*p)*1e9)/1e9,r=cwCall(C,'f',x),q=blankG?null:cwCall(C,'g',x);
+    var zero=!r.e&&Math.abs(r.v)<1e-9;
+    if(prev&&!r.e&&prev.v!==null&&!zero&&prev.v!==0&&prev.v*r.v<0)changes.push([prev.x,x]);
+    prev=r.e?null:{x:x,v:Math.abs(r.v)<1e-9?0:r.v};
+    h+='<tr><td>'+cwNum(x)+'</td>'+(zero?'<td class="ok">':'<td>')+(r.e?r.e:cwNum(r.v))+'</td>'+(blankG?'':(q.e?'<td>'+q.e+'</td>':'<td>'+cwNum(q.v)+'</td>'))+'</tr>';
+  }
+  out.innerHTML=h+'</table>';
+  var info=$('#tbinfo');
+  if(changes.length){
+    info.className='cwv yes';
+    info.innerHTML='f(x) changes sign between '+changes.map(function(c){return 'x = '+cwNum(c[0])+' and x = '+cwNum(c[1]);}).join(', and between ')+'. There is a root in there.';
+    zb.innerHTML=changes.slice(0,3).map(function(c,i){return '<button class="pill go" data-tb="'+i+'" data-a="'+c[0]+'" data-b="'+c[1]+'">Zoom in: '+cwNum(c[0])+' to '+cwNum(c[1])+'</button>';}).join('');
+  }else{info.className='cwv';info.innerHTML='f(x) does not change sign in this table. Green rows are exact zeros.';}
+}
+function drawTB(){
+  $('#levels').innerHTML='';
+  $('#padWin').style.display='none';
+  $('#winTitle').textContent=T().win;
+  $('#prompt').innerHTML='<div>Table mode: choose f(x) (and g(x) if you like), then Start, End and Step.</div>';
+  var m=$('#msg');m.className='msg info';m.innerHTML='Look for where f(x) changes sign, then zoom in with a smaller step to home in on the root. Useful for drawing graphs too.';
+  $('#options').innerHTML='';$('#actions').innerHTML='';$('#score').innerHTML='';
+  $('#stage').innerHTML='<div class="cw">'+
+   '<div class="cwrow"><label for="tbf">f(x) =</label><input id="tbf" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+CW.f+'"></div>'+
+   '<div class="cwrow"><label for="tbg">g(x) =</label><input id="tbg" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="(optional)" value="'+CW.g+'"></div>'+
+   '<div class="cwtool"><label for="tbs">Start</label><input id="tbs" inputmode="decimal" autocomplete="off" value="'+TB.s+'"><label for="tbe">End</label><input id="tbe" inputmode="decimal" autocomplete="off" value="'+TB.e+'"><label for="tbp">Step</label><input id="tbp" inputmode="decimal" autocomplete="off" value="'+TB.p+'"></div>'+
+   '<div class="cwerr" id="tberr"></div><div id="tbout" class="tbscroll"></div><div class="cwv" id="tbinfo"></div><div class="cwpre" id="tbzoom"></div>'+
+   '<div class="cwpre">'+TB.pre.map(function(p,i){return '<button class="pill alt" data-tbp="'+i+'">'+p[5]+'</button>';}).join('')+'</div></div>';
+  tbUpdate();
+}
+function tbPreset(i){var p=TB.pre[i];CW.f=p[0];CW.g=p[1];TB.s=String(p[2]);TB.e=String(p[3]);TB.p=String(p[4]);drawTB();}
+function tbZoom(btn){var a=+btn.dataset.a,b=+btn.dataset.b;TB.s=cwNum(a).replace('−','-');TB.e=cwNum(b).replace('−','-');TB.p=cwNum((b-a)/10).replace('−','-');
+  $('#tbs').value=TB.s;$('#tbe').value=TB.e;$('#tbp').value=TB.p;tbUpdate();}
+function tbInput(e){
+  var id=e.target&&e.target.id;
+  if(id==='tbf')CW.f=e.target.value;else if(id==='tbg')CW.g=e.target.value;else if(id==='tbs')TB.s=e.target.value;else if(id==='tbe')TB.e=e.target.value;else if(id==='tbp')TB.p=e.target.value;else return false;
+  tbUpdate();return true;
+}
+
 /* ================= events ================= */
 FFR.h[2]={};
 FFR.h[2].click=function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.dataset.cw!==undefined){cwPreset(+b.dataset.cw);return;}
+  if(b.dataset.tbp!==undefined){tbPreset(+b.dataset.tbp);return;}
+  if(b.dataset.tb!==undefined){tbZoom(b);return;}
   if(b.dataset.tab!==undefined){setTab(+b.dataset.tab);}
   else if(b.dataset.lv!==undefined){setLevel(+b.dataset.lv);}
   else if(b.dataset.key!==undefined){key(b.dataset.key);}
@@ -1575,7 +1651,7 @@ var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeou
 window.FF2={S:S,TABS:TABS,key:key,submit:submit,choose:choose,next:next,reveal:reveal,setTab:setTab,setLevel:setLevel,newQ:newQ,draw:draw,
   genEval:genEval,genComp:genComp,genInv:genInv,genIter:genIter,demoSteps:demoSteps,demoOpen:demoOpen,demoDraw:demoDraw,D:D,TESTS:TESTS};
 FFR.h[2].enter=function(){$('#pad').innerHTML=padHTML;if(!S.q)newQ();draw();};
-FFR.h[2].input=function(e){cwInput(e);};
+FFR.h[2].input=function(e){if(!tbInput(e))cwInput(e);};
 })();
 
 </script>
