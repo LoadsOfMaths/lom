@@ -285,7 +285,10 @@ const CTX=[
   {n:'The time taken to run a race',nn:'time',a:'seconds',w:'second'},
   {n:'The height of a tree',nn:'height',a:'m',w:'metre'},
   {n:'The width of a river',nn:'width',a:'m',w:'metre'},
-  {n:'The mass of a bag of flour',nn:'mass',a:'g',w:'gram'}
+  {n:'The mass of a bag of flour',nn:'mass',a:'g',w:'gram'},
+  {n:'The attendance at a concert',nn:'attendance',a:'',w:'',cnt:true},
+  {n:'The attendance at a football match',nn:'attendance',a:'',w:'',cnt:true},
+  {n:'The number of visitors to a museum in a year',nn:'number of visitors',a:'',w:'',cnt:true}
 ];
 const VARS=['x','m','t','d','h','w'];
 
@@ -306,8 +309,9 @@ function genFind(L,mode){
     if(e-sf+1<-4)return null;
     u=Math.pow(10,e-sf+1);v=clean(Number(d)*u);
   }
-  let ctx=pick(CTX);
-  const x=pick(VARS);
+  // counts (whole numbers) only make sense rounded to the nearest 10, 100, 1000...
+  const ctx=pick(CTX.filter(c=>!c.cnt||(!trunc&&u>=10&&v>=2000)));
+  const x=ctx.cnt?'n':pick(VARS);
   const q=mk(v,u,{mode,unit:ctx.a,word:ctx.w,sf,sym:x});
   q.word=ctx.w;
   const how=(trunc?'truncated to ':'correct to ')+accPhrase(q);
@@ -315,8 +319,10 @@ function genFind(L,mode){
   const wantInt=L===3||(L===2&&Math.random()<.5);
   const intv='<b>'+q.lbs+' ≤ '+x+' &lt; '+q.ubs+'</b>';
   const ask=wantInt?P('Write down the error interval for the actual '+ctx.nn+', <b>'+x+'</b>'+(ctx.a?' '+ctx.a:'')+'.'):P('Write down the lower bound and the upper bound of the '+ctx.nn+'.');
-  const fin=wantInt?ansBox(q.lbs+' ≤ '+x+' &lt; '+q.ubs):ansBox('lower bound = '+q.lbs+'<br>upper bound = '+q.ubs);
+  const note=ctx.cnt?P('<b>Note:</b> the '+ctx.nn+' is a whole number, so the largest it could actually be is <b>'+nf(q.ub-1,0)+'</b>. We still give <b>'+q.ubs+'</b> as the upper bound, and that is what examiners expect.'):'';
+  const fin=(wantInt?ansBox(q.lbs+' ≤ '+x+' &lt; '+q.ubs):ansBox('lower bound = '+q.lbs+'<br>upper bound = '+q.ubs))+note;
   if(!chk(q.lb<q.ub&&q.lb>=0,'find'))return null;
+  if(ctx.cnt&&!chk(Number.isInteger(q.lb)&&Number.isInteger(q.ub)&&u>=10,'count'))return null;
   {const f=x=>{const r=Number((x/u).toFixed(6));return (trunc?Math.floor(r+1e-9):Math.round(r))*u;},eps=u*1e-6;
    if(!chk(close(f(q.lb),v)&&close(f(q.ub-eps),v)&&!close(f(q.ub),v),'bounds round-trip'))return null;}
   // step 1: degree of accuracy
