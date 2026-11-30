@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Percent-o-matic</title>
+<style>
+:root{--orange:#F47B3F;--blue:#3F73B8;--ink:#1d2a44;--grey:#6b7686;--line:#e3d9bf;--good:#2e9e5b;--soft:#eef3fb;--gold:#E8B730}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:"Super Bouncer","Baloo 2","Arial Rounded MT Bold","Trebuchet MS",Verdana,sans-serif;color:var(--ink);min-height:100vh;
+  background-color:#fdf6e4;background-image:radial-gradient(rgba(244,123,63,.14) 2.5px,transparent 2.5px);background-size:30px 30px;-webkit-text-size-adjust:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:var(--ink);color:#fff;flex-wrap:wrap}
+.titlewrap{display:flex;align-items:center;gap:12px}
+.coin{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,var(--gold) 55%,#b8860b);border:3px solid #fff3b8;color:#7a5200;font-size:1.5rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.3);transform:rotate(-8deg)}
+h1{margin:0;font-size:clamp(1.3rem,3.4vw,2rem);letter-spacing:.5px}h1 span{color:#ffcf9f}
+.brand{font-size:1rem}.brand .g{color:#aeb7c6}.brand .o{color:var(--orange)}.brand .b{color:#8fb5f0}
+.perf{height:10px;background:repeating-linear-gradient(90deg,var(--gold) 0 18px,transparent 18px 28px),var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 12px 40px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1 1 170px;font:inherit;font-size:1.1rem;padding:12px 10px;border:0;border-radius:14px 14px 4px 4px;background:#ecdfbb;color:var(--ink);cursor:pointer;min-height:50px;touch-action:manipulation}
+.tab.on{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--orange)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{font:inherit;border:0;background:#fff;color:var(--blue);padding:9px 14px;cursor:pointer;min-height:44px;touch-action:manipulation}
+.seg button.on{background:var(--blue);color:#fff}
+.lvs{display:inline-flex;gap:6px;align-items:center}.lvs b{font-weight:400;color:var(--grey);margin-right:2px}
+.lv{font:inherit;width:44px;height:44px;border-radius:50%;border:2px solid var(--orange);background:#fff;color:var(--orange);cursor:pointer;touch-action:manipulation}
+.lv.on{background:var(--orange);color:#fff}.lv.ext{border-style:dashed}
+.lvcap{width:100%;color:var(--grey);font-size:1rem}
+.card{position:relative;background:#fff;border-radius:18px;padding:26px 20px 20px;box-shadow:0 6px 0 rgba(29,42,68,.15),0 12px 30px rgba(29,42,68,.12);margin-top:16px}
+.card:before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:28px;margin-left:-55px;background:#3a4560;border-radius:9px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.prompt{font-size:1.05rem;color:var(--grey);margin:0 0 6px}
+.qtext{font-size:clamp(1.3rem,3.2vw,2rem);line-height:1.35;margin:4px 0 12px}
+.fig{position:relative;margin:8px auto;max-width:1000px}
+svg{display:block;width:100%;height:auto}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.btn{font:inherit;font-size:1.1rem;border:0;border-radius:12px;padding:12px 22px;min-height:48px;cursor:pointer;background:var(--blue);color:#fff;touch-action:manipulation;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(2px);box-shadow:none}.btn.orange{background:var(--orange)}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}.btn[disabled]{opacity:.4;cursor:default}
+.stamp{position:absolute;right:14px;top:6px;border:4px double var(--blue);color:var(--blue);font-size:clamp(.95rem,2.4vw,1.5rem);padding:2px 12px;border-radius:10px;transform:rotate(-9deg);letter-spacing:3px;background:rgba(255,255,255,.75);opacity:.92;animation:stamp .35s ease-out;pointer-events:none;white-space:nowrap}
+@keyframes stamp{from{transform:rotate(-9deg) scale(2.2);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.92}}
+.note{background:#fff4ec;border-left:6px solid var(--orange);border-radius:8px;padding:10px 14px;margin:6px 0 10px;font-size:1.05rem;line-height:1.45}
+.warn{background:#fdecec;border-left-color:#d64545}
+.work{font-size:clamp(1.15rem,2.8vw,1.7rem);margin:10px 0 4px;line-height:1.5;padding-left:2px}
+.work small{display:inline-block;background:var(--blue);color:#fff;font-size:.75rem;border-radius:8px;padding:2px 10px;margin-right:12px;vertical-align:middle;min-width:5.5em;text-align:center}
+.work.ans{color:var(--blue);background:var(--soft);border-radius:10px;padding:8px 10px}
+.work.ans small{background:var(--orange)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 4px;margin:6px 0}
+.chain .box{min-width:92px;text-align:center;font-size:clamp(1.1rem,2.6vw,1.6rem);border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff}
+.chain .box.q{border-style:dashed;color:var(--orange)}
+.chain .arr{display:flex;flex-direction:column;align-items:center;font-size:clamp(.95rem,2.2vw,1.25rem);color:var(--blue);min-width:70px}
+.chain .arr:after{content:"→";font-size:1.8rem;line-height:1;color:var(--ink)}
+.chain .arr em{font-style:normal;color:var(--orange)}
+table.yr{border-collapse:collapse;margin:8px auto;font-size:1.1rem}
+table.yr td,table.yr th{border:2px solid var(--line);padding:4px 14px;text-align:right}
+table.yr th{background:var(--soft)}
+@media (max-width:640px){.stamp{font-size:.8rem;letter-spacing:1px;border-width:3px;top:-12px;right:6px;padding:1px 8px}.wrap{padding:10px 8px 30px}.card{padding:22px 12px 14px}.top{padding:8px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="titlewrap"><div class="coin"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><g fill="#7a5200"><path d="M20 3l2.4 3.6 4.2-1.2.9 4.3 4.3.9-1.2 4.2L34 17l-3.6 2.4 1.2 4.2-4.3.9-.9 4.3-4.2-1.2L20 31l-2.4-3.6-4.2 1.2-.9-4.3-4.3-.9 1.2-4.2L6 17l3.6-2.4-1.2-4.2 4.3-.9.9-4.3 4.2 1.2z" opacity=".35"/></g><circle cx="20" cy="17" r="10.5" fill="#fff8dc" stroke="#7a5200" stroke-width="2"/><path d="M12.5 21a8 8 0 0 1 15 0" fill="none" stroke="#7a5200" stroke-width="1.4" stroke-dasharray="1.6 2"/><line x1="20" y1="19" x2="25.5" y2="12.5" stroke="#d6541b" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="19" r="1.8" fill="#7a5200"/><text x="20" y="37.5" text-anchor="middle" font-size="9" font-weight="700" fill="#7a5200" font-family="Arial,sans-serif">%</text></svg></div><h1>Percent<span>-o-matic</span></h1></div>
+  <div class="brand" id="brand"></div>
+</header>
+<div class="perf"></div>
+<div class="wrap">
+  <nav class="tabs" id="tabs"></nav>
+  <section class="bar" id="bar"></section>
+  <section class="card" id="main"></section>
+</div>
+<script>
+(function(){
+'use strict';
+const SHOW_BRANDING=true;   // false for school-use copies without LoadsOfMaths branding
+const MINUS='−';
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const r2=x=>Math.round((x+(x>=0?1e-9:-1e-9))*100)/100;
+const num=(x,dp=6)=>{const k=Math.pow(10,dp),r=Math.round(x*k)/k;return(r<0?MINUS:'')+Math.abs(r).toLocaleString('en-GB',{maximumFractionDigits:dp});};
+const gbp=x=>{const r=r2(x),w=Math.abs(r*100-Math.round(r*100))<1e-9&&Number.isInteger(r);return(r<0?MINUS:'')+'£'+Math.abs(r).toLocaleString('en-GB',{minimumFractionDigits:w?0:2,maximumFractionDigits:2});};
+const gbp2=x=>(x<0?MINUS:'')+'£'+Math.abs(r2(x)).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const mult=m=>String(Math.round(m*1e6)/1e6);
+const pc=r=>num(r,4)+'%';
+const spc=r=>(r<0?MINUS:'+')+num(Math.abs(r),4)+'%';
+const whole=x=>Math.abs(x-Math.round(x))<1e-9;
+const ORANGE='#F47B3F',BLUE='#3F73B8',INK='#1d2a44';
+const WORDS=['Sweet!','Awesome!','Good job!','Correct!','Nice one!','Magic!','Brilliant!','Spot on!','Cracking!','Lovely!','Smashing!','Top notch!'];
+const ITEMS=['laptop','bike','games console','coat','sofa','pair of trainers','guitar','tablet','watch','television'];
+const NAMES=['Aisha','Ben','Callum','Dev','Ella','Fatima','Gareth','Holly','Imran','Jess','Raj','Mia'];
+const TOWNS=['Worcester','Hereford','Kendal','Ludlow','Whitby','Stroud','Truro','Ripon'];
+const UNITS=[{f:gbp},{f:gbp},{f:gbp},{f:v=>num(v)+' kg'},{f:v=>num(v)+' m'},{f:v=>num(v)+' litres'},{f:v=>num(v)+' km'},{f:v=>num(v)+' g'}];
+
+const S={tab:'pc',mode:'practise',lv:{pc:1,rev:1,rep:1},q:null,step:0,sw:''};
+const LV={
+ pc:['Building blocks: 10%, 50%, 25%, 20%, 5%','Combining blocks: 15%, 35%, 75% and more','Increase and decrease mentally','Multipliers','Using multipliers','Finding the percentage change','Percentage profit and loss (to 1 d.p.)'],
+ rev:['Reverse a decrease','Reverse an increase','Mixed, VAT and counts','Harder numbers'],
+ rep:['The same change twice','Two different changes','Repeated change over several years (compound interest, depreciation, growth and decay)','Reverse with two changes','Extension: three changes']
+};
+const TABNAME={pc:'1 · Percentage change',rev:'2 · Reverse percentages',rep:'3 · Repeated change'};
+
+/* ================= VISUALS ================= */
+function pctBar(o){
+  const W=1000,bx=20,bw=960,y=46,bh=84,F=o.F;let s=`<svg viewBox="0 0 ${W} 190" role="img" aria-label="Percentage bar">`;
+  const bl=bw/10;
+  s+=`<rect x="${bx}" y="${y}" width="${bw*o.shade/100}" height="${bh}" fill="${ORANGE}" fill-opacity=".45"/>`;
+  for(let i=0;i<10;i++){
+    s+=`<rect x="${bx+i*bl}" y="${y}" width="${bl}" height="${bh}" fill="none" stroke="${INK}" stroke-width="3"/>`;
+    s+=`<text x="${bx+i*bl+bl/2}" y="${y+bh/2+8}" font-size="26" text-anchor="middle" fill="${INK}">10%</text>`;
+    if(o.vals)s+=`<text x="${bx+i*bl+bl/2}" y="${y+bh+34}" font-size="${o.small?20:25}" text-anchor="middle" fill="${BLUE}" font-weight="bold">${F(o.A/10)}</text>`;
+  }
+  s+=`<text x="${bx}" y="32" font-size="26" fill="${INK}">0%</text><text x="${bx+bw}" y="32" font-size="26" text-anchor="end" fill="${INK}">100% = ${F(o.A)}</text>`;
+  const x=bx+bw*o.shade/100;
+  s+=`<path d="M${bx} ${y-8} H${x} " stroke="${ORANGE}" stroke-width="8"/><text x="${Math.max(bx+60,Math.min(x,bx+bw-60))}" y="${y-14}" font-size="26" text-anchor="${x<bx+120?'start':'middle'}" fill="${ORANGE}" font-weight="bold" ${x<bx+120?`dx="40"`:''}>${pc(o.shade)}</text>`;
+  return s+'</svg>';
+}
+function twoBar(o){
+  const W=1000,x0=20,full=960,mx=Math.max(o.top.pct,o.bot.pct),sc=full/mx;let s=`<svg viewBox="0 0 ${W} 200" role="img" aria-label="Bar model">`;
+  const bar=(b,y,fill)=>{const w=b.pct*sc;return`<rect x="${x0}" y="${y}" width="${w}" height="80" rx="8" fill="${fill}" stroke="${INK}" stroke-width="3"/><text x="${x0+w/2}" y="${y+34}" font-size="30" text-anchor="middle" fill="${INK}" font-weight="bold">${b.t1}</text><text x="${x0+w/2}" y="${y+66}" font-size="30" text-anchor="middle" fill="${INK}">${b.t2}</text>`;};
+  s+=bar(o.top,10,'#cfe0f7')+bar(o.bot,106,'#fbd3bd');
+  return s+'</svg>';
+}
+function chainHTML(o){
+  const n=o.rs.length;let h='<div class="chain">';
+  for(let i=0;i<=n;i++){
+    const show=o.solved||(i===0&&o.startKnown)||(i===n&&o.endKnown);
+    h+=`<div class="box ${show?'':'q'}">${show?o.F(o.vals[i]):'?'}</div>`;
+    if(i<n)h+=`<div class="arr"><span>${o.labels?o.labels[i]:spc(o.rs[i])}</span>${o.showM?`<em>×${mult(o.mults?o.mults[i]:1+o.rs[i]/100)}</em>`:''}</div>`;
+  }
+  return h+'</div>';
+}
+
+/* ================= TAB 1: PERCENTAGE CHANGE ================= */
+function plan(p,A,F){
+  const t=A/10,h=A/20,T={h:`10% of ${F(A)} = ${F(A)} ÷ 10 = ${F(t)}`,n:'To find 10%, divide by 10.'};
+  const H={h:`5% is half of 10%: ${F(t)} ÷ 2 = ${F(h)}`,n:'5% is half of 10%.'};
+  const L=[],add=(h,n)=>L.push({h,n});let res;
+  switch(p){
+    case 10:L.push(T);res=t;break;
+    case 50:add(`50% is a half: ${F(A)} ÷ 2 = ${F(A/2)}`,'50% is a half, so divide by 2.');res=A/2;break;
+    case 25:add(`25% is a quarter: ${F(A)} ÷ 2 = ${F(A/2)}, then ÷ 2 = ${F(A/4)}`,'25% is a half of a half: halve, then halve again.');res=A/4;break;
+    case 20:L.push(T);add(`20% = 2 × 10% = 2 × ${F(t)} = ${F(2*t)}`,'20% is two lots of 10%.');res=2*t;break;
+    case 5:L.push(T,H);res=h;break;
+    case 15:L.push(T,H);add(`15% = 10% + 5% = ${F(t)} + ${F(h)} = ${F(t+h)}`,'Build 15% from 10% and 5%.');res=t+h;break;
+    case 30:L.push(T);add(`30% = 3 × 10% = 3 × ${F(t)} = ${F(3*t)}`,'30% is three lots of 10%.');res=3*t;break;
+    case 35:L.push(T,H);add(`35% = 3 × 10% + 5% = ${F(3*t)} + ${F(h)} = ${F(3*t+h)}`,'35% is three lots of 10%, plus 5%.');res=3*t+h;break;
+    case 45:L.push(T,H);add(`45% = 4 × 10% + 5% = ${F(4*t)} + ${F(h)} = ${F(4*t+h)}`,'45% is four lots of 10%, plus 5%.');res=4*t+h;break;
+    case 40:L.push(T);add(`40% = 4 × 10% = 4 × ${F(t)} = ${F(4*t)}`,'40% is four lots of 10%.');res=4*t;break;
+    case 60:L.push(T);add(`60% = 6 × 10% = 6 × ${F(t)} = ${F(6*t)}`,'60% is six lots of 10%.');res=6*t;break;
+    case 70:L.push(T);add(`70% = 7 × 10% = 7 × ${F(t)} = ${F(7*t)}`,'70% is seven lots of 10%.');res=7*t;break;
+    case 80:L.push(T);add(`80% = 8 × 10% = 8 × ${F(t)} = ${F(8*t)}`,'80% is eight lots of 10%. (Or 100% − 20%.)');res=8*t;break;
+    case 75:add(`50% = ${F(A)} ÷ 2 = ${F(A/2)}`,'75% = 50% + 25%.');add(`25% = ${F(A/2)} ÷ 2 = ${F(A/4)}`,'25% is half of 50%.');add(`75% = 50% + 25% = ${F(A/2)} + ${F(A/4)} = ${F(3*A/4)}`,'Add them.');res=3*A/4;break;
+    case 90:L.push(T);add(`90% = 100% − 10% = ${F(A)} − ${F(t)} = ${F(A-t)}`,'It is quicker to take 10% off the whole.');res=A-t;break;
+    case 95:L.push(T,H);add(`95% = 100% − 5% = ${F(A)} − ${F(h)} = ${F(A-h)}`,'It is quicker to take 5% off the whole.');res=A-h;break;
+  }
+  return{L,res};
+}
+const CTX_PRICE=()=>pick(ITEMS);
+function genPC(lv){
+  if(lv<=3){
+    const U=pick(UNITS),F=U.f,A=20*R(2,60);
+    const ps=lv===1?[10,50,25,20,5]:lv===2?[15,30,35,45,60,70,75,80,90,95]:[10,20,5,15,25,50,75,30,35,40];
+    const p=pick(ps),pl=plan(p,A,F);
+    const steps=pl.L.map((l,i)=>({label:'Step '+(i+1),html:l.h,note:l.n}));
+    let text,final,dir=null;
+    if(lv<3){text=`Find ${p}% of ${F(A)}.`;steps.push({label:'Answer',html:`${p}% of ${F(A)} = <b>${F(pl.res)}</b>`,ans:true,note:'Check it makes sense: is it a sensible fraction of the whole?'});}
+    else{
+      dir=pick(['increase','decrease']);
+      text=`${dir==='increase'?'Increase':'Decrease'} ${F(A)} by ${p}%. Use a mental method.`;
+      const res=dir==='increase'?A+pl.res:A-pl.res;
+      steps.push({label:'Answer',html:`${F(A)} ${dir==='increase'?'+':MINUS} ${F(pl.res)} = <b>${F(res)}</b>`,ans:true,note:dir==='increase'?'Increase means add the percentage amount on to the original.':'Decrease means take the percentage amount off the original.'});
+      pl.res=res;
+    }
+    return{prompt:lv===3?'Increase or decrease, without a calculator':'Without a calculator',text,steps,visual:k=>pctBar({A,F,shade:p,vals:k>=1,small:F(A).length>7}),meta:{lv,A,p,res:pl.res,dir}};
+  }
+  if(lv===4){
+    const dec=Math.random()<.5,kind=pick(['mk','mk','back']);
+    let p=pick([2,3,4,5,6,7,8,9,12,15,17,18,25,35,40,60,75,2.5,4.5,7.5,0.5,12.5]);
+    if(!dec&&Math.random()<.12)p=pick([120,150,200]);
+    const m=1+(dec?-p:p)/100,np=100+(dec?-p:p);
+    const vis=k=>k>=1?twoBar({top:{pct:100,t1:'100%',t2:'original'},bot:{pct:np,t1:pc(np),t2:'×'+mult(m)}}):'';
+    if(kind==='mk')return{prompt:'Percentage change as a multiplier',text:`Write down the multiplier for a ${dec?'decrease':'increase'} of ${pc(p)}.`,
+      steps:[{label:'Step 1',html:dec?`Decrease: 100% ${MINUS} ${pc(p)} = ${pc(np)}`:`Increase: 100% + ${pc(p)} = ${pc(np)}`,note:dec?'After a decrease you keep (100 − p)% of the original.':'After an increase you have (100 + p)% of the original: the original 100% plus the extra.'},
+             {label:'Multiplier',html:`${pc(np)} ÷ 100 = <b>${mult(m)}</b>`,ans:true,note:'Divide a percentage by 100 to turn it into a decimal multiplier.'}],visual:vis,meta:{lv,kind,p,dec,m}};
+    return{prompt:'Multiplier to percentage change',text:`What percentage change does a multiplier of <b>${mult(m)}</b> represent?`,
+      steps:[{label:'Step 1',html:`${mult(m)} × 100 = ${pc(np)}`,note:'Multiply the multiplier by 100 to get the percentage of the original.'},
+             {label:'Step 2',html:`${pc(np)} is ${dec?'100% '+MINUS+' '+pc(p):'100% + '+pc(p)}`,note:'Compare with 100%: more than 100% is an increase, less than 100% is a decrease.'},
+             {label:'Answer',html:`<b>${pc(p)} ${dec?'decrease':'increase'}</b>`,ans:true}],visual:vis,meta:{lv,kind,p,dec,m}};
+  }
+  if(lv===5){
+    const t=pick(['price','price','vat','salary','pop']),name=pick(NAMES);let text,A,p,dir='inc',money=true,unit='';
+    if(t==='price'){const it=CTX_PRICE();dir=pick(['inc','dec']);A=R(20,500);p=pick([3,4,6,7,8,9,12,15,18,22,35,2.5,7.5,12.5,17.5]);
+      text=dir==='inc'?`A ${it} costs ${gbp(A)}. The price increases by ${pc(p)}. Find the new price.`:`A ${it} costs ${gbp(A)}. In a sale the price is reduced by ${pc(p)}. Find the sale price.`;}
+    else if(t==='vat'){const it=CTX_PRICE();A=R(20,500);p=20;text=`A ${it} costs ${gbp(A)} before VAT. VAT at 20% is added. Find the price including VAT.`;}
+    else if(t==='salary'){A=1000*R(18,60);p=pick([2,3,4,5,6,2.5,3.5]);text=`${name}'s salary is ${gbp(A)} a year. It increases by ${pc(p)}. Find the new salary.`;}
+    else{const tn=pick(TOWNS);A=100*R(40,900);p=pick([2,3,4,5,6,8,12]);dir=pick(['inc','dec']);money=false;text=`The population of ${tn} is ${num(A)}. It ${dir==='inc'?'rises':'falls'} by ${pc(p)}. Find the new population.`;}
+    const m=1+(dir==='inc'?p:-p)/100,res=A*m,F=money?gbp:(v=>num(v));
+    const ex=whole(res*100)||!money,rnd=money?'':'';
+    const steps=[{label:'Multiplier',html:`${dir==='inc'?'100% + '+pc(p):'100% '+MINUS+' '+pc(p)} = ${pc(100*m)}, so multiplier = <b>${mult(m)}</b>`,note:'Work out the multiplier first, then multiply once.'},
+      {label:'Answer',html:`${F(A)} × ${mult(m)} = <b>${money?gbp2(res):num(res)}</b>${ex?'':' (to the nearest penny)'}`,ans:true,note:'One multiplication does the whole job: no need to find the percentage separately.'}];
+    return{prompt:'Using a multiplier (calculator allowed)',text:text+(ex?'':' Give your answer to the nearest penny.'),steps,visual:k=>k>=1?twoBar({top:{pct:100,t1:'100%',t2:F(A)},bot:{pct:100*m,t1:pc(100*m),t2:k>=2?(money?gbp2(res):num(res)):'?'}}):'',meta:{lv,A,p,dir,res:money?r2(res):res}};
+  }
+  // lv 6 & 7: find the percentage change / profit / loss (always divide by the ORIGINAL)
+  let dir=pick(['inc','dec']);
+  let o,n2,F=gbp,word,text,pexact,p,sgn,c;
+  if(lv===6){
+    p=pick(dir==='inc'?[5,8,10,12,15,18,20,24,25,30,35,40,45,60,75,12.5]:[5,8,10,12,15,20,25,30,35,40,50,12.5]);
+    o=p===12.5?40*R(1,15):20*R(2,40);sgn=dir==='inc'?p:-p;n2=r2(o*(100+sgn)/100);pexact=p;
+    word=dir==='inc'?'increase':'decrease';c=pick(['price','profit','pop']);
+    const it=CTX_PRICE();
+    if(c==='price')text=`The price of a ${it} ${dir==='inc'?'rises':'falls'} from ${gbp(o)} to ${gbp(n2)}. Find the percentage ${word}.`;
+    else if(c==='profit'){text=`A shop buys a ${it} for ${gbp(o)} and sells it for ${gbp(n2)}. Find the percentage ${dir==='inc'?'profit':'loss'}.`;word=dir==='inc'?'profit':'loss';}
+    else{o=o*10;n2=r2(o*(100+sgn)/100);F=v=>num(v);text=`The population of ${pick(TOWNS)} ${dir==='inc'?'grows':'shrinks'} from ${num(o)} to ${num(n2)}. Find the percentage ${word}.`;}
+  }else{
+    // level 7: percentage profit and loss, answers rounded to 1 dp
+    c=pick(['shop','trader','resale']);
+    o=r2(R(8,800)*(pick([1,1,5])===5?5:1)+pick([0,0.5,0.99,0.5]));
+    const q=pick(dir==='inc'?[3,6,8,12,17,22,28,35,45,55,70]:[4,7,9,14,18,23,27,33,42,55]);
+    n2=r2(o*(100+(dir==='inc'?q:-q)+pick([-0.4,0.3,0.2,-0.2]))/100);
+    if(n2===o)n2=r2(o+(dir==='inc'?1:-1));
+    dir==='inc'&&n2<=o&&(n2=r2(o*1.1));dir==='dec'&&n2>=o&&(n2=r2(o*0.9));
+    pexact=Math.abs(n2-o)/o*100;p=+pexact.toFixed(1);word=n2>o?'profit':'loss';
+    const it=CTX_PRICE(),nm=pick(NAMES);
+    text=c==='shop'?`A shop buys a ${it} for ${gbp(o)} and sells it for ${gbp(n2)}. Work out the percentage ${word}. Give your answer to 1 decimal place.`
+      :c==='trader'?`${nm} buys a ${it} at an auction for ${gbp(o)} and later sells it for ${gbp(n2)}. Work out ${nm}'s percentage ${word}. Give your answer to 1 decimal place.`
+      :`${nm} sells a ${it} for ${gbp(n2)}. ${nm} had paid ${gbp(o)} for it. Work out the percentage ${word}. Give your answer to 1 decimal place.`;
+    dir=n2>o?'inc':'dec';sgn=dir==='inc'?p:-p;
+  }
+  const diff=r2(Math.abs(n2-o)),frac=diff/o,exact=lv===6;
+  const wrong=diff/n2*100;
+  const orig=(c==='shop'||c==='trader'||c==='resale')&&lv===7||c==='profit'?'cost price (what was paid)':'starting value';
+  const pr=exact?pc(p):(pexact.toFixed(1)+'%');
+  return{prompt:lv===7?'Percentage profit (or loss) = profit (or loss) ÷ ORIGINAL cost × 100':'Percentage change = change ÷ original × 100',text,
+    steps:[{label:'Spot the original',html:`The original is the ${orig}: <b>${F(o)}</b>`,note:lv===7?'In profit and loss questions the original is always what was PAID (the cost price), not what it was sold for.':'The original is the value at the START, before the change happened.'},
+      {label:'The change',html:dir==='inc'?`${F(n2)} ${MINUS} ${F(o)} = ${F(diff)}`:`${F(o)} ${MINUS} ${F(n2)} = ${F(diff)}`,note:lv===7?`This is the ${word}: selling price ${MINUS} cost price (or the other way round for a loss).`:'Subtract to find the actual change.'},
+      {label:'Divide by the original',html:`${F(diff)} ÷ ${F(o)} = ${exact?num(frac,6):num(frac,4)}`,note:`Always divide by the ORIGINAL. Dividing by the new amount, ${F(n2)}, would give ${wrong.toFixed(1)}%, which is wrong: it measures the change against the wrong whole.`},
+      {label:'× 100',html:exact?`${num(frac,6)} × 100 = ${pc(p)}. <b>${pc(p)} ${word}</b>`:`${num(frac,4)} × 100 = ${pexact.toFixed(1)}%. <b>${pr} ${word}</b> (1 d.p.)`,ans:true,note:'Multiply by 100 to turn the decimal into a percentage.'}],
+    visual:k=>k>=1?twoBar({top:{pct:100,t1:'100% (original)',t2:F(o)},bot:{pct:100+(dir==='inc'?1:-1)*Math.min(pexact,60),t1:k>=4?pr:'?',t2:F(n2)}}):'',meta:{lv,old:o,nw:n2,p,dir,exact}};
+}
+
+/* ================= TAB 2: REVERSE PERCENTAGES ================= */
+function genRev(lv){
+  const name=pick(NAMES),it=CTX_PRICE(),tn=pick(TOWNS);
+  let kind,dir,r,P,Sv,money=true,rounded=false,follow=false;
+  if(lv===1){kind='sale';dir='dec';r=pick([5,10,12,15,20,25,30,35,40,45,50]);}
+  else if(lv===2){kind=pick(['salary','rent','price']);dir='inc';r=pick([4,5,6,8,10,12,15,20,25,30,35,40]);}
+  else if(lv===3){kind=pick(['vat','sale','salary','pop','pop','rent']);
+    if(kind==='vat'){dir='inc';r=20;}else if(kind==='sale'){dir='dec';r=pick([2.5,7.5,12.5,15,17.5,20,22.5,30]);}
+    else if(kind==='pop'){dir=pick(['inc','dec']);r=pick([2,3,4,5,6,8,10,12]);money=false;}
+    else{dir='inc';r=pick([2.5,3.5,4.5,7.5,12.5,15,17.5]);}}
+  else{kind=pick(['sale','salary','rent','vat','price']);dir=(kind==='sale')?'dec':'inc';r=kind==='vat'?20:pick([3,4,6,7,8,9,12,15,17,18,22,35]);rounded=true;follow=Math.random()<.5;}
+  const m=1+(dir==='inc'?r:-r)/100;
+  if(rounded){Sv=kind==='salary'?R(18000,60000):kind==='rent'?R(450,1800):R(1500,40000)/100;P=Sv/m;}
+  else if(money){P=40*R(1,30);Sv=r2(P*m);}
+  else{do{P=200*R(2,40);Sv=P*m;}while(!whole(Sv));}
+  const rd=rounded&&kind==='salary'?0:2,F=money?gbp:(v=>num(v)),Pr=rounded?(rd?r2(P):Math.round(P)):P;
+  let text;
+  if(kind==='sale')text=`In a sale a ${it} is reduced by ${pc(r)}. The sale price is ${gbp(Sv)}. Find the original price.`;
+  else if(kind==='vat')text=`A ${it} costs ${gbp(Sv)} including VAT at 20%. Find the price before VAT.`;
+  else if(kind==='salary')text=`${name}'s salary increases by ${pc(r)} to ${gbp(Sv)} a year. Find ${name}'s salary before the rise.`;
+  else if(kind==='rent')text=`A monthly rent is increased by ${pc(r)} to ${gbp(Sv)}. Find the rent before the increase.`;
+  else if(kind==='price')text=`The price of a ${it} goes up by ${pc(r)} to ${gbp(Sv)}. Find the price before the increase.`;
+  else text=`The population of ${tn} ${dir==='inc'?'grew':'fell'} by ${pc(r)} to ${num(Sv)}. Find the population before the change.`;
+  if(rounded)text+=rd?' Give your answer to the nearest penny.':' Give your answer to the nearest pound.';
+  if(follow)text+=` Then work out how much ${dir==='dec'?'the reduction':'the increase'} was.`;
+  const pcWord=dir==='inc'?`100% + ${pc(r)}`:`100% ${MINUS} ${pc(r)}`;
+  const xv=rounded?`${num(P,4)}…`:F(P);
+  const steps=[
+    {label:'Multiplier',html:`${pcWord} = ${pc(100*m)}, so the multiplier is <b>${mult(m)}</b>`,note:`${dir==='inc'?'An increase':'A decrease'} of ${pc(r)} means the ${kind==='vat'?'price with VAT':dir==='inc'?'new amount':'new amount'} is ${pc(100*m)} of the original.`},
+    {label:'Equation',html:`Let <i>x</i> = the original. Then <i>x</i> × ${mult(m)} = ${F(Sv)}`,note:'Original × multiplier = new. Write it as an equation with x for the unknown original.'},
+    {label:'Solve',html:`<i>x</i> = ${F(Sv)} ÷ ${mult(m)} = ${rounded?xv+' ≈ ':''}<b>${F(Pr)}</b>`,ans:!follow,note:'To undo × '+mult(m)+', divide by '+mult(m)+'. This is the reverse multiplier.'+(dir==='dec'?' Do NOT add '+pc(r)+' of the new amount on: the '+pc(r)+' was taken from the original, which is bigger.':' Do NOT take '+pc(r)+' off the new amount: the '+pc(r)+' was added to the original, which is smaller.')},
+    {label:'Check',html:rounded?`${F(Pr)} × ${mult(m)} = ${num(Pr*m,4)} ≈ ${F(Sv)} ✓`:`${F(Pr)} × ${mult(m)} = ${F(Sv)} ✓`,ans:!follow,note:'Check by going forwards again.'}
+  ];
+  if(follow){steps[2].ans=false;steps[3].ans=false;const d=r2(Math.abs(Pr-Sv));steps.push({label:dir==='dec'?'Reduction':'Increase',html:`${F(Math.max(Pr,Sv))} ${MINUS} ${F(Math.min(Pr,Sv))} = <b>${F(d)}</b>`,ans:true,note:'Subtract the smaller from the larger.'});}
+  const top={pct:100,t1:'100% (original)',t2:'?'},bot={pct:100*m,t1:pc(100*m),t2:F(Sv)};
+  return{prompt:'Reverse percentages: use the reverse multiplier',text,steps,
+    visual:k=>twoBar({top:{pct:100,t1:'100% (original)',t2:k>=3?F(Pr):'x = ?'},bot:{pct:100*m,t1:pc(100*m),t2:F(Sv)}}),meta:{lv,r,dir,m,P:Pr,S:Sv,rounded,follow}};
+}
+
+/* ================= TAB 3: REPEATED CHANGE ================= */
+const ORD=['first','second','third'];
+function seqPhrase(rs,v){
+  const ph=rs.map((r,i)=>`${r<0?v.d:v.u} by ${pc(Math.abs(r))} in the ${ORD[i]} year`);
+  return ph.length===2?`${ph[0]}, then ${ph[1]}`:`${ph[0]}, ${ph[1]}, then ${ph[2]}`;
+}
+function prodOf(rs){return rs.reduce((a,r)=>a*(1+r/100),1);}
+function overallNote(rs,prod){
+  const ov=(prod-1)*100,sum=rs.reduce((a,r)=>a+r,0);
+  return `Overall multiplier ${mult(prod)} = ${pc(prod*100)} of the original, an overall ${ov<0?'decrease':'increase'} of ${pc(Math.abs(ov))}. Notice this is not ${pc(Math.abs(sum))}: changes cannot simply be added, because each is a percentage of a different amount.`;
+}
+function multLines(rs){return rs.map(r=>`${spc(r)} → ×${mult(1+r/100)}`).join('<br>');}
+function genRep(lv){
+  const name=pick(NAMES);
+  if(lv===1){
+    const kind=pick(['int','dep','house']),r=pick([2,3,4,5,6,8,10,12,15,20]),P=100*R(10,200),dec=kind==='dep',m=1+(dec?-r:r)/100,N=r2(P*m*m);
+    const text=kind==='int'?`${name} invests ${gbp(P)} in an account paying ${pc(r)} compound interest per year. Find the value of the investment after 2 years.`:
+      kind==='dep'?`A car is worth ${gbp(P)}. It loses ${pc(r)} of its value each year. Find its value after 2 years.`:`A house is valued at ${gbp(P)}. Its value rises by ${pc(r)} each year. Find its value after 2 years.`;
+    const rs=[dec?-r:r,dec?-r:r];
+    return{prompt:'Repeated percentage change: multiply by the multiplier each time',text,
+      steps:[{label:'Multiplier',html:`${spc(rs[0])} → <b>×${mult(m)}</b>`,note:`${dec?'Decrease':'Increase'} of ${pc(r)}: ${dec?'100% − '+pc(r):'100% + '+pc(r)} = ${pc(100*m)}, so the multiplier is ${mult(m)}.`},
+             {label:'Repeat',html:`${gbp(P)} × ${mult(m)} × ${mult(m)} = ${gbp(P)} × ${mult(m)}²`,note:'The same change twice means multiply by the same multiplier twice. It is NOT a '+pc(2*r)+' change.'},
+             {label:'Answer',html:`${gbp(P)} × ${mult(m*m)} = <b>${gbp(N)}</b>`,ans:true,note:'On a calculator use the square key or the power key.'}],
+      visual:k=>chainHTML({rs,vals:[P,r2(P*m),N],F:gbp,startKnown:true,endKnown:false,solved:k>=3,showM:k>=1}),meta:{lv,P,rs,N}};
+  }
+  if(lv===2||lv===4||lv===5){
+    const k=lv===5?3:2,rev=lv===4||(lv===5&&Math.random()<.5);
+    let rs,story;
+    const bond=lv===5&&rev&&Math.random()<.6;
+    if(bond)rs=[-pick([4,5,6,8,10]),-pick([2,3,4,5]),pick([2,3,4,5])];
+    else{
+      const allUp=lv===2&&Math.random()<.25;
+      rs=[];for(let i=0;i<k;i++)rs.push(allUp?pick([2,3,4,5,6,8,10]):(Math.random()<.5?1:-1)*pick([2,3,4,5,6,8,10,12,15]));
+      if(rs.every(r=>r===rs[0]))rs[k-1]=-rs[k-1];
+    }
+    const allPos=rs.every(r=>r>0),P=k===3?10000*R(1,4):100*R(20,300),prod=prodOf(rs),vals=[P];rs.forEach((r,i)=>vals.push(vals[i]*(1+r/100)));
+    const N=r2(P*prod);vals[k]=N;
+    const kind=allPos?pick(['savings','car','house']):pick(k===2?['car','house','phone']:['car','house']);
+    const Pp=kind==='phone'&&k===2?100*R(3,12):P;
+    // recompute if phone chosen with different P
+    const PP=kind==='phone'?(k===2?Pp:P):P,N2=r2(PP*prod),vv=[PP];rs.forEach((r,i)=>vv.push(vv[i]*(1+r/100)));vv[k]=N2;
+    const thing=kind==='house'?'A house':kind==='phone'?'A phone':name+"'s car";
+    let text;
+    if(bond)text=`${name} buys a car. It loses ${pc(-rs[0])} of its value in the first year and ${pc(-rs[1])} in the second year. In the third year it gains ${pc(rs[2])} following the appearance of that model in a Bond film. Its final value is ${gbp(N2)}. Find the price ${name} paid.`;
+    else if(kind==='savings'){const rt=rs.map((r,i)=>`${pc(r)} in the ${ORD[i]} year`);text=`${name} ${rev?'puts money in':'puts '+gbp(PP)+' in'} a savings account. Interest is added at the end of each year at ${k===2?rt[0]+' and '+rt[1]:rt[0]+', '+rt[1]+' and '+rt[2]}.${rev?` After ${k} years there is ${gbp(N2)} in the account. How much was put in at the start?`:` Find the total in the account after ${k} years.`}`;}
+    else{const v=kind==='car'?{u:'gains',d:'loses'}:{u:'rises',d:'falls'};
+      const subj=kind==='car'?`${name}'s car`:kind==='house'?'a house':'a phone';
+      const seq=seqPhrase(rs,kind==='car'?{u:'gains',d:'loses'}:{u:'rises',d:'falls'});
+      text=rev?`${kind==='car'?`${name} buys a car`:kind==='house'?'A house is bought':'A phone is bought'}. Its value ${seq.replace(/gains by/g,'rises by').replace(/loses by/g,'falls by')}. After ${k} years it is worth ${gbp(N2)}. Find the original value.`
+              :`${kind==='car'?`${name} buys a car for ${gbp(PP)}`:kind==='house'?`A house is valued at ${gbp(PP)}`:`A phone is bought for ${gbp(PP)}`}. Its value ${seq.replace(/gains by/g,'rises by').replace(/loses by/g,'falls by')}. Find its value after ${k} years.`;}
+    const ms=rs.map(r=>1+r/100),ovl=overallNote(rs,prod);
+    const mk={label:'Multipliers',html:multLines(rs),note:'Write the multiplier for each change separately.'};
+    const vis=(kk)=>chainHTML({rs,vals:vv,F:gbp,startKnown:!rev,endKnown:rev,solved:kk>=(rev?4:3),showM:kk>=1});
+    let steps;
+    if(!rev)steps=[mk,{label:'Combine',html:`${gbp(PP)} × ${ms.map(mult).join(' × ')}`,note:'Multiply the original by each multiplier in turn.'},
+      {label:'Answer',html:`= ${gbp(PP)} × ${mult(prod)} = <b>${gbp(N2)}</b>`,ans:true,note:ovl}];
+    else steps=[mk,{label:'Equation',html:`<i>x</i> × ${ms.map(mult).join(' × ')} = ${gbp(N2)}`,note:'Let x be the original. Original × multiplier × multiplier = final value. This is an equation in x.'},
+      {label:'Combine',html:`<i>x</i> × ${mult(prod)} = ${gbp(N2)}`,note:ovl},
+      {label:'Solve',html:`<i>x</i> = ${gbp(N2)} ÷ ${mult(prod)} = <b>${gbp(PP)}</b>`,ans:true,note:'Divide by the overall multiplier to go back to the start. (You do NOT reverse each percentage separately by adding it back on.)'}];
+    return{prompt:lv===5?'Extension: three changes':'Two changes: multiply the multipliers',text,steps,visual:vis,meta:{lv,rs,P:PP,N:N2,rev,k}};
+  }
+  // lv 3: several years
+  const kind=pick(['int','int','dep','bact','pop']);const n=R(3,10);
+  let P,r,m,money=true,text,rs;
+  if(kind==='int'){P=100*R(5,50);r=pick([1.5,2,2.5,3,3.5,4,5,6]);m=1+r/100;}
+  else if(kind==='dep'){P=100*R(80,300);r=pick([8,10,12,15,18,20,25]);m=1-r/100;}
+  else if(kind==='bact'){P=R(2,20)*50;r=pick([10,15,20,25,30,40,50]);m=1+r/100;money=false;}
+  else{P=1000*R(5,90);r=pick([1,2,3,4,5,8]);m=Math.random()<.5?1+r/100:1-r/100;money=false;}
+  const raw=P*Math.pow(m,n),N=money?r2(raw):Math.round(raw),F=money?gbp:v=>num(v);
+  const interest=kind==='int'&&Math.random()<.35;
+  if(kind==='int')text=`${gbp(P)} is invested at ${pc(r)} compound interest per year. ${interest?`How much interest has been earned after ${n} years?`:`Find the value of the investment after ${n} years.`}`;
+  else if(kind==='dep')text=`A new car costs ${gbp(P)}. It depreciates by ${pc(r)} of its value each year. Find its value after ${n} years.`;
+  else if(kind==='bact')text=`A colony of ${P} bacteria grows by ${pc(r)} every hour. Find the number of bacteria after ${n} hours.`;
+  else text=`The population of ${pick(TOWNS)} is ${num(P)}. It ${m>1?'grows':'falls'} by ${pc(r)} each year. Find the population after ${n} years.`;
+  text+=money?' Give your answer to the nearest penny.':' Give your answer to the nearest whole number.';
+  const lab=`${m>1?'+':MINUS}${num(Math.abs(m-1)*100,4)}% a ${kind==='bact'?'hour':'year'}, ${n} ${kind==='bact'?'hours':'years'}`;
+  const rows=[];for(let i=0;i<=n;i++){const v=P*Math.pow(m,i);rows.push(`<tr><td>${i}</td><td>${F(money?r2(v):Math.round(v))}</td></tr>`);}
+  const steps=[
+    {label:'Multiplier',html:`${m>1?'Growth':'Decay'}: ${m>1?'100% + ':'100% '+MINUS+' '}${pc(r)} = ${pc(100*m)} → <b>×${mult(m)}</b>`,note:`${m>1?'Growth':'Decay'} of ${pc(r)} each time: the multiplier is ${mult(m)}.`},
+    {label:'Power',html:`${F(P)} × ${mult(m)}<sup>${n}</sup>`,note:`Repeating the same change ${n} times is the multiplier to the power ${n}. This is compound change (exponential ${m>1?'growth':'decay'}).`},
+    {label:'Answer',html:`= ${F(P)} × ${num(Math.pow(m,n),6)} = <b>${F(N)}</b>${interest?'<br><span style="font-size:.8em;color:#6b7686">This is the final value. Interest = '+F(N)+' − '+F(P)+' = <b>'+gbp(r2(N-P))+'</b></span>':''}`,ans:true,note:'Use the power key on your calculator and do not round until the end. '+(kind==='int'?'Simple interest would be the same amount every year; compound interest earns interest on the interest.':'')}
+  ];
+  if(interest){steps[2].html=`= ${F(P)} × ${num(Math.pow(m,n),6)} = ${F(N)}`;steps[2].ans=false;steps.push({label:'Interest',html:`${F(N)} ${MINUS} ${F(P)} = <b>${gbp(r2(N-P))}</b>`,ans:true,note:'Interest = final value − amount invested.'});}
+  steps.push({label:'Year by year',html:`<table class="yr"><tr><th>${kind==='bact'?'Hour':'Year'}</th><th>Value</th></tr>${rows.join('')}</table>`,note:'A check: each row is the one above × '+mult(m)+'. Notice the change each year is not constant.',extra:true});
+  return{prompt:'Compound change over several years',text,steps,
+    visual:k=>chainHTML({rs:[1],labels:[lab],vals:[P,N],F,startKnown:true,endKnown:false,solved:k>=3,showM:false}),meta:{lv,P,m,n,N,interest}};
+}
+
+/* ================= RENDER ================= */
+function sw(){if(!S.sw)newWord();return S.sw;}
+function newWord(){let w;do{w=pick(WORDS);}while(w===S.sw);S.sw=w;}
+function render(){
+  document.getElementById('tabs').innerHTML=Object.keys(TABNAME).map(k=>`<button class="tab ${S.tab===k?'on':''}" onclick="A.tab('${k}')">${TABNAME[k]}</button>`).join('');
+  const tab=S.tab,n=LV[tab].length;
+  let b=`<span class="seg"><button class="${S.mode==='teach'?'on':''}" onclick="A.mode('teach')">Teach it</button><button class="${S.mode==='practise'?'on':''}" onclick="A.mode('practise')">Practise it</button></span>`;
+  b+=`<span class="lvs"><b>Level</b>${LV[tab].map((nm,i)=>`<button class="lv ${S.lv[tab]===i+1?'on':''} ${tab==='rep'&&i===4?'ext':''}" title="${nm}" onclick="A.lvl(${i+1})">${i+1}</button>`).join('')}</span>`;
+  b+=`<div class="lvcap">Level ${S.lv[tab]}: ${LV[tab][S.lv[tab]-1]}</div>`;
+  document.getElementById('bar').innerHTML=b;
+  const q=S.q,teach=S.mode==='teach',k=S.step,N=q.steps.length;
+  const ansIdx=q.steps.findIndex(s=>s.ans);
+  const shown=q.steps.slice(0,k),solved=ansIdx>=0&&k>ansIdx;
+  let h=`<p class="prompt">${q.prompt}</p><div class="qtext">${q.text}</div>`;
+  const vis=q.visual?q.visual(k):'';
+  if(solved)h=`<div class="stamp">${sw()}</div>`+h;
+  if(vis)h+=`<div class="fig">${vis}</div>`;
+  shown.forEach(s=>{h+=`<div class="work ${s.ans?'ans':''}"><small>${s.label}</small>${s.html}</div>`;if(teach&&s.note)h+=`<div class="note ${/Do NOT|NOT a|not constant|cannot/.test(s.note)?'warn':''}">${s.note}</div>`;});
+  const next=q.steps[k];
+  h+=`<div class="btnrow"><button class="btn" onclick="A.next()" ${next?'':'disabled'}>${next?'Next step: '+next.label+' ▶':'All steps shown'}</button><button class="btn ghost" onclick="A.all()" ${next?'':'disabled'}>Show everything</button><button class="btn orange" onclick="A.nq()">New question</button></div>`;
+  document.getElementById('main').innerHTML=h;
+}
+function newQ(){
+  S.step=0;newWord();
+  S.q=S.tab==='pc'?genPC(S.lv.pc):S.tab==='rev'?genRev(S.lv.rev):genRep(S.lv.rep);
+}
+const A={
+  tab(t){S.tab=t;newQ();render();},
+  mode(m){S.mode=m;S.step=0;render();},
+  lvl(n){S.lv[S.tab]=n;newQ();render();},
+  nq(){newQ();render();},
+  next(){S.step=Math.min(S.step+1,S.q.steps.length);render();},
+  all(){S.step=S.q.steps.length;render();}
+};
+window.A=A;window.SC={genPC,genRep,genRev,S,newQ,render,mult,r2};
+if(SHOW_BRANDING)document.getElementById('brand').innerHTML='<span class="g">www.</span><span class="o">loads</span><span class="g">of</span><span class="b">maths</span><span class="g">.co.uk</span>';
+newQ();render();
+})();
+</script>
+</body>
+</html>
