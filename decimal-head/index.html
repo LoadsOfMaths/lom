@@ -49,7 +49,7 @@ button{cursor:pointer}
 .tile{background:var(--blue);color:#fff;z-index:2;transition:left .8s cubic-bezier(.5,0,.25,1);box-shadow:0 3px 0 var(--blue-d)}
 .noanim .tile{transition:none}
 .hold{border:3px dashed var(--orange);color:var(--orange);opacity:0;transition:opacity .25s;z-index:1}
-.hold.on{opacity:1;transition-delay:.7s}
+.hold.on{opacity:1}
 .noanim .hold,.noanim .hold.on{transition:none}
 .fixline{position:absolute;top:-6px;bottom:0;width:4px;margin-left:-2px;background:var(--pin);z-index:3;border-radius:2px}
 .fixdot{position:absolute;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--pin);z-index:4;border:2px solid #fff}
@@ -95,7 +95,20 @@ footer{text-align:center;padding:16px;color:var(--grey);font-size:1rem}
 .panel{background:#fff;border-radius:18px;padding:20px 24px;max-width:480px;width:100%}
 .panel h2{margin:0 0 10px;color:var(--blue)}
 .panel .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0;font-size:1.1rem}
-@media (max-width:640px){body{font-size:16px}main{margin:0 6px;padding:10px}.qtext{font-size:2.1rem}.title{font-size:1.6rem}.tabs{padding:10px 6px 0}.keys{grid-template-columns:repeat(3,64px)}.keys button{height:54px}}
+#sheetArea .meta{justify-content:center;gap:12px}
+.sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;margin:8px 0 14px}
+.sq{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#f3f8ff;border:2px solid #c9dcf5;border-radius:14px;padding:10px 14px}
+.sq .sn{font-family:'Super Bouncer','Baloo 2','Trebuchet MS',sans-serif;color:#fff;background:var(--blue);border-radius:50%;width:2.1rem;height:2.1rem;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.sq .sqt{font-family:'Super Bouncer','Baloo 2','Trebuchet MS',sans-serif;font-size:1.9rem;font-weight:800;letter-spacing:1px}
+.sq .sa{font-family:'Super Bouncer','Baloo 2','Trebuchet MS',sans-serif;font-size:1.9rem;font-weight:800;color:var(--green)}
+.sq .mk{margin-left:auto;display:flex;gap:6px}
+.sq .mk button{border:2px solid #b8cbe6;background:#fff;border-radius:10px;font-size:1.3rem;width:46px;height:40px}
+.sq .mk button.y.on{background:var(--green);border-color:var(--green);color:#fff}
+.sq .mk button.n.on{background:var(--red);border-color:var(--red);color:#fff}
+.sq.right{border-color:var(--green);background:#e7f8ee}
+.sq.wrong{border-color:var(--red);background:#fdeaea}
+.sheetnote{text-align:center;color:var(--grey);font-size:1.1rem;margin-bottom:6px}
+@media (max-width:640px){.sheet{grid-template-columns:1fr}.sq .sqt,.sq .sa{font-size:1.5rem}body{font-size:16px}main{margin:0 6px;padding:10px}.qtext{font-size:2.1rem}.title{font-size:1.6rem}.tabs{padding:10px 6px 0}.keys{grid-template-columns:repeat(3,64px)}.keys button{height:54px}}
 </style>
 </head>
 <body>
@@ -149,12 +162,19 @@ footer{text-align:center;padding:16px;color:var(--grey);font-size:1rem}
     <button class="btn grey" id="treset">⟲ Reset</button>
     <button class="btn" id="tstep">Slide one place</button>
     <button class="btn green" id="tall">Slide all the way</button>
+    <button class="btn orange" id="tfill">Fill the gaps</button>
   </div>
 </section>
 
 <!-- PRACTISE -->
 <section id="tab-practise" hidden>
   <div class="levels" id="levels"></div>
+  <div id="sheetArea" hidden>
+    <div class="sheetnote">Write your answers in your book. Then mark them at the end.</div>
+    <div class="meta"><span id="sheetStatus"></span></div>
+    <div class="sheet" id="sheetList"></div>
+    <div class="actions" id="sheetActions"></div>
+  </div>
   <div id="qarea">
     <div class="meta"><span id="qnum"></span><span id="qscore"></span></div>
     <div class="thought">
@@ -186,7 +206,9 @@ footer{text-align:center;padding:16px;color:var(--grey);font-size:1rem}
     <h2>Settings</h2>
     <div class="row2"><span>Questions</span>
       <div class="seg" id="sOp"><button data-v="×">×</button><button data-v="÷">÷</button><button data-v="mixed">Mixed</button></div></div>
-    <div class="row2"><span>Answering</span>
+    <div class="row2"><span>Practise layout</span>
+      <div class="seg" id="sLayout"><button data-v="sheet">All at once</button><button data-v="single">One at a time</button></div></div>
+    <div class="row2" id="rowMode"><span>Answering</span>
       <div class="seg" id="sMode"><button data-v="type">Type it</button><button data-v="class">Class reveal</button></div></div>
     <div class="row2"><span>Include whole numbers</span><input type="checkbox" id="sWhole" style="width:24px;height:24px"></div>
     <div style="text-align:right"><button class="btn" id="sClose">Done</button></div>
@@ -204,8 +226,8 @@ function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
 function pl(n,w){return n+' '+w+(n===1?'':'s');}
 
 /* ---------- settings ---------- */
-var S={op:'mixed',mode:'type',whole:true};
-try{var sv=JSON.parse(localStorage.getItem('decimalHead')||'null');if(sv){S.op=sv.op||S.op;S.mode=sv.mode||S.mode;S.whole=sv.whole!==false;}}catch(e){}
+var S={op:'mixed',mode:'type',whole:true,layout:'sheet'};
+try{var sv=JSON.parse(localStorage.getItem('decimalHead')||'null');if(sv){S.op=sv.op||S.op;S.mode=sv.mode||S.mode;S.layout=sv.layout||S.layout;S.whole=sv.whole!==false;}}catch(e){}
 function saveS(){try{localStorage.setItem('decimalHead',JSON.stringify(S));}catch(e){}}
 
 /* ---------- number helpers (all string based, no floating point) ---------- */
@@ -334,11 +356,11 @@ function buildGrid(host,model,startShift){
   // the fixed line must span header + row
   line.style.height=(hd.offsetHeight+rowH+6)+'px';line.style.bottom='auto';
   dot.style.top=(rowH-20)+'px';
-  function setShift(sh){
+  function setShift(sh,fill){
     var cur=shifted(model.tiles,model.dir*sh);
     tileEls.forEach(function(o){place(o.el,o.t.e+model.dir*sh);});
     var hl=holdersOf(cur),on={};hl.forEach(function(e2){on[e2]=1;});
-    Object.keys(holds).forEach(function(k2){holds[k2].classList.toggle('on',!!on[k2]);});
+    Object.keys(holds).forEach(function(k2){holds[k2].classList.toggle('on',!!(on[k2]&&fill));});
     return strFrom(cur);
   }
   setShift(startShift||0);
@@ -359,7 +381,7 @@ $$('.tab').forEach(function(b){
 });
 
 /* ---------- TEACH ---------- */
-var T={num:'3.74',op:'×',k:2,s:0,model:null,grid:null};
+var T={num:'3.74',op:'×',k:2,s:0,model:null,grid:null,fill:false};
 (function(){
   var sel=$('#tpow');
   for(var k=1;k<=6;k++){var o=el('option');o.value=k;o.textContent=powStr(k);sel.appendChild(o);}
@@ -367,31 +389,35 @@ var T={num:'3.74',op:'×',k:2,s:0,model:null,grid:null};
 })();
 function teachBuild(){
   T.model=makeModel(T.num,T.op,T.k);
-  T.s=0;
+  T.s=0;T.fill=false;
   T.grid=buildGrid($('#tgrid'),T.model,0);
   teachUpdate(false);
 }
 function teachUpdate(animate){
   var m=T.model,s=T.s,txt;
-  var cur=T.grid.setShift(s);
+  var cur=T.grid.setShift(s,T.fill);
+  var curGaps=holdersOf(shifted(m.tiles,m.dir*s)).length;
+  var hidden=curGaps>0&&!T.fill;
   var dirW=m.op==='×'?'left':'right';
   var P=powStr(m.k);
   var ro=$('#treadout');
   if(s===0)ro.innerHTML=group(m.num);
-  else ro.innerHTML=group(m.num)+'<span class="arrow">→</span>'+group(cur);
+  else ro.innerHTML=group(m.num)+'<span class="arrow">→</span>'+(hidden?'?':group(cur));
+  var ask=' <b>Some places are now empty.</b> Which digit belongs in each one? Decide, then press <b>Fill the gaps</b>.';
   if(s===0){
     txt='Here is <b>'+group(m.num)+'</b> on the place value grid. The decimal point is <b>fixed</b>: it stays exactly where it is. Only the digits slide.<br>'+
       (m.op==='×'?'Multiplying by <b>'+P+'</b> makes every digit '+P+' times bigger, so each digit moves to a bigger column.':'Dividing by <b>'+P+'</b> makes every digit '+P+' times smaller, so each digit moves to a smaller column.')+
       ' '+P+' has '+pl(m.k,'zero')+', so every digit slides <b>'+pl(m.k,'place')+' '+dirW+'</b>.';
   }else if(s<m.k){
-    txt='Slide '+s+' of '+m.k+': every digit has gone '+pl(s,'place')+' '+dirW+'. It now reads <b>'+group(cur)+'</b>. '+(m.k-s)+' more to go.';
+    txt='Slide '+s+' of '+m.k+': every digit has gone '+pl(s,'place')+' '+dirW+'.'+(hidden?ask:' It now reads <b>'+group(cur)+'</b>.')+' '+(m.k-s)+' more to go.';
   }else{
-    var gaps=holdersOf(shifted(m.tiles,m.dir*m.k)).length;
-    txt='All '+m.k+' slides done. '+(gaps?'The empty places are filled with <b>zero holders</b> so every digit stays in the right column.':'No gaps to fill this time.')+
-      '<br><b>'+group(m.num)+' '+m.op+' '+P+' = '+group(m.answer)+'</b>';
+    txt='All '+m.k+' slides done.'+(hidden?ask:(curGaps?' The empty places are filled with <b>zero holders</b> so every digit stays in the right column.':' No gaps to fill this time.')+
+      '<br><b>'+group(m.num)+' '+m.op+' '+P+' = '+group(m.answer)+'</b>');
   }
   $('#tnarr').innerHTML=txt;
-  $('#tstep').disabled=$('#tall').disabled=s>=m.k||!$('#tcover').hidden;
+  var cov=!$('#tcover').hidden;
+  $('#tstep').disabled=$('#tall').disabled=s>=m.k||cov;
+  $('#tfill').disabled=!hidden||cov;
   $('#treset').disabled=s===0;
 }
 function teachCover(){
@@ -399,8 +425,9 @@ function teachCover(){
   $('#tcover').hidden=!hide;
   teachUpdate(false);
 }
-$('#tstep').addEventListener('click',function(){if(T.s<T.model.k){T.s++;teachUpdate(true);}});
-$('#tall').addEventListener('click',function(){T.s=T.model.k;teachUpdate(true);});
+$('#tstep').addEventListener('click',function(){if(T.s<T.model.k){T.s++;T.fill=false;teachUpdate(true);}});
+$('#tall').addEventListener('click',function(){T.s=T.model.k;T.fill=false;teachUpdate(true);});
+$('#tfill').addEventListener('click',function(){T.fill=true;teachUpdate(false);});
 $('#treset').addEventListener('click',function(){teachBuild();});
 $('#treveal').addEventListener('click',function(){$('#tcover').hidden=true;teachUpdate(false);});
 $('#thide').addEventListener('change',function(){teachBuild();teachCover();});
@@ -463,8 +490,47 @@ function showAns(){
 }
 function startRound(){
   P.idx=0;P.score=0;P.q=null;
-  $('#results').hidden=true;$('#qarea').hidden=false;
-  buildLevels();nextQ();
+  $('#results').hidden=true;
+  buildLevels();
+  if(S.layout==='sheet'){$('#qarea').hidden=true;$('#sheetArea').hidden=false;buildSheet();}
+  else{$('#sheetArea').hidden=true;$('#qarea').hidden=false;nextQ();}
+}
+function buildSheet(){
+  var qs=[],prev=null,seen={};
+  for(var i=0;i<P.total;i++){
+    var q,t=0;
+    do{q=genQ(P.level,prev);t++;}while(seen[q.num+q.op+q.k]&&t<20);
+    seen[q.num+q.op+q.k]=1;prev=q;
+    qs.push({q:q,m:makeModel(q.num,q.op,q.k),ok:null});
+  }
+  P.sheet={items:qs,shown:false};P.phase='sheet';
+  renderSheet();
+}
+function renderSheet(){
+  var sh=P.sheet,list=$('#sheetList');list.innerHTML='';
+  sh.items.forEach(function(it,i){
+    var d=el('div','sq'+(it.ok===true?' right':it.ok===false?' wrong':''));
+    var n=el('span','sn');n.textContent=i+1;d.appendChild(n);
+    var t=el('span','sqt');t.textContent=group(it.q.num)+' '+it.q.op+' '+powStr(it.q.k)+' =';d.appendChild(t);
+    if(sh.shown){
+      var a=el('span','sa');a.textContent=group(it.m.answer);d.appendChild(a);
+      var mk=el('span','mk');
+      var y=el('button','y'+(it.ok===true?' on':''));y.textContent='✔';y.title='I got it right';
+      var nn=el('button','n'+(it.ok===false?' on':''));nn.textContent='✘';nn.title='I got it wrong';
+      y.addEventListener('click',function(){it.ok=it.ok===true?null:true;renderSheet();});
+      nn.addEventListener('click',function(){it.ok=it.ok===false?null:false;renderSheet();});
+      mk.appendChild(y);mk.appendChild(nn);d.appendChild(mk);
+    }
+    list.appendChild(d);
+  });
+  var done=sh.items.filter(function(x){return x.ok!==null;}).length;
+  var score=sh.items.filter(function(x){return x.ok===true;}).length;
+  $('#sheetStatus').textContent=sh.shown?('Tick or cross each question. Score: '+score+' / '+P.total+(done<P.total?'  ('+(P.total-done)+' not marked yet)':'')):('Level '+P.level+': '+P.total+' questions');
+  var ac=$('#sheetActions');ac.innerHTML='';
+  var b=el('button','btn '+(sh.shown?'orange':'green'));
+  b.textContent=sh.shown?'New set of questions':'Show the answers';
+  b.addEventListener('click',function(){if(sh.shown)buildSheet();else{sh.shown=true;renderSheet();}});
+  ac.appendChild(b);
 }
 function nextQ(){
   P.q=genQ(P.level,P.q);
@@ -507,10 +573,11 @@ function showGridFor(){
   $('#pcard').hidden=false;
   P.grid=buildGrid($('#pgrid'),m,0);
   $('#pnote').innerHTML=group(m.num)+' '+m.op+' '+powStr(m.k)+' = <b>'+group(m.answer)+'</b><br><span style="color:#6f757d">Each digit slid '+pl(m.k,'place')+' '+(m.op==='×'?'left':'right')+'; the decimal point stayed fixed.</span>';
-  setTimeout(function(){if(P.grid)P.grid.setShift(m.k);},650);
+  setTimeout(function(){if(P.grid)P.grid.setShift(m.k,false);},650);
+  setTimeout(function(){if(P.grid)P.grid.setShift(m.k,true);},1450);
 }
 function practiseRefreshGrid(){
-  if(!$('#pcard').hidden&&P.m){P.grid=buildGrid($('#pgrid'),P.m,P.m.k);}
+  if(!$('#pcard').hidden&&P.m){P.grid=buildGrid($('#pgrid'),P.m,P.m.k);P.grid.setShift(P.m.k,true);}
 }
 function flash(msg){
   var f=$('#feedback');f.textContent=msg;f.className='feedback bad shake';
@@ -572,12 +639,15 @@ document.addEventListener('keydown',function(e){
 function syncSettings(){
   $$('#sOp button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===S.op);});
   $$('#sMode button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===S.mode);});
+  $$('#sLayout button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===S.layout);});
+  $('#rowMode').hidden=S.layout==='sheet';
   $('#sWhole').checked=S.whole;
 }
 $('#gear').addEventListener('click',function(){syncSettings();$('#settings').hidden=false;});
 $('#sClose').addEventListener('click',function(){$('#settings').hidden=true;saveS();startRound();});
 $$('#sOp button').forEach(function(b){b.addEventListener('click',function(){S.op=b.getAttribute('data-v');syncSettings();});});
 $$('#sMode button').forEach(function(b){b.addEventListener('click',function(){S.mode=b.getAttribute('data-v');syncSettings();});});
+$$('#sLayout button').forEach(function(b){b.addEventListener('click',function(){S.layout=b.getAttribute('data-v');syncSettings();});});
 $('#sWhole').addEventListener('change',function(){S.whole=this.checked;});
 
 /* ---------- resize ---------- */
@@ -585,7 +655,7 @@ var rt;
 window.addEventListener('resize',function(){
   clearTimeout(rt);
   rt=setTimeout(function(){
-    if(activeTab==='teach'){var s=T.s;T.grid=buildGrid($('#tgrid'),T.model,s);}
+    if(activeTab==='teach'){var s=T.s;T.grid=buildGrid($('#tgrid'),T.model,s);T.grid.setShift(s,T.fill);}
     else practiseRefreshGrid();
   },200);
 });
