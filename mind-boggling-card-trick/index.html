@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mind-Boggling Card Trick</title>
+<style>
+  :root{
+    --felt:#0f5132; --felt2:#146c43; --gold:#ffd24d; --ink:#1b1b1b;
+    --red:#c8102e; --blk:#1b1b1b; --panel:#fffdf5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--felt);color:#fff;display:flex;flex-direction:column;min-height:100vh}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;padding:.6rem 1rem;background:#0a3a24;border-bottom:3px solid var(--gold)}
+  h1{margin:0;font-size:clamp(1.2rem,3vw,1.9rem);color:var(--gold);letter-spacing:.5px}
+  nav{display:flex;gap:.4rem;margin-left:auto}
+  nav button{font-size:1rem;padding:.5rem 1rem;border:2px solid var(--gold);background:transparent;color:var(--gold);border-radius:999px;cursor:pointer;font-weight:700}
+  nav button.on{background:var(--gold);color:#222}
+  main{flex:1;padding:.8rem 1rem 1.2rem;max-width:1200px;width:100%;margin:0 auto}
+  .tab{display:none}.tab.on{display:block}
+
+  .msg{background:rgba(0,0,0,.28);border-radius:12px;padding:.7rem 1rem;font-size:clamp(1rem,2.2vw,1.35rem);min-height:3.2em;margin-bottom:.8rem}
+  .msg b{color:var(--gold)}
+  .controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0 1rem}
+  .btn{font-size:clamp(1rem,2.2vw,1.25rem);font-weight:800;padding:.65rem 1.2rem;border:none;border-radius:12px;background:var(--gold);color:#222;cursor:pointer;box-shadow:0 3px 0 #b08a00}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b08a00}
+  .btn[disabled]{opacity:.35;cursor:default}
+  .btn.alt{background:#fff;box-shadow:0 3px 0 #999}
+  .swapbox{display:flex;align-items:center;gap:.6rem;background:rgba(0,0,0,.25);padding:.4rem .8rem;border-radius:12px}
+  .swapbox input{width:min(220px,40vw);accent-color:var(--gold)}
+  .swapbox output{font-weight:800;color:var(--gold);min-width:2ch;text-align:center;font-size:1.3rem}
+
+  .table{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem}
+  @media(max-width:700px){.table{grid-template-columns:1fr}}
+  .zone{background:var(--felt2);border:2px dashed rgba(255,255,255,.35);border-radius:14px;padding:.6rem;min-height:210px;text-align:center}
+  .zone h2{margin:.1rem 0 .4rem;font-size:1.15rem}
+  .zone.black h2{color:#fff}.zone.red h2{color:#ffb3bd}.zone.disc h2{color:#ddd}
+  .count{font-size:1.1rem;opacity:.9;margin-top:.3rem}
+  .stack{position:relative;height:110px;width:120px;margin:.4rem auto}
+  .back{position:absolute;width:62px;height:88px;border-radius:7px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#1d4ed8 0 6px,#2f66f0 6px 12px);box-shadow:-1px 1px 2px rgba(0,0,0,.45)}
+  .grid{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+  .card{position:relative;width:46px;height:64px;border-radius:6px;background:#fff;border:1px solid #bbb;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1;color:var(--blk);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .card.red{color:var(--red)}
+  .card .r{font-size:15px}.card .s{font-size:22px}
+  .card.big{width:84px;height:118px;border-radius:9px}
+  .card.big .r{font-size:26px}.card.big .s{font-size:40px}
+  .card.hit{outline:3px solid var(--gold);outline-offset:1px;background:#fff8d6}
+  .card.dim{opacity:.55}
+  .turned{display:flex;gap:1rem;align-items:center;justify-content:center;margin-bottom:.6rem}
+  .turned:empty{display:none}
+  .arrow{font-size:1.3rem;font-weight:800}
+  .score{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.8rem 0}
+  .score div{background:rgba(0,0,0,.3);border-radius:12px;padding:.6rem;text-align:center;font-size:1.1rem}
+  .score strong{display:block;font-size:2.6rem;color:var(--gold)}
+
+  .panel{background:var(--panel);color:var(--ink);border-radius:14px;padding:1rem 1.3rem;font-size:clamp(1rem,2vw,1.2rem);line-height:1.5}
+  .panel h2{margin-top:0;color:#0f5132}
+  .panel ol{padding-left:1.3rem}
+  .panel li{margin-bottom:.7rem}
+  .eq{display:block;margin:.3rem 0;padding:.35rem .7rem;background:#eef6ee;border-left:4px solid #0f5132;border-radius:6px;font-family:Georgia,serif;font-size:1.05em}
+  .live{background:#fff3b0;border-radius:5px;padding:0 .3em;font-weight:800}
+  .note{font-size:.95rem;color:#555}
+  .sim{margin-top:1rem}
+  .sim .out{font-weight:800;color:#0f5132;margin-left:.6rem}
+  kbd{background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 .3em}
+</style>
+</head>
+<body>
+<header>
+  <h1>🃏 Mind-Boggling Card Trick</h1>
+  <nav>
+    <button id="t1" class="on" onclick="showTab(1)">Do the trick</button>
+    <button id="t2" onclick="showTab(2)">Why it works</button>
+    <button id="t3" onclick="showTab(3)">Patter</button>
+  </nav>
+</header>
+<main>
+
+<!-- TAB 1 -->
+<section id="tab1" class="tab on">
+  <div class="msg" id="msg"></div>
+  <div class="controls" id="controls"></div>
+  <div class="turned" id="turned"></div>
+  <div class="table">
+    <div class="zone black"><h2>Black pile</h2><div id="blackBox"></div></div>
+    <div class="zone disc"><h2>Discards (turned up)</h2><div id="discBox"></div></div>
+    <div class="zone red"><h2>Red pile</h2><div id="redBox"></div></div>
+  </div>
+  <div id="scoreBox"></div>
+</section>
+
+<!-- TAB 2 -->
+<section id="tab2" class="tab">
+  <div class="panel" id="why"></div>
+</section>
+
+<!-- TAB 3 -->
+<section id="tab3" class="tab">
+  <div class="panel">
+    <h2>How to perform it</h2>
+    <ol>
+      <li><b>Shuffle properly.</b> Let the spectator shuffle too. The trick works however well (or badly) the deck is mixed, as long as it has 26 red and 26 black cards.</li>
+      <li><b>Deal in pairs.</b> Turn over the first card of each pair and look at its colour. A black card means the next card, unseen, goes on the black pile. A red card means the next card goes on the red pile. The turned-up card goes on the discard pile. Do this with all 52 cards.</li>
+      <li><b>Say it looks random.</b> “I've let the cards sort themselves by chance. The piles are different sizes, and nobody knows what is in them.”</li>
+      <li><b>Let the spectator mess it up.</b> They choose any number, and you swap that many cards from the top of the black pile with that many from the top of the red pile. (Or let them pull the cards out themselves.) They can swap again if they like.</li>
+      <li><b>Make a prediction.</b> “The number of black cards in the black pile is exactly the same as the number of red cards in the red pile.” Turn both piles face up and count.</li>
+    </ol>
+    <p class="note">Tip for class: before the reveal, ask students to <i>predict</i> whether the two numbers will be close, equal or very different. Then ask them to <i>explain</i> why. The “Why it works” tab has the full argument.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------- cards ---------- */
+const SUITS=[['♠',false],['♥',true],['♦',true],['♣',false]];
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function newDeck(){const d=[];for(const [s,red] of SUITS)for(const r of RANKS)d.push({r,s,red});return d}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function faceHTML(c,cls=''){return `<div class="card ${c.red?'red':''} ${cls}"><span class="r">${c.r}</span><span class="s">${c.s}</span></div>`}
+function stackHTML(n){
+  const show=Math.min(n,14);let h='<div class="stack">';
+  for(let i=0;i<show;i++)h+=`<div class="back" style="left:${28+i*3}px;top:${i*1}px"></div>`;
+  return h+'</div>'
+}
+const cnt=(arr,red)=>arr.filter(c=>c.red===red).length;
+
+/* ---------- state ---------- */
+let S, timer=null;
+function reset(){
+  clearInterval(timer);timer=null;
+  S={deck:shuffle(newDeck()),pos:0,black:[],red:[],disc:[],turned:null,sent:null,
+     phase:'ready',snap:null,swapN:0,swapCards:0,X:3};
+  render();
+}
+function dealPair(){
+  if(S.pos>=52)return;
+  const a=S.deck[S.pos++],c=S.deck[S.pos++];
+  S.turned=a;S.sent=c;S.disc.push(a);
+  (a.red?S.red:S.black).push(c);
+  if(S.pos>=52){
+    S.phase='dealt';clearInterval(timer);timer=null;
+    S.snap={b:S.black.length,r:S.red.length,k:cnt(S.black,true),db:cnt(S.disc,false),dr:cnt(S.disc,true)};
+    S.X=Math.min(3,Math.min(S.black.length,S.red.length));
+  } else S.phase='dealing';
+  render();
+}
+function dealAll(){
+  if(timer)return;
+  S.phase='dealing';
+  timer=setInterval(dealPair,220);
+}
+function doSwap(){
+  const X=+document.getElementById('xs').value;
+  const pick=(arr,n)=>shuffle(arr.map((_,i)=>i)).slice(0,n);
+  const bi=pick(S.black,X),ri=pick(S.red,X);
+  const bBunch=bi.map(i=>S.black[i]),rBunch=ri.map(i=>S.red[i]);
+  const nb=S.black.filter((_,i)=>!bi.includes(i)).concat(rBunch);
+  const nr=S.red.filter((_,i)=>!ri.includes(i)).concat(bBunch);
+  S.black=shuffle(nb);S.red=shuffle(nr);
+  S.phase='swapped';S.swapN++;S.swapCards+=X;S.X=X;S.lastX=X;
+  render();
+}
+function reveal(){S.phase='revealed';render()}
+
+/* ---------- render ---------- */
+function render(){
+  const m=document.getElementById('msg'),ctl=document.getElementById('controls');
+  const turned=document.getElementById('turned');
+  const P=S.phase;
+  const bl=S.black.length,rl=S.red.length;
+
+  // messages
+  if(P==='ready')m.innerHTML='A shuffled deck: 26 red, 26 black. Nobody knows the order. Deal it out in pairs and let the colours sort the cards.';
+  else if(P==='dealing'){
+    const t=S.turned;
+    m.innerHTML=`Turned up a <b>${t.red?'red':'black'}</b> card, so the next card (unseen) goes on the <b>${t.red?'red':'black'}</b> pile. Pairs dealt: <b>${S.disc.length}</b> of 26.`;
+  }
+  else if(P==='dealt')m.innerHTML=`All dealt. The piles are different sizes (<b>${bl}</b> and <b>${rl}</b>) and you've never seen what is inside. Now let somebody mess it up: swap some cards between the piles.`;
+  else if(P==='swapped')m.innerHTML=`Swapped <b>${S.swapCards}</b> card${S.swapCards===1?'':'s'} each way${S.swapN>1?` in ${S.swapN} swaps`:''}. Swap again, or go for the reveal.`;
+  else m.innerHTML='Here it is. The gold cards are the ones that count. Look at the two numbers!';
+
+  // controls
+  let c='';
+  if(P==='ready'||P==='dealing'){
+    c+=`<button class="btn" onclick="dealPair()" ${timer?'disabled':''}>Deal next pair</button>`;
+    c+=`<button class="btn alt" onclick="dealAll()" ${timer?'disabled':''}>Deal all</button>`;
+  }
+  if(P==='dealt'||P==='swapped'){
+    const mx=Math.min(bl,rl);
+    c+=`<div class="swapbox">Swap <input id="xs" type="range" min="0" max="${mx}" value="${Math.min(S.X,mx)}" oninput="this.nextElementSibling.value=this.value"><output>${Math.min(S.X,mx)}</output> cards each way</div>`;
+    c+=`<button class="btn" onclick="doSwap()">Swap!</button>`;
+    c+=`<button class="btn" onclick="reveal()">Reveal ▶</button>`;
+  }
+  c+=`<button class="btn alt" onclick="reset()">New shuffle</button>`;
+  ctl.innerHTML=c;
+
+  // turned card display
+  if(P==='dealing'||(P==='dealt'&&S.turned)){
+    turned.innerHTML=`${faceHTML(S.turned,'big')}<span class="arrow">→</span><div class="back" style="position:relative;width:84px;height:118px"></div><span class="arrow">→ ${S.turned.red?'red':'black'} pile</span>`;
+  } else turned.innerHTML='';
+  if(P==='swapped'||P==='revealed')turned.innerHTML='';
+
+  // zones
+  const revealed=P==='revealed';
+  const zoneHTML=(arr,isBlackPile)=>{
+    if(!revealed)return stackHTML(arr.length)+`<div class="count">${arr.length} cards</div>`;
+    const target=isBlackPile?false:true; // gold = black cards in black pile, red cards in red pile
+    return `<div class="grid">${arr.slice().sort((a,b)=>(a.red===b.red?0:a.red?1:-1)).map(cd=>faceHTML(cd,cd.red===target?'hit':'dim')).join('')}</div><div class="count">${arr.length} cards</div>`;
+  };
+  document.getElementById('blackBox').innerHTML=zoneHTML(S.black,true);
+  document.getElementById('redBox').innerHTML=zoneHTML(S.red,false);
+  document.getElementById('discBox').innerHTML=S.disc.length
+    ? (S.turned?faceHTML(S.turned,'big'):'')+`<div class="count">${S.disc.length} cards</div>`
+    : '<div class="count">empty</div>';
+
+  // score
+  const sb=document.getElementById('scoreBox');
+  if(revealed){
+    const a=cnt(S.black,false),b=cnt(S.red,true);
+    sb.innerHTML=`<div class="score"><div>Black cards in the black pile<strong>${a}</strong></div><div>Red cards in the red pile<strong>${b}</strong></div></div>
+    <div class="msg" style="text-align:center">${a===b?'<b>They match!</b> Every time, however it was shuffled and however many cards were swapped.':'Something has gone wrong…'} Press “Why it works” to see why.</div>`;
+  } else sb.innerHTML='';
+  renderWhy();
+}
+
+/* ---------- why it works ---------- */
+function renderWhy(){
+  const w=document.getElementById('why'),s=S.snap;
+  const L=(v)=>s?`<span class="live">${v}</span>`:'';
+  let intro=s
+    ?`<p class="note">The yellow numbers come from the trick you just dealt.</p>`
+    :`<p class="note">Do a trick first (deal all the cards) and the yellow numbers will fill in with your own deal.</p>`;
+  const b=s?s.b:'b', k=s?s.k:'k', r=s?s.r:'26 − b', bk=s?s.b-s.k:'b − k';
+  w.innerHTML=`
+    <h2>Why the two numbers always match</h2>${intro}
+    <ol>
+      <li><b>The deal.</b> There are 26 pairs, so there are 26 discards. Let <b>b</b> be the number of <i>black</i> discards${s?` (${L(s.db)} this time)`:''}. The rest are red, so there are <b>26 − b</b> red discards${s?` (${L(s.dr)})`:''}.</li>
+      <li><b>Pile sizes.</b> Each black discard puts one card on the black pile, and each red discard puts one on the red pile. So the black pile has <b>b</b> cards${s?` (${L(s.b)})`:''} and the red pile has <b>26 − b</b> cards${s?` (${L(s.r)})`:''}.</li>
+      <li><b>The cards in the piles.</b> Between the discards and the piles there are 26 red cards in total. The discards hold 26 − b of them, so the two piles together hold <span class="eq">26 − (26 − b) = b red cards.</span> In the same way the discards hold b black cards, so the piles hold 26 − b black cards.</li>
+      <li><b>Before the swap.</b> Suppose the black pile contains <b>k</b> red cards${s?` (${L(s.k)} this time)`:''}. It has ${L(bk)} black cards, because it has b cards in all. Now the b red cards in the piles are split between the two piles, so the red pile has <b>b − k</b> red cards.
+        <span class="eq">black cards in the black pile = b − k = red cards in the red pile</span>
+        The two numbers are equal ${s?`(both ${L(bk)})`:''} <i>before anybody swaps anything</i>.</li>
+      <li><b>The swap keeps them equal.</b> Take X cards out of each pile and swap them. Say the bunch leaving the black pile has <b>j</b> red cards (and X − j black), and the bunch leaving the red pile has <b>m</b> red cards (and X − m black).
+        <span class="eq">black in black pile: (b − k) − (X − j) + (X − m) = b − k + j − m</span>
+        <span class="eq">red in red pile: (b − k) − m + j = b − k + j − m</span>
+        Both have changed by exactly the same amount (j − m), so they are still equal, whatever X is, whichever cards move, and however many times you swap.</li>
+    </ol>
+    <p><b>The big idea:</b> the matching rule is hidden in the colours of the turned-up cards. Swapping cards changes both counts in the same way, so the equality survives. The shuffle never matters.</p>
+    <div class="sim">
+      <button class="btn" onclick="runSim()">Test it on 10,000 random deals</button>
+      <span class="out" id="simOut"></span>
+    </div>
+    <p class="note">The test deals, swaps a random number of random cards, and checks whether the counts match.</p>`;
+}
+function runSim(){
+  let ok=0,N=10000;
+  for(let t=0;t<N;t++){
+    const d=shuffle(newDeck()),B=[],R=[];
+    for(let i=0;i<52;i+=2){(d[i].red?R:B).push(d[i+1])}
+    const mx=Math.min(B.length,R.length),X=Math.floor(Math.random()*(mx+1));
+    const bi=shuffle(B.map((_,i)=>i)).slice(0,X),ri=shuffle(R.map((_,i)=>i)).slice(0,X);
+    const bb=bi.map(i=>B[i]),rb=ri.map(i=>R[i]);
+    const nb=B.filter((_,i)=>!bi.includes(i)).concat(rb),nr=R.filter((_,i)=>!ri.includes(i)).concat(bb);
+    if(cnt(nb,false)===cnt(nr,true))ok++;
+  }
+  document.getElementById('simOut').textContent=`${ok.toLocaleString('en-GB')} out of ${N.toLocaleString('en-GB')} matched`;
+}
+
+/* ---------- tabs ---------- */
+function showTab(n){
+  for(let i=1;i<=3;i++){
+    document.getElementById('tab'+i).classList.toggle('on',i===n);
+    document.getElementById('t'+i).classList.toggle('on',i===n);
+  }
+}
+reset();
+</script>
+</body>
+</html>

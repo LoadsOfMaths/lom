@@ -59,6 +59,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Maze Munch Maths | `maze-munch-maths/` |
 | Metric Units | `metric-units/` |
 | Millionaire | `millionaire/` |
+| Mind-Boggling Card Trick | `mind-boggling-card-trick/` |
 | Mind Reader | `mind-reader/` |
 | Not There | `not-there/` |
 | nth Term | `nth-term/` |
