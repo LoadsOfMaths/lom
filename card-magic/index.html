@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Magic · LoadsOfMaths</title>
+<style>
+:root{
+  --night:#120e26;--night2:#1f1846;--gold:#f0c24a;--gold2:#b8860b;
+  --parch:#f8eed6;--parch2:#eddcb0;--ink:#2b1d12;--ink2:#5b4630;
+  --orange:#f28c1e;--blue:#1f73d6;--grey:#6c7280;--red:#c4161c;--green:#2f8f5b;--wine:#6e0f1f;
+  --head:"Super Bouncer","Trebuchet MS",Georgia,serif;
+  --hand:"Anak Orang","Segoe Print","Bradley Hand",cursive;
+}
+*{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;min-height:100vh;font-family:"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(ellipse at 50% -10%,#3a2a78 0,var(--night) 60%) fixed;
+  display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+
+/* ---------- header ---------- */
+header.top{padding:10px 16px 0;text-align:center;color:var(--parch)}
+.brand{display:flex;justify-content:space-between;align-items:center;max-width:1240px;margin:0 auto;font-size:.95rem}
+.logo{font-family:var(--head);font-size:1.15rem;letter-spacing:.3px;color:#b9bfcc}
+.logo b.l{color:var(--orange)}.logo b.m{color:#5aa2ff}
+.homebtn{background:transparent;border:1px solid rgba(240,194,74,.6);color:var(--gold);border-radius:20px;padding:4px 14px}
+.homebtn:hover{background:rgba(240,194,74,.15)}
+h1.title{margin:6px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;
+  font-size:clamp(1.8rem,4.6vw,3rem);color:var(--gold);text-shadow:0 2px 0 #000,0 0 18px rgba(240,194,74,.35)}
+h1.title small{display:block;font-size:.4em;font-style:normal;letter-spacing:4px;text-transform:uppercase;color:#d8c9f5;text-shadow:none;margin-top:-2px}
+nav.ribbon{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px auto 0;max-width:1240px}
+nav.ribbon button{position:relative;min-width:56px;padding:6px 10px 14px;border:0;color:#fff;font-weight:700;
+  background:linear-gradient(var(--wine),#4a0813);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:none}
+nav.ribbon button .n{display:block;font-family:Georgia,serif;font-size:1.25rem;line-height:1.1}
+nav.ribbon button .t{display:block;font-size:.62rem;font-weight:600;letter-spacing:.3px;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.92}
+nav.ribbon button.on{background:linear-gradient(var(--gold),var(--gold2));color:#2b1608}
+nav.ribbon button.todo{background:linear-gradient(#4c4a60,#37354a);color:#9d9ab5;cursor:default}
+nav.ribbon button.orig:not(.on)::after{content:"★";position:absolute;top:1px;right:5px;font-size:.7rem;color:var(--gold)}
+
+/* ---------- book ---------- */
+main#page{flex:1;width:100%;max-width:1240px;margin:14px auto 18px;padding:0 12px}
+.book{background:var(--parch);color:var(--ink);border-radius:6px 16px 16px 6px;position:relative;
+  box-shadow:0 0 0 3px var(--gold2),0 0 0 8px #3a0c14,0 18px 40px rgba(0,0,0,.55);
+  background-image:linear-gradient(90deg,rgba(0,0,0,.18) 0,rgba(0,0,0,0) 26px),
+   repeating-linear-gradient(0deg,rgba(120,90,40,.035) 0 2px,transparent 2px 5px);
+  padding:22px 30px 26px 40px}
+.book::before{content:"";position:absolute;left:14px;top:14px;bottom:14px;width:2px;background:rgba(120,70,20,.35)}
+.bhead{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end;border-bottom:3px double var(--gold2);padding-bottom:10px;margin-bottom:12px}
+.bhead .no{font-family:Georgia,serif;font-size:.9rem;letter-spacing:3px;text-transform:uppercase;color:var(--wine);width:100%}
+.bhead h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.7rem,3.6vw,2.5rem);color:var(--wine);line-height:1.1}
+.bhead .sub{font-family:Georgia,serif;font-style:italic;font-size:1.15rem;color:var(--ink2);flex:1 1 280px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.chip{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:14px;background:var(--parch2);border:1px solid #c9b27a;color:#4a3820}
+.chip.orig{background:var(--wine);border-color:var(--wine);color:var(--gold)}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.parts button{border:2px solid var(--wine);background:transparent;color:var(--wine);border-radius:24px;padding:6px 18px;font-weight:700}
+.parts button .r{font-family:Georgia,serif;margin-right:6px;opacity:.7}
+.parts button.on{background:var(--wine);color:var(--gold)}
+.parts button.go{border-color:var(--green);color:var(--green)}
+.parts button.go.on{background:var(--green);color:#fff}
+.body{font-size:1.02rem;line-height:1.6}
+.body h3{font-family:Georgia,serif;color:var(--wine);font-size:1.35rem;margin:18px 0 6px}
+.body h4{font-family:Georgia,serif;color:var(--wine);font-size:1.05rem;margin:14px 0 4px}
+.body p{margin:8px 0}
+.body .first::first-letter{float:left;font-family:Georgia,serif;font-size:3.3rem;line-height:.82;padding:5px 8px 0 0;color:var(--wine)}
+.body ol.steps{margin:6px 0;padding-left:0;list-style:none;counter-reset:s}
+.body ol.steps>li{counter-increment:s;position:relative;padding:8px 10px 8px 52px;margin:8px 0;background:rgba(255,255,255,.45);border-radius:10px;border-left:4px solid var(--gold2)}
+.body ol.steps>li::before{content:counter(s);position:absolute;left:10px;top:6px;width:30px;height:30px;border-radius:50%;background:var(--wine);color:var(--gold);font-family:Georgia,serif;font-weight:700;display:flex;align-items:center;justify-content:center}
+.body ol.steps>li i.say{display:block;font-family:Georgia,serif;color:#6e4a1d;margin-top:3px}
+.note{background:#fff7d6;border-left:5px solid var(--orange);padding:8px 14px;border-radius:6px;margin:12px 0;font-size:.97rem}
+.note.warn{border-color:var(--red);background:#ffe9e6}
+.note b.h{font-family:var(--hand);font-size:1.15em;color:var(--wine)}
+.eq{font-family:Georgia,serif;font-size:1.25rem;text-align:center;margin:8px 0}
+.pill{display:inline-block;padding:0 7px;border-radius:8px;background:var(--parch2);border:1px solid #c9b27a;font-weight:700}
+table.t{border-collapse:collapse;margin:8px 0;font-size:.95rem}
+table.t th,table.t td{border:1px solid #c9b27a;padding:4px 10px;text-align:center}
+table.t th{background:var(--parch2)}
+table.t tr.hl td{background:#fff1b8;font-weight:700}
+
+/* ---------- contents page ---------- */
+.contents{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:14px}
+.toc{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid #c9b27a;border-radius:12px;background:rgba(255,255,255,.55);padding:12px 14px;color:var(--ink)}
+.toc:hover:not(:disabled){border-color:var(--wine);background:#fff}
+.toc .bn{flex:none;width:46px;height:46px;border-radius:50%;background:var(--wine);color:var(--gold);font-family:Georgia,serif;font-weight:700;font-size:1.4rem;display:flex;align-items:center;justify-content:center}
+.toc h4{margin:0;font-family:Georgia,serif;font-size:1.15rem;color:var(--wine)}
+.toc p{margin:2px 0 0;font-size:.88rem;color:var(--ink2)}
+.toc:disabled{opacity:.55;cursor:default;border-style:dashed}
+.toc:disabled .bn{background:#8d8a9e;color:#e6e3f3}
+
+/* ---------- interactive panels ---------- */
+.panel{background:rgba(255,255,255,.5);border:1px solid #c9b27a;border-radius:12px;padding:12px 16px;margin:12px 0}
+.panel h4{margin-top:0}
+.stage{background:radial-gradient(ellipse at 50% 0,#1f7a52 0,#0e4b32 80%);border-radius:14px;padding:14px;color:#f3efe2;border:3px solid #5a3a14;box-shadow:inset 0 0 30px rgba(0,0,0,.5);margin:10px 0}
+.stage h5{margin:8px 0 4px;font-size:.95rem;color:var(--gold);font-weight:600}
+.stage h5 span{color:#cfe7d9;font-weight:400;margin-left:6px}
+.stage .small,.small{font-size:.85rem;opacity:.85}
+.patter{background:var(--parch);color:var(--ink);border-left:8px solid var(--wine);border-radius:12px;padding:10px 16px;font-family:Georgia,serif;font-size:1.12rem;line-height:1.4;margin:8px 0}
+.patter b.who{display:block;font-family:"Segoe UI",sans-serif;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--wine)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+button.big{font-weight:700;font-size:1.05rem;padding:9px 20px;border-radius:12px;border:0;background:var(--gold);color:#2b1608;box-shadow:0 3px 0 var(--gold2)}
+button.big:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold2)}
+button.big.alt{background:#e4d8b8;box-shadow:0 3px 0 #a99a76}
+button.big.go{background:var(--green);color:#fff;box-shadow:0 3px 0 #1d5e3b}
+button.big:disabled{opacity:.4;cursor:default}
+label.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+input[type=range]{width:min(420px,90%);accent-color:var(--wine)}
+input[type=number],select{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid #a99a76;width:auto}
+input[type=number]{width:70px}
+.ok{color:#1a7a43;font-weight:700}.bad{color:#b3261e;font-weight:700}
+.stage .ok{color:#8ff0b5}.stage .bad{color:#ffaaa0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.fan{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:8px 0}
+.lab{font-size:.78rem;text-align:center;color:#cfe7d9;margin-top:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.book{padding:16px 14px 20px 22px}.book::before{left:8px}}
+.bigcount{font-family:Georgia,serif;font-size:3rem;color:var(--gold);text-align:center}
+.secret{background:rgba(0,0,0,.35);border:1px dashed var(--gold);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:.92rem}
+.secret b{color:var(--gold)}
+
+/* ---------- playing cards ---------- */
+.pc{--w:64px;width:var(--w);height:calc(var(--w)*1.4);border-radius:calc(var(--w)*.1);background:#fffdf6;
+  border:1px solid #8a8574;position:relative;color:#111;font-family:Georgia,serif;font-weight:700;
+  font-size:calc(var(--w)*.26);box-shadow:0 2px 5px rgba(0,0,0,.4);flex:none;user-select:none;transition:transform .25s,opacity .25s}
+.pc.red{color:#c4161c}
+.pc .i{position:absolute;line-height:.95;text-align:center}
+.pc .i.tl{top:5%;left:7%}.pc .i.br{bottom:5%;right:7%;transform:rotate(180deg)}
+.pc .mid{position:absolute;left:25%;right:25%;top:19%;bottom:19%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.62);line-height:1}
+.pc.court .mid{border:calc(var(--w)*.025) solid currentColor;border-radius:calc(var(--w)*.05);flex-direction:column;font-size:calc(var(--w)*.4);
+  background:linear-gradient(135deg,rgba(240,194,74,.28),rgba(240,194,74,.05))}
+.pc.court .mid small{font-size:.55em;line-height:1}
+.pc.back{background:repeating-linear-gradient(45deg,#1d4e89 0 4px,#2a6bb5 4px 8px);border:calc(var(--w)*.06) solid #fff;color:transparent}
+.pc.back .i,.pc.back .mid{display:none}
+.pc.sel{box-shadow:0 0 0 3px var(--gold),0 0 14px 3px rgba(240,194,74,.8)}
+.pc.dim{opacity:.28}
+.pc.hl{animation:pulse 1.2s ease-in-out 2}
+.pc.pick{cursor:pointer}.pc.pick:hover{transform:translateY(-5px);box-shadow:0 0 0 3px var(--gold)}
+@keyframes pulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.shake .pc{animation:shake .25s linear infinite}
+.shake .pc:nth-child(odd){animation-direction:reverse}
+@keyframes shake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-6px,3px) rotate(-4deg)}50%{transform:translate(4px,-4px) rotate(3deg)}75%{transform:translate(-3px,-2px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0)}}
+.aside{border:2px dashed rgba(255,255,255,.5);border-radius:10px;padding:8px}
+
+/* ---------- strips (pennywhistle, rewind) ---------- */
+.strip{display:flex;gap:2px;height:54px;margin:4px 0 2px;min-height:54px;align-items:stretch}
+.sc{flex:1 1 0;max-width:24px;min-width:5px;border-radius:3px;border:1px solid rgba(0,0,0,.45);display:block;
+  background:repeating-linear-gradient(45deg,#2a4f9c 0 3px,#3a63b8 3px 6px)}
+.sc.A{background:#5f7096}.sc.B{background:#b8485f}
+.sc.C,.sc.gold{background:var(--gold);box-shadow:0 0 0 2px #fff,0 0 12px 3px var(--gold);position:relative;z-index:2}
+.sc.dim{opacity:.25}
+.sc.next{box-shadow:0 0 0 3px #2fe08a,0 0 14px 4px #2fe08a;position:relative;z-index:2;transform:translateY(-6px)}
+.sc.cnt{border-top:5px solid #fff}
+.sc.flash{animation:fl .6s}
+@keyframes fl{from{filter:brightness(2.4);transform:translateY(-10px)}to{filter:none;transform:none}}
+.legend span{display:inline-block;width:14px;height:14px;border-radius:3px;margin:0 4px -2px 12px;border:1px solid #000}
+.stage .eqx{font-family:Georgia,serif}
+.facts{font-size:1rem;line-height:1.7}
+.facts b{color:var(--wine)}
+.stage .facts b{color:var(--gold)}
+
+/* ---------- elements grids ---------- */
+.deckgrid{display:flex;flex-wrap:wrap;gap:4px}
+.cellx{display:flex;flex-direction:column;align-items:center;gap:1px}
+.cellx .num{font-size:.65rem;height:12px;color:#cfe7d9}
+.cellx .num.k{color:var(--gold);font-weight:700}
+.group{margin-bottom:12px}
+.group h5{margin:0 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.grid2 .group{background:rgba(0,0,0,.25);border-radius:10px;padding:10px;margin:0}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.dot{width:22px;height:8px;border-radius:4px;background:rgba(255,255,255,.25);cursor:pointer;border:0;padding:0}
+.dot.on{background:var(--gold)}.dot.done{background:#3fb98a}
+.why{background:rgba(0,0,0,.3);border-left:4px solid var(--gold);padding:8px 14px;border-radius:6px;margin-top:10px}
+
+/* ---------- bars (rewind) ---------- */
+.bars{display:flex;align-items:flex-end;gap:2px;height:130px;padding:4px 0;border-bottom:2px solid var(--ink2)}
+.bars i{flex:1 1 0;background:#c9b27a;min-width:3px;border-radius:2px 2px 0 0;position:relative}
+.bars i.cur{background:var(--wine)}
+.axis{display:flex;justify-content:space-between;font-size:.75rem;color:var(--ink2)}
+
+/* ---------- ticker ---------- */
+.ticker{overflow:hidden;white-space:nowrap;background:#0b0820;border-top:2px solid var(--gold2);color:#b9bfcc;font-family:var(--head);font-size:1rem;padding:5px 0}
+.ticker div{display:inline-block;padding-left:100%;animation:tick 40s linear infinite}
+.ticker b.l{color:var(--orange)}.ticker b.m{color:#5aa2ff}
+@keyframes tick{to{transform:translateX(-100%)}}
+@media print{.ticker,nav.ribbon,.parts,.ctrl{display:none}}
+.chapter{font-family:Georgia,serif;font-size:1.5rem;color:var(--wine);border-bottom:1px solid #c9b27a;margin:0 0 8px !important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">www.<b class="l">loads</b>of<b class="m">maths</b>.co.uk</span><button class="homebtn" id="homeBtn">☰ Contents</button></div>
+  <h1 class="title">Card Magic<small>Ten mathematical tricks</small></h1>
+  <nav class="ribbon" id="ribbon"></nav>
+</header>
+<main id="page"></main>
+<div class="ticker"><div id="tickerText"></div></div>
+<script>
+(function(){
+'use strict';
+/* ===== LOGIC (pure, no DOM; tested in Node) ===== */
+var SUITS=['♠','♥','♦','♣'];
+function isRed(s){return s==='♥'||s==='♦';}
+var RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function makeDeck(){
+  var d=[],i=0;
+  SUITS.forEach(function(s){RANKS.forEach(function(r){d.push({id:i++,r:r,s:s,red:isRed(s)});});});
+  return d;
+}
+var DECK=makeDeck();
+function shuffle(a){
+  a=a.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function ordinal(n){
+  var s=['th','st','nd','rd'],v=n%100;
+  return n+(s[(v-20)%10]||s[v]||s[0]);
+}
+
+/* ---------- 1. THE SIX-CARD MIND READER ---------- */
+function courtCards(){
+  var out=[],i=0;
+  SUITS.forEach(function(s){['J','Q','K'].forEach(function(r){out.push({id:i++,r:r,s:s,red:isRed(s)});});});
+  return out;
+}
+/* A set of six "looks alike" a second set if: 3 red + 3 black, and 1 to 3 of each of J, Q, K.
+   Because the other set is the complement, it then obeys the same rules automatically. */
+function validSix(arr){
+  if(arr.length!==6) return false;
+  var red=arr.filter(function(c){return c.red;}).length;
+  if(red!==3) return false;
+  var n={J:0,Q:0,K:0};
+  arr.forEach(function(c){n[c.r]++;});
+  return ['J','Q','K'].every(function(r){return n[r]>=1&&n[r]<=3;});
+}
+function countValidSplits(){
+  var cards=courtCards(),total=0,ok=0;
+  for(var m=0;m<4096;m++){
+    var bits=0,i;
+    for(i=0;i<12;i++) if(m&(1<<i)) bits++;
+    if(bits!==6) continue;
+    total++;
+    var six=[];
+    for(i=0;i<12;i++) if(m&(1<<i)) six.push(cards[i]);
+    if(validSix(six)) ok++;
+  }
+  return {total:total,valid:ok};
+}
+function dealMindReader(){
+  var cards=courtCards(),six,rest,guard=0;
+  do{
+    var s=shuffle(cards);
+    six=s.slice(0,6);rest=s.slice(6);
+    guard++;
+  }while(!(validSix(six)&&validSix(rest))&&guard<10000);
+  return {A:shuffle(six),B:shuffle(rest),removedIndex:Math.floor(Math.random()*6)};
+}
+
+/* ---------- 2. PROFESSOR PENNYWHISTLE'S DOUBLE DEAL ---------- */
+/* A and B are arrays of 26 (top first). n cut off B. p = index of chosen card among the 26-n left in B.
+   topOver=true: the top card of each pair lands ON TOP of the bottom card (the correct way). */
+function pwRun(A,B,n,p,topOver){
+  if(topOver===undefined) topOver=true;
+  var rest=B.slice(n),chosen=rest[p];
+  var Bp=rest.filter(function(_,i){return i!==p;});
+  var hand0=Bp.concat([chosen],A);
+  var h=hand0.slice(),steps=[];
+  while(h.length>2){steps.push({t:h.shift(),b:h.pop()});}
+  var left=h.slice(),table=[];
+  steps.forEach(function(s){table=(topOver?[s.t,s.b]:[s.b,s.t]).concat(table);});
+  var fin=left.concat(table);
+  return {discard:B.slice(0,n),rest:rest,chosen:chosen,Bp:Bp,hand0:hand0,steps:steps,left:left,final:fin,pos:fin.indexOf(chosen)};
+}
+function pwTableAt(r,k,topOver){
+  var t=[];
+  r.steps.slice(0,k).forEach(function(s){t=(topOver?[s.t,s.b]:[s.b,s.t]).concat(t);});
+  return t;
+}
+function pwHandAt(r,k){return r.hand0.slice(k,r.hand0.length-k);}
+
+/* ---------- 3. EARTH, AIR, FIRE AND WATER ---------- */
+/* Stacks are arrays with index 0 = TOP. */
+function elTrial(stack,mode){
+  var up=[],down=[];
+  stack.forEach(function(c,i){(i%2===0?up:down).push(c);});
+  var next=mode==='rev'?down.slice().reverse():down.slice();
+  return {up:up,down:down,next:next};
+}
+function elPositions(stack,ch){
+  return ch.map(function(c){return stack.findIndex(function(x){return x.id===c.id;})+1;});
+}
+function elBuild(chosenIds,cutB,cutC,mode){
+  var ch=chosenIds.map(function(i){return DECK[i];});
+  var rest=shuffle(DECK.filter(function(c){return chosenIds.indexOf(c.id)<0;}));
+  var A=rest.slice(0,10),B=rest.slice(10,25),C=rest.slice(25,40),D=rest.slice(40);
+  var F=[];
+  function snap(){return [
+    {label:'Pile A',cards:A.slice()},{label:'Pile B',cards:B.slice()},
+    {label:'Pile C',cards:C.slice()},{label:'Pile D',cards:D.slice()}];}
+  function add(title,text,groups,o){F.push(Object.assign({title:title,text:text,groups:groups,layout:'piles',hl:[]},o||{}));}
+
+  add('The set-up','The three chosen cards are put to one side. The other 49 cards are dealt into four piles of <b>10</b>, <b>15</b>, <b>15</b> and <b>9</b> cards (A, B, C and D). The top of each pile is on the left.',snap());
+
+  A.unshift(ch[0]);
+  add('Card 1 goes on Pile A','The first chosen card is placed face down on top of Pile A. It now has <b>10 cards underneath it</b>.',snap(),{hl:[ch[0].id]});
+
+  var moved=B.splice(0,cutB);A=moved.concat(A);
+  add('Cut Pile B onto Pile A','The spectator cuts Pile B. The <b>'+cutB+'</b> cut card'+(cutB===1?'':'s')+' go on Pile A. The other <b>'+B.length+'</b> stay behind.',snap(),{hl:moved.map(function(c){return c.id;})});
+
+  B.unshift(ch[1]);
+  add('Card 2 goes on Pile B','The second chosen card is placed on the <i>reduced</i> Pile B.',snap(),{hl:[ch[1].id]});
+
+  moved=C.splice(0,cutC);B=moved.concat(B);
+  add('Cut Pile C onto Pile B','Pile C is cut. The <b>'+cutC+'</b> cut card'+(cutC===1?'':'s')+' go on Pile B. The other <b>'+C.length+'</b> stay behind.',snap(),{hl:moved.map(function(c){return c.id;})});
+
+  C.unshift(ch[2]);
+  add('Card 3 goes on Pile C','The third chosen card is placed on the reduced Pile C.',snap(),{hl:[ch[2].id]});
+
+  var dIds=D.map(function(c){return c.id;});
+  C=D.concat(C);D=[];
+  add('Pile D goes on Pile C','All 9 cards of Pile D are placed on top of Pile C.',snap(),{hl:dIds});
+
+  var stack=C.concat(B,A);
+  var p0=elPositions(stack,ch);
+  add('Gather the piles','Pile B goes <b>on top of Pile A</b>, then Pile C (with D on it) goes <b>on top of both</b>. The pack is held face down.<br>The cut sizes have cancelled out. Counting from the <b>top</b>, the chosen cards are now <b>'+ordinal(p0[2])+', '+ordinal(p0[1])+' and '+ordinal(p0[0])+'</b> (cards 3, 2 and 1) whatever cuts were made. They are exactly <b>16 apart</b>.',
+      [{label:'The pack ('+stack.length+' cards)',cards:stack.slice(),numbers:true}],
+      {layout:'single',hl:ch.map(function(c){return c.id;}),pos:p0});
+
+  var cutText;
+  if(mode==='rev'){stack=stack.slice(4).concat(stack.slice(0,4));cutText='Take <b>4 cards from the top</b> and put them on the <b>bottom</b>.';}
+  else{stack=stack.slice(-6).concat(stack.slice(0,-6));cutText='Take <b>6 cards from the bottom</b> and put them on the <b>top</b>.';}
+  var p1=elPositions(stack,ch);
+  add('Cut the pack',cutText+'<br>The chosen cards are now <b>'+ordinal(p1[2])+', '+ordinal(p1[1])+' and '+ordinal(p1[0])+'</b> from the top. These are the very positions that survive four rounds of &ldquo;keep every second card&rdquo;.',
+      [{label:'The pack ('+stack.length+' cards)',cards:stack.slice(),numbers:true}],
+      {layout:'single',hl:ch.map(function(c){return c.id;}),pos:p1});
+
+  var names=['🌍 Trial by Earth','💨 Trial by Air','🔥 Trial by Fire','💧 Trial by Water'];
+  var trace=[{title:'Gathered',size:52,pos:p0},{title:'After the cut',size:52,pos:p1}];
+  for(var t=0;t<4;t++){
+    var r=elTrial(stack,mode);
+    var how=mode==='rev'
+      ?'Pick up the face-down pile just as it fell (its order reverses).'
+      :'Pick up the face-down pile and turn it over (its order is kept).';
+    add(names[t],'Deal alternately: one card <b>face up</b> on the left, one <b>face down</b> on the right. The <b>'+r.up.length+'</b> face-up cards (faded) are discarded. '+how+' <b>'+r.next.length+'</b> cards remain.',
+        [{label:'The pack before this trial ('+stack.length+' cards)',cards:stack.slice(),numbers:true,dimEven:true}],
+        {layout:'single',hl:ch.map(function(c){return c.id;}),pos:elPositions(stack,ch)});
+    stack=r.next;
+    trace.push({title:names[t].replace(/^\S+\s/,''),size:stack.length,pos:elPositions(stack,ch)});
+  }
+  add('Ta-da!','Only <b>3 cards</b> are left in your hand. They are the three chosen cards!',
+      [{label:'Your hand',cards:stack.slice(),big:true,faceUp:true}],
+      {layout:'single',final:true,hl:[]});
+  return {frames:F,trace:trace,
+    final:stack.map(function(c){return c.id;}).sort(function(a,b){return a-b;}),
+    chosen:chosenIds.slice().sort(function(a,b){return a-b;})};
+}
+
+/* ---------- 4. REWIND (Claude original) ---------- */
+/* Packet arrays have index 0 = TOP.
+   Building (one "mix"): bottom card to the top, then a fresh card from the deck on top.
+   Dealing away: top card to the table, next card to the bottom; repeat until one card is left. */
+function rwMix(packet,fresh){
+  var p=packet.slice();
+  p.unshift(p.pop());
+  p.unshift(fresh);
+  return p;
+}
+function rwBuild(chosen,deckRest,n){
+  var p=[chosen],d=deckRest.slice();
+  for(var i=1;i<n;i++) p=rwMix(p,d.pop());
+  return p;
+}
+function rwDealStep(packet,table){
+  var p=packet.slice(),t=table.slice();
+  t.push(p.shift());
+  if(p.length>1) p.push(p.shift());
+  return {packet:p,table:t};
+}
+function rwDeal(packet){
+  var s={packet:packet.slice(),table:[]};
+  while(s.packet.length>1) s=rwDealStep(s.packet,s.table);
+  return {survivor:s.packet[0],table:s.table};
+}
+/* Where the chosen card sits (counting from the top, 1 = top) in a packet of n built this way. */
+function rwPos(n){
+  var m=1;while(m*2<=n) m*=2;
+  var L=n-m;
+  return L===0?n:2*L;
+}
+function toBinary(n){return n.toString(2);}
+function countValid(){return countValidSplits();}
+
+if(typeof module!=='undefined') module.exports={SUITS:SUITS,RANKS:RANKS,DECK:DECK,shuffle:shuffle,courtCards:courtCards,validSix:validSix,countValidSplits:countValidSplits,dealMindReader:dealMindReader,pwRun:pwRun,pwTableAt:pwTableAt,pwHandAt:pwHandAt,elTrial:elTrial,elBuild:elBuild,rwMix:rwMix,rwBuild:rwBuild,rwDealStep:rwDealStep,rwDeal:rwDeal,rwPos:rwPos};
+/* ===== LOGIC 2 (tricks 5 to 10; pure, tested in Node) ===== */
+function cardValue(c){return /^[JQK]$/.test(c.r)?10:(c.r==='A'?1:parseInt(c.r,10));}
+
+
+/* ---------- 4. WRONG PREDICTION ---------- */
+/* the force card is 21st from the top. 15 are fanned, n kept (1..15), the rest go back on top.
+   20 cards are dealt face down right to left, then the spectator's n is counted from the LEFT. */
+function wpSetup(){
+  var d=shuffle(DECK),force=d[0],rest=d.slice(1);
+  return {force:force,deck:rest.slice(0,20).concat([force],rest.slice(20))};
+}
+function wpRun(S,keepIdx){
+  var fan=S.deck.slice(0,15),kept=fan.filter(function(_,i){return keepIdx.indexOf(i)>=0;});
+  var back=fan.filter(function(_,i){return keepIdx.indexOf(i)<0;}),rest=S.deck.slice(15);
+  var deck=back.concat(rest),n=kept.length;
+  var dealt=deck.slice(0,20),line=dealt.slice().reverse();   /* line[0] is the leftmost card */
+  return {kept:kept,n:n,dealt:dealt,line:line,landed:line[n-1],deckAfter:deck.slice(20)};
+}
+
+/* ---------- 5. THE PIANO TRICK ---------- */
+/* 7 pairs: one card of each pair to each pile => 7 and 7. The odd card goes on the chosen side. */
+function pianoSizes(oddSide){return {L:7+(oddSide==='L'?1:0),R:7+(oddSide==='R'?1:0)};}
+function pianoCount(n){return {pairs:Math.floor(n/2),odd:n%2};}
+
+/* ---------- 6. JUST NINE CARDS ---------- */
+function jnSetup(chosenIdx){
+  var d=shuffle(DECK),nine=d.slice(0,9),rest=d.slice(9),chosen=nine[chosenIdx];
+  var others=nine.filter(function(c){return c!==chosen;});
+  return {nine:nine,chosen:chosen,pack:rest.concat([chosen],others)};
+}
+function jnDeal(pack){
+  var p=pack.slice(),piles=[],events=[];
+  for(var i=0;i<4;i++){
+    var pile=[],spoken=10,lid=null;
+    for(;;){
+      var c=p.shift();pile.push(c);events.push({pile:i,card:c,spoken:spoken,lid:false});
+      if(cardValue(c)===spoken)break;
+      spoken--;
+      if(spoken===0){lid=p.shift();events.push({pile:i,card:lid,spoken:0,lid:true});break;}
+    }
+    piles.push({cards:pile,lid:lid,top:lid?0:cardValue(pile[pile.length-1]),used:pile.length+(lid?1:0)});
+  }
+  var sum=piles.reduce(function(a,x){return a+x.top;},0);
+  var found=sum===0?piles[3].lid:p[sum-1];
+  return {piles:piles,events:events,sum:sum,rest:p,found:found};
+}
+
+/* ---------- 7. THE LIE DETECTOR ---------- */
+function spellDeal(packet,L){
+  var dealt=packet.slice(0,L).reverse(),rest=packet.slice(L);
+  return {packet:rest.concat(dealt),dealt:dealt,rest:rest};
+}
+function ldStack(nine,flower,petal){
+  /* nine: 9 cards in 3 flowers (0-2,3-5,6-8). The chosen petal is put LAST of its flower, the flower goes on top. */
+  var fl=nine.slice(flower*3,flower*3+3),chosen=fl[petal];
+  var three=fl.filter(function(c){return c!==chosen;}).concat([chosen]);
+  var others=nine.filter(function(c,i){return Math.floor(i/3)!==flower;});
+  return {chosen:chosen,stack:three.concat(others)};
+}
+function wordLen(w){return (w||'').replace(/[^A-Za-z]/g,'').length;}
+
+/* ---------- 8. THE FOUR SPECTATORS ---------- */
+function fsSetup(){
+  var d=shuffle(DECK),table=d.slice(0,12),pack=d.slice(12);
+  return {table:table,pack:pack,peeked:pack[pack.length-1]};
+}
+function fsRun(setup,pickIdx,vals){
+  var leftover=setup.table.filter(function(_,i){return pickIdx.indexOf(i)<0;});
+  var pack=setup.pack.concat(leftover),given=[],S=0;
+  pickIdx.forEach(function(i){
+    var c=setup.table[i],v=(vals&&vals[c.id]!=null)?vals[c.id]:cardValue(c);
+    given.push({card:c,value:v,count:10-v,cards:pack.splice(0,10-v)});
+    S+=v;
+  });
+  return {given:given,sum:S,pack:pack,found:pack[S-1],peekPos:setup.pack.length};
+}
+
+/* ---------- 9. A DOUBLE PREDICTION ---------- */
+function matchOf(c){var m={'♥':'♦','♦':'♥','♠':'♣','♣':'♠'};return {id:null,r:c.r,s:m[c.s],red:c.red};}
+function dpSetup(){
+  /* choose two predictions: different colours, one a picture card */
+  var pics=DECK.filter(function(c){return /^[JQK]$/.test(c.r);}),nums=DECK.filter(function(c){return !/^[JQK]$/.test(c.r);});
+  var a=shuffle(nums)[0],b=shuffle(pics.filter(function(c){return c.red!==a.red;}))[0];
+  var key=function(c){return c.r+c.s;};
+  function find(c){return DECK.filter(function(x){return key(x)===key(c);})[0];}
+  var mA=find(matchOf(a)),mB=find(matchOf(b));
+  var skip={};[a,b,mA,mB].forEach(function(c){skip[c.id]=1;});
+  var others=shuffle(DECK.filter(function(c){return !skip[c.id];}));
+  /* spectator A holds a (matches the BOTTOM card), spectator B holds b (matches the TOP card) */
+  return {PA:a,PB:b,deck:[mB].concat(others,[mA]),top:mB,bottom:mA};
+}
+function dpRun(S,k,j){
+  var deck=S.deck;
+  var dealt1=deck.slice(0,k).reverse(),rest1=deck.slice(k);
+  var pack1=rest1.concat([S.PA],dealt1);
+  var dealt2=pack1.slice(0,j).reverse(),rest2=pack1.slice(j);
+  var pack2=rest2.concat([S.PB],dealt2);
+  return {pack1:pack1,pack2:pack2,ia:pack2.indexOf(S.PA),ib:pack2.indexOf(S.PB)};
+}
+
+/* ---------- 10. MIND-BOGGLING CARD TRICK ---------- */
+function mbRun(X){
+  var deck=[],i;
+  for(i=0;i<26;i++){deck.push({red:true,id:'r'+i});deck.push({red:false,id:'b'+i});}
+  deck=shuffle(deck);
+  var black=[],red=[],turned=[];
+  while(deck.length>1){
+    var top=deck.shift(),next=deck.shift();
+    turned.push(top);
+    (top.red?red:black).push(next);
+  }
+  var before={bb:black.filter(function(c){return !c.red;}).length,rr:red.filter(function(c){return c.red;}).length};
+  var n=Math.min(black.length,red.length);
+  if(X==null||X<1||X>n)X=1+Math.floor(Math.random()*n);
+  black=shuffle(black);red=shuffle(red);
+  var bx=black.slice(0,X),rx=red.slice(0,X);
+  var nb=black.slice(X).concat(rx),nr=red.slice(X).concat(bx);
+  return {turned:turned,black:nb,red:nr,X:X,
+    blackSwap:bx,redSwap:rx,
+    blackBefore:black,redBefore:red,before:before,
+    blackInBlack:nb.filter(function(c){return !c.red;}).length,
+    redInRed:nr.filter(function(c){return c.red;}).length};
+}
+
+
+/* Stepwise version used by the Perform page */
+function mbDeal(){
+  var deck=[],i;
+  for(i=0;i<26;i++){deck.push({red:true,id:'r'+i});deck.push({red:false,id:'b'+i});}
+  deck=shuffle(deck);
+  var black=[],red=[],turned=[];
+  while(deck.length>1){
+    var top=deck.shift(),next=deck.shift();
+    turned.push(top);(top.red?red:black).push(next);
+  }
+  return {turned:turned,black:black,red:red};
+}
+function mbSwap(st,X){
+  var bx=st.black.slice(0,X),rx=st.red.slice(0,X);
+  var nb=st.black.slice(X).concat(rx),nr=st.red.slice(X).concat(bx);
+  return {black:nb,red:nr,bx:bx,rx:rx,
+    blackInBlack:nb.filter(function(c){return !c.red;}).length,
+    redInRed:nr.filter(function(c){return c.red;}).length};
+}
+
+if(typeof module!=='undefined'){
+  Object.assign(module.exports,{cardValue:cardValue,wpSetup:wpSetup,wpRun:wpRun,pianoSizes:pianoSizes,pianoCount:pianoCount,jnSetup:jnSetup,jnDeal:jnDeal,spellDeal:spellDeal,ldStack:ldStack,wordLen:wordLen,fsSetup:fsSetup,fsRun:fsRun,dpSetup:dpSetup,dpRun:dpRun,mbRun:mbRun,mbDeal:mbDeal,mbSwap:mbSwap});
+}
+/* ===== CORE HELPERS ===== */
+var $=function(s,r){return (r||document).querySelector(s);};
+function h(tag,attrs,kids){
+  var e=document.createElement(tag);
+  if(attrs)for(var k in attrs){
+    if(k==='class')e.className=attrs[k];
+    else if(k==='html')e.innerHTML=attrs[k];
+    else if(k.slice(0,2)==='on')e[k]=attrs[k];
+    else e.setAttribute(k,attrs[k]);
+  }
+  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});
+  return e;
+}
+var timers=[];
+function every(fn,ms){var t=setInterval(fn,ms);timers.push(t);return t;}
+function stopTimer(t){clearInterval(t);var i=timers.indexOf(t);if(i>=0)timers.splice(i,1);}
+function clearTimers(){timers.forEach(clearInterval);timers=[];}
+
+/* A drawn playing card. o: w (width px), back, sel, dim, hl, pick */
+function cardEl(c,o){
+  o=o||{};
+  var court=/^[JQK]$/.test(c.r);
+  var e=h('div',{class:'pc'+(c.red?' red':'')+(o.back?' back':'')+(o.sel?' sel':'')+(o.dim?' dim':'')+(o.hl?' hl':'')+(o.pick?' pick':'')+(court?' court':'')});
+  e.style.setProperty('--w',(o.w||64)+'px');
+  e.innerHTML='<span class="i tl">'+c.r+'<br>'+c.s+'</span><span class="i br">'+c.r+'<br>'+c.s+'</span><span class="mid">'+(court?c.r+'<small>'+c.s+'</small>':c.s)+'</span>';
+  return e;
+}
+function patter(who,html){return '<div class="patter"><b class="who">'+who+'</b>'+html+'</div>';}
+
+/* ===== TRICK REGISTRY ===== */
+var TRICKS={};   /* number -> trick object */
+var SLOTS=10;
+/* ===== TRICK 1: THE SIX-CARD MIND READER ===== */
+var MR_SPLITS=countValidSplits();
+
+TRICKS[1]={
+  n:1,title:'The Six-Card Mind Reader',sub:'“I have removed your card.” And somehow, it has gone.',
+  chips:['12 court cards','About a minute','Maths: sets and complements'],
+  effect:
+  '<p class="first">A spectator is shown six court cards and silently thinks of one of them. The six are turned face down and mixed, and the magician draws one card from the packet and sets it aside. <em>“That,”</em> says the magician, <em>“is your card. I have removed it.”</em></p>'+
+  '<p>To prove the point, five cards are fanned out face up. The spectator searches them for their card and it is not there. It really has gone! The magician has read their mind and taken the card away.</p>'+
+  '<div class="note"><b class="h">The secret in a sentence:</b> every card in the second group is different from every card in the first group, so the chosen card <em>cannot</em> be among the five you show. Nothing is read and nothing is removed.</div>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Make two sets.</b> Take the twelve court cards: Jack, Queen and King of every suit. Split them into <b>Set A</b> and <b>Set B</b>, six cards each. Make the sets look alike: <b>three red and three black</b> in each, and <b>at least one Jack, one Queen and one King</b> in each.<i class="say">If one set is all red and the other all black, the audience will see the secret at once.</i></li>'+
+  '<li><b>Show Set A.</b> Fan the six cards face up. <i class="say">“Think of one card. Don’t touch it, don’t point, and please don’t tell me.”</i></li>'+
+  '<li><b>Mix and remove.</b> Turn the six cards face down and mix them. Pretend to concentrate, then slide <b>any one</b> card out and put it to one side, face down. <i class="say">“Your card. I have taken it out.”</i> Do not turn it over.</li>'+
+  '<li><b>Swap sets.</b> Put the other five Set A cards away. Pick up Set B, hold one card back, and fan the <b>five</b> others face up.</li>'+
+  '<li><b>The reveal.</b> <i class="say">“Is your card here?”</i> It isn’t. <i class="say">“Of course not. I removed it.”</i></li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> Never say that there are two sets. Show Set A for only a few seconds, long enough to choose and no longer. And never turn over the card you set aside: it is just one of the six, and it might not be theirs.</div>',
+  maths:mathsMind,
+  perform:performMind
+};
+
+function mathsMind(body){
+  body.innerHTML=
+  '<h3>No overlap</h3>'+
+  '<p>Let <b>U</b> be the twelve court cards. Set A is six of them. Set B is <i>everything else</i>, the complement of A:</p>'+
+  '<div class="eq">B = U \\ A &nbsp;&nbsp;so&nbsp;&nbsp; A ∩ B = ∅</div>'+
+  '<p>The two sets have no card in common. Whichever card the spectator chose from A, it is not in B, so it cannot be among the five cards you show. The probability that it appears is not small, it is <b>exactly zero</b>.</p>'+
+  '<h3>Why it fools people</h3>'+
+  '<p>The spectator is holding one card in their head, not memorising all six. When five new cards appear they scan for their own card, fail to find it, and the simplest explanation on offer is the one you gave them: it was removed. The sets look alike on purpose, so that nothing about the second group says <i>“these are new”</i>.</p>'+
+  '<h3>Making the sets look alike</h3>'+
+  '<p>There are 6 red court cards and 6 black ones, and each rank (J, Q, K) appears 4 times. If Set A holds <i>a</i> Jacks then Set B holds 4 − <i>a</i> of them, so “at least one of each rank in both sets” means <i>a</i> is 1, 2 or 3. In the same way, 3 red cards in A leaves 3 red cards in B. <b>If A obeys the look-alike rules, B obeys them automatically.</b></p>'+
+  '<p>There are C(12, 6) = <b>'+MR_SPLITS.total+'</b> ways to choose six cards from twelve. Only <b>'+MR_SPLITS.valid+'</b> of them are good look-alike splits. The app always deals one of those.</p>'+
+  '<div class="panel"><h4>Try a split</h4><div class="ctrl"><button class="big alt" id="mmNew">Deal a new split</button></div>'+
+  '<div class="stage" id="mmStage"></div></div>'+
+  '<h4>Questions to ask a class</h4><ul><li>Why is the answer 0, not 1/6, for the chance that the chosen card is shown?</li><li>What would the sets look like if A had 5 red cards? What does that tell you about B?</li><li>Could you do the trick with 14 cards, split 7 and 7? With 10 cards?</li></ul>';
+  function deal(){
+    var d=dealMindReader(),st=$('#mmStage',body);
+    st.innerHTML='';
+    function row(name,arr){
+      var reds=arr.filter(function(c){return c.red;}).length;
+      var cnt={J:0,Q:0,K:0};arr.forEach(function(c){cnt[c.r]++;});
+      st.appendChild(h('h5',{html:name+' <span>'+reds+' red, '+(6-reds)+' black &middot; '+cnt.J+' J, '+cnt.Q+' Q, '+cnt.K+' K</span>'}));
+      var f=h('div',{class:'fan'});
+      arr.forEach(function(c){f.appendChild(cardEl(c,{w:58}));});
+      st.appendChild(f);
+    }
+    row('Set A',d.A);row('Set B',d.B);
+    st.appendChild(h('p',{class:'small',html:'Cards in both sets: <b class="ok">0</b>. Both sets pass the look-alike rules.'}));
+  }
+  $('#mmNew',body).onclick=deal;deal();
+}
+
+function performMind(body){
+  var S={phase:0,deal:dealMindReader(),peek:false};
+  body.innerHTML='<div id="mrTalk"></div><div class="stage" id="mrStage"></div><div class="ctrl"><button class="big" id="mrMain"></button><button class="big alt" id="mrAgain">Start again</button><label class="chk"><input type="checkbox" id="mrPeek"> Magician’s secret view</label></div><div id="mrSecret"></div>';
+  var talk=$('#mrTalk',body),stage=$('#mrStage',body),main=$('#mrMain',body);
+  $('#mrAgain',body).onclick=function(){S.phase=0;S.deal=dealMindReader();draw();};
+  $('#mrPeek',body).onchange=function(){S.peek=this.checked;draw();};
+  function say(t){talk.innerHTML=patter('The Magician',t);}
+  function fan(cards,o){var f=h('div',{class:'fan'+(o&&o.shake?' shake':'')});cards.forEach(function(c){f.appendChild(cardEl(c,{w:76,back:o&&o.back}));});return f;}
+  function setMain(txt,fn){main.textContent=txt;main.onclick=fn;main.style.display=fn?'':'none';}
+  function draw(){
+    var d=S.deal;stage.innerHTML='';
+    switch(S.phase){
+    case 0:
+      say('Six cards. <b>Think of one</b>: just one, and keep it to yourself. Don’t touch it, don’t point at it, and whatever you do, don’t tell me.');
+      stage.appendChild(h('h5',{html:'Six cards <span>(only the spectator chooses)</span>'}));
+      stage.appendChild(fan(d.A));
+      setMain('I’ve thought of one',function(){S.phase=1;draw();});
+      break;
+    case 1:
+      say('Excellent. Now I’ll turn them over and mix them. Concentrate on your card, and let me see it in your mind…');
+      stage.appendChild(fan(d.A,{back:true}));
+      setMain('Mix the cards',function(){
+        stage.classList.add('shake');
+        main.disabled=true;
+        setTimeout(function(){stage.classList.remove('shake');d.A=shuffle(d.A);main.disabled=false;S.phase=2;draw();},1300);
+      });
+      break;
+    case 2:
+      var rest=d.A.filter(function(_,i){return i!==d.removedIndex;});
+      say('Yes… yes, I have it. <b>I’m taking your card out</b> and putting it to one side. Don’t worry, I haven’t looked.');
+      var wrap=h('div',{class:'row',style:'justify-content:center;gap:34px'});
+      var l=h('div',null,[h('div',{class:'fan'},rest.map(function(c){return cardEl(c,{w:76,back:true});})),h('div',{class:'lab',html:'five left in the packet'})]);
+      var r=h('div',{class:'aside'},[cardEl(d.A[d.removedIndex],{w:76,back:true}),h('div',{class:'lab',html:'removed'})]);
+      wrap.appendChild(l);wrap.appendChild(r);stage.appendChild(wrap);
+      setMain('Put those five away and show five new cards',function(){S.phase=3;draw();});
+      break;
+    case 3:
+      say('Now here are five cards. Look carefully. <b>Is your card among them?</b> No? Of course it isn’t. <em>I removed it.</em>');
+      var five=d.B.slice(0,5);
+      var wrap2=h('div',{class:'row',style:'justify-content:center;gap:34px'});
+      wrap2.appendChild(h('div',null,[fan(five),h('div',{class:'lab',html:'five cards'})]));
+      wrap2.appendChild(h('div',{class:'aside'},[cardEl(d.A[d.removedIndex],{w:76,back:true}),h('div',{class:'lab',html:'removed'})]));
+      stage.appendChild(wrap2);
+      setMain(null,null);
+      stage.appendChild(h('p',{html:'<b class="ok">Your card has gone!</b> Take a bow. Whatever card they chose from the first six, it cannot be one of these five.'}));
+      break;
+    }
+    var sec=$('#mrSecret',body);sec.innerHTML='';
+    if(S.peek){
+      var s=h('div',{class:'secret'});
+      s.appendChild(h('div',{html:'<b>Secret view.</b> The first six cards (Set A) and the five you show (from Set B) have <b>no card in common</b>. Set B’s sixth card ('+d.B[5].r+d.B[5].s+') stays in your pocket.'}));
+      var f1=h('div',{class:'fan',style:'justify-content:flex-start'});d.A.forEach(function(c){f1.appendChild(cardEl(c,{w:40}));});
+      var f2=h('div',{class:'fan',style:'justify-content:flex-start'});d.B.forEach(function(c,i){f2.appendChild(cardEl(c,{w:40,dim:i===5}));});
+      s.appendChild(h('div',{class:'small',html:'Set A'}));s.appendChild(f1);
+      s.appendChild(h('div',{class:'small',html:'Set B (the faded card is held back)'}));s.appendChild(f2);
+      sec.appendChild(s);
+    }
+  }
+  draw();
+}
+/* ===== TRICK 2: PROFESSOR PENNYWHISTLE'S DOUBLE DEAL ===== */
+TRICKS[2]={
+  n:2,title:'Professor Pennywhistle’s Double Deal',sub:'An end-of-the-pier mystery, with a mathematician hiding behind the curtain.',
+  chips:['Full pack','2 minutes','Maths: algebra, counting, positions'],
+  effect:
+  '<p class="first">Two piles of 26 cards. The spectator cuts one of them, sets the cut-off packet aside, and <b>nobody counts it</b>. From the cards left behind they choose any card, remember it, and bury it in the other pile.</p>'+
+  '<p>The Professor never touches a card, never looks, and never asks for a number. He simply deals the pile away, one card from the top and one from the bottom together, again and again. Only then does anyone count: the spectator counts the discard pile for the first time, and the same number of cards is counted off the dealt pile.</p>'+
+  '<p><em>The next card is the spectator’s card.</em></p>',
+  handling:
+  '<p>Deal a shuffled pack into two face-down piles of 26: <b>Pile A</b> and <b>Pile B</b>. Both can be in any order at all.</p>'+
+  '<ol class="steps">'+
+  '<li><b>The cut.</b> The spectator cuts Pile B and puts the packet of <b>n</b> cards to one side as the <i>discard pile</i>. Nobody counts it.<i class="say">“Cut wherever you like, and whatever you do, don’t count them!”</i></li>'+
+  '<li><b>The choice.</b> From the <b>26 − n</b> cards left in Pile B, the spectator picks any one, remembers it, and puts it face down on top of Pile A. The rest of Pile B goes on top of that.<i class="say">“Your card is now buried. Even you can’t find it.”</i></li>'+
+  '<li><b>The double deal.</b> Slide the top card and the bottom card off together onto the table, the top card landing <u>on top of</u> the bottom card. Put each new pair on top of the last. Repeat until one or two cards are left, then put those on top of the dealt pile.<i class="say">“One from the top, one from the bottom. The Professor’s famous double deal.”</i></li>'+
+  '<li><b>The count.</b> Only now count the discard pile (<b>n</b> cards). Count the same number of cards off the top of the dealt pile. The <b>next card</b> is the spectator’s card.<i class="say">“For the first time tonight, we count. Twelve! Twelve cards, and the next one is…”</i></li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> The pair must land the right way up: the card from the <i>top</i> goes <i>onto</i> the card from the bottom. The spectator needs at least one card left to choose from, so n can be anything from 1 to 25. Counting the discard pile <i>before</i> the deal spoils the surprise but not the maths.</div>',
+  maths:mathsPenny,
+  perform:performPenny
+};
+
+function pwStrip(items,opts,peekCard,runChosen){
+  opts=opts||{};
+  var d=h('div',{class:'strip'});
+  items.forEach(function(x,i){
+    var c='sc';
+    if(x&&x.t) c+=' '+x.t;
+    if(peekCard&&runChosen&&x===runChosen) c+=' gold';
+    if(opts.dim&&i<opts.dim) c+=' dim';
+    if(opts.next===i) c+=' next';
+    if(opts.flash&&i<opts.flash) c+=' flash';
+    if(opts.cnt&&i<opts.cnt) c+=' cnt';
+    d.appendChild(h('i',{class:c}));
+  });
+  return d;
+}
+
+function mathsPenny(body){
+  body.innerHTML=
+  '<h3>Behind the curtain</h3>'+
+  '<p>Think about the spectator’s card in the pile in the Professor’s hands: <b>25 − n</b> cards above it, <b>26</b> below.</p>'+
+  '<p>Each round removes one card from the top and one from the bottom. Pile A underneath is the longer stack, so the top gets there first: the spectator’s card is dealt in round <b>26 − n</b>, as a top card.</p>'+
+  '<p>Now count what lies above it in the finished pile on the table. That is every card dealt <em>after</em> it (the later rounds and the leftover card or two) and nothing else, because the top card lands on its bottom partner. The pile started with 52 − n cards, and rounds 1 to 26 − n used up 2(26 − n) of them, so</p>'+
+  '<div class="eq">(52 − n) − 2(26 − n) = n</div>'+
+  '<p>There are exactly <b>n</b> cards above it. Counting n cards off the top lands you just before the spectator’s card. A bigger cut means fewer rounds before the card is dealt, so more cards are dealt after it. Every extra card in the discard pile adds <em>one</em> to the count, and also adds one to the number of cards above. The count and the position move in step, and that is the whole trick.</p>'+
+  '<div class="panel"><h4>See it happen</h4>'+
+  '<div class="ctrl"><label>Cards cut off (n): <b id="pwN">7</b></label><input type="range" id="pwSN" min="1" max="25" value="7"></div>'+
+  '<div class="ctrl"><label>Round: <b id="pwK"></b></label><input type="range" id="pwSK" min="0" max="26" value="0">'+
+  '<button class="big alt" id="pwPlay">▶ Play</button><button class="big alt" id="pwNew">New card</button>'+
+  '<label class="chk"><input type="checkbox" id="pwWrong"> Deal each pair the wrong way round</label></div>'+
+  '<div class="stage"><div class="legend small"><span style="background:#b8485f"></span>Pile B (above the card)<span style="background:#f0c24a"></span>the spectator’s card<span style="background:#5f7096"></span>Pile A (below it)</div>'+
+  '<h5>In the Professor’s hands <span id="pwHC"></span></h5><div id="pwHS"></div>'+
+  '<h5>Double-dealt pile on the table <span id="pwTC"></span></h5><div id="pwTS"></div>'+
+  '<p class="small">Top of each pile is on the left. White bars mark the first n cards of the dealt pile, the ones you count off.</p>'+
+  '<div class="facts" id="pwFacts"></div></div></div>'+
+  '<h4>Things that can go wrong</h4>'+
+  '<ul><li><b>The pair must land the right way.</b> Tick the box above: with the bottom card landing on top, the spectator’s card is only the <i>n</i>th card, one earlier than the count. The trick falls over.</li>'+
+  '<li><b>The spectator can’t cut all 26.</b> They need at least one card left to choose, so n runs from 1 to 25. (Cutting nothing, n = 0, secretly works too: the card ends up on top.)</li>'+
+  '<li><b>Neither pile needs to be in any order.</b> The method only ever uses <i>positions</i>, never what the cards are.</li></ul>'+
+  '<h4>Proof by brute force</h4><div class="ctrl"><button class="big alt" id="pwTest">Run 5000 shuffled performances</button><span id="pwOut"></span></div>';
+
+  var T={n:7,k:0,p:0,A:[],B:[],r:null,timer:null};
+  for(var i=0;i<26;i++){T.A.push({t:'A'});T.B.push({t:'B'});}
+  var sN=$('#pwSN',body),sK=$('#pwSK',body),wrong=$('#pwWrong',body),play=$('#pwPlay',body);
+  function init(newCard){
+    var rest=26-T.n;
+    if(newCard||T.p>=rest)T.p=Math.floor(Math.random()*rest);
+    T.r=pwRun(T.A,T.B,T.n,T.p,!wrong.checked);
+    var S=T.r.steps.length;
+    sK.max=S+1;if(T.k>S+1)T.k=S+1;
+    draw();
+  }
+  function draw(){
+    var r=T.r,S=r.steps.length,k=T.k,n=T.n,top=!wrong.checked,fin=(k>S),hand,table;
+    if(fin){hand=[];table=r.final;}else{hand=pwHandAt(r,k);table=pwTableAt(r,k,top);}
+    $('#pwN',body).textContent=n;sN.value=n;sK.value=k;
+    $('#pwK',body).textContent=k===0?'start':(fin?'leftover on top, finished':k+' of '+S);
+    function conv(items,cnt){return pwStrip(items.map(function(x){return x===r.chosen?{t:'C'}:x;}),{cnt:cnt});}
+    var hs=$('#pwHS',body);hs.innerHTML='';hs.appendChild(conv(hand,0));
+    var ts=$('#pwTS',body);ts.innerHTML='';ts.appendChild(conv(table,fin?n:0));
+    $('#pwHC',body).textContent=hand.length+' cards';$('#pwTC',body).textContent=table.length+' cards';
+    var pos=r.pos+1,ok=(pos===n+1),html='';
+    html+='<div>Spectator cut <b>n = '+n+'</b> cards and picked one of the other <b>'+(26-n)+'</b>.</div>';
+    html+='<div>Cards above it in the Professor’s hands: <span class="eqx">25 − n = <b>'+(25-n)+'</b></span>; below it: <b>26</b>; total <b>'+(52-n)+'</b>.</div>';
+    html+='<div>It is dealt from the top in round <span class="eqx">26 − n = <b>'+(26-n)+'</b></span>.</div>';
+    html+='<div>Cards left to land on top of it: <span class="eqx">(52 − n) − 2(26 − n) = <b>'+n+'</b></span>.</div>';
+    if(fin)html+='<div>In the finished pile the spectator’s card is number <b>'+pos+'</b> from the top, '+(pos-1)+' cards above it. Count off '+n+' and the next is number '+(n+1)+': '+(ok?'<span class="ok">✔ it works</span>':'<span class="bad">✘ it misses, because the pair landed the wrong way round</span>')+'</div>';
+    else html+='<div class="small">Drag the Round slider (or press Play) to deal the pile and watch where the gold card ends up.</div>';
+    $('#pwFacts',body).innerHTML=html;
+  }
+  sN.oninput=function(){T.n=+this.value;T.k=0;init(true);};
+  sK.oninput=function(){T.k=+this.value;draw();};
+  wrong.onchange=function(){init(false);};
+  $('#pwNew',body).onclick=function(){T.k=0;init(true);};
+  play.onclick=function(){
+    if(T.timer){stopTimer(T.timer);T.timer=null;play.textContent='▶ Play';return;}
+    if(T.k>T.r.steps.length)T.k=0;
+    play.textContent='❚❚ Pause';
+    T.timer=every(function(){
+      if(T.k>T.r.steps.length){stopTimer(T.timer);T.timer=null;play.textContent='▶ Play';return;}
+      T.k++;draw();
+    },450);
+  };
+  $('#pwTest',body).onclick=function(){
+    var good=0,bad=0,N=5000,i,d,n,p,r;
+    function ids(){return shuffle(Array.from({length:52},function(_,j){return {j:j};}));}
+    for(i=0;i<N;i++){
+      d=ids();n=1+Math.floor(Math.random()*25);p=Math.floor(Math.random()*(26-n));
+      r=pwRun(d.slice(0,26),d.slice(26),n,p,true);if(r.final[n]===r.chosen)good++;
+    }
+    for(i=0;i<N;i++){
+      d=ids();n=1+Math.floor(Math.random()*25);p=Math.floor(Math.random()*(26-n));
+      r=pwRun(d.slice(0,26),d.slice(26),n,p,false);if(r.final[n]===r.chosen)bad++;
+    }
+    $('#pwOut',body).innerHTML='Right way round: <b class="ok">'+good+' / '+N+'</b> found the card. Wrong way round: <b class="bad">'+bad+' / '+N+'</b>.';
+  };
+  init(true);
+}
+
+function performPenny(body){
+  var P={phase:'intro',peek:false,timer:null};
+  body.innerHTML='<div id="pwPT"></div><div class="ctrl"><button class="big" id="pwMain">Shuffle and deal</button><button class="big alt" id="pwAuto" style="display:none">Auto-deal ▶</button><button class="big alt" id="pwReset">Start again</button><label class="chk"><input type="checkbox" id="pwPeek"> Magician’s secret view</label></div>'+
+  '<div class="ctrl" id="pwCutRow" style="display:none"><label>Spectator cuts: <select id="pwCutSel"></select></label><span class="small">(Random is more fun, but a fixed n lets you test an edge case.)</span></div>'+
+  '<div class="stage" id="pwStage"></div>';
+  var sel=$('#pwCutSel',body);
+  sel.innerHTML='<option value="0">Random</option>'+Array.from({length:25},function(_,i){return '<option value="'+(i+1)+'">'+(i+1)+' cards</option>';}).join('');
+  var main=$('#pwMain',body),auto=$('#pwAuto',body),stage=$('#pwStage',body);
+  function say(t){$('#pwPT',body).innerHTML=patter('The Professor',t);}
+  function setMain(txt,fn){main.textContent=txt;main.onclick=fn;main.style.display=fn?'':'none';}
+  function reset(){if(P.timer){stopTimer(P.timer);P.timer=null;}P={phase:'intro',peek:$('#pwPeek',body).checked,timer:null};auto.textContent='Auto-deal ▶';render();}
+  $('#pwReset',body).onclick=reset;
+  $('#pwPeek',body).onchange=function(){P.peek=this.checked;render();};
+  function strip(items,opts){return pwStrip(items,opts,P.peek,P.run&&P.run.chosen);}
+  function head(txt,sub){return '<h5>'+txt+' <span>'+sub+'</span></h5>';}
+  function add(html){var d=h('div',{html:html});stage.appendChild(d);return d;}
+  function addStrip(el){stage.appendChild(el);}
+  function pilesBlock(){
+    var N=P.n;
+    var two=h('div',{class:'two'});
+    var l=h('div',{html:head('Pile A','26 cards')});l.appendChild(strip(P.A));
+    var r=h('div',{html:head('Pile B, after the cut',(26-N)+' cards')});r.appendChild(strip(P.B.slice(N)));
+    two.appendChild(l);two.appendChild(r);stage.appendChild(two);
+    add(head('Discard pile',P.peek?N+' cards':'put to one side, uncounted'));
+    addStrip(strip(P.B.slice(0,N).map(function(){return {};})));
+  }
+  function render(){
+    stage.innerHTML='';
+    var r=P.run,ph=P.phase,N=P.n;
+    $('#pwCutRow',body).style.display=(ph==='piles')?'':'none';
+    auto.style.display=(ph==='assembled'||ph==='dealing')?'':'none';
+    switch(ph){
+    case 'intro':
+      say('Ladies and gentlemen, boys and girls! Two piles of twenty-six cards. You have shuffled them, I have not touched them, and I shall not be touching them for the rest of the evening. The first pile is <b>A</b>, for “Absolutely nothing up my sleeve”. The second is <b>B</b>, for “Brilliant”.');
+      setMain('Shuffle and deal',function(){var d=shuffle(DECK);P.A=d.slice(0,26);P.B=d.slice(26);P.phase='piles';render();});
+      add('<p class="small">Press the button to shuffle a real pack and deal it into two piles of 26.</p>');
+      break;
+    case 'piles':
+      say('Pile B, if you would, sir or madam. <b>Cut it anywhere you like</b>, and put the packet you cut off to one side, face down. That is the discard pile. Don’t count it. Don’t tell me. Don’t even <em>think</em> about it.');
+      setMain('✂ Spectator cuts Pile B',function(){var v=+sel.value;P.n=v||1+Math.floor(Math.random()*25);P.phase='cut';render();});
+      var two=h('div',{class:'two'});
+      var l=h('div',{html:head('Pile A','26 cards')});l.appendChild(strip(P.A));
+      var rr=h('div',{html:head('Pile B','26 cards')});rr.appendChild(strip(P.B));
+      two.appendChild(l);two.appendChild(rr);stage.appendChild(two);
+      break;
+    case 'cut':
+      say('Wonderful! Now pick up what’s left of Pile B, look through it, and <b>choose any card you like</b>. Show it to the audience and remember it. Don’t tell me!');
+      setMain(null,null);
+      pilesBlock();
+      add(head('Spectator: tap a card to choose it','('+(26-N)+' cards left in Pile B; only the spectator looks!)'));
+      var g=h('div',{class:'fan',style:'justify-content:flex-start'});
+      P.B.slice(N).forEach(function(c,i){
+        var e=cardEl(c,{w:50,pick:true});e.onclick=function(){P.run=pwRun(P.A,P.B,P.n,i,true);P.phase='remember';render();};g.appendChild(e);
+      });
+      stage.appendChild(g);
+      break;
+    case 'remember':
+      say('Hold it up for everyone. Lovely. Now <b>place it face down on top of Pile A</b>, and bury it under the rest of Pile B. Your card is lost in a pile of… well, even <em>I</em> don’t know how many cards.');
+      setMain('Bury the card',function(){P.phase='assembled';P.k=0;render();});
+      var rw=h('div',{class:'row'});
+      rw.appendChild(cardEl(r.chosen,{w:110}));
+      rw.appendChild(h('div',{class:'small',html:'The spectator’s card.<br>Remember it, then it goes face down on Pile A.'}));
+      stage.appendChild(rw);
+      pilesBlock();
+      break;
+    case 'assembled':
+    case 'dealing':
+      var k=P.k,S=r.steps.length;
+      if(ph==='assembled')say('Your card is now buried in the pile. Now for the Professor’s famous <b>double deal</b>: one card from the top and one from the bottom, <em>together</em>, onto the table. And again. And again…');
+      else if(k<S)say('One from the top, one from the bottom… <b>'+(r.hand0.length-2*k)+'</b> cards left in my hands. (The top card lands <u>on top of</u> the bottom card.)');
+      else say('And we are down to the last '+r.left.length+' card'+(r.left.length>1?'s':'')+'. Pop '+(r.left.length>1?'them':'it')+' on top of the dealt pile.');
+      if(k<S)setMain('Deal one round',function(){P.k++;P.phase='dealing';render();});
+      else setMain('Put the last '+(r.left.length>1?'cards':'card')+' on top',function(){P.phase='stacked';render();});
+      var hand=pwHandAt(r,k),table=pwTableAt(r,k,true);
+      add(head('In the Professor’s hands',hand.length+' cards'));addStrip(strip(hand));
+      add(head('Double-dealt pile on the table',table.length+' cards'));addStrip(strip(table,{flash:k>0?2:0}));
+      add(head('Discard pile',P.peek?N+' cards':'untouched, uncounted'));addStrip(strip(r.discard.map(function(){return {};})));
+      break;
+    case 'stacked':
+      say('That’s the lot. Your card is lost somewhere in this pile and I haven’t asked you for a number or a name. But now, <b>for the first time tonight, we count the discard pile.</b>');
+      setMain('Count the discard pile',function(){P.phase='counted';render();});
+      add(head('Double-dealt pile',r.final.length+' cards'));addStrip(strip(r.final));
+      add(head('Discard pile',P.peek?N+' cards':'still uncounted'));addStrip(strip(r.discard.map(function(){return {};})));
+      break;
+    case 'counted':
+      say('One… two… three… all the way to <b>'+N+'</b>! Now I count out the same number from the top of the dealt pile: <b>'+N+'</b> cards, one at a time.');
+      setMain('Count off '+N+' cards',function(){P.phase='dealtN';render();});
+      add('<div class="bigcount">'+N+'</div><div class="small" style="text-align:center">cards in the discard pile</div>');
+      addStrip(strip(r.discard.map(function(){return {};})));
+      add(head('Double-dealt pile',r.final.length+' cards'));addStrip(strip(r.final));
+      break;
+    case 'dealtN':
+      say('That’s '+N+' cards counted off. And the <b>next card</b>, the one your maths has been saving for you, the one nobody has touched… is <em>this</em> one.');
+      setMain('Turn over the next card!',function(){P.phase='revealed';render();});
+      add(head('Counted off',N+' cards'));
+      add(head('Double-dealt pile','the next card glows'));addStrip(strip(r.final,{dim:N,next:N}));
+      break;
+    case 'revealed':
+      var got=r.final[N],right=(got===r.chosen);
+      say(right?'Is this <b>your</b> card?! <em>Thank you, thank you, you’ve been a wonderful audience.</em> It wasn’t magic, ladies and gentlemen. It was <b>maths</b>: n cards in the discard pile means n cards dealt after yours.':'Hmm… something went wrong!');
+      setMain('Perform it again',reset);
+      var rw2=h('div',{class:'row'});
+      rw2.appendChild(h('div',null,[h('div',{class:'small',html:'The card turned over:'}),cardEl(got,{w:110})]));
+      rw2.appendChild(h('div',null,[h('div',{class:'small',html:'The spectator’s card:'}),cardEl(r.chosen,{w:110})]));
+      rw2.appendChild(h('div',{class:'bigcount',style:'font-size:2rem',html:right?'<span class="ok">✔ Match!</span>':'<span class="bad">✘</span>'}));
+      stage.appendChild(rw2);
+      add('<p class="small">It was number '+(r.pos+1)+' from the top of the dealt pile. The discard pile held '+N+' cards. Count '+N+', and it’s the next one.</p>');
+      break;
+    }
+    if(P.peek&&r&&ph!=='intro'&&ph!=='piles'){
+      var where='';
+      if(ph==='assembled'||ph==='dealing')where='In the enhanced pile it sits at position '+(r.hand0.indexOf(r.chosen)+1)+' from the top, with '+(25-N)+' cards above and 26 below.';
+      else if(ph!=='cut'&&ph!=='remember')where='It is now number '+(r.pos+1)+' from the top of the dealt pile, with '+r.pos+' cards above it.';
+      if(where)add('<div class="secret"><b>Secret view:</b> the gold bar is the spectator’s card. '+where+'</div>');
+    }
+  }
+  auto.onclick=function(){
+    if(P.timer){stopTimer(P.timer);P.timer=null;auto.textContent='Auto-deal ▶';return;}
+    auto.textContent='❚❚ Pause';
+    P.timer=every(function(){
+      if(P.k>=P.run.steps.length){stopTimer(P.timer);P.timer=null;auto.textContent='Auto-deal ▶';return;}
+      P.k++;P.phase='dealing';render();
+      if(P.k>=P.run.steps.length&&P.timer){stopTimer(P.timer);P.timer=null;auto.textContent='Auto-deal ▶';}
+    },380);
+  };
+  render();
+}
+/* ===== TRICK 3: EARTH, AIR, FIRE AND WATER ===== */
+TRICKS[3]={
+  n:3,title:'Earth, Air, Fire and Water',sub:'Four trials. Each one destroys half the pack. Three cards survive.',
+  chips:['Full pack','3 minutes','Maths: sequences, halving, powers of 2'],
+  effect:
+  '<p class="first">The spectator chooses <b>any three cards</b> from the pack and remembers the order they were chosen in. The other 49 cards are dealt into four piles, and the spectator’s three cards are slipped in among them with a couple of completely free cuts. The piles are gathered.</p>'+
+  '<p>Then comes the ordeal: <b>four trials</b>, Earth, Air, Fire and Water. In each one the magician deals the pack alternately face up and face down, throws away the face-up cards and keeps the rest. Half the pack is destroyed every time.</p>'+
+  '<p>After the fourth trial only three cards are left. They are the three the spectator chose.</p>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Choose three.</b> The spectator takes any three cards and keeps them in the order chosen: card 1, card 2, card 3. Put the rest of the pack down, face down.</li>'+
+  '<li><b>Four piles.</b> Deal the other 49 cards into four piles of <b>10, 15, 15 and 9</b> cards: Pile A, B, C and D.</li>'+
+  '<li><b>Card 1</b> goes face down on Pile A.</li>'+
+  '<li><b>First free cut.</b> The spectator cuts Pile B anywhere (0 to 15 cards) and puts the cut-off cards on Pile A. <b>Card 2</b> goes on the cards left in B.</li>'+
+  '<li><b>Second free cut.</b> The spectator cuts Pile C anywhere and puts the cut-off cards on Pile B. <b>Card 3</b> goes on the cards left in C. Pile D goes on top of Pile C.</li>'+
+  '<li><b>Gather.</b> Pile B on top of Pile A, then Pile C on top of both. Hold the pack face down.</li>'+
+  '<li><b>One cut.</b> Take <b>4 cards from the top</b> and put them on the <b>bottom</b>.</li>'+
+  '<li><b>The four trials.</b> Deal the pack alternately, <b>face up</b> on the left (first card) and <b>face down</b> on the right. Throw away the face-up cards. Pick up the face-down pile <i>just as it lies</i>, and repeat three more times: Earth, Air, Fire, Water.<i class="say">52 cards, then 26, then 13, then 6, then 3.</i></li>'+
+  '<li><b>The reveal.</b> Turn over the three cards that are left.</li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> The numbers 10, 15, 15, 9 and the final cut of 4 are the whole secret, so deal them carefully and do not announce them. If you would rather turn the face-down pile over each time, cut <b>6 cards from the bottom to the top</b> instead of 4 from the top to the bottom. The app has both.</div>',
+  maths:mathsElements,
+  perform:performElements
+};
+
+function elWhy(mode){
+  var s=mode==='rev'?'<b>6, 22 and 38</b>':'<b>16, 32 and 48</b>';
+  return '<div class="why"><b>Why it works.</b> Each trial keeps every <i>second</i> card and halves the pack: 52 → 26 → 13 → 6 → 3. Working backwards, the only three positions that survive all four trials are '+s+' from the top. Gathering the piles in the right order puts the chosen cards 16 places apart whatever the spectator’s cuts, and the final cut slides them into exactly those three places.</div>';
+}
+
+function mathsElements(body){
+  body.innerHTML=
+  '<h3>1. The cuts cancel</h3>'+
+  '<p>The spectator’s two cuts feel free, and they are. But look at what is above each chosen card once the piles are gathered:</p>'+
+  '<ul><li>Above <b>card 3</b>: only the 9 cards of Pile D. So it is <b>10th</b> from the top.</li>'+
+  '<li>Above <b>card 2</b>: Pile D, card 3, and all 15 of Pile C’s other cards. It does not matter whether a cut left them in Pile C or moved them on to Pile B, because they end up above card 2 either way. 9 + 1 + 15 = 25 cards, so card 2 is <b>26th</b>.</li>'+
+  '<li>Above <b>card 1</b>: the same 25, plus card 2, plus all 15 of Pile B’s other cards: 25 + 1 + 15 = 41, so card 1 is <b>42nd</b>.</li></ul>'+
+  '<p>The three cards sit at <span class="pill">10</span> <span class="pill">26</span> <span class="pill">42</span>, exactly 16 apart, whatever the cuts.</p>'+
+  '<h3>2. Halving, four times</h3>'+
+  '<p>A trial keeps every second card. If you keep the cards that were in <b>even</b> positions and do not reverse them, position <i>p</i> moves to <i>p</i> ÷ 2. Four halvings in a row means dividing by 2 × 2 × 2 × 2 = 16, so only the multiples of 16 survive: <span class="pill">16</span> <span class="pill">32</span> <span class="pill">48</span>.</p>'+
+  '<p>If the face-down pile is picked up <i>as it fell</i>, each trial also reverses the order, which changes which positions survive. Working it through gives <span class="pill">6</span> <span class="pill">22</span> <span class="pill">38</span> instead. Each is 16 apart, and each is 4 less than the number we reached after the cuts (10, 26, 42), which is why the magician cuts 4 cards from the top to the bottom.</p>'+
+  '<div class="panel"><h4>Follow the three cards</h4>'+
+  '<div class="ctrl"><label class="chk"><input type="radio" name="elm" value="rev" checked> Picked up as it falls (reverses)</label><label class="chk"><input type="radio" name="elm" value="keep"> Turned over (order kept)</label>'+
+  '<button class="big alt" id="elmNew">New random cuts</button></div>'+
+  '<div id="elmTbl"></div></div>'+
+  '<h4>Questions to ask a class</h4><ul><li>The magician cuts <i>4</i> cards in one version and <i>6</i> in the other. Why those numbers?</li><li>Why does the pack need 52 → 26 → 13 → 6 → 3, and what happens to a 13-card stack when you deal alternately?</li><li>Could you do a similar trick with <i>five</i> trials? (Hint: powers of two.)</li></ul>';
+  function refresh(){
+    var mode=$('input[name=elm]:checked',body).value;
+    var ch=shuffle(DECK.map(function(c){return c.id;})).slice(0,3);
+    var cb=Math.floor(Math.random()*16),cc=Math.floor(Math.random()*16);
+    var r=elBuild(ch,cb,cc,mode);
+    var rows='<table class="t"><tr><th>Stage</th><th>Cards in pack</th><th>Card 1</th><th>Card 2</th><th>Card 3</th></tr>';
+    r.trace.forEach(function(t,i){
+      rows+='<tr'+(i===r.trace.length-1?' class="hl"':'')+'><td style="text-align:left">'+t.title+'</td><td>'+t.size+'</td><td>'+t.pos[0]+'</td><td>'+t.pos[1]+'</td><td>'+t.pos[2]+'</td></tr>';
+    });
+    rows+='</table><p class="small">Pile B cut: '+cb+' cards. Pile C cut: '+cc+' cards. Positions count from the top (1 = top card). Press the button for different cuts: the first two rows never change.</p>';
+    $('#elmTbl',body).innerHTML=rows;
+  }
+  body.querySelectorAll('input[name=elm]').forEach(function(i){i.onchange=refresh;});
+  $('#elmNew',body).onclick=refresh;
+  refresh();
+}
+
+function performElements(body){
+  var chosen=[],frames=[],fi=0,chosenSet=new Set(),timer=null,curMode='rev';
+  body.innerHTML=
+  '<div id="elSetup">'+
+  '<div class="panel"><h4>1. The spectator chooses three cards</h4><p class="small">Tap three cards. The order you tap them in is the order they are used (card 1, card 2, card 3).</p>'+
+  '<div class="row" id="elPicked" style="min-height:70px;margin:6px 0"></div><div class="deckgrid" id="elDeck"></div>'+
+  '<div class="ctrl"><button class="big alt" id="elRandC">Choose 3 at random</button><button class="big alt" id="elClear">Clear</button></div></div>'+
+  '<div class="panel"><div class="row" style="align-items:flex-start;gap:36px">'+
+  '<div><h4>2. The spectator’s cuts</h4><label>Pile B cut: <input type="number" id="elCutB" min="0" max="15" value="6"></label><br><br>'+
+  '<label>Pile C cut: <input type="number" id="elCutC" min="0" max="15" value="9"></label><br><br>'+
+  '<button class="big alt" id="elRandCuts">Random cuts</button><div class="small">Any cut from 0 to 15 cards works. Try extremes!</div></div>'+
+  '<div><h4>3. How is the face-down pile picked up?</h4>'+
+  '<label class="chk"><input type="radio" name="elmode" value="rev" checked> Picked up as it falls (order reverses)</label><br><br>'+
+  '<label class="chk"><input type="radio" name="elmode" value="keep"> Turned over (order kept)</label><div class="small">This decides which cut the magician makes before the trials.</div></div>'+
+  '<div style="align-self:flex-end"><button class="big go" id="elStart" disabled>Start the trick ▶</button></div></div></div></div>'+
+  '<div id="elPerform" style="display:none">'+
+  '<div class="ctrl"><button class="big alt" id="elRestart">New trick</button><label class="chk"><input type="checkbox" id="elShowAll"> Show every card face</label><span class="small">Tip: use the ← → keys</span></div>'+
+  '<div class="stage"><div id="elCap" class="facts"></div><div id="elStage"></div></div>'+
+  '<div class="ctrl"><button class="big alt" id="elPrev">◀ Back</button><button class="big" id="elNext">Next ▶</button><button class="big alt" id="elAuto">Auto-play</button></div>'+
+  '<div class="dots" id="elDots"></div></div>';
+
+  var showAll=$('#elShowAll',body);
+  function tile(c,o){
+    o=o||{};
+    var face=o.faceUp||showAll.checked||chosenSet.has(c.id);
+    return cardEl(c,{w:o.big?92:(o.w||34),back:!face,sel:o.sel||(o.mark&&chosenSet.has(c.id)),dim:o.dim,hl:o.hl});
+  }
+  function drawDeck(){
+    var g=$('#elDeck',body);g.innerHTML='';
+    DECK.forEach(function(c){
+      var cell=h('div',{class:'cellx'});
+      var t=tile(c,{faceUp:true,sel:chosen.indexOf(c.id)>=0});
+      t.style.cursor='pointer';
+      t.onclick=function(){
+        var k=chosen.indexOf(c.id);
+        if(k>=0)chosen.splice(k,1);else if(chosen.length<3)chosen.push(c.id);
+        drawDeck();
+      };
+      cell.appendChild(t);
+      cell.appendChild(h('div',{class:'num k',html:chosen.indexOf(c.id)>=0?'card '+(chosen.indexOf(c.id)+1):'&nbsp;'}));
+      g.appendChild(cell);
+    });
+    var p=$('#elPicked',body);p.innerHTML='';
+    chosen.forEach(function(id,i){
+      var w=h('div',{class:'cellx'});w.appendChild(tile(DECK[id],{faceUp:true,sel:true,w:52}));
+      w.appendChild(h('div',{class:'num k',html:'card '+(i+1)}));p.appendChild(w);
+    });
+    if(!chosen.length)p.innerHTML='<span class="small">No cards chosen yet.</span>';
+    $('#elStart',body).disabled=chosen.length!==3;
+  }
+  function randCards(){chosen=shuffle(DECK.map(function(c){return c.id;})).slice(0,3);drawDeck();}
+  function randCuts(){$('#elCutB',body).value=Math.floor(Math.random()*16);$('#elCutC',body).value=Math.floor(Math.random()*16);}
+  function clampCut(v){v=parseInt(v,10);if(isNaN(v))v=0;return Math.max(0,Math.min(15,v));}
+  function startTrick(){
+    curMode=$('input[name=elmode]:checked',body).value;
+    var cb=clampCut($('#elCutB',body).value),cc=clampCut($('#elCutC',body).value);
+    $('#elCutB',body).value=cb;$('#elCutC',body).value=cc;
+    chosenSet=new Set(chosen);
+    frames=elBuild(chosen,cb,cc,curMode).frames;fi=0;
+    $('#elSetup',body).style.display='none';$('#elPerform',body).style.display='';
+    var s=$('#elDots',body);s.innerHTML='';
+    frames.forEach(function(f,i){s.appendChild(h('button',{class:'dot',title:f.title,onclick:function(){fi=i;show();}}));});
+    show();
+  }
+  function showGroup(g,f){
+    var wrap=h('div',{class:'group'});
+    wrap.appendChild(h('h5',{html:'<b>'+g.label+'</b>'+(g.cards.length&&f.layout==='piles'?' <span>('+g.cards.length+' cards)</span>':'')}));
+    var row=h('div',{class:'deckgrid'});
+    if(!g.cards.length)row.innerHTML='<span class="small">(empty)</span>';
+    g.cards.forEach(function(c,i){
+      var cell=h('div',{class:'cellx'});
+      cell.appendChild(tile(c,{hl:f.hl.indexOf(c.id)>=0,dim:g.dimEven&&i%2===0,big:g.big,faceUp:g.faceUp,mark:true}));
+      if(g.numbers&&!g.big){
+        var pos=i+1;cell.appendChild(h('div',{class:'num'+(chosenSet.has(c.id)?' k':''),html:String(pos)}));
+      }
+      row.appendChild(cell);
+    });
+    wrap.appendChild(row);return wrap;
+  }
+  function show(){
+    var f=frames[fi];
+    $('#elCap',body).innerHTML='<b style="color:var(--gold);font-size:1.15rem">Step '+(fi+1)+' of '+frames.length+': '+f.title+'</b><p style="margin:6px 0">'+f.text+'</p>'+(f.final?elWhy(curMode):'');
+    var st=$('#elStage',body);st.innerHTML='';
+    if(f.layout==='piles'){var g=h('div',{class:'grid2'});f.groups.forEach(function(x){g.appendChild(showGroup(x,f));});st.appendChild(g);}
+    else f.groups.forEach(function(x){st.appendChild(showGroup(x,f));});
+    if(f.layout==='single'&&f.groups[0].numbers)st.appendChild(h('div',{class:'small',html:'Numbers show the position counting from the top of the pack.'}));
+    $('#elPrev',body).disabled=fi===0;$('#elNext',body).disabled=fi===frames.length-1;
+    [].forEach.call($('#elDots',body).children,function(d,i){d.className='dot'+(i===fi?' on':i<fi?' done':'');});
+  }
+  function go(d){var n=fi+d;if(n<0||n>=frames.length)return;fi=n;show();}
+  function toggleAuto(){
+    var b=$('#elAuto',body);
+    if(timer){stopTimer(timer);timer=null;b.textContent='Auto-play';return;}
+    b.textContent='Pause';
+    timer=every(function(){if(fi>=frames.length-1){toggleAuto();return;}go(1);},3500);
+  }
+  function restart(){if(timer)toggleAuto();$('#elPerform',body).style.display='none';$('#elSetup',body).style.display='';drawDeck();}
+  $('#elRandC',body).onclick=randCards;$('#elClear',body).onclick=function(){chosen=[];drawDeck();};
+  $('#elRandCuts',body).onclick=randCuts;$('#elStart',body).onclick=startTrick;
+  $('#elPrev',body).onclick=function(){go(-1);};$('#elNext',body).onclick=function(){go(1);};$('#elAuto',body).onclick=toggleAuto;
+  $('#elRestart',body).onclick=restart;
+  showAll.onchange=function(){if(frames.length&&$('#elPerform',body).style.display!=='none')show();};
+  /* keyboard: bound once per mount; removed by the router when the page changes */
+  window.__cmKeys=function(e){
+    if($('#elPerform',body)&&$('#elPerform',body).style.display==='none')return;
+    if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);
+  };
+  randCards();randCuts();
+}
+/* ===== TRICK 4: WRONG PREDICTION ===== */
+TRICKS[4]={
+  n:4,title:'Wrong Prediction',sub:'Three guesses, all wrong. Then the wallet.',
+  chips:['Full pack + a wallet','3 minutes','Maths: counting from both ends'],
+  effect:
+  '<p class="first">Fifteen cards are fanned from the top of the pack, and the spectator keeps <b>any number of them, from anywhere in the fan</b>. Twenty cards are laid in a line on the table. The spectator counts how many cards they are holding, and the magician counts <b>that same number</b> along the line and hands over the card he stops on. They remember it, and everything goes back into one stack.</p>'+
+  '<p>The magician says that if he cannot guess the card he will buy them a drink. He names a card: <b>wrong</b>. He tries again: <b>wrong</b>. A third attempt: <b>wrong</b>! He opens his wallet. There is no money in it, only <b>the spectator’s card</b>.</p>'+
+  '<div class="note"><b class="h">The secret in a sentence:</b> whatever number the spectator keeps, counting it from the <em>left</em> along a line that was laid down from the <em>right</em> always lands on the same card, the one you put 21st in the pack.</div>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Prepare.</b> Pick a card, say the <b>5♥</b>, and put it <b>21st from the top</b> of the pack. Put a duplicate 5♥ (from a spare pack with the same back) in your <b>wallet</b>, with no money in it.</li>'+
+  '<li><b>Fan fifteen.</b> Fan the <b>top 15 cards</b> face down. The spectator takes <b>any number of them, from anywhere in the fan</b> (at least one), and holds them. The remaining fanned cards go <b>back on top</b> of the pack.<i class="say">“Take as many as you like. It’s completely your choice.”</i></li>'+
+  '<li><b>Deal the line.</b> Deal <b>20 cards</b> from the top, face down, into a line on the table, working from <b>right to left</b>: the first card goes at the right-hand end.</li>'+
+  '<li><b>The count.</b> The spectator counts the cards in their hand. Now count that number along the line, starting from the <b>left</b> end. Turn over the card you land on and hand it to them. <i class="say">“Remember this card.”</i> It is the 5♥.</li>'+
+  '<li><b>Wrong, wrong, wrong.</b> Put everything back into one stack. Offer to buy a drink if you can’t guess it, and name <b>three wrong cards</b>, with some theatrical disappointment.</li>'+
+  '<li><b>The wallet.</b> Open the wallet and take out the 5♥. Nothing but the card!</li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> Two details matter: the dealing goes <b>right to left</b> and the counting goes <b>left to right</b>. Always put the unwanted fanned cards back on <b>top</b> before dealing. If the spectator takes all 15, the card is still 6th from the top and it still works. Make sure the spectator takes at least one card.</div>',
+  maths:mathsWrong,
+  perform:performWrong
+};
+
+function mathsWrong(body){
+  body.innerHTML=
+  '<h3>Where does the card start?</h3>'+
+  '<p>The target card is <b>21st</b> from the top. The spectator removes <b>n</b> cards from the top 15 (1 ≤ n ≤ 15). The other cards go back on top, so only the n removed cards are missing from the front, and the target card moves up to position</p>'+
+  '<div class="eq">21 − n</div>'+
+  '<p>Since n ≤ 15, this is at least 6, and at most 20, so the card is <b>always among the 20 dealt</b>. It is dealt as card number <b>21 − n</b>.</p>'+
+  '<h3>Right to left, then left to right</h3>'+
+  '<p>The first card dealt goes at the <b>right-hand</b> end of the line. So the card dealt <i>d-th</i> is the <i>d-th from the right</i>. In a line of 20 cards, the d-th from the right is the (20 + 1 − d)-th from the left:</p>'+
+  '<div class="eq">position from the left = 21 − d</div>'+
+  '<p>The target was dealt as card number d = 21 − n, so it sits at position 21 − (21 − n) = <b>n</b> from the left. The spectator says <b>n</b>, and counting n from the left lands on it.</p>'+
+  '<div class="eq">21 − (21 − n) = n</div>'+
+  '<p>The two reversals cancel: counting <i>n</i> from the left undoes the subtracting of <i>n</i> from 21. This is the same idea as <i>x → 21 − x</i> being its own inverse.</p>'+
+  '<div class="panel"><h4>Try any n</h4><div class="ctrl"><label>Cards kept, n: <b id="wpN">7</b></label><input type="range" id="wpS" min="1" max="15" value="7"></div><div id="wpInfo" class="facts"></div><div id="wpLine" class="strip" style="height:46px"></div><div class="small">The line of 20 cards, left to right. Gold: the target card.</div></div>'+
+  '<h4>Questions to ask a class</h4><ul><li>What goes wrong if you deal left to right, but count from the left?</li><li>Why can the spectator not keep more than 15 cards?</li><li>What would you change to make it work if they could keep up to 20?</li></ul>';
+  var s=$('#wpS',body);
+  function draw(){
+    var n=+s.value,d=21-n;
+    $('#wpN',body).textContent=n;
+    $('#wpInfo',body).innerHTML='Target moves up to card <b>21 − '+n+' = '+d+'</b> in the deal.<br>Dealt from the right: it is <b>'+d+'</b>th from the right, which is <b>'+(21-d)+'</b>th from the left.<br>Counting '+n+' from the left lands on it.';
+    var st=$('#wpLine',body);st.innerHTML='';
+    for(var i=1;i<=20;i++)st.appendChild(h('i',{class:'sc'+(i===n?' A':'')}));
+  }
+  s.oninput=draw;draw();
+}
+
+function performWrong(body){
+  var S={phase:'fan',setup:null,keep:[],run:null,guesses:[],secret:false};
+  body.innerHTML='<div id="wpTalk"></div><div class="ctrl" id="wpCtrl"></div><div class="stage" id="wpStage"></div><div class="ctrl"><button class="big alt" id="wpAgain">Start again</button><label class="chk"><input type="checkbox" id="wpPeek"> Magician’s secret view</label></div>';
+  var talk=$('#wpTalk',body),ctrl=$('#wpCtrl',body),stage=$('#wpStage',body);
+  function say(t){talk.innerHTML=patter('The Magician',t);}
+  function reset(){S={phase:'fan',setup:wpSetup(),keep:[],run:null,guesses:[],secret:$('#wpPeek',body).checked};draw();}
+  $('#wpAgain',body).onclick=reset;
+  $('#wpPeek',body).onchange=function(){S.secret=this.checked;draw();};
+  function wrongGuess(){
+    var c;do{c=DECK[Math.floor(Math.random()*52)];}while(c===S.setup.force||S.guesses.indexOf(c)>=0);
+    return c;
+  }
+  function draw(){
+    stage.innerHTML='';ctrl.innerHTML='';
+    var F=S.setup.force;
+    switch(S.phase){
+    case 'fan':
+      say('Fifteen cards from the top of the pack. <b>Keep as many as you like</b>, from anywhere in the fan. Tap the cards you want to keep. ('+S.keep.length+' kept)');
+      var row=h('div',{class:'row',style:'gap:6px;flex-wrap:wrap'});
+      S.setup.deck.slice(0,15).forEach(function(c,i){
+        var e=cardEl(c,{w:50,pick:true,sel:S.keep.indexOf(i)>=0,back:!S.secret});
+        e.onclick=function(){var k=S.keep.indexOf(i);if(k>=0)S.keep.splice(k,1);else S.keep.push(i);draw();};
+        row.appendChild(e);
+      });
+      stage.appendChild(row);
+      if(S.secret)stage.appendChild(h('div',{class:'secret',html:'<b>Secret view:</b> the force card is '+F.r+F.s+', 21st from the top. A duplicate is in the wallet.'}));
+      btnTo(ctrl,'Keep a random handful',function(){var n=1+Math.floor(Math.random()*15);S.keep=shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]).slice(0,n);draw();},'alt');
+      if(S.keep.length>0)btnTo(ctrl,'Keep these '+S.keep.length+' and deal the line ▶',function(){S.run=wpRun(S.setup,S.keep);S.phase='line';draw();},'go');
+      break;
+    case 'line':
+      say('You are holding <b>'+S.run.n+'</b> card'+(S.run.n===1?'':'s')+'. I lay twenty cards from <b>right to left</b>… and count <b>'+S.run.n+'</b> from the <b>left</b>.');
+      var lr=h('div',{class:'row',style:'gap:2px;flex-wrap:wrap'});
+      S.run.line.forEach(function(c,i){lr.appendChild(h('div',{style:'text-align:center;font-size:.7rem;color:#e8d9a8'},[cardEl(c,{w:34,back:true,hl:i===S.run.n-1&&S.secret}),String(i+1)]));});
+      stage.appendChild(lr);
+      btnTo(ctrl,'Count '+S.run.n+' from the left ▶',function(){S.phase='landed';draw();},'go');
+      break;
+    case 'landed':
+      say('Remember this card: <b>'+S.run.landed.r+S.run.landed.s+'</b>. Everything goes back into one stack. If I can’t guess your card, I’ll buy you a drink.');
+      stage.appendChild(h('div',{class:'row',style:'gap:20px'},[cardEl(S.run.landed,{w:120})]));
+      btnTo(ctrl,'Make a guess ▶',function(){S.guesses.push(wrongGuess());S.phase='guess';draw();},'go');
+      break;
+    case 'guess':
+      var g=S.guesses.length;
+      say(g===1?'Is it the <b>'+S.guesses[0].r+S.guesses[0].s+'</b>? … No? Hmm.':g===2?'The <b>'+S.guesses[1].r+S.guesses[1].s+'</b> then? … Wrong again!':'My final answer: the <b>'+S.guesses[2].r+S.guesses[2].s+'</b>. … Oh dear. Three wrong.');
+      stage.appendChild(h('div',{class:'row',style:'gap:14px'},S.guesses.map(function(c){return cardEl(c,{w:80,dim:true});})));
+      if(g<3)btnTo(ctrl,g===1?'Try again ▶':'One last try ▶',function(){S.guesses.push(wrongGuess());draw();},'go');
+      else btnTo(ctrl,'Open the wallet ▶',function(){S.phase='wallet';draw();},'go');
+      break;
+    case 'wallet':
+      say('I’m afraid I can’t buy you a drink: <b>there’s no money in my wallet</b>. Just one thing…');
+      stage.appendChild(h('div',{class:'row',style:'gap:30px'},[
+        h('div',null,[h('div',{class:'lab',html:'In the wallet'}),cardEl(F,{w:120})]),
+        h('div',null,[h('div',{class:'lab',html:'Your card'}),cardEl(S.run.landed,{w:120})]),
+        h('div',{class:'bigcount',style:'font-size:2rem',html:S.run.landed===F?'<span class="ok">✔ Match!</span>':'<span class="bad">✘</span>'})
+      ]));
+      btnTo(ctrl,'Perform it again',reset);
+      break;
+    }
+  }
+  reset();
+}
+/* ===== shared helper for tricks 5-10 ===== */
+function tilesRow(cards,o){
+  o=o||{};
+  var d=h('div',{class:'row',style:'gap:3px;align-items:flex-start;flex-wrap:wrap'});
+  cards.forEach(function(c,i){
+    d.appendChild(cardEl(c,{w:o.w||30,back:!o.face,sel:o.mark&&o.mark(c,i),hl:o.hl&&o.hl(c,i),dim:o.dim&&o.dim(c,i)}));
+  });
+  return d;
+}
+function btnTo(ctrl,txt,fn,cls){var b=h('button',{class:'big'+(cls?' '+cls:'')});b.textContent=txt;b.onclick=fn;ctrl.appendChild(b);return b;}
+
+/* ===== TRICK 5: THE PIANO TRICK ===== */
+TRICKS[5]={
+  n:5,title:'The Piano Trick',sub:'Never count the cards. Just listen to the piano.',
+  chips:['15 cards','2 minutes','Maths: parity'],
+  effect:
+  '<p class="first">Fifteen cards are gathered from between the fingers like the keys of a piano, and laid out in <b>two piles</b>. At the end there is <b>one odd card</b> left over, and the spectator decides which pile to bury it in. Nobody counts anything.</p>'+
+  '<p>The magician shows empty hands, covers both piles and gives them a little dramatic shake. <em>“The odd card has jumped across!”</em> To prove it, the pile the card was buried in is dealt off in pairs: <b>nothing is left over</b>. The other pile is dealt on straight afterwards, in the same rhythm, and <b>there is the odd card</b>.</p>'+
+  '<div class="note"><b class="h">The secret in a sentence:</b> one pile has an even number of cards and the other an odd number. Dealing in pairs shows which is which, and the odd card is always in the pile it was <em>not</em> put on.</div>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Set up.</b> Hold <b>fifteen</b> cards between your fingers: seven pairs and one single card, looking like a random fan.</li>'+
+  '<li><b>Two cards, two piles.</b> Take the cards from your fingers <b>two at a time</b>, laying one on each pile as you go, and keep saying the same thing: <i class="say">“Two cards, two piles. Two cards, two piles. Two cards, two piles…”</i> Never count out loud, and never say how many cards there are. Counting in twos (2, 4, 6, 8) would give the whole thing away.</li>'+
+  '<li><b>The odd card.</b> You end up with <b>7 and 7</b>, and one card left in your hand. <i class="say">“One odd card. Where would you like me to bury it: in this pile (point) or this pile (point)?”</i> Bury it where they say.</li>'+
+  '<li><b>The jump.</b> Show both hands empty. Cover the two piles, give them a little dramatic shake, lift your hands away and show them empty again. <i class="say">“The card has jumped across. And we can prove it.”</i></li>'+
+  '<li><b>The proof.</b> Pick up the <b>larger pile</b> (the 8, where the card was buried) and deal it off in pairs: <i class="say">“Two cards, two cards, two cards, two cards.”</i> Nothing left over. Then <b>straight away</b> pick up the smaller pile and carry on dealing onto the same pile, without missing a beat: <i class="say">“Two cards, two cards, two cards…”</i> and <b>there is the odd card</b>.</li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> The patter is what hides the maths: always say the same words in the same rhythm for the 7 + 7 deal and for the proof, so that “two cards” is just a refrain and nobody thinks of counting. Keep the pace up at the end. The empty-hands shake is pure misdirection: the cards have not been touched, so there is nothing to find.</div>',
+  maths:mathsPiano,
+  perform:performPiano
+};
+
+function mathsPiano(body){
+  body.innerHTML=
+  '<h3>Parity</h3>'+
+  '<p>A whole number is <b>even</b> if it can be shared into pairs with nothing left over, and <b>odd</b> if one card is always left. Fifteen cards are 7 pairs and one odd card, so 15 = 2 × 7 + 1.</p>'+
+  '<p>Dealing one card from each pair to each pile gives <b>7 and 7</b>. Both piles are odd. The odd card then goes onto one of them:</p>'+
+  '<div class="eq">7 + 1 = 8 (even) &nbsp;&nbsp; and &nbsp;&nbsp; 7 (odd)</div>'+
+  '<p>Adding one to an odd number makes it <b>even</b>, so the pile that got the card is now even. The other pile is untouched and stays <b>odd</b>. Dealing in pairs is a quick test of parity: an even pile finishes exactly, while an odd pile always leaves one.</p>'+
+  '<h3>The rules of the game</h3>'+
+  '<ul><li>even + even = even; odd + odd = even; even + odd = odd</li><li>7 + 7 = 14 is even, and the extra card makes 15, which is odd, as it should be.</li></ul>'+
+  '<div class="panel"><h4>Try it with any number of pairs</h4>'+
+  '<div class="ctrl"><label>Pairs, p: <b id="pnP">7</b></label><input type="range" id="pnS" min="1" max="12" value="7"></div>'+
+  '<div id="pnInfo" class="facts"></div></div>'+
+  '<h4>Questions to ask a class</h4><ul><li>Does the trick work with 5 pairs? With 6 pairs? What about <i>any</i> number of pairs?</li><li>What happens if the two piles are 7 and 8 before the extra card goes down?</li><li>Why does the magician never need to know how many cards are on the table?</li></ul>';
+  var s=$('#pnS',body);
+  function draw(){
+    var p=+s.value;
+    $('#pnP',body).textContent=p;
+    $('#pnInfo',body).innerHTML='Cards: 2 × '+p+' + 1 = <b>'+(2*p+1)+'</b><br>After the deal: <b>'+p+'</b> and <b>'+p+'</b> (both '+(p%2?'odd':'even')+')<br>With the extra card on the left: <b>'+(p+1)+'</b> and <b>'+p+'</b>. Dealing in pairs, the left pile '+((p+1)%2?'leaves 1':'finishes exactly')+' and the right pile '+(p%2?'leaves 1':'finishes exactly')+'.'+(p%2?'':'<br><span class="small">With an even number of pairs the roles swap: the pile that got the extra card is the one with a spare!</span>');
+  }
+  s.oninput=draw;draw();
+}
+
+function performPiano(body){
+  var S={phase:'deal',side:null,secret:false,deck:null,shown:0,pairsDealt:[],stage2:0};
+  body.innerHTML='<div id="pnTalk"></div><div class="ctrl" id="pnCtrl"></div><div class="stage" id="pnStage"></div><div class="ctrl"><button class="big alt" id="pnAgain">Start again</button><label class="chk"><input type="checkbox" id="pnPeek"> Magician’s secret view</label></div>';
+  var talk=$('#pnTalk',body),ctrl=$('#pnCtrl',body),stage=$('#pnStage',body);
+  function say(t){talk.innerHTML=patter('The Magician',t);}
+  function fresh(){var d=shuffle(DECK).slice(0,15);return {pairs:[0,1,2,3,4,5,6].map(function(i){return [d[2*i],d[2*i+1]];}),odd:d[14]};}
+  function reset(){S={phase:'deal',side:null,secret:$('#pnPeek',body).checked,deck:fresh(),shown:0,stage2:0};draw();}
+  $('#pnAgain',body).onclick=reset;
+  $('#pnPeek',body).onchange=function(){S.secret=this.checked;draw();};
+  function piles(){
+    var L=S.deck.pairs.map(function(p){return p[0];}),R=S.deck.pairs.map(function(p){return p[1];});
+    if(S.side==='L')L.push(S.deck.odd);if(S.side==='R')R.push(S.deck.odd);
+    return {L:L,R:R};
+  }
+  function pileView(cards,label){
+    var g=h('div',{class:'group'});
+    g.appendChild(h('h5',{html:label+' <span>'+(S.secret?cards.length+' cards':'')+'</span>'}));
+    g.appendChild(tilesRow(cards,{w:28,face:S.secret,mark:function(c){return S.secret&&c===S.deck.odd;}}));
+    return g;
+  }
+  function pairsRow(cards,upTo,oddCard){
+    var r=h('div',{class:'row',style:'gap:6px;flex-wrap:wrap;align-items:flex-end'});
+    for(var i=0;i<upTo;i+=2){
+      var pr=h('div',{class:'row',style:'gap:1px;padding:2px;border-radius:5px;background:rgba(212,175,55,.25)'});
+      pr.appendChild(cardEl(cards[i],{w:30,back:!S.secret}));
+      if(cards[i+1])pr.appendChild(cardEl(cards[i+1],{w:30,back:!S.secret}));
+      else{pr.style.cssText+='background:rgba(212,175,55,.9)';pr.lastChild.remove();pr.appendChild(cardEl(cards[i],{w:30,sel:true}));}
+      r.appendChild(pr);
+    }
+    return r;
+  }
+  function draw(){
+    stage.innerHTML='';ctrl.innerHTML='';
+    var P;
+    switch(S.phase){
+    case 'deal':
+      say('Fifteen cards, fanned like piano keys. I take them two at a time: <i>“Two cards, two piles. Two cards, two piles…”</i> <em>No counting out loud!</em>');
+      var all=[];S.deck.pairs.forEach(function(p){all.push(p[0],p[1]);});all.push(S.deck.odd);
+      stage.appendChild(h('h5',{html:'The piano <span>seven pairs and one single card</span>'}));
+      stage.appendChild(tilesRow(all,{w:30,face:S.secret,mark:function(c){return S.secret&&c===S.deck.odd;}}));
+      btnTo(ctrl,'Two cards, two piles ▶',function(){S.phase='odd';draw();},'go');
+      break;
+    case 'odd':
+      say('<i>“Two cards, two piles…”</i> and finally <b>one odd card</b>. Where would you like me to bury it: <b>in this pile, or in this pile</b>?');
+      P=piles();
+      var pl=S.deck.pairs.map(function(p){return p[0];}),pr=S.deck.pairs.map(function(p){return p[1];});
+      stage.appendChild(h('div',{class:'two'},[pileView(pl,'Left pile'),pileView(pr,'Right pile')]));
+      stage.appendChild(h('div',{class:'small',html:'The odd card: '}));
+      stage.lastChild.appendChild(cardEl(S.deck.odd,{w:34,back:!S.secret}));
+      btnTo(ctrl,'Bury it in the left pile',function(){S.side='L';S.phase='shake';draw();});
+      btnTo(ctrl,'Bury it in the right pile',function(){S.side='R';S.phase='shake';draw();});
+      btnTo(ctrl,'Choose for me',function(){S.side=Math.random()<.5?'L':'R';S.phase='shake';draw();},'alt');
+      break;
+    case 'shake':
+      P=piles();
+      say('Empty hands. I cover both piles, a little dramatic shake… and hands away: empty again. <em>“The odd card has <b>jumped across</b>. And we can prove it.”</em>');
+      stage.appendChild(h('div',{class:'two'},[pileView(P.L,'Left pile'),pileView(P.R,'Right pile')]));
+      btnTo(ctrl,'Shake! ✋ Now prove it ▶',function(){S.phase='big';S.stage2=0;draw();},'go');
+      break;
+    case 'big':
+      P=piles();
+      var big=P.L.length>P.R.length?P.L:P.R,small=big===P.L?P.R:P.L;
+      var bigName=big===P.L?'left':'right';
+      var cur=S.stage2===0?big:big.concat(small);
+      say(S.stage2===0?'I pick up the <b>larger pile</b>, the '+bigName+' one, and deal it in pairs: <i>“Two cards, two cards, two cards, two cards.”</i> Nothing left over: <b>the odd card has gone</b>.':'Now straight on with the other pile, same rhythm, no pause: <i>“Two cards, two cards, two cards…”</i> and <b>there is the odd card!</b>');
+      stage.appendChild(h('h5',{html:'Dealt off in pairs <span>'+(S.stage2===0?'larger pile: '+(big.length/2)+' pairs':'then the smaller pile: 3 pairs and 1 spare')+'</span>'}));
+      stage.appendChild(pairsRow(cur,cur.length));
+      stage.appendChild(h('div',{class:'small',html:'Each block is a pair. The gold block is the odd card, turned face up.'}));
+      if(S.stage2===0)btnTo(ctrl,'Pick up the smaller pile and carry on ▶',function(){S.stage2=1;draw();},'go');
+      else btnTo(ctrl,'Perform it again',reset);
+      break;
+    }
+  }
+  reset();
+}
+/* ===== TRICK 6: JUST NINE CARDS ===== */
+TRICKS[6]={
+  n:6,title:'Just Nine Cards',sub:'One card chosen from nine, found at the end of a whole pack.',
+  chips:['Full pack','4 minutes','Maths: complements, invariants'],
+  effect:
+  '<p class="first">Nine cards are thrown out at random, and the spectator <b>points at one</b>. It is lost in the pack, which is shuffled. Then the magician deals four piles, counting down from ten in each, and finishes by dealing down to a number that comes from the piles.</p>'+
+  '<p>The card at that number is the spectator’s card. It was never touched, and the magician never saw it.</p>'+
+  '<div class="note"><b class="h">The secret in a sentence:</b> each pile uses up <b>11 minus the value</b> of its top card, so the four piles together use 44 minus the sum of the tops. The chosen card is the 44th, so dealing down to the sum finds it.</div>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Throw out nine.</b> Shuffle, then throw nine cards face up on the table. <i class="say">“I won’t touch these. Just point at one.”</i> (If the pack has had cards removed, throw out 9 minus the number missing: see the maths.)</li>'+
+  '<li><b>Make the stack.</b> The spectator’s card goes <b>on top of the other eight</b>. Pick up all nine in that order. Put the rest of the pack, shuffled, <b>on top</b>. The chosen card is now <b>44th from the top</b>. <i class="say">“Your card is lost in the pack.”</i></li>'+
+  '<li><b>Deal four piles.</b> Deal the first card <b>face up</b> and say “<b>ten</b>”. If its value is 10 (A is 1, J, Q and K are 10), the pile is finished. If not, deal another face-up card on it and say “<b>nine</b>”, and so on: ten, nine, eight… If the spoken number <b>matches the value</b> of the card, stop and start the next pile. If you reach “one” with no match, put a <b>face-down card</b> on top as a lid (value <b>0</b>).</li>'+
+  '<li><b>Add the tops.</b> Add up the values of the four top cards. Lids count as 0. Call the total <b>S</b>. <i class="say">“Four piles, four numbers, and one total.”</i></li>'+
+  '<li><b>Find the card.</b> Pick up the remaining pack and deal down to the <b>S-th card</b>. Turn it over: it is the chosen card. If S is 0, the last lid is the chosen card.</li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> Count out loud steadily so that nobody notices the counting matters. Never give a reason for the stopping rule beyond “it’s a game of Snap with yourself”. If your pack is a few cards short, throw out only <b>9 minus the number missing</b> cards at the start.</div>',
+  maths:mathsNine,
+  perform:performNine
+};
+
+function mathsNine(body){
+  body.innerHTML=
+  '<h3>Each pile costs 11 minus its top card</h3>'+
+  '<p>A pile ends when the spoken number equals the card’s value. If the pile stops with a top card worth <b>v</b>, you have said <i>10, 9, …, v</i>, which is <b>11 − v</b> cards. So the pile used up <b>11 − v</b> cards.</p>'+
+  '<p>If you reach 1 with no match, the pile has 10 cards plus the lid, which is <b>11</b> cards. The lid is worth 0, and 11 − 0 = 11. The rule still works!</p>'+
+  '<h3>Adding the piles</h3>'+
+  '<div class="eq">cards used = (11 − v₁) + (11 − v₂) + (11 − v₃) + (11 − v₄) = 44 − S</div>'+
+  '<p>The chosen card is <b>44th</b> from the top of the pack. After the four piles have been dealt, 44 − S cards have gone. The chosen card is therefore number 44 − (44 − S) = <b>S</b> in what is left.</p>'+
+  '<div class="eq">44 − (44 − S) = S</div>'+
+  '<p>That is why dealing down to S finds it. If S = 0 (four lids), 44 cards have gone and the chosen card is the last lid. It is a lovely example of an <b>invariant</b>: no matter which cards turn up, the answer does not change.</p>'+
+  '<h3>Why 44?</h3>'+
+  '<p>Four piles, each with a maximum of 11 cards, is 44. Putting the chosen card at position 44 means that every possible deal, even the worst, never runs past it. If the pack is missing m cards, throw out 9 − m, so that 52 − m − (9 − m) = 43 cards go on top and the chosen card is still 44th.</p>'+
+  '<div class="panel"><h4>Cards used by a pile</h4><div class="ctrl"><label>Top card value, v: <b id="jnV">7</b></label><input type="range" id="jnS" min="0" max="10" value="7"></div><div id="jnInfo" class="facts"></div></div>'+
+  '<h4>Questions to ask a class</h4><ul><li>What is the largest total S that can happen? The smallest?</li><li>Why do the picture cards count as 10 and the ace as 1?</li><li>How would the trick change with five piles?</li></ul>';
+  var s=$('#jnS',body);
+  function draw(){var v=+s.value;$('#jnV',body).textContent=v;$('#jnInfo',body).innerHTML=(v===0?'No match: spoken 10 down to 1 (10 cards) and a lid. Used: <b>11</b> cards.':'The spoken numbers are 10, 9, … , '+v+'.<br>That is <b>'+(11-v)+'</b> cards. (11 − '+v+' = '+(11-v)+')');}
+  s.oninput=draw;draw();
+}
+
+function performNine(body){
+  var S={phase:'pick',chosenIdx:null,run:null,setup:null,step:0,secret:false,timer:null};
+  body.innerHTML='<div id="jnTalk"></div><div class="ctrl" id="jnCtrl"></div><div class="stage" id="jnStage"></div><div class="ctrl"><button class="big alt" id="jnAgain">Start again</button><label class="chk"><input type="checkbox" id="jnPeek"> Magician’s secret view</label></div>';
+  var talk=$('#jnTalk',body),ctrl=$('#jnCtrl',body),stage=$('#jnStage',body);
+  function say(t){talk.innerHTML=patter('The Magician',t);}
+  function nine(){var d=shuffle(DECK);return d.slice(0,9);}
+  function reset(){
+    if(S.timer){stopTimer(S.timer);}
+    S={phase:'pick',chosenIdx:null,run:null,setup:null,step:0,secret:$('#jnPeek',body).checked,timer:null,nine:nine()};draw();
+  }
+  $('#jnAgain',body).onclick=reset;
+  $('#jnPeek',body).onchange=function(){S.secret=this.checked;draw();};
+  function start(i){
+    /* build the pack so that the nine are exactly the table cards */
+    var rest=shuffle(DECK.filter(function(c){return S.nine.indexOf(c)<0;}));
+    var chosen=S.nine[i],others=S.nine.filter(function(c){return c!==chosen;});
+    S.setup={chosen:chosen,pack:rest.concat([chosen],others)};
+    S.run=jnDeal(S.setup.pack);S.step=0;S.phase='deal';draw();
+  }
+  function pilesAt(n){
+    var piles=[[],[],[],[]];
+    S.run.events.slice(0,n).forEach(function(e){piles[e.pile].push(e);});
+    return piles;
+  }
+  function pileView(evs,i,done){
+    var g=h('div',{class:'group',style:'min-width:90px'});
+    g.appendChild(h('h5',{html:'Pile '+(i+1)}));
+    var col=h('div',{style:'display:flex;flex-direction:column;gap:2px;align-items:flex-start'});
+    evs.forEach(function(e){
+      var r=h('div',{class:'row',style:'gap:6px;align-items:center'});
+      r.appendChild(cardEl(e.card,{w:26,back:e.lid}));
+      r.appendChild(h('span',{class:'small',html:e.lid?'lid (0)':'“'+e.spoken+'”'+(cardValue(e.card)===e.spoken?' ✔':'')}));
+      col.appendChild(r);
+    });
+    g.appendChild(col);
+    return g;
+  }
+  function draw(){
+    stage.innerHTML='';ctrl.innerHTML='';
+    var total=S.run?S.run.events.length:0;
+    switch(S.phase){
+    case 'pick':
+      say('Nine cards, thrown at random. <b>Point at one.</b> I shan’t touch it, and I shan’t see which it is. <em>Tap your card.</em>');
+      var r=h('div',{class:'row',style:'gap:10px;flex-wrap:wrap'});
+      S.nine.forEach(function(c,i){var e=cardEl(c,{w:62,pick:true});e.onclick=function(){start(i);};r.appendChild(e);});
+      stage.appendChild(r);
+      btnTo(ctrl,'Choose at random',function(){start(Math.floor(Math.random()*9));},'alt');
+      break;
+    case 'deal':
+      var done=S.step>=total;
+      say(S.step===0?'Your card goes under the other eight; the pack goes on top, and you can see that I don’t know where it is. Now I deal four piles, <b>counting down from ten</b>. If the number I say <b>matches the card</b> (ace is 1, picture cards are 10), the pile stops.':
+        done?'Four piles finished. Add the four top cards: lids count as zero.':'Dealing… the number I say against each card is on the right.');
+      var P=pilesAt(S.step),pr=h('div',{class:'row',style:'gap:14px;align-items:flex-start;flex-wrap:wrap'});
+      P.forEach(function(evs,i){pr.appendChild(pileView(evs,i));});
+      stage.appendChild(pr);
+      if(S.secret)stage.appendChild(h('div',{class:'secret',html:'<b>Secret view:</b> the chosen card is '+S.setup.chosen.r+S.setup.chosen.s+', 44th from the top of the pack.'}));
+      if(done){
+        var tops=S.run.piles.map(function(p){return p.top;});
+        stage.appendChild(h('div',{class:'bigcount',style:'font-size:1.6rem',html:tops.join(' + ')+' = <b>'+S.run.sum+'</b>'}));
+        stage.appendChild(h('div',{class:'small',html:'Cards used: '+S.run.piles.map(function(p){return p.used;}).join(' + ')+' = '+(44-S.run.sum)+' = 44 − '+S.run.sum+'.'}));
+        btnTo(ctrl,'Deal down to '+S.run.sum+' ▶',function(){S.phase='done';draw();},'go');
+      }else{
+        btnTo(ctrl,'Next card',function(){S.step++;draw();});
+        btnTo(ctrl,'Deal a whole pile',function(){
+          var p=S.run.events[S.step].pile;
+          while(S.step<total&&S.run.events[S.step].pile===p)S.step++;draw();
+        },'alt');
+        btnTo(ctrl,'Deal everything',function(){S.step=total;draw();},'alt');
+      }
+      break;
+    case 'done':
+      var got=S.run.found,ok=got===S.setup.chosen;
+      say(ok?'Number <b>'+S.run.sum+'</b>. Name your card… <b>Is this it?</b> It is, and I never touched it.':'Something went wrong!');
+      var row=h('div',{class:'row',style:'gap:30px'});
+      row.appendChild(h('div',null,[h('div',{class:'lab',html:S.run.sum===0?'The last lid':'Card number '+S.run.sum}),cardEl(got,{w:120})]));
+      row.appendChild(h('div',null,[h('div',{class:'lab',html:'The spectator’s card'}),cardEl(S.setup.chosen,{w:120})]));
+      row.appendChild(h('div',{class:'bigcount',style:'font-size:2rem',html:ok?'<span class="ok">✔ Match!</span>':'<span class="bad">✘</span>'}));
+      stage.appendChild(row);
+      btnTo(ctrl,'Perform it again',reset);
+      break;
+    }
+  }
+  reset();
+}
+/* ===== TRICK 7: THE LIE DETECTOR ===== */
+var LD_VALUES=['ACE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE','TEN','JACK','QUEEN','KING'];
+var LD_SUITS=['CLUBS','SPADES','HEARTS','DIAMONDS'];
+TRICKS[7]={
+  n:7,title:'The Lie Detector',sub:'Lie to me. Tell the truth. The cards will know.',
+  chips:['9 cards','3 minutes','Maths: reflections and positions'],
+  effect:
+  '<p class="first">Nine cards lie face down on the table as three “flowers”, each with three “petals”. The spectator is flattered into choosing the most beautiful flower, then the most perfect petal, and secretly looks at the card underneath it.</p>'+
+  '<p>The flowers are then declared to be <b>the world’s first 100% organic lie detector</b>. Three questions are asked: the <b>value</b> of the card, then the <b>suit</b>, then whether they were telling the <b>truth or lying</b>. They may lie in every answer. After the last one the magician turns over a card: <b>“The flowers knew all along.”</b> It is the chosen card.</p>'+
+  '<div class="note"><b class="h">The secret in a sentence:</b> the chosen card is put third from the top of the packet, and each spelled word moves it to a position that the next word can use. Whatever words they say, it ends up as the card dealt last.</div>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Three flowers.</b> Lay nine cards face down in three groups of three, the flowers. <i class="say">“Which of these three flowers is the most beautiful?”</i> Whichever they pick, <i class="say">“Yes! You’re clearly an expert. Most people can’t tell the difference.”</i></li>'+
+  '<li><b>Gather the others.</b> Move their flower in front of them and sweep the other two flowers together into a single stack of <b>six</b> cards. Spread the three petals of their flower, face down, in a row in front of them.</li>'+
+  '<li><b>The perfect petal.</b> <i class="say">“Most people can see that all three petals are stunningly beautiful. It takes an expert to spot that one is just ever so slightly more perfect than the others. I believe you can tell!”</i> Whichever they touch, agree: <i class="say">“Yes, the difference is tiny and subtle, but you have the expert eye.”</i></li>'+
+  '<li><b>Look underneath.</b> Place the <b>other two petals on top of their perfect petal</b>, so that it is the <b>bottom</b> card of the three. Lift all three together so that only the spectator can see the card underneath. <i class="say">“Remember what that card is.”</i></li>'+
+  '<li><b>Make the lie detector.</b> Put the three cards <b>on top of the six discarded cards</b>. The chosen card is <b>third from the top</b>. <i class="say">“What we have made with these flowers is the world’s first 100% organic lie detector. I’m going to ask three questions. You can tell the truth or you can lie, but try to keep a straight face. The flowers will know!”</i></li>'+
+  '<li><b>Question 1, the value.</b> <i class="say">“Was it a king, a four, an ace…?”</i> Whatever they say, spell the word, dealing <b>one card for each letter</b> from the top of the packet into a pile, then <b>drop the rest on top</b>. Then deal <b>two</b> cards for <b>OF</b> in the same way: <i class="say">“So that’s the SIX… OF…”</i><br><b>Where is their card?</b> It begins the story <b>third from the top</b>. After spelling the number and dropping the rest on top, it is <b>third from the bottom</b>. After spelling OF and dropping the rest on top, it is <b>fifth from the bottom</b>.</li>'+
+  '<li><b>Question 2, the suit.</b> <i class="say">“Hearts, spades, diamonds or clubs? Again, truth or lie.”</i> Spell the suit they name, and drop the rest on top.<br><b>Where is their card?</b> Whatever suit they say, their card ends up back at <b>fifth from the bottom</b>, which in this packet of nine is also <b>fifth from the top</b>.</li>'+
+  '<li><b>Question 3, truth or lie.</b> <i class="say">“When you said it was the Six of Clubs, were you telling the truth, or were you lying?”</i> Spell <b>TRUTH</b> or <b>LYING</b> to match what they say. The card dealt on the final letter is theirs. <i class="say">“The flowers knew all along. You chose this one…”</i> Turn it over.</li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> The value word must have <b>3 to 9 letters</b> (ACE, FOUR, KING and so on all work), and the suit word <b>5 to 9 letters</b> (CLUBS 5, SPADES 6, HEARTS 6, DIAMONDS 8). TRUTH and LYING both have 5. If they say “lie”, “lied” or “lying” spell LYING; for anything else spell TRUTH. If they give a suit in a short form (“heart”, “club”), ask for the full name: “Spades, hearts, diamonds or clubs?” Never tell them which of their answers were lies.</div>',
+  maths:mathsLie,
+  perform:performLie
+};
+
+function mathsLie(body){
+  body.innerHTML=
+  '<h3>What spelling does to a position</h3>'+
+  '<p>Take a packet of <b>9</b> cards and spell a word with <b>L</b> letters. You deal L cards one at a time, which <b>reverses</b> them, and then the other 9 − L cards go on top. A card that was in position <b>p</b> from the top ends up:</p>'+
+  '<div class="eq">if L ≥ p : &nbsp; p → 10 − p &nbsp;&nbsp;&nbsp;(it is among the dealt cards, which are reversed)<br>if L &lt; p : &nbsp; p → p − L &nbsp;&nbsp;&nbsp;(it is below the dealt cards and moves up L places)</div>'+
+  '<h3>Following the chosen card</h3>'+
+  '<div class="eq">Start: position 3</div>'+
+  '<p>Value word, length L ≥ 3: 3 → <b>7</b> (10 − 3)<br>OF, length 2 &lt; 7: 7 → <b>5</b> (7 − 2)<br>Suit word, length ≥ 5: 5 → <b>5</b> (10 − 5)<br>TRUTH or LYING, length 5: 5 → <b>5</b> again</p>'+
+  '<p>At each step the card was in a position that the <b>word’s length could not disturb</b>. After the last word, it sits in position 5, and 5 letters means five cards are dealt, so the <b>last card dealt</b> is the chosen one.</p>'+
+  '<h3>Why the lies don’t matter</h3>'+
+  '<p>The only facts used are inequalities: the value word has at least 3 letters, the suit word has at least 5. Whether the spectator’s words are true is irrelevant. Truth or lies <b>only matter to the spectator</b>.</p>'+
+  '<div class="panel"><h4>Follow the card</h4><div id="ldTrace" class="facts"></div>'+
+  '<div class="ctrl"><label>Value word</label><select id="ldVal"></select><label>Suit word</label><select id="ldSuit"></select></div></div>'+
+  '<h4>Questions to ask a class</h4><ul><li>Why must the suit word have at least 5 letters?</li><li>What if the first word had only 2 letters?</li><li>Where would the card be if you started with it in position 4? Could you design a different trick?</li></ul>';
+  var v=$('#ldVal',body),su=$('#ldSuit',body);
+  LD_VALUES.forEach(function(w){v.appendChild(h('option',{value:w},[w]));});
+  LD_SUITS.forEach(function(w){su.appendChild(h('option',{value:w},[w]));});
+  function step(p,w){var L=wordLen(w),np=L>=p?10-p:p-L;return {np:np,txt:w+' ('+L+' letters): '+p+' → <b>'+np+'</b> by '+(L>=p?'10 − '+p:p+' − '+L)};}
+  function draw(){
+    var p=3,t=['Start: position <b>3</b>'],r;
+    [v.value,'OF',su.value,'TRUTH'].forEach(function(w){r=step(p,w);p=r.np;t.push(r.txt);});
+    t.push('After the last word the card is in position <b>'+p+'</b>, and the fifth card dealt is the last one.');
+    $('#ldTrace',body).innerHTML=t.join('<br>');
+  }
+  v.onchange=su.onchange=draw;draw();
+}
+
+function performLie(body){
+  var S={phase:'flower',nine:null,flower:null,petal:null,chosen:null,packet:null,word:0,words:[],pos:3,secret:false,verdict:'TRUTH'};
+  body.innerHTML='<div id="ldTalk"></div><div class="ctrl" id="ldCtrl"></div><div class="stage" id="ldStage"></div><div class="ctrl"><button class="big alt" id="ldAgain">Start again</button><label class="chk"><input type="checkbox" id="ldPeek"> Magician’s secret view</label></div>';
+  var talk=$('#ldTalk',body),ctrl=$('#ldCtrl',body),stage=$('#ldStage',body);
+  function say(t){talk.innerHTML=patter('The Magician',t);}
+  var QUESTIONS=[
+    {q:'Was it a king, a four, an ace…? Tell the truth, or lie. It’s up to you. (Spell the value, then <b>OF</b>.)',opts:LD_VALUES},
+    {q:'Now say the word <b>OF</b>.',opts:['OF']},
+    {q:'Hearts, spades, diamonds or clubs? Again, truth or lie.',opts:LD_SUITS},
+    {q:'When you said it was that card, were you telling the <b>truth</b> or were you <b>lying</b>? Whatever they say, I spell it.',opts:['TRUTH','LYING']}
+  ];
+  function reset(){S={phase:'flower',nine:shuffle(DECK).slice(0,9),flower:null,petal:null,chosen:null,packet:null,word:0,words:[],pos:3,secret:$('#ldPeek',body).checked};draw();}
+  $('#ldAgain',body).onclick=reset;
+  $('#ldPeek',body).onchange=function(){S.secret=this.checked;draw();};
+  function draw(){
+    stage.innerHTML='';ctrl.innerHTML='';
+    var i;
+    switch(S.phase){
+    case 'flower':
+      say('Three flowers. <b>Which is the most beautiful?</b> <em>“Yes, you are clearly an expert. Most people can’t tell the difference.”</em>');
+      var row=h('div',{class:'row',style:'gap:24px;flex-wrap:wrap'});
+      for(var f=0;f<3;f++){
+        (function(f){
+          var g=h('div',{class:'group',style:'cursor:pointer'});g.appendChild(h('h5',{html:'Flower '+(f+1)}));
+          var r=h('div',{class:'row',style:'gap:6px'});
+          S.nine.slice(f*3,f*3+3).forEach(function(c){r.appendChild(cardEl(c,{w:58,back:!S.secret,pick:true}));});
+          g.onclick=function(){S.flower=f;S.phase='petal';draw();};
+          g.appendChild(r);row.appendChild(g);
+        })(f);
+      }
+      stage.appendChild(row);
+      stage.appendChild(h('div',{class:'small',html:'Tap a flower to choose it.'}));
+      btnTo(ctrl,'Choose a flower at random',function(){S.flower=Math.floor(Math.random()*3);S.phase='petal';draw();},'alt');
+      break;
+    case 'petal':
+      say('The other two flowers are gathered into one stack of six. Your flower is in front of you. <b>Most people can see all three petals are beautiful, but one is ever so slightly more perfect.</b> <em>I believe you can tell!</em>');
+      stage.appendChild(h('h5',{html:'Your flower <span>tap the most perfect petal</span>'}));
+      var pr=h('div',{class:'row',style:'gap:14px'});
+      S.nine.slice(S.flower*3,S.flower*3+3).forEach(function(c,pi){
+        var e=cardEl(c,{w:80,back:!S.secret,pick:true});
+        e.onclick=function(){S.petal=pi;var st=ldStack(S.nine,S.flower,pi);S.chosen=st.chosen;S.packet=st.stack;S.phase='stack';draw();};
+        pr.appendChild(e);
+      });
+      stage.appendChild(pr);
+      btnTo(ctrl,'Choose a petal at random',function(){var pi=Math.floor(Math.random()*3);S.petal=pi;var st=ldStack(S.nine,S.flower,pi);S.chosen=st.chosen;S.packet=st.stack;S.phase='stack';draw();},'alt');
+      break;
+    case 'stack':
+      say('“Yes, the difference is tiny and subtle, but you have the expert eye.” I put the other two petals on top of your perfect petal and lift all three, so that <b>only you</b> see the card underneath. <em>Remember it.</em> Then your flower goes <b>on top of the six discarded cards</b>: “the world’s first 100% organic lie detector.”');
+      stage.appendChild(h('h5',{html:'The lie detector <span>three petals on top of six discarded cards</span>'}));
+      stage.appendChild(tilesRow(S.packet,{w:30,face:S.secret,mark:function(c){return S.secret&&c===S.chosen;}}));
+      if(S.secret)stage.appendChild(h('div',{class:'secret',html:'<b>Secret view:</b> the chosen card is '+S.chosen.r+S.chosen.s+', <b>third</b> from the top.'}));
+      stage.appendChild(h('div',{class:'small',html:'The spectator’s card (only they would see this): '}));
+      stage.lastChild.appendChild(cardEl(S.chosen,{w:60}));
+      btnTo(ctrl,'Ask the first question ▶',function(){S.phase='ask';S.word=0;S.pos=3;draw();},'go');
+      break;
+    case 'ask':
+      var Q=QUESTIONS[S.word];
+      say(Q.q);
+      stage.appendChild(h('div',{class:'small',html:'Packet of nine, face down. Top on the left.'}));
+      stage.appendChild(tilesRow(S.packet,{w:30,face:S.secret,mark:function(c){return S.secret&&c===S.chosen;}}));
+      if(S.secret)stage.appendChild(h('div',{class:'secret',html:'<b>Secret view:</b> the chosen card is at position <b>'+(S.packet.indexOf(S.chosen)+1)+'</b>.'}));
+      Q.opts.forEach(function(w){
+        btnTo(ctrl,w+(Q.opts.length>1?' ('+wordLen(w)+')':''),function(){
+          var L=wordLen(w),r=spellDeal(S.packet,L);S.packet=r.packet;S.words.push(w);S.lastL=L;S.lastDealt=r.dealt[0];
+          S.word++;if(S.word>=4)S.phase='final';draw();
+        },Q.opts.length>1?'alt':'go');
+      });
+      break;
+    case 'final':
+      var fin=S.lastDealt;
+      var ok=fin===S.chosen;
+      say(ok?'<b>'+S.words[3]+'.</b> The cards spelled the last letter, and the last card dealt is… <b>'+S.chosen.r+S.chosen.s+'</b>. Whatever you said, the cards knew.':'Something went wrong!');
+      var rw=h('div',{class:'row',style:'gap:30px'});
+      rw.appendChild(h('div',null,[h('div',{class:'lab',html:'The last card dealt'}),cardEl(fin,{w:120})]));
+      rw.appendChild(h('div',null,[h('div',{class:'lab',html:'The spectator’s card'}),cardEl(S.chosen,{w:120})]));
+      rw.appendChild(h('div',{class:'bigcount',style:'font-size:2rem',html:ok?'<span class="ok">✔ Match!</span>':'<span class="bad">✘</span>'}));
+      stage.appendChild(rw);
+      stage.appendChild(h('p',{class:'small',html:'Words spelled: '+S.words.join(' · ')+'.'}));
+      btnTo(ctrl,'Perform it again',reset);
+      break;
+    }
+  }
+  reset();
+}
+/* ===== TRICK 8: THE FOUR SPECTATORS ===== */
+TRICKS[8]={
+  n:8,title:'The Four Spectators',sub:'Four people, four cards, one unseen total.',
+  chips:['Full pack','3 minutes','Maths: complements, sums'],
+  effect:
+  '<p class="first">Twelve cards are dealt face up in a row. <b>Four spectators</b> each take one card and remember its value. The magician gives each of them cards from the pack, one at a time, so that each spectator’s pile is a little different from the next.</p>'+
+  '<p>The four values are added up and the magician counts down the pack to that number. The card there is the one the magician <b>peeked at</b> before the trick began.</p>'+
+  '<div class="note"><b class="h">The secret in a sentence:</b> each spectator is given <b>10 minus their value</b> cards, so the four piles use up 40 minus the total. A peeked card at the bottom of the pack has been moved forward by exactly that much.</div>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Twelve cards, four takers.</b> Deal twelve cards face down in a row. Four spectators <b>each take one</b>, look at it, and remember its value. (Ace is 1, 2–10 are as printed, and Jack, Queen and King are 10.) <i class="say">“Four volunteers, four cards.”</i></li>'+
+  '<li><b>The secret peek.</b> Without ever showing it, <b>peek at the bottom card</b> of the pack. Remember it. Now drop the <b>other eight</b> table cards <b>underneath the pack</b>, below the peeked card.</li>'+
+  '<li><b>Give cards to each spectator.</b> Go round the four spectators. To each, deal <b>10 minus their value</b> cards off the top, in a pile: an ace gets 9, a seven gets 3, and a ten (or picture card) gets none.<i class="say">“Each of you gets cards to bring you up to ten.”</i></li>'+
+  '<li><b>Add the values.</b> Ask for the four values and add them: call the total <b>S</b>.</li>'+
+  '<li><b>Reveal.</b> Count down the pack to the <b>S-th card</b> and turn it over. It is the card you peeked at.</li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> A spectator with a picture card can be told to <b>invent</b> any value from 1 to 10 for it (“my Queen is worth 4 today”). The trick still works, as long as you add the values they say and deal them 10 minus it. If the total S is bigger than the number of cards in the pack, you have mis-dealt. Check the 10 minus values.</div>',
+  maths:mathsFour,
+  perform:performFour
+};
+
+function mathsFour(body){
+  body.innerHTML=
+  '<h3>Complement to 10</h3>'+
+  '<p>Each spectator with value <b>v</b> is given <b>10 − v</b> cards. Four spectators with values v₁, v₂, v₃, v₄ use up:</p>'+
+  '<div class="eq">(10 − v₁) + (10 − v₂) + (10 − v₃) + (10 − v₄) = 40 − S</div>'+
+  '<p>where S = v₁ + v₂ + v₃ + v₄. Twelve cards were taken from a pack of 52, so the pack had <b>40</b> cards and the peeked card, at the bottom, was <b>number 40</b>. The eight leftover table cards go under it, so they do not change its position from the top.</p>'+
+  '<p>Dealing 40 − S cards from the top moves the peeked card up to</p>'+
+  '<div class="eq">40 − (40 − S) = S</div>'+
+  '<p>so the S-th card from the top is the peeked card.</p>'+
+  '<h3>Why the eight cards go underneath</h3>'+
+  '<p>The largest possible deal is 4 × 9 = 36 cards (four aces), which is fewer than 40, so the peeked card is never reached by the dealing. The eight extra cards simply keep the whole pack together: the table cards that nobody took are not left lying about as evidence.</p>'+
+  '<h3>Why inventing the picture-card values is fine</h3>'+
+  '<p>The proof never uses what the cards <i>are</i>. It only uses the numbers v that the spectators remember. If they say a Queen is worth 4, then v = 4 and they get 6 cards.</p>'+
+  '<h4>Questions to ask a class</h4><ul><li>What is the largest total S that is possible? The smallest?</li><li>What would change if each person were dealt 11 − v cards instead?</li><li>Could the trick work with 5 spectators? What would the pile need?</li></ul>';
+}
+
+function performFour(body){
+  var S={phase:'take',setup:null,picks:[],vals:{},run:null,secret:false,step:0};
+  body.innerHTML='<div id="fsTalk"></div><div class="ctrl" id="fsCtrl"></div><div class="stage" id="fsStage"></div><div class="ctrl"><button class="big alt" id="fsAgain">Start again</button><label class="chk"><input type="checkbox" id="fsPeek"> Magician’s secret view</label></div>';
+  var talk=$('#fsTalk',body),ctrl=$('#fsCtrl',body),stage=$('#fsStage',body);
+  function say(t){talk.innerHTML=patter('The Magician',t);}
+  function reset(){S={phase:'take',setup:fsSetup(),picks:[],vals:{},run:null,secret:$('#fsPeek',body).checked,step:0};draw();}
+  $('#fsAgain',body).onclick=reset;
+  $('#fsPeek',body).onchange=function(){S.secret=this.checked;draw();};
+  function valOf(c){return S.vals[c.id]!=null?S.vals[c.id]:cardValue(c);}
+  function draw(){
+    stage.innerHTML='';ctrl.innerHTML='';
+    var i,c;
+    switch(S.phase){
+    case 'take':
+      say('Twelve cards. <b>Four spectators</b> each take one. Tap four cards to choose them. ('+S.picks.length+' of 4)');
+      var row=h('div',{class:'row',style:'gap:8px;flex-wrap:wrap'});
+      S.setup.table.forEach(function(c,i){
+        var e=cardEl(c,{w:54,pick:true,sel:S.picks.indexOf(i)>=0});
+        e.onclick=function(){var k=S.picks.indexOf(i);if(k>=0)S.picks.splice(k,1);else if(S.picks.length<4)S.picks.push(i);draw();};
+        row.appendChild(e);
+      });
+      stage.appendChild(row);
+      if(S.secret)stage.appendChild(h('div',{class:'secret',html:'<b>Secret view:</b> the peeked card (bottom of the pack) is '+S.setup.peeked.r+S.setup.peeked.s+'.'}));
+      btnTo(ctrl,'Choose four at random',function(){S.picks=shuffle([0,1,2,3,4,5,6,7,8,9,10,11]).slice(0,4);draw();},'alt');
+      if(S.picks.length===4)btnTo(ctrl,'Next ▶',function(){S.phase='values';draw();},'go');
+      break;
+    case 'values':
+      say('Each of you, remember <b>the value</b> of your card. Picture cards can be any value from 1 to 10: invent one if you like.');
+      var vr=h('div',{class:'row',style:'gap:14px;flex-wrap:wrap'});
+      S.picks.forEach(function(i,k){
+        c=S.setup.table[i];
+        var g=h('div',{class:'group'});g.appendChild(h('h5',{html:'Spectator '+(k+1)}));
+        g.appendChild(cardEl(c,{w:60}));
+        if(/^[JQK]$/.test(c.r)){
+          var sel=h('select');for(var v=1;v<=10;v++)sel.appendChild(h('option',{value:v},[String(v)]));
+          sel.value=String(valOf(c));
+          sel.onchange=(function(c,sel){return function(){S.vals[c.id]=+sel.value;draw();};})(c,sel);
+          g.appendChild(h('div',{class:'small',html:'value: '}));g.lastChild.appendChild(sel);
+        }else g.appendChild(h('div',{class:'small',html:'value: <b>'+valOf(c)+'</b>'}));
+        vr.appendChild(g);
+      });
+      stage.appendChild(vr);
+      btnTo(ctrl,'Deal the cards ▶',function(){S.run=fsRun(S.setup,S.picks,S.vals);S.phase='deal';S.step=0;draw();},'go');
+      break;
+    case 'deal':
+      say('The eight other cards are under the pack. Each spectator gets <b>ten minus their value</b> cards. Four numbers… add them up.');
+      var dr=h('div',{class:'row',style:'gap:14px;align-items:flex-start;flex-wrap:wrap'});
+      S.run.given.forEach(function(g,k){
+        var grp=h('div',{class:'group'});
+        grp.appendChild(h('h5',{html:'Spectator '+(k+1)+' <span>value '+g.value+'</span>'}));
+        grp.appendChild(cardEl(g.card,{w:40}));
+        grp.appendChild(h('div',{class:'small',html:'10 − '+g.value+' = <b>'+g.count+'</b> card'+(g.count===1?'':'s')}));
+        if(g.count>0)grp.appendChild(tilesRow(g.cards,{w:16}));
+        dr.appendChild(grp);
+      });
+      stage.appendChild(dr);
+      stage.appendChild(h('div',{class:'bigcount',style:'font-size:1.6rem',html:S.run.given.map(function(g){return g.value;}).join(' + ')+' = <b>'+S.run.sum+'</b>'}));
+      stage.appendChild(h('div',{class:'small',html:'Cards dealt: '+S.run.given.map(function(g){return g.count;}).join(' + ')+' = '+(40-S.run.sum)+' = 40 − '+S.run.sum+'.'}));
+      btnTo(ctrl,'Count down to '+S.run.sum+' ▶',function(){S.phase='done';draw();},'go');
+      break;
+    case 'done':
+      var ok=S.run.found===S.setup.peeked;
+      say(ok?'Card number <b>'+S.run.sum+'</b>. This is the card I looked at before we started. <em>Four people, one prediction.</em>':'Something went wrong!');
+      var rw=h('div',{class:'row',style:'gap:30px'});
+      rw.appendChild(h('div',null,[h('div',{class:'lab',html:'Card number '+S.run.sum}),cardEl(S.run.found,{w:120})]));
+      rw.appendChild(h('div',null,[h('div',{class:'lab',html:'The card I peeked at'}),cardEl(S.setup.peeked,{w:120})]));
+      rw.appendChild(h('div',{class:'bigcount',style:'font-size:2rem',html:ok?'<span class="ok">✔ Match!</span>':'<span class="bad">✘</span>'}));
+      stage.appendChild(rw);
+      btnTo(ctrl,'Perform it again',reset);
+      break;
+    }
+  }
+  reset();
+}
+/* ===== TRICK 9: A DOUBLE PREDICTION ===== */
+TRICKS[9]={
+  n:9,title:'A Double Prediction',sub:'Two predictions, two free stops, two matching cards.',
+  chips:['Full pack','4 minutes','Maths: order and reversal'],
+  effect:
+  '<p class="first">Two <b>prediction cards</b> are handed to two spectators: say the <b>seven of hearts</b> and the <b>queen of clubs</b>. The magician deals cards from the pack, and the <b>first spectator says “Stop” whenever she likes</b>. She puts her prediction card face up on the dealt cards and the rest of the pack goes on top. Then the <b>second spectator stops the dealing</b> in the same way.</p>'+
+  '<p>The magician spreads the pack. Next to each face-up card sits <b>its twin</b>: the seven of diamonds beside the seven of hearts, and the queen of spades beside the queen of clubs. Two free choices, and two perfect matches.</p>'+
+  '<div class="note"><b class="h">The secret in a sentence:</b> the twins were put at the top and bottom of the pack beforehand, and dealing cards into a pile <em>reverses</em> them, so each twin ends up right beside the prediction card that was placed to meet it.</div>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Set up.</b> Choose two prediction cards of <b>different colours</b>, and make one a picture card (say 7♥ and Q♣). Find their <b>same-coloured twins</b> (7♦ and Q♠). Put the twin of the <b>second spectator’s</b> card on the <b>top</b> of the pack, and the twin of the <b>first spectator’s</b> card on the <b>bottom</b>.</li>'+
+  '<li><b>Hand out the predictions.</b> Spectator A holds the card whose twin is on the bottom. Spectator B holds the card whose twin is on the top.</li>'+
+  '<li><b>First stop.</b> Deal cards face down onto the table, one at a time. Spectator A says <b>“Stop”</b>. She places her card <b>face up</b> on the dealt cards, and you drop the rest of the pack on top. Pick up the whole pack.</li>'+
+  '<li><b>Second stop.</b> Do exactly the same for spectator B: deal face down, “Stop”, her card face up on the dealt pile, remainder on top.</li>'+
+  '<li><b>Reveal.</b> Spread the pack. The cards <b>next to the two face-up cards</b> are their twins.</li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> The first spectator must stop after <b>at least one card</b> has been dealt, and before the very end of the pack. For the second stop, there is exactly one place to avoid: the stop that would come <b>between a face-up card and the twin just above it</b>. If you see she is about to say “Stop” at that point, deal one more card. In practice that is about one stop in fifty.</div>',
+  maths:mathsDouble,
+  perform:performDouble
+};
+
+function mathsDouble(body){
+  body.innerHTML=
+  '<h3>Dealing reverses</h3>'+
+  '<p>Dealing a pile of cards from your hand onto the table <b>turns the order upside down</b>: the card that was on top of your hand ends up on the bottom of the table pile, and so on. This reversal is the engine of the trick.</p>'+
+  '<h3>First stop</h3>'+
+  '<p>Write the pack from the top as <b>T, x₁, x₂, …, xₙ, W</b>, where <b>T</b> is the twin of the second spectator’s card and <b>W</b> is the twin of the first spectator’s card A. After k cards are dealt, the table pile reads <b>x_k … x₁, T</b> from the top: reversed, so <b>T is now at the bottom</b>. A puts her card on it, and the rest goes on top:</p>'+
+  '<div class="eq">… x_{k+1} … xₙ, W, A, x_k … x₁, T</div>'+
+  '<p>W came from the very bottom of the old pack and is now <b>directly above A</b>. T is at the <b>bottom</b> of the whole pack.</p>'+
+  '<h3>Second stop</h3>'+
+  '<p>Repeat with this new pack. After j cards are dealt, they are turned upside down, B’s card goes on top of them, and the rest of the pack goes above. T, at the bottom of the pack, is not dealt, so it is now the <b>last card of the part that was not dealt</b>: directly above B’s face-up card.</p>'+
+  '<p>The pair <b>W, A</b> stays together unless the second stop falls exactly between them. In that case W is dealt and turned upside down, and ends up away from A. The trick also fails if the first spectator stops before any card is dealt, because then T never moves to the bottom.</p>'+
+  '<h3>How often does it work?</h3>'+
+  '<p>I checked every combination of the two stops: 2,652 of them. 101 fail, so the trick works about <b>96%</b> of the time with no help at all, and every time if you simply deal one more card at the awkward stop.</p>'+
+  '<div class="panel"><h4>Where do the stops fall?</h4><div class="small">This picture is the Perform page’s pack, with the twins marked. Use the sliders on the Perform page to try every possible stop.</div></div>'+
+  '<h4>Questions to ask a class</h4><ul><li>Why does dealing cards from hand to table reverse them?</li><li>Why must the two prediction cards be different colours?</li><li>What goes wrong if the twin of A’s card is placed on top rather than the bottom?</li></ul>';
+}
+
+function performDouble(body){
+  var S={setup:null,k:12,j:25,run:null,revealed:false,secret:false};
+  body.innerHTML='<div id="dpTalk"></div><div class="ctrl" id="dpCtrl"></div><div class="stage" id="dpStage"></div><div class="ctrl"><button class="big alt" id="dpAgain">Start again</button><label class="chk"><input type="checkbox" id="dpPeek"> Magician’s secret view</label></div>';
+  var talk=$('#dpTalk',body),ctrl=$('#dpCtrl',body),stage=$('#dpStage',body);
+  function say(t){talk.innerHTML=patter('The Magician',t);}
+  function reset(){S={setup:dpSetup(),k:1+Math.floor(Math.random()*48),j:1+Math.floor(Math.random()*48),run:null,revealed:false,secret:$('#dpPeek',body).checked};S.run=dpRun(S.setup,S.k,S.j);draw();}
+  $('#dpAgain',body).onclick=reset;
+  $('#dpPeek',body).onchange=function(){S.secret=this.checked;draw();};
+  function adj(r){
+    var ia=r.pack2.indexOf(S.setup.PA),ib=r.pack2.indexOf(S.setup.PB);
+    var na=[r.pack2[ia-1],r.pack2[ia+1]].filter(function(c){return c&&c===S.setup.bottom;}).length>0;
+    var nb=[r.pack2[ib-1],r.pack2[ib+1]].filter(function(c){return c&&c===S.setup.top;}).length>0;
+    return {ia:ia,ib:ib,okA:na,okB:nb};
+  }
+  function slider(label,key,max){
+    var wrap=h('div',{class:'ctrl'});
+    var l=h('label',{html:label+': <b>'+S[key]+'</b>'});
+    var s=h('input',{type:'range',min:'0',max:String(max),value:String(S[key])});
+    s.oninput=function(){S[key]=+s.value;S.run=dpRun(S.setup,S.k,S.j);S.revealed=false;draw();};
+    wrap.appendChild(l);wrap.appendChild(s);return wrap;
+  }
+  function draw(){
+    stage.innerHTML='';ctrl.innerHTML='';
+    var P=S.setup,r=S.run,a=adj(r),good=a.okA&&a.okB;
+    say('Two prediction cards: <b>'+P.PA.r+P.PA.s+'</b> for the first spectator and <b>'+P.PB.r+P.PB.s+'</b> for the second. Each stops the dealing when she likes. <em>Slide to choose where they stop.</em>');
+    stage.appendChild(h('div',{class:'row',style:'gap:20px'},[
+      h('div',null,[h('div',{class:'lab',html:'Spectator A'}),cardEl(P.PA,{w:64})]),
+      h('div',null,[h('div',{class:'lab',html:'Spectator B'}),cardEl(P.PB,{w:64})])
+    ]));
+    stage.appendChild(slider('First stop, after cards dealt','k',50));
+    stage.appendChild(slider('Second stop, after cards dealt','j',51));
+    var strip=tilesRow(r.pack2,{w:22,face:S.revealed||S.secret,
+      hl:function(c){return c===P.PA||c===P.PB;},
+      mark:function(c){return S.secret&&(c===P.top||c===P.bottom);}});
+    stage.appendChild(h('h5',{html:'The pack after both stops <span>top on the left'+(S.secret?'. Gold: twins':'')+'</span>'}));
+    stage.appendChild(strip);
+    if(S.secret)stage.appendChild(h('div',{class:'secret',html:'<b>Secret view:</b> '+(good?'both twins sit beside their predictions: this stop works.':'this pair of stops is one of the awkward ones. In live performance, deal one more card before the stop.')}));
+    btnTo(ctrl,'Spread the pack ▶',function(){S.revealed=true;draw();},'go');
+    btnTo(ctrl,'Random stops',function(){S.k=1+Math.floor(Math.random()*48);S.j=1+Math.floor(Math.random()*48);S.run=dpRun(S.setup,S.k,S.j);S.revealed=false;draw();},'alt');
+    if(S.revealed){
+      var show=function(c,i,twin){
+        var g=h('div',{class:'group'});g.appendChild(h('h5',{html:'Spectator '+i}));
+        var row=h('div',{class:'row',style:'gap:6px'});
+        var idx=r.pack2.indexOf(c),nbs=[r.pack2[idx-1],c,r.pack2[idx+1]];
+        nbs.forEach(function(x){if(x)row.appendChild(cardEl(x,{w:62,hl:x===c,sel:x===twin}));});
+        g.appendChild(row);return g;
+      };
+      stage.appendChild(h('div',{class:'row',style:'gap:30px;flex-wrap:wrap'},[show(P.PA,'A',P.bottom),show(P.PB,'B',P.top)]));
+      stage.appendChild(h('div',{class:'bigcount',style:'font-size:1.6rem',html:good?'<span class="ok">✔ Both predictions have their twin!</span>':'<span class="bad">✘ Not this time. Deal one more card at the awkward stop.</span>'}));
+    }
+  }
+  reset();
+}
+/* ===== TRICK 10: THE MIND-BOGGLING CARD TRICK ===== */
+TRICKS[10]={
+  n:10,title:'The Mind-Boggling Card Trick',sub:'Two piles, a random swap, and an impossible match.',
+  chips:['Full pack','4 minutes','Maths: counting and invariants'],
+  effect:
+  '<p class="first">The magician deals the pack in <b>pairs</b>, turning the first card of each pair face up and dealing the second face down onto one of two piles. The spectator then <b>swaps any number of cards</b> between the two face-down piles. Nothing is seen, nothing is arranged, and the pack has been genuinely mixed.</p>'+
+  '<p>Then the piles are turned over. <b>The number of black cards in the black pile is exactly the number of red cards in the red pile.</b> Every time.</p>'+
+  '<div class="note"><b class="h">The secret in a sentence:</b> dealing by the colour of the face-up card creates a perfect balance between the two piles. Swapping the same number of cards each way cannot disturb that balance.</div>',
+  handling:
+  '<ol class="steps">'+
+  '<li><b>Shuffle</b> the pack, and give it a genuine shuffle. Hold it face down.</li>'+
+  '<li><b>Deal in pairs.</b> Take the top two cards. Turn the <b>first</b> face up and look at its colour. If it is <b>black</b>, put the second card face down on the <b>black pile</b>; if it is <b>red</b>, on the <b>red pile</b>. The face-up card goes into a separate discard pile. Repeat for all 26 pairs.</li>'+
+  '<li><b>Swap.</b> The spectator chooses a number <b>X</b> (any number up to the size of the smaller pile). Take X cards from the top of each pile and <b>swap</b> them over, still face down. <i class="say">“Even a random swap can’t hurt…”</i></li>'+
+  '<li><b>Reveal.</b> Turn both piles face up. Count the <b>black cards in the black pile</b> and the <b>red cards in the red pile</b>. They are equal.</li>'+
+  '</ol>'+
+  '<div class="note warn"><b class="h">Handling tips.</b> The swapped cards must be taken as they come, with no looking. It does not matter how big X is, and the piles need not have equal size. Do not tell the audience what you are counting until after the swap, and let the spectator do the final count.</div>',
+  maths:mathsBoggle,
+  perform:performBoggle
+};
+
+function mathsBoggle(body){
+  body.innerHTML=
+  '<h3>Counting the cards before the swap</h3>'+
+  '<p>Look at the two piles <b>before</b> any swap. Call the number of black cards in the black pile <b>b₁</b>, the red cards in the black pile <b>r₁</b>, the red cards in the red pile <b>r₂</b>, and the black cards in the red pile <b>b₂</b>.</p>'+
+  '<p>Every black card in the pack is either a <b>face-up (top) card</b> or a <b>face-down (second) card</b>. The black face-up cards decide how many cards the black pile gets, which is b₁ + r₁. The black cards that are face down are the ones in either pile: b₁ + b₂. So there are</p>'+
+  '<div class="eq">26 = (b₁ + r₁) + (b₁ + b₂) = 2b₁ + r₁ + b₂</div>'+
+  '<p>Doing the same for the red cards, using the red pile:</p>'+
+  '<div class="eq">26 = (r₂ + b₂) + (r₂ + r₁) = 2r₂ + r₁ + b₂</div>'+
+  '<p>Subtract one from the other: 2b₁ = 2r₂, so</p>'+
+  '<div class="eq"><b>b₁ = r₂</b></div>'+
+  '<p>the black cards in the black pile equal the red cards in the red pile <b>before anyone does anything</b>.</p>'+
+  '<h3>The swap cannot change it</h3>'+
+  '<p>Swap X cards each way. Of the X cards taken from the black pile, let <b>g</b> be black, so X − g are red. Of the X cards taken from the red pile, let <b>k</b> be red, so X − k are black. Then:</p>'+
+  '<div class="eq">black cards in the black pile: b₁ − g + (X − k)<br>red cards in the red pile: r₂ − k + (X − g)</div>'+
+  '<p>Both change by <b>X − g − k</b>, the same amount, so they stay equal. It does not matter what X is or which cards move.</p>'+
+  '<div class="panel"><h4>Try a deal</h4><div class="small">The Perform page lets you deal, choose X, swap and count. It runs a fresh shuffle each time.</div></div>'+
+  '<h4>Questions to ask a class</h4><ul><li>Why are there exactly 26 pairs?</li><li>Does the trick work if you deal by the colour of the <i>second</i> card? Try it.</li><li>What is true about the <i>other</i> two counts (red cards in the black pile, and black cards in the red pile)?</li></ul>'+
+  '<div class="note"><b class="h">About this trick.</b> The proof above has been checked by running 20,000 random deals and swaps.</div>';
+}
+
+function performBoggle(body){
+  var S={phase:'start',st:null,X:1,sw:null,secret:false};
+  body.innerHTML='<div id="mbTalk"></div><div class="ctrl" id="mbCtrl"></div><div class="stage" id="mbStage"></div><div class="ctrl"><button class="big alt" id="mbAgain">Start again</button><label class="chk"><input type="checkbox" id="mbPeek"> Magician’s secret view</label></div>';
+  var talk=$('#mbTalk',body),ctrl=$('#mbCtrl',body),stage=$('#mbStage',body);
+  function say(t){talk.innerHTML=patter('The Magician',t);}
+  function reset(){S={phase:'start',st:null,X:1,sw:null,secret:$('#mbPeek',body).checked};draw();}
+  $('#mbAgain',body).onclick=reset;
+  $('#mbPeek',body).onchange=function(){S.secret=this.checked;draw();};
+  function pile(cards,label,face){
+    var g=h('div',{class:'group',style:'flex:1;min-width:210px'});
+    g.appendChild(h('h5',{html:label+' <span>'+cards.length+' cards</span>'}));
+    var r=h('div',{style:'display:flex;flex-wrap:wrap;gap:2px'});
+    cards.forEach(function(c){
+      var d=h('i',{style:'display:inline-block;width:14px;height:20px;border-radius:2px;border:1px solid #6a5a3a;background:'+((face||S.secret)?(c.red?'#c0392b':'#1b1b1b'):'#3b4a8a')});
+      r.appendChild(d);
+    });
+    g.appendChild(r);return g;
+  }
+  function counts(cards){return {b:cards.filter(function(c){return !c.red;}).length,r:cards.filter(function(c){return c.red;}).length};}
+  function draw(){
+    stage.innerHTML='';ctrl.innerHTML='';
+    switch(S.phase){
+    case 'start':
+      say('A shuffled pack. I deal it in <b>pairs</b>. The first card of each pair goes face up: if it’s <b>black</b>, the next card goes face down on the black pile; if it’s <b>red</b>, on the red pile.');
+      btnTo(ctrl,'Shuffle and deal the pairs ▶',function(){S.st=mbDeal();S.X=Math.max(1,Math.floor(Math.min(S.st.black.length,S.st.red.length)/2));S.phase='dealt';draw();},'go');
+      break;
+    case 'dealt':
+      var n=Math.min(S.st.black.length,S.st.red.length);
+      say('Two face-down piles, '+S.st.black.length+' cards on the black side and '+S.st.red.length+' on the red. Now <b>swap any number of cards</b> between them: choose a number.');
+      stage.appendChild(h('div',{class:'row',style:'gap:14px;align-items:flex-start'},[pile(S.st.black,'Black pile'),pile(S.st.red,'Red pile')]));
+      if(S.secret){var c1=counts(S.st.black),c2=counts(S.st.red);stage.appendChild(h('div',{class:'secret',html:'<b>Secret view:</b> before the swap the black pile has <b>'+c1.b+'</b> black cards and the red pile has <b>'+c2.r+'</b> red cards. Equal already.'}));}
+      var wrap=h('div',{class:'ctrl'});
+      var l=h('label',{html:'Cards to swap, X: <b>'+S.X+'</b>'});
+      var s=h('input',{type:'range',min:'1',max:String(n),value:String(S.X)});
+      s.oninput=function(){S.X=+s.value;l.innerHTML='Cards to swap, X: <b>'+S.X+'</b>';};
+      wrap.appendChild(l);wrap.appendChild(s);ctrl.appendChild(wrap);
+      btnTo(ctrl,'Swap them ▶',function(){S.sw=mbSwap(S.st,S.X);S.phase='swapped';draw();},'go');
+      break;
+    case 'swapped':
+      say('<b>'+S.X+'</b> cards have changed sides, and nobody saw a thing. Now turn both piles over and count: the <b>black cards in the black pile</b>, and the <b>red cards in the red pile</b>.');
+      stage.appendChild(h('div',{class:'row',style:'gap:14px;align-items:flex-start'},[pile(S.sw.black,'Black pile'),pile(S.sw.red,'Red pile')]));
+      btnTo(ctrl,'Turn them over ▶',function(){S.phase='done';draw();},'go');
+      break;
+    case 'done':
+      var ok=S.sw.blackInBlack===S.sw.redInRed;
+      say(ok?'<b>'+S.sw.blackInBlack+'</b> black cards in the black pile, and <b>'+S.sw.redInRed+'</b> red cards in the red pile. <em>Exactly equal.</em>':'Something went wrong!');
+      stage.appendChild(h('div',{class:'row',style:'gap:14px;align-items:flex-start'},[pile(S.sw.black,'Black pile',true),pile(S.sw.red,'Red pile',true)]));
+      stage.appendChild(h('div',{class:'bigcount',style:'font-size:1.8rem',html:S.sw.blackInBlack+' = '+S.sw.redInRed+' '+(ok?'<span class="ok">✔</span>':'<span class="bad">✘</span>')}));
+      btnTo(ctrl,'Perform it again',reset);
+      break;
+    }
+  }
+  reset();
+}
+/* ===== ROUTER / PAGES ===== */
+var SHORT={1:'Mind Reader',2:'Pennywhistle',3:'Four Elements',4:'Wrong Prediction',5:'Piano Trick',6:'Just Nine Cards',7:'Lie Detector',8:'Four Spectators',9:'Double Prediction',10:'Mind-Boggling'};
+var PARTS=[
+  {id:'effect',r:'I',label:'The Effect',chapter:'The Effect'},
+  {id:'handling',r:'II',label:'Instructions & Handling',chapter:'Instructions and Handling'},
+  {id:'maths',r:'III',label:'Why It Works: The Maths',chapter:'Why It Works: The Maths'},
+  {id:'perform',r:'▶',label:'Perform it',chapter:'Perform It',go:true}
+];
+var state={t:0,part:'effect'};
+
+function goto(t,part){
+  var hsh='#'+(t||0)+(t?'-'+(part||'effect'):'');
+  if(location.hash===hsh)render();else location.hash=hsh;
+}
+function readHash(){
+  var m=/^#(\d+)(?:-(\w+))?$/.exec(location.hash||'');
+  state.t=m?+m[1]:0;
+  state.part=(m&&m[2]&&PARTS.some(function(p){return p.id===m[2];}))?m[2]:'effect';
+  if(state.t&&!TRICKS[state.t])state.t=0;
+}
+function renderRibbon(){
+  var nav=$('#ribbon');nav.innerHTML='';
+  for(var n=1;n<=SLOTS;n++){
+    (function(n){
+      var T=TRICKS[n];
+      var b=h('button',{class:(T?'':'todo ')+(state.t===n?'on ':'')+(T&&T.orig?'orig':''),title:T?T.title:'Trick '+n+': still to come'});
+      b.innerHTML='<span class="n">'+n+'</span><span class="t">'+(T?SHORT[n]:'to come')+'</span>';
+      if(T)b.onclick=function(){goto(n,state.t===n?state.part:'effect');};
+      nav.appendChild(b);
+    })(n);
+  }
+}
+function renderContents(page){
+  var book=h('section',{class:'book'});
+  var built=Object.keys(TRICKS).length;
+  book.innerHTML=
+  '<div class="bhead"><div class="no">Volume I</div><h2>The Book of Mathematical Card Magic</h2>'+
+  '<div class="sub">Ten tricks that work because of the maths, not because of sleight of hand.</div></div>'+
+  '<div class="body"><p class="first">Every trick in this book is written up in three chapters, the way an old magic book would do it: <b>the Effect</b> (what the audience sees), <b>Instructions and Handling</b> (how to perform it with a real pack of cards) and <b>Why It Works</b> (the maths behind the curtain). Each one also has a <b>Perform it</b> page, where you can run the trick on screen for a class.</p>'+
+  '<p class="small">'+built+' of '+SLOTS+' tricks written so far.</p>'+
+  '<div class="contents" id="toc"></div></div>';
+  page.appendChild(book);
+  var toc=$('#toc',book);
+  for(var n=1;n<=SLOTS;n++){
+    (function(n){
+      var T=TRICKS[n];
+      var b=h('button',{class:'toc'});
+      b.innerHTML='<span class="bn">'+n+'</span><span><h4>'+(T?T.title+(T.orig?' ★':''):'A trick still to be written')+'</h4><p>'+(T?T.chips[2].replace('Maths: ','Maths: '):'Space reserved')+'</p></span>';
+      if(T)b.onclick=function(){goto(n,'effect');};else b.disabled=true;
+      toc.appendChild(b);
+    })(n);
+  }
+}
+function renderTrick(page){
+  var T=TRICKS[state.t];
+  var book=h('section',{class:'book'});
+  var head=h('div',{class:'bhead'});
+  head.innerHTML='<div class="no">Trick '+T.n+' of '+SLOTS+'</div><h2>'+T.title+'</h2><div class="sub">'+T.sub+'</div>';
+  var chips=h('div',{class:'chips'});
+  if(T.orig)chips.appendChild(h('span',{class:'chip orig',html:'★ Claude original'}));
+  T.chips.forEach(function(c){chips.appendChild(h('span',{class:'chip',html:c}));});
+  head.appendChild(chips);book.appendChild(head);
+  var parts=h('nav',{class:'parts'});
+  PARTS.forEach(function(p){
+    var b=h('button',{class:(p.go?'go ':'')+(state.part===p.id?'on':'')});
+    b.innerHTML='<span class="r">'+p.r+'</span>'+p.label;
+    b.onclick=function(){goto(T.n,p.id);};
+    parts.appendChild(b);
+  });
+  book.appendChild(parts);
+  var body=h('div',{class:'body'});
+  var cur=PARTS.filter(function(p){return p.id===state.part;})[0];
+  body.appendChild(h('h3',{class:'chapter',html:cur.chapter}));
+  var inner=h('div');body.appendChild(inner);
+  if(state.part==='effect')inner.innerHTML=T.effect;
+  else if(state.part==='handling')inner.innerHTML=T.handling;
+  else if(state.part==='maths')T.maths(inner);
+  else T.perform(inner);
+  book.appendChild(body);
+  /* previous / next part */
+  var idx=PARTS.indexOf(cur),foot=h('div',{class:'ctrl',style:'justify-content:space-between;margin-top:18px'});
+  var prev=idx>0?PARTS[idx-1]:null,next=idx<PARTS.length-1?PARTS[idx+1]:null;
+  var pb=h('button',{class:'big alt'});pb.textContent=prev?'◀ '+prev.label:'◀ Contents';
+  pb.onclick=function(){prev?goto(T.n,prev.id):goto(0);};
+  foot.appendChild(pb);
+  var nb=h('button',{class:'big'+(next&&next.go?' go':'')});
+  nb.textContent=next?next.label+' ▶':'Back to contents';
+  nb.onclick=function(){next?goto(T.n,next.id):goto(0);};
+  foot.appendChild(nb);
+  book.appendChild(foot);
+  page.appendChild(book);
+}
+function render(){
+  clearTimers();window.__cmKeys=null;
+  readHash();
+  renderRibbon();
+  var page=$('#page');page.innerHTML='';
+  if(state.t===0)renderContents(page);else renderTrick(page);
+  document.title=(state.t?TRICKS[state.t].title+' · ':'')+'Card Magic · LoadsOfMaths';
+}
+window.addEventListener('hashchange',function(){render();window.scrollTo(0,0);});
+document.addEventListener('keydown',function(e){if(window.__cmKeys&&!/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))window.__cmKeys(e);});
+$('#homeBtn').onclick=function(){goto(0);};
+var tk='<span>www.<b class="l">loads</b>of<b class="m">maths</b>.co.uk</span>';
+$('#tickerText').innerHTML=new Array(14).join(tk+' &nbsp;&nbsp;✦&nbsp;&nbsp; ');
+render();
+})();
+</script>
+</body>
+</html>

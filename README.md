@@ -19,6 +19,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Bubble Pop | `bubble-pop/` |
 | Calendar Countdown | `calendar-countdown/` |
 | Can You Predict the Future? | `predict-the-future/` |
+| Card Magic | `card-magic/` |
 | Chocolate Biscuits | `chocolate-biscuits/` |
 | Circle Theorems | `circle-theorems/` |
 | Classic Puzzles | `classic-puzzles/` |
