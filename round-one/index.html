@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Round One | LoadsOfMaths</title>
+<style>
+:root{
+  --orange:#f28c1e; --blue:#1f6fb5; --grey:#6b6b6b; --ink:#222;
+  --bg:#eef4fa; --card:#fff; --green:#2e9e5b; --red:#d62828; --line:#d5e0ec;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:'Anak Orang','Trebuchet MS','Segoe UI',Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:20px; line-height:1.4;
+}
+header{background:#fff; display:flex; align-items:center; justify-content:center; padding:8px 18px}
+h1{font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:2rem; margin:0; color:var(--blue)}
+#rulerband{height:34px; overflow:hidden; background:var(--orange)}
+#rulerband svg{display:block}
+main{max-width:1150px; margin:0 auto; padding:14px}
+.tabs{display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; align-items:center}
+.tab{
+  font:inherit; font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:1.3rem;
+  padding:8px 26px; border-radius:30px; border:3px solid var(--blue); background:#fff; color:var(--blue); cursor:pointer;
+}
+.tab.on{background:var(--blue); color:#fff}
+.card{background:var(--card); border-radius:16px; box-shadow:0 2px 10px rgba(0,0,0,.08); padding:12px 14px; margin-bottom:12px}
+h2{font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; margin:0 0 6px; font-size:1.55rem; color:var(--blue)}
+.mnbanner{
+  background:#fff4e5; border:3px solid var(--orange); border-radius:14px; padding:8px 14px; margin-bottom:12px;
+  text-align:center; font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:1.35rem; color:#8a4b00;
+}
+.mnbanner small{display:block; font-family:'Anak Orang','Trebuchet MS',Arial,sans-serif; font-size:.95rem; color:var(--grey); margin-top:2px}
+.subtabs{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px}
+.sub{font:inherit; font-weight:700; font-size:1.05rem; padding:6px 18px; border-radius:20px; border:3px solid var(--grey); background:#fff; color:var(--grey); cursor:pointer}
+.sub.on{background:var(--grey); color:#fff}
+.chips{margin-left:auto; display:flex; gap:6px; align-items:center}
+.chips span{font-size:.95rem; color:var(--grey)}
+.lv{font:inherit; font-weight:700; width:44px; height:44px; border-radius:50%; border:3px solid var(--orange); background:#fff; color:var(--orange); cursor:pointer; font-size:1.1rem}
+.lv.on{background:var(--orange); color:#fff}
+#lvdesc{font-size:1rem; color:var(--grey); margin:0 2px 8px 4px; min-height:1.4em}
+.prompt{font-size:1.5rem; margin:4px 0 8px}
+.prompt b{color:var(--blue)}
+/* digit tiles */
+.tiles{display:flex; align-items:flex-end; justify-content:center; flex-wrap:wrap; padding:6px 0 4px}
+.col{display:flex; flex-direction:column; align-items:center; width:clamp(42px,7vw,64px)}
+.top,.cap{font-size:.72rem; font-weight:700; height:1.9em; line-height:1.05; text-align:center; display:flex; align-items:flex-end; justify-content:center}
+.cap{align-items:flex-start; color:var(--grey); padding-top:3px}
+.top.r{color:var(--blue)} .top.l{color:#c26500}
+.tile{
+  width:100%; aspect-ratio:.8; display:flex; align-items:center; justify-content:center;
+  font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:clamp(1.7rem,4.4vw,2.7rem); font-weight:700;
+  background:#fff; border:3px solid #9aa7b6; border-radius:8px; margin:0 2px;
+}
+.tile.lead{border-style:dashed; color:#9aa7b6; background:#f3f5f8}
+.tile.firstsf{background:#fff4e5; border-color:var(--orange)}
+.tile.kept{background:#e6f0fa; border-color:var(--blue)}
+.tile.ring{background:var(--blue); border-color:var(--blue); color:#fff}
+.tile.look{background:var(--orange); border-color:var(--orange); color:#fff}
+.tile.drop{opacity:.35}
+.tile.res{background:#eaf6ef; border-color:var(--green); color:#1d6b3d}
+.tile.ph{background:#fff; border-style:dashed; border-color:var(--green); color:#1d6b3d}
+.pt{font-size:2.6rem; font-weight:700; line-height:1; align-self:flex-end; margin:0 -3px 1.3rem; width:14px; text-align:center}
+.gap{width:14px}
+.arrowrow{text-align:center; color:var(--green); font-weight:700; font-size:1.1rem; margin-top:4px}
+/* decision card */
+.mn{display:flex; gap:12px; margin:8px 0; flex-wrap:wrap}
+.mnhalf{flex:1; min-width:230px; border-radius:14px; padding:10px 14px; text-align:center; font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:1.5rem; border:4px solid}
+.mnhalf.shove{border-color:var(--orange); color:#8a4b00; background:#fff4e5}
+.mnhalf.go{border-color:var(--blue); color:#14487a; background:#e6f0fa}
+.mnhalf.off{opacity:.35}
+.mnhalf.on{transform:scale(1.03); box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.steptext{font-size:1.3rem; min-height:3.2em}
+.steptext b{color:var(--blue)}
+.eq{display:inline-block; background:#fff4e5; border:2px solid var(--orange); border-radius:10px; padding:2px 12px; font-weight:700; margin:4px 0}
+.ansbox{display:inline-block; background:#eaf6ef; border:3px solid var(--green); border-radius:12px; padding:2px 16px; font-weight:700; font-size:1.7rem; color:#1d6b3d}
+#rulerwrap svg{display:block; width:100%; height:auto; max-width:900px; margin:0 auto}
+.dots{display:flex; gap:6px; margin-bottom:8px}
+.dot{width:14px; height:14px; border-radius:50%; background:var(--line)}
+.dot.on{background:var(--orange)} .dot.past{background:var(--blue)}
+.btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; align-items:center}
+button.big{font:inherit; font-weight:700; font-size:1.2rem; padding:9px 22px; border-radius:12px; border:none; background:var(--blue); color:#fff; cursor:pointer}
+button.big:hover{filter:brightness(1.1)}
+button.big:disabled{background:#b9c6d4; cursor:default; filter:none}
+button.big.org{background:var(--orange)}
+button.big.ghost{background:#fff; color:var(--blue); border:3px solid var(--blue)}
+button.big.sm{font-size:1rem; padding:6px 14px}
+/* practise */
+.phead{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px}
+.score{font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:1.6rem; color:var(--blue)}
+.qgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:12px}
+.qcard{position:relative; border:3px solid var(--line); border-radius:14px; padding:18px 14px 10px; background:#fff}
+.qcard::before{content:""; position:absolute; left:0; right:0; top:0; height:9px; border-radius:11px 11px 0 0;
+  background:repeating-linear-gradient(90deg,var(--orange) 0 2px,transparent 2px 10px)}
+.qcard.done{border-color:var(--green); background:#f3fbf6}
+.qtop{display:flex; align-items:center; gap:10px; margin-bottom:6px}
+.qnum{flex:none; width:44px; height:44px; border-radius:50%; background:var(--orange); color:#fff; font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:1.5rem; display:flex; align-items:center; justify-content:center}
+.qlv{margin-left:auto; font-size:.85rem; color:var(--grey); font-weight:700}
+.qtext{font-size:1.45rem; margin-bottom:8px}
+.qtext b{color:var(--blue)}
+.row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+input[type=text]{font:inherit; font-size:1.5rem; width:190px; padding:6px 10px; border:3px solid var(--blue); border-radius:10px}
+input[type=text]:disabled{background:#eee; border-color:#ccc}
+.fb{margin-top:6px; font-size:1.05rem; min-height:1.3em}
+.fb.ok{color:#1d6b3d; font-weight:700} .fb.no{color:#b3261e} .fb.show{color:#6a4a00}
+.work{font-size:.95rem; color:var(--grey)}
+@media (max-width:700px){
+  body{font-size:17px} h1{font-size:1.5rem} .steptext{font-size:1.1rem} .chips{margin-left:0}
+  .qgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><h1>Round One</h1></header>
+<div id="rulerband"></div>
+
+<main>
+  <div class="tabs">
+    <button class="tab on" id="tabTeach">Teach it</button>
+    <button class="tab" id="tabPractise">Practise it</button>
+  </div>
+  <div id="teachView">
+    <div class="mnbanner">Five and above, give it a shove; four and below, let it go.
+      <small>Always look at the digit <b>after</b> the one you are rounding to.</small></div>
+    <div class="subtabs">
+      <button class="sub on" id="subDp">Decimal places</button>
+      <button class="sub" id="subSf">Significant figures</button>
+      <div class="chips"><span>Level</span><span id="chipbox"></span></div>
+    </div>
+    <div id="lvdesc"></div>
+    <div class="card" id="teachCard"></div>
+  </div>
+  <div id="practiseView" style="display:none">
+    <div class="mnbanner">Five and above, give it a shove; four and below, let it go.</div>
+    <div class="card" id="practiseCard"></div>
+  </div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/* CORE-START */
+const MN_SHOVE='Five and above, give it a shove';
+const MN_GO='four and below, let it go';
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const dig=(a,b)=>String(rnd(a==null?0:a,b==null?9:b));
+const digs=(n,a,b)=>Array.from({length:n},()=>dig(a,b)).join('');
+const NB=' ';
+function ord(n){return n+(n===1?'st':n===2?'nd':n===3?'rd':'th');}
+function fromDigits(d,p){
+  let i=d.slice(0,p), f=d.slice(p);
+  i=i.replace(/^0+(?=\d)/,''); if(i==='') i='0';
+  return f?i+'.'+f:i;
+}
+function show(str){
+  const [i,f]=str.split('.');
+  const g=i.length>=5 ? i.replace(/\B(?=(\d{3})+(?!\d))/g,NB) : i;
+  return f!==undefined ? g+'.'+f : g;
+}
+function analyse(s,mode,n){
+  const parts=s.split('.'), ip=parts[0], fp=parts[1]||'';
+  const d=ip+fp, p=ip.length;
+  let fi=0;
+  if(mode==='sf'){ fi=d.search(/[1-9]/); if(fi<0) return null; }
+  const k = mode==='dp' ? p+n-1 : fi+n-1;
+  if(d.length<k+2) return null;
+  const next=+d[k+1], up=next>=5;
+  const keptStr=d.slice(0,k+1);
+  const z=Math.max(0,p-(k+1));
+  const build=v=>{ const ks=v.toString().padStart(k+1,'0'); const pp=ks.length>k+1?p+1:p; return {d:ks+'0'.repeat(z),pp}; };
+  const lo=build(BigInt(keptStr)), hi=build(BigInt(keptStr)+1n);
+  const fin=up?hi:lo;
+  let rd=fin.d; const pp=fin.pp; let dropped=false;
+  if(mode==='sf' && z===0){
+    const f2=rd.search(/[1-9]/);
+    if(rd.length-f2===n+1 && rd.length>pp){ rd=rd.slice(0,-1); dropped=true; }
+  }
+  const res=fromDigits(rd,pp);
+  let ambiguous=false;
+  if(mode==='sf'){
+    const f3=rd.search(/[1-9]/);
+    ambiguous = rd[f3+n-1]==='0' && res.indexOf('.')<0;
+  }
+  const unit=fromDigits(BigInt(1).toString().padStart(k+1,'0')+'0'.repeat(z),p);
+  return {s,mode,n,d,p,fi,k,next,up,z,res,resD:rd,resP:pp,lo:fromDigits(lo.d,lo.pp),hi:fromDigits(hi.d,hi.pp),unit,
+    carry:up&&d[k]==='9',dropped,ambiguous,f:parseFloat('0.'+d.slice(k+1)),rdig:d[k]};
+}
+const LEVEL_INFO={
+  1:'Level 1 – Round to one decimal place',
+  2:'Level 2 – Round to two decimal places',
+  3:'Level 3 – Decimal places where a 9 carries, or a zero must stay in the answer',
+  4:'Level 4 – Significant figures, starting with a non-zero first digit',
+  5:'Level 5 – Significant figures in small decimals: leading zeros do not count',
+  6:'Level 6 – Tricky: carrying through 9s, bigger whole numbers, zeros inside a number'
+};
+function rawGen(level){
+  let mode='dp', n=1, s='';
+  const lastNZ=()=>dig(1,9);
+  if(level===1){
+    s=String(rnd(1,99))+'.'+dig(0,9)+(rnd(0,1)?dig(1,4):dig(5,9));
+  }else if(level===2){
+    mode='dp'; n=2;
+    s=String(rnd(1,999))+'.'+dig(0,9)+dig(0,9)+(rnd(0,1)?dig(1,4):dig(5,9));
+  }else if(level===3){
+    n=rnd(1,3);
+    if(rnd(0,1)){ // carry
+      let f=''; for(let i=1;i<n;i++) f+=(rnd(0,1)?'9':dig(0,9));
+      f+='9'; f+=dig(5,9);
+      s=String(rnd(1,99))+'.'+f;
+    }else{ // zero must stay
+      let f=''; for(let i=1;i<n;i++) f+=dig(0,9);
+      f+='0'; f+=dig(1,4);
+      if(rnd(0,1)) f+=lastNZ();
+      s=String(rnd(1,99))+'.'+f;
+    }
+  }else if(level===4){
+    mode='sf'; n=rnd(2,3);
+    if(rnd(0,9)<6){
+      const ipLen=rnd(1,2);
+      let ip=String(rnd(ipLen===1?1:10,ipLen===1?9:99));
+      s=ip+'.'+digs(rnd(2,3),0,9).slice(0,-1)+lastNZ();
+    }else{
+      s=dig(1,9)+digs(rnd(2,3),0,9).slice(0,-1)+lastNZ();
+    }
+  }else if(level===5){
+    mode='sf'; n=pick([1,2,2,2,3]);
+    const m=n+1+rnd(0,1);
+    s='0.'+'0'.repeat(rnd(1,3))+dig(1,9)+digs(m-2,0,9)+lastNZ();
+  }else{
+    mode='sf';
+    const t=pick(['small','small','big','big','zeros','deccarry']);
+    if(t==='small'){
+      n=rnd(1,3);
+      let sd=''; for(let i=1;i<n;i++) sd+=(rnd(0,1)?'9':dig(i===1?1:0,9));
+      sd+='9';
+      s='0.'+'0'.repeat(rnd(1,2))+sd+dig(5,9);
+    }else if(t==='big'){
+      n=rnd(2,3);
+      const len=rnd(4,6);
+      s=dig(1,9)+digs(len-2,0,9)+lastNZ();
+    }else if(t==='zeros'){
+      if(rnd(0,1)){ n=3; s=dig(1,9)+'0.0'+dig(1,9)+(rnd(0,1)?lastNZ():''); }
+      else { n=2; s=dig(1,9)+'.0'+dig(1,9)+lastNZ(); }
+    }else{
+      n=3;
+      s=rnd(0,1)?'9.99'+dig(5,9):dig(1,8)+'9.9'+dig(5,9);
+    }
+  }
+  return {s,mode,n};
+}
+function genQ(level){
+  for(let t=0;t<500;t++){
+    const q=rawGen(level);
+    const a=analyse(q.s,q.mode,q.n);
+    if(!a||a.ambiguous) continue;
+    if(level===3 && !(a.carry || a.d[a.k]==='0')) continue;
+    if((level===1||level===2||level===4||level===5) && a.carry) continue;
+    if(level===6 && q.mode==='dp') continue;
+    return a;
+  }
+  return analyse('4.67','dp',1);
+}
+function promptText(a){
+  const unit=a.mode==='dp'?(a.n===1?'decimal place':'decimal places'):(a.n===1?'significant figure':'significant figures');
+  return 'Round '+show(a.s)+' to '+a.n+' '+unit+'.';
+}
+function norm(t){return String(t).replace(/[\s  ,]/g,'');}
+function judge(a,typed){
+  const t=norm(typed);
+  if(t==='') return {ok:false,msg:'Type your answer first.'};
+  if(t===a.res) return {ok:true};
+  const num=parseFloat(t);
+  if(!isNaN(num) && /^\d*\.?\d*$/.test(t) && Math.abs(num-parseFloat(a.res))<1e-9){
+    return {ok:false,msg: a.mode==='dp'
+      ? 'Right value, but '+a.n+' decimal '+(a.n===1?'place means':'places means')+' exactly '+a.n+' '+(a.n===1?'digit':'digits')+' after the point.'
+      : 'Right value, but write it to exactly '+a.n+' significant '+(a.n===1?'figure':'figures')+'. Zeros can count, or not, so check them.'};
+  }
+  if(t===norm(show(a.lo)) && a.up) return {ok:false,msg:'The next digit is '+a.next+'. '+MN_SHOVE+'.'};
+  if(t===norm(show(a.hi)) && !a.up) return {ok:false,msg:'The next digit is '+a.next+'. Remember: '+MN_GO+'.'};
+  return {ok:false,msg:'Not quite. Find the rounding digit, then look at the digit after it.'};
+}
+function workText(a){
+  let w='Rounding digit '+a.rdig+', next digit '+a.next+': '+(a.up?MN_SHOVE:MN_GO)+'.';
+  if(a.carry) w+=' 9 + 1 = 10, so carry 1 to the left.';
+  if(a.dropped) w+=' The carry adds a digit, so lose the last zero to keep '+a.n+' significant '+(a.n===1?'figure':'figures')+(/0$/.test(a.res)?'; the zero matters.':'.');
+  return w;
+}
+/* CORE-END */
+
+/* ---------- ruler band under header ---------- */
+(function(){
+  let h='<svg width="2200" height="34" viewBox="0 0 2200 34">';
+  for(let i=0;i<=220;i++){
+    const x=i*10+1, cm=i%10===0, half=i%5===0;
+    h+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+(cm?20:half?14:9)+'" stroke="#fff" stroke-width="'+(cm?2.5:1.5)+'"/>';
+    if(cm&&i>0) h+='<text x="'+(x+4)+'" y="31" font-size="12" font-weight="700" fill="#fff" font-family="Trebuchet MS,Arial,sans-serif">'+(i/10)+'</text>';
+  }
+  document.getElementById('rulerband').innerHTML=h+'</svg>';
+})();
+
+const $=s=>document.querySelector(s);
+
+/* ---------- tiles ---------- */
+function tilesHTML(q,st){
+  let h='<div class="tiles">';
+  const start=q.mode==='sf'?q.fi:0;
+  for(let i=0;i<q.d.length;i++){
+    if(i===q.p) h+='<div class="pt">.</div>';
+    else if(i>0&&i<q.p&&q.p>=5&&(q.p-i)%3===0) h+='<div class="gap"></div>';
+    const c=['tile']; let top='',cap='',tc='';
+    if(q.mode==='sf'&&i<q.fi){ c.push('lead'); if(st.first) cap='not s.f.'; }
+    if(st.first&&q.mode==='sf'&&i===q.fi) c.push('firstsf');
+    if(st.rd){
+      if(i===q.k){ c.push('ring'); top='rounding digit'; tc='r'; }
+      else if(i>=start&&i<q.k) c.push('kept');
+    }
+    if(st.nx&&i===q.k+1){ c.push('look'); top='look here'; tc='l'; }
+    if(st.drop&&i>q.k) c.push('drop');
+    if(q.mode==='dp'&&st.rd&&i>=q.p&&i<=q.k) cap=ord(i-q.p+1)+' d.p.';
+    if(q.mode==='sf'&&st.first&&i>=q.fi&&(st.rd?i<=q.k:i===q.fi)) cap=ord(i-q.fi+1)+' s.f.';
+    h+='<div class="col"><div class="top '+tc+'">'+top+'</div><div class="'+c.join(' ')+'">'+q.d[i]+'</div><div class="cap">'+cap+'</div></div>';
+  }
+  return h+'</div>';
+}
+function resTilesHTML(q){
+  const r=q.resD, pp=q.resP; let h='<div class="tiles">';
+  for(let i=0;i<r.length;i++){
+    if(i===pp) h+='<div class="pt">.</div>';
+    else if(i>0&&i<pp&&pp>=5&&(pp-i)%3===0) h+='<div class="gap"></div>';
+    const ph=q.z>0&&i>=r.length-q.z;
+    h+='<div class="col"><div class="top"></div><div class="tile '+(ph?'ph':'res')+'">'+r[i]+'</div><div class="cap">'+(ph?'zero':'')+'</div></div>';
+  }
+  return h+'</div>';
+}
+/* ---------- ruler diagram ---------- */
+function rulerHTML(q){
+  const X0=80, X1=920, px=X0+(X1-X0)*q.f, mid=(X0+X1)/2;
+  const nearX=q.up?X1:X0;
+  let h='<svg viewBox="0 0 1000 170" role="img" aria-label="A ruler between '+q.lo+' and '+q.hi+'">';
+  h+='<rect x="60" y="52" width="880" height="64" rx="8" fill="#fde6c4" stroke="#f28c1e" stroke-width="3"/>';
+  h+='<rect x="'+Math.min(px,nearX)+'" y="52" width="'+Math.abs(nearX-px)+'" height="64" fill="#2e9e5b" opacity=".28"/>';
+  for(let i=0;i<=10;i++){
+    const x=X0+i*84, len=(i===0||i===10)?44:(i===5?38:22);
+    h+='<line x1="'+x+'" y1="52" x2="'+x+'" y2="'+(52+len)+'" stroke="#222" stroke-width="'+((i===0||i===10||i===5)?4:2.5)+'"/>';
+  }
+  h+='<line x1="'+mid+'" y1="52" x2="'+mid+'" y2="116" stroke="#d62828" stroke-width="3" stroke-dasharray="6 5"/>';
+  const lx=Math.max(120,Math.min(880,px));
+  h+='<rect x="'+(lx-70)+'" y="2" width="140" height="36" rx="10" fill="#d62828"/><text x="'+lx+'" y="29" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="Trebuchet MS,Arial,sans-serif">'+show(q.s)+'</text>';
+  h+='<polygon points="'+px+',52 '+(px-12)+',38 '+(px+12)+',38" fill="#d62828"/>';
+  const lab=(x,t,hl)=>'<text x="'+x+'" y="152" text-anchor="middle" font-size="28" font-weight="700" fill="'+(hl?'#1d6b3d':'#222')+'" font-family="Trebuchet MS,Arial,sans-serif">'+t+'</text>';
+  h+=lab(X0,show(q.lo),!q.up)+lab(X1,show(q.hi),q.up);
+  h+='<text x="'+mid+'" y="142" text-anchor="middle" font-size="20" font-weight="700" fill="#d62828" font-family="Trebuchet MS,Arial,sans-serif">halfway</text>';
+  return h+'</svg>';
+}
+
+/* ---------- Teach ---------- */
+const T={mode:'dp',level:1,q:null,step:0};
+function newEx(){ T.q=genQ(T.level); T.step=0; }
+function buildSteps(q){
+  const S=[], isDp=q.mode==='dp';
+  const unitW=isDp?(q.n===1?'decimal place':'decimal places'):(q.n===1?'significant figure':'significant figures');
+  const rdig='<b>'+q.rdig+'</b>';
+  if(!isDp){
+    S.push({title:'Find the first significant figure',
+      html: q.fi>0
+        ? 'Zeros at the front of a number are <b>not</b> significant. The first significant figure is the first digit that is not zero: <b>'+q.d[q.fi]+'</b>.'
+        : 'The first digit, <b>'+q.d[0]+'</b>, is not zero, so it is the <b>1st significant figure</b>.',
+      st:{first:true}});
+  }
+  S.push({title:'Find the rounding digit',
+    html: isDp
+      ? 'We are rounding to <b>'+q.n+' '+unitW+'</b>. Count '+q.n+' '+(q.n===1?'digit':'digits')+' after the decimal point. The digit you land on is the <b>rounding digit</b>: '+rdig+'.'
+      : 'We are rounding to <b>'+q.n+' '+unitW+'</b>. Count '+q.n+' '+(q.n===1?'digit':'digits')+' along from the first significant figure. The digit you land on is the <b>rounding digit</b>: '+rdig+'.',
+    st:{first:true,rd:true}});
+  S.push({title:'Look at the next digit',
+    html:'Always look at the digit <b>after</b> the one you are rounding to. Here it is <b>'+q.next+'</b>.',
+    st:{first:true,rd:true,nx:true}});
+  S.push({title:'Shove or let go?', mn:true, ruler:true,
+    html:'The next digit is <b>'+q.next+'</b>, which is '+(q.up?'<b>five or above</b>: give it a shove. The rounding digit '+rdig+' goes up by 1.':'<b>four or below</b>: let it go. The rounding digit '+rdig+' stays the same.')+'<br><small>On the ruler, '+show(q.s)+' is closer to '+show(q.up?q.hi:q.lo)+'.</small>',
+    st:{first:true,rd:true,nx:true}});
+  if(q.carry){
+    S.push({title:'Carry!',
+      html:'The rounding digit is 9, and 9 + 1 = 10. Write 0 and carry 1 to the digit on the left.<br><span class="eq">'+show(q.lo)+' + '+show(q.unit)+' = '+show(q.hi)+'</span>'
+        +(q.dropped?'<br>That has one digit too many for '+q.n+' significant '+(q.n===1?'figure':'figures')+', so lose the last zero. Write <b>'+show(q.res)+'</b>.'+(/0$/.test(q.res)?' The zero matters: it shows the accuracy.':'')+':''),
+      st:{first:true,rd:true,nx:true}});
+  }
+  let fin=(q.up?'Add 1 to the rounding digit, then':'Keep the rounding digit, then')+' cross out everything after it.';
+  if(q.z>0) fin+=' The digits between the rounding digit and the decimal point become <b>zeros</b> so the number stays the same size.';
+  if(isDp && /\.\d*0$/.test(q.res)) fin+=' <b>Keep the zero:</b> '+q.n+' '+unitW+' means exactly '+q.n+' '+(q.n===1?'digit':'digits')+' after the point.';
+  if(!isDp && q.z===0 && q.res.indexOf('.')>=0 && /0$/.test(q.res)) fin+=' <b>Keep the zero:</b> it is a significant figure, so it matters.';
+  S.push({title:'Write the answer', ruler:false,
+    html:fin+'<br><span class="ansbox">'+show(q.s)+' = '+show(q.res)+'</span> <small>(to '+q.n+' '+unitW+')</small>',
+    st:{first:true,rd:true,drop:true}, ans:true});
+  return S;
+}
+function renderTeach(){
+  const q=T.q, steps=buildSteps(q), st=steps[T.step], last=T.step===steps.length-1;
+  const unitW=q.mode==='dp'?(q.n===1?'decimal place':'decimal places'):(q.n===1?'significant figure':'significant figures');
+  let dots=''; for(let i=0;i<steps.length;i++) dots+='<span class="dot '+(i===T.step?'on':(i<T.step?'past':''))+'"></span>';
+  let mn='';
+  if(st.mn) mn='<div class="mn"><div class="mnhalf shove '+(q.up?'on':'off')+'">Five and above,<br>give it a shove</div><div class="mnhalf go '+(q.up?'off':'on')+'">Four and below,<br>let it go</div></div>';
+  $('#teachCard').innerHTML='<div class="dots">'+dots+'</div>'
+    +'<div class="prompt">Round <b>'+show(q.s)+'</b> to <b>'+q.n+' '+unitW+'</b>.</div>'
+    +tilesHTML(q,st.st)
+    +(st.ans?resTilesHTML(q):'')
+    +(st.ruler?'<div id="rulerwrap">'+rulerHTML(q)+'</div>':'')
+    +mn
+    +'<h2>'+st.title+'</h2><div class="steptext">'+st.html+'</div>'
+    +'<div class="btns">'
+    +'<button class="big ghost" data-act="back" '+(T.step===0?'disabled':'')+'>◀ Back</button>'
+    +'<button class="big" data-act="next" '+(last?'disabled':'')+'>Next ▶</button>'
+    +'<button class="big org" data-act="newex">⟳ New example</button>'
+    +(last?'<button class="big ghost" data-act="topractise">Practise it ▶</button>':'')
+    +'</div>';
+}
+function renderChips(){
+  const lv=T.mode==='dp'?[1,2,3]:[4,5,6];
+  $('#chipbox').innerHTML=lv.map(l=>'<button class="lv '+(l===T.level?'on':'')+'" data-lv="'+l+'">'+l+'</button>').join(' ');
+  $('#lvdesc').textContent=LEVEL_INFO[T.level];
+  $('#subDp').classList.toggle('on',T.mode==='dp');
+  $('#subSf').classList.toggle('on',T.mode==='sf');
+}
+
+/* ---------- Practise ---------- */
+const P={qs:[],done:[],shown:[],fb:[]};
+function newRound(){
+  P.qs=[1,2,3,4,5,6].map(genQ);
+  P.done=P.qs.map(()=>false); P.shown=P.qs.map(()=>false); P.fb=P.qs.map(()=>null);
+  P.all=false;
+}
+function renderPractise(){
+  const score=P.done.filter(Boolean).length;
+  let cards='';
+  P.qs.forEach((a,i)=>{
+    const open=P.shown[i]||P.all;
+    const fb=P.done[i]?'<div class="fb ok">✔ Correct! '+show(a.s)+' = '+show(a.res)+'</div>'
+      : open?'<div class="fb show">Answer: <b>'+show(a.res)+'</b><div class="work">'+workText(a)+'</div></div>'
+      : (P.fb[i]?'<div class="fb no">'+P.fb[i]+'</div>':'<div class="fb"></div>');
+    cards+='<div class="qcard '+(P.done[i]?'done':'')+'"><div class="qtop"><div class="qnum">'+(i+1)+'</div><div class="qlv">Level '+(i+1)+'</div></div>'
+      +'<div class="qtext">'+promptText(a).replace(/Round (.*) to/,'Round <b>$1</b> to')+'</div>'
+      +'<div class="row"><input type="text" id="in'+i+'" inputmode="decimal" autocomplete="off" aria-label="Answer to question '+(i+1)+'" '+(P.done[i]?'disabled value="'+show(a.res)+'"':'')+'>'
+      +'<button class="big sm" data-act="check" data-i="'+i+'" '+(P.done[i]?'disabled':'')+'>Check</button>'
+      +'<button class="big sm ghost" data-act="show" data-i="'+i+'" '+(P.done[i]?'disabled':'')+'>Show answer</button></div>'+fb+'</div>';
+  });
+  $('#practiseCard').innerHTML='<div class="phead"><h2 style="margin:0">Practise it</h2><div class="score">Score: '+score+' / 6</div></div>'
+    +'<div class="qgrid">'+cards+'</div>'
+    +'<div class="btns"><button class="big org" data-act="all">'+(P.all?'Hide answers':'Show all answers')+'</button>'
+    +'<button class="big ghost" data-act="newround">⟳ New questions</button></div>';
+}
+
+/* ---------- wiring ---------- */
+let view='teach';
+function setView(v){
+  view=v;
+  $('#teachView').style.display=v==='teach'?'':'none';
+  $('#practiseView').style.display=v==='practise'?'':'none';
+  $('#tabTeach').classList.toggle('on',v==='teach');
+  $('#tabPractise').classList.toggle('on',v==='practise');
+  if(v==='teach'){renderChips();renderTeach();} else renderPractise();
+}
+$('#tabTeach').onclick=()=>setView('teach');
+$('#tabPractise').onclick=()=>setView('practise');
+$('#subDp').onclick=()=>{T.mode='dp';T.level=1;newEx();setView('teach');};
+$('#subSf').onclick=()=>{T.mode='sf';T.level=4;newEx();setView('teach');};
+$('#chipbox').addEventListener('click',e=>{const b=e.target.closest('[data-lv]'); if(!b) return; T.level=+b.dataset.lv; newEx(); setView('teach');});
+$('#teachCard').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
+  const n=buildSteps(T.q).length;
+  switch(b.dataset.act){
+    case 'back': T.step=Math.max(0,T.step-1); break;
+    case 'next': T.step=Math.min(n-1,T.step+1); break;
+    case 'newex': newEx(); break;
+    case 'topractise': setView('practise'); return;
+  }
+  renderTeach();
+});
+function doCheck(i){
+  const inp=$('#in'+i); if(!inp) return;
+  const r=judge(P.qs[i],inp.value);
+  if(r.ok) P.done[i]=true; else P.fb[i]=r.msg;
+  const keep={}; document.querySelectorAll('#practiseCard input').forEach((x,j)=>keep[j]=x.value);
+  renderPractise();
+  document.querySelectorAll('#practiseCard input').forEach((x,j)=>{ if(!P.done[j]) x.value=keep[j]||''; });
+  if(!r.ok){ const f=$('#in'+i); if(f) f.focus(); }
+}
+$('#practiseCard').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
+  const i=+b.dataset.i;
+  switch(b.dataset.act){
+    case 'check': doCheck(i); return;
+    case 'show': P.shown[i]=true; break;
+    case 'all': P.all=!P.all; break;
+    case 'newround': newRound(); break;
+  }
+  renderPractise();
+});
+$('#practiseCard').addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('input[type=text]')) doCheck(+e.target.id.slice(2));
+});
+window.__round={genQ,analyse,judge,promptText,workText};
+newEx(); newRound(); setView('teach');
+})();
+</script>
+</body>
+</html>
