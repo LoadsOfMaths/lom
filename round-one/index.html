@@ -160,6 +160,11 @@ function show(str){
   const g=i.length>=5 ? i.replace(/\B(?=(\d{3})+(?!\d))/g,NB) : i;
   return f!==undefined ? g+'.'+f : g;
 }
+function incStr(s){
+  const a=s.split(''); let i=a.length-1;
+  while(i>=0){ if(a[i]==='9'){a[i]='0'; i--;} else {a[i]=String(+a[i]+1); return a.join('');} }
+  return '1'+a.join('');
+}
 function analyse(s,mode,n){
   const parts=s.split('.'), ip=parts[0], fp=parts[1]||'';
   const d=ip+fp, p=ip.length;
@@ -170,8 +175,8 @@ function analyse(s,mode,n){
   const next=+d[k+1], up=next>=5;
   const keptStr=d.slice(0,k+1);
   const z=Math.max(0,p-(k+1));
-  const build=v=>{ const ks=v.toString().padStart(k+1,'0'); const pp=ks.length>k+1?p+1:p; return {d:ks+'0'.repeat(z),pp}; };
-  const lo=build(BigInt(keptStr)), hi=build(BigInt(keptStr)+1n);
+  const build=v=>{ const ks=v; const pp=ks.length>k+1?p+1:p; return {d:ks+'0'.repeat(z),pp}; };
+  const lo=build(keptStr), hi=build(incStr(keptStr));
   const fin=up?hi:lo;
   let rd=fin.d; const pp=fin.pp; let dropped=false;
   if(mode==='sf' && z===0){
@@ -184,7 +189,7 @@ function analyse(s,mode,n){
     const f3=rd.search(/[1-9]/);
     ambiguous = rd[f3+n-1]==='0' && res.indexOf('.')<0;
   }
-  const unit=fromDigits(BigInt(1).toString().padStart(k+1,'0')+'0'.repeat(z),p);
+  const unit=fromDigits('0'.repeat(k)+'1'+'0'.repeat(z),p);
   return {s,mode,n,d,p,fi,k,next,up,z,res,resD:rd,resP:pp,lo:fromDigits(lo.d,lo.pp),hi:fromDigits(hi.d,hi.pp),unit,
     carry:up&&d[k]==='9',dropped,ambiguous,f:parseFloat('0.'+d.slice(k+1)),rdig:d[k]};
 }
@@ -384,7 +389,7 @@ function buildSteps(q){
   if(q.carry){
     S.push({title:'Carry!',
       html:'The rounding digit is 9, and 9 + 1 = 10. Write 0 and carry 1 to the digit on the left.<br><span class="eq">'+show(q.lo)+' + '+show(q.unit)+' = '+show(q.hi)+'</span>'
-        +(q.dropped?'<br>That has one digit too many for '+q.n+' significant '+(q.n===1?'figure':'figures')+', so lose the last zero. Write <b>'+show(q.res)+'</b>.'+(/0$/.test(q.res)?' The zero matters: it shows the accuracy.':'')+':''),
+        +(q.dropped?'<br>That has one digit too many for '+q.n+' significant '+(q.n===1?'figure':'figures')+', so lose the last zero. Write <b>'+show(q.res)+'</b>.'+(/0$/.test(q.res)?' The zero matters: it shows the accuracy.':''):''),
       st:{first:true,rd:true,nx:true}});
   }
   let fin=(q.up?'Add 1 to the rounding digit, then':'Keep the rounding digit, then')+' cross out everything after it.';
