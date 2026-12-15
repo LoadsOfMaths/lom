@@ -97,6 +97,9 @@ button.big.sm{font-size:1rem; padding:6px 14px}
 .qcard.done{border-color:var(--green); background:#f3fbf6}
 .qtop{display:flex; align-items:center; gap:10px; margin-bottom:6px}
 .qnum{flex:none; width:44px; height:44px; border-radius:50%; background:var(--orange); color:#fff; font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:1.5rem; display:flex; align-items:center; justify-content:center}
+.psel{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:2px}
+.psel span{color:var(--grey); font-weight:700}
+.lv.wide{width:auto; border-radius:22px; padding:0 14px}
 .qlv{margin-left:auto; font-size:.85rem; color:var(--grey); font-weight:700}
 .qtext{font-size:1.45rem; margin-bottom:8px}
 .qtext b{color:var(--blue)}
@@ -455,9 +458,10 @@ function renderChips(){
 }
 
 /* ---------- Practise ---------- */
-const P={qs:[],done:[],shown:[],fb:[]};
+const P={qs:[],done:[],shown:[],fb:[],level:'rise',taught:null};
 function newRound(){
-  P.qs=[1,2,3,4,5,6].map(genQ);
+  if(P.level==='rise') P.qs=[1,2,3,4,5,6].map(genQ);
+  else { const seen={}; P.qs=[]; for(let g=0;g<200&&P.qs.length<6;g++){ const a=genQ(P.level); if(!seen[a.s]){seen[a.s]=1;P.qs.push(a);} } }
   P.done=P.qs.map(()=>false); P.shown=P.qs.map(()=>false); P.fb=P.qs.map(()=>null);
   P.all=false;
 }
@@ -469,13 +473,15 @@ function renderPractise(){
     const fb=P.done[i]?'<div class="fb ok">✔ Correct! '+show(a.s)+' = '+show(a.res)+'</div>'
       : open?'<div class="fb show">Answer: <b>'+show(a.res)+'</b><div class="work">'+workText(a)+'</div></div>'
       : (P.fb[i]?'<div class="fb no">'+P.fb[i]+'</div>':'<div class="fb"></div>');
-    cards+='<div class="qcard '+(P.done[i]?'done':'')+'"><div class="qtop"><div class="qnum">'+(i+1)+'</div><div class="qlv">Level '+(i+1)+'</div></div>'
+    cards+='<div class="qcard '+(P.done[i]?'done':'')+'"><div class="qtop"><div class="qnum">'+(i+1)+'</div><div class="qlv">Level '+(P.level==='rise'?i+1:P.level)+'</div></div>'
       +'<div class="qtext">'+promptText(a).replace(/Round (.*) to/,'Round <b>$1</b> to')+'</div>'
       +'<div class="row"><input type="text" id="in'+i+'" inputmode="decimal" autocomplete="off" aria-label="Answer to question '+(i+1)+'" '+(P.done[i]?'disabled value="'+show(a.res)+'"':'')+'>'
       +'<button class="big sm" data-act="check" data-i="'+i+'" '+(P.done[i]?'disabled':'')+'>Check</button>'
       +'<button class="big sm ghost" data-act="show" data-i="'+i+'" '+(P.done[i]?'disabled':'')+'>Show answer</button></div>'+fb+'</div>';
   });
+  let sel='<div class="psel"><span>Questions:</span>'+['rise',1,2,3,4,5,6].map(l=>'<button class="lv '+(l===P.level?'on':'')+(l==='rise'?' wide':'')+'" data-act="plevel" data-l="'+l+'">'+(l==='rise'?'Rising 1–6':l)+'</button>').join(' ')+'</div>';
   $('#practiseCard').innerHTML='<div class="phead"><h2 style="margin:0">Practise it</h2><div class="score">Score: '+score+' / 6</div></div>'
+    +sel+'<div id="lvdesc2" class="work" style="margin:4px 0 10px">'+(P.level==='rise'?'Six questions that get harder, from Level 1 to Level 6.':LEVEL_INFO[P.level])+'</div>'
     +'<div class="qgrid">'+cards+'</div>'
     +'<div class="btns"><button class="big org" data-act="all">'+(P.all?'Hide answers':'Show all answers')+'</button>'
     +'<button class="big ghost" data-act="newround">⟳ New questions</button></div>';
@@ -489,7 +495,8 @@ function setView(v){
   $('#practiseView').style.display=v==='practise'?'':'none';
   $('#tabTeach').classList.toggle('on',v==='teach');
   $('#tabPractise').classList.toggle('on',v==='practise');
-  if(v==='teach'){renderChips();renderTeach();} else renderPractise();
+  if(v==='teach'){renderChips();renderTeach();}
+  else{ if(P.taught!==T.level){ P.taught=T.level; P.level=T.level; newRound(); } renderPractise(); }
 }
 $('#tabTeach').onclick=()=>setView('teach');
 $('#tabPractise').onclick=()=>setView('practise');
@@ -522,6 +529,7 @@ $('#practiseCard').addEventListener('click',e=>{
   switch(b.dataset.act){
     case 'check': doCheck(i); return;
     case 'show': P.shown[i]=true; break;
+    case 'plevel': P.level=b.dataset.l==='rise'?'rise':+b.dataset.l; newRound(); break;
     case 'all': P.all=!P.all; break;
     case 'newround': newRound(); break;
   }
@@ -531,7 +539,7 @@ $('#practiseCard').addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('input[type=text]')) doCheck(+e.target.id.slice(2));
 });
 window.__round={genQ,analyse,judge,promptText,workText};
-newEx(); newRound(); setView('teach');
+newEx(); P.taught=T.level; P.level=T.level; newRound(); setView('teach');
 })();
 </script>
 </body>
