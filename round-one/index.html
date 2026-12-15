@@ -106,6 +106,18 @@ input[type=text]:disabled{background:#eee; border-color:#ccc}
 .fb{margin-top:6px; font-size:1.05rem; min-height:1.3em}
 .fb.ok{color:#1d6b3d; font-weight:700} .fb.no{color:#b3261e} .fb.show{color:#6a4a00}
 .work{font-size:.95rem; color:var(--grey)}
+/* digit split */
+.dsplit{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:6px 0 10px}
+.dgrp{border:3px solid; border-radius:14px; padding:6px 10px 8px; text-align:center}
+.dgrp.go{border-color:var(--blue); background:#e6f0fa} .dgrp.shove{border-color:var(--orange); background:#fff4e5}
+.dgrp .dl{font-weight:700; font-size:1rem; margin-bottom:4px}
+.dgrp.go .dl{color:#14487a} .dgrp.shove .dl{color:#8a4b00}
+.dboxes{display:flex; gap:6px; justify-content:center}
+.dbox{width:clamp(34px,6vw,50px); height:clamp(40px,7vw,56px); display:flex; align-items:center; justify-content:center; background:#fff; border:3px solid #9aa7b6; border-radius:8px; font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif; font-size:1.6rem; font-weight:700}
+.dbox.me{background:var(--red); border-color:var(--red); color:#fff; transform:scale(1.12)}
+.dgrp.off{opacity:.4}
+.dgrp .dl{font-size:1.15rem}
+.dgrp small{display:block; font-size:.85rem; color:var(--grey); margin-top:4px}
 @media (max-width:700px){
   body{font-size:17px} h1{font-size:1.5rem} .steptext{font-size:1.1rem} .chips{margin-left:0}
   .qgrid{grid-template-columns:1fr}
@@ -340,6 +352,14 @@ function resTilesHTML(q){
   }
   return h+'</div>';
 }
+function digitSplitHTML(q){
+  const box=i=>'<div class="dbox '+(i===q.next?'me':'')+'">'+i+'</div>';
+  const r=a=>a.map(box).join('');
+  return '<div class="dsplit">'
+   +'<div class="dgrp go '+(q.up?'off':'')+'"><div class="dl">Four and below, let it go</div><div class="dboxes">'+r([0,1,2,3,4])+'</div><small>5 digits: round down, the rounding digit stays</small></div>'
+   +'<div class="dgrp shove '+(q.up?'':'off')+'"><div class="dl">Five and above, give it a shove</div><div class="dboxes">'+r([5,6,7,8,9])+'</div><small>5 digits: round up, the rounding digit goes up by 1</small></div>'
+   +'</div>';
+}
 /* ---------- ruler diagram ---------- */
 function rulerHTML(q){
   const X0=80, X1=920, px=X0+(X1-X0)*q.f, mid=(X0+X1)/2;
@@ -383,8 +403,12 @@ function buildSteps(q){
   S.push({title:'Look at the next digit',
     html:'Always look at the digit <b>after</b> the one you are rounding to. Here it is <b>'+q.next+'</b>.',
     st:{first:true,rd:true,nx:true}});
-  S.push({title:'Shove or let go?', mn:true, ruler:true,
-    html:'The next digit is <b>'+q.next+'</b>, which is '+(q.up?'<b>five or above</b>: give it a shove. The rounding digit '+rdig+' goes up by 1.':'<b>four or below</b>: let it go. The rounding digit '+rdig+' stays the same.')+'<br><small>On the ruler, '+show(q.s)+' is closer to '+show(q.up?q.hi:q.lo)+'.</small>',
+  const half=q.next===5 && /^0*$/.test(q.d.slice(q.k+2));
+  S.push({title:'Shove or let go?', digits:true, ruler:true,
+    html:'There are ten possible next digits, 0 to 9. They split fairly: <b>five</b> go down and <b>five</b> go up. Here the next digit is <b>'+q.next+'</b>, so '+(q.up?'<b>give it a shove</b>: the rounding digit '+rdig+' goes up by 1.':'<b>let it go</b>: the rounding digit '+rdig+' stays the same.')
+     +'<br><small>'+(half
+       ? 'On the ruler, '+show(q.s)+' is <b>exactly halfway</b> between '+show(q.lo)+' and '+show(q.hi)+'. We have to pick one, and the five-digit group goes up, so it becomes '+show(q.hi)+'. Everyone rounds it the same way.'
+       : 'On the ruler, '+show(q.s)+' is closer to '+show(q.up?q.hi:q.lo)+'.')+'</small>',
     st:{first:true,rd:true,nx:true}});
   if(q.carry){
     S.push({title:'Carry!',
@@ -412,6 +436,7 @@ function renderTeach(){
     +tilesHTML(q,st.st)
     +(st.ans?resTilesHTML(q):'')
     +(st.ruler?'<div id="rulerwrap">'+rulerHTML(q)+'</div>':'')
+    +(st.digits?digitSplitHTML(q):'')
     +mn
     +'<h2>'+st.title+'</h2><div class="steptext">'+st.html+'</div>'
     +'<div class="btns">'
