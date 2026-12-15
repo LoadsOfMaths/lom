@@ -140,7 +140,8 @@ input[type=text]:disabled{background:#eee; border-color:#ccc}
     <div class="mnbanner">Five and above, give it a shove; four and below, let it go.
       <small>Always look at the digit <b>after</b> the one you are rounding to.</small></div>
     <div class="subtabs">
-      <button class="sub on" id="subDp">Decimal places</button>
+      <button class="sub on" id="subNr">Whole numbers</button>
+      <button class="sub" id="subDp">Decimal places</button>
       <button class="sub" id="subSf">Significant figures</button>
       <div class="chips"><span>Level</span><span id="chipbox"></span></div>
     </div>
@@ -180,6 +181,24 @@ function incStr(s){
   while(i>=0){ if(a[i]==='9'){a[i]='0'; i--;} else {a[i]=String(+a[i]+1); return a.join('');} }
   return '1'+a.join('');
 }
+function unitPhrase(q){
+  if(q.mode==='nr') return 'the nearest '+q.m;
+  return q.n+' '+(q.mode==='dp'?(q.n===1?'decimal place':'decimal places'):(q.n===1?'significant figure':'significant figures'));
+}
+function analyseNr(v,m){
+  const lo=Math.floor(v/m)*m, hi=lo+m, mid=lo+m/2, up=v>=mid;
+  const s=String(v), res=String(up?hi:lo);
+  let j=0; for(let x=m;x>1&&x%10===0;x/=10) j++;
+  const pow10=(Math.pow(10,j)===m && m>=10);
+  const o={s,mode:'nr',n:m,m,v,lo:String(lo),hi:String(hi),mid,up,res,f:(v-lo)/m,pow10,tie:v===mid,
+    carry:false,dropped:false,ambiguous:false,d:s,p:s.length,fi:0,k:-1,z:0,resD:res,resP:res.length,unit:String(m)};
+  if(pow10){
+    o.k=s.length-j-1; o.rdig=s[o.k]; o.next=+s[o.k+1]; o.z=j;
+    o.carry=up&&o.rdig==='9';
+    o.place=['units','tens','hundreds','thousands','ten-thousands'][j];
+  }
+  return o;
+}
 function analyse(s,mode,n){
   const parts=s.split('.'), ip=parts[0], fp=parts[1]||'';
   const d=ip+fp, p=ip.length;
@@ -209,12 +228,15 @@ function analyse(s,mode,n){
     carry:up&&d[k]==='9',dropped,ambiguous,f:parseFloat('0.'+d.slice(k+1)),rdig:d[k]};
 }
 const LEVEL_INFO={
-  1:'Level 1 – Round to one decimal place',
-  2:'Level 2 – Round to two decimal places',
-  3:'Level 3 – Decimal places where a 9 carries, or a zero must stay in the answer',
-  4:'Level 4 – Significant figures, starting with a non-zero first digit',
-  5:'Level 5 – Significant figures in small decimals: leading zeros do not count',
-  6:'Level 6 – Tricky: carrying through 9s, bigger whole numbers, zeros inside a number'
+  1:'Level 1 – Round whole numbers to the nearest 10, 100 or 1000',
+  2:'Level 2 – Round whole numbers to the nearest 5, 50 or 500',
+  3:'Level 3 – Round whole numbers to the nearest 20, 25 or 250',
+  4:'Level 4 – Round to one decimal place',
+  5:'Level 5 – Round to two decimal places',
+  6:'Level 6 – Decimal places where a 9 carries, or a zero must stay in the answer',
+  7:'Level 7 – Significant figures, starting with a non-zero first digit',
+  8:'Level 8 – Significant figures in small decimals: leading zeros do not count',
+  9:'Level 9 – Tricky: carrying through 9s, bigger whole numbers, zeros inside a number'
 };
 function rawGen(level){
   let mode='dp', n=1, s='';
@@ -271,7 +293,22 @@ function rawGen(level){
   }
   return {s,mode,n};
 }
+function genNr(level){
+  for(let t=0;t<500;t++){
+    let m,v;
+    if(level===1){ m=pick([10,100,1000]); v=m===10?rnd(11,9999):m===100?rnd(101,99999):rnd(1001,99999); }
+    else if(level===2){ m=pick([5,50,500]); v=m===5?rnd(6,999):m===50?rnd(51,4999):rnd(501,49999); }
+    else { m=pick([20,25,250]); v=m===20?rnd(21,999):m===25?rnd(26,999):rnd(251,9999); }
+    if(v%m===0) continue;
+    const a=analyseNr(v,m);
+    if(level>1 && a.tie) continue;
+    return a;
+  }
+  return analyseNr(4372,100);
+}
 function genQ(level){
+  if(level<=3) return genNr(level);
+  level=level-3;
   for(let t=0;t<500;t++){
     const q=rawGen(level);
     const a=analyse(q.s,q.mode,q.n);
@@ -284,14 +321,21 @@ function genQ(level){
   return analyse('4.67','dp',1);
 }
 function promptText(a){
-  const unit=a.mode==='dp'?(a.n===1?'decimal place':'decimal places'):(a.n===1?'significant figure':'significant figures');
-  return 'Round '+show(a.s)+' to '+a.n+' '+unit+'.';
+  return 'Round '+show(a.s)+' to '+unitPhrase(a)+'.';
 }
 function norm(t){return String(t).replace(/[\s  ,]/g,'');}
 function judge(a,typed){
   const t=norm(typed);
   if(t==='') return {ok:false,msg:'Type your answer first.'};
   if(t===a.res) return {ok:true};
+  if(a.mode==='nr'){
+    if(a.pow10){
+      if(t===norm(a.lo) && a.up) return {ok:false,msg:'The next digit is '+a.next+'. '+MN_SHOVE+'.'};
+      if(t===norm(a.hi) && !a.up) return {ok:false,msg:'The next digit is '+a.next+'. Remember: '+MN_GO+'.'};
+      return {ok:false,msg:'Not quite. Find the '+a.place+' digit, then look at the digit after it.'};
+    }
+    return {ok:false,msg:'Not quite. Find the multiples of '+a.m+' either side, then decide which one is nearer. Halfway is '+show(String(a.mid))+'.'};
+  }
   const num=parseFloat(t);
   if(!isNaN(num) && /^\d*\.?\d*$/.test(t) && Math.abs(num-parseFloat(a.res))<1e-9){
     return {ok:false,msg: a.mode==='dp'
@@ -303,6 +347,9 @@ function judge(a,typed){
   return {ok:false,msg:'Not quite. Find the rounding digit, then look at the digit after it.'};
 }
 function workText(a){
+  if(a.mode==='nr' && !a.pow10){
+    return show(a.s)+' is between '+show(a.lo)+' and '+show(a.hi)+'. Halfway is '+show(String(a.mid))+'. '+show(a.s)+' is '+(a.tie?'exactly halfway, so it goes up':(a.up?'above':'below')+' halfway, so it is nearer to '+show(a.res))+'.';
+  }
   let w='Rounding digit '+a.rdig+', next digit '+a.next+': '+(a.up?MN_SHOVE:MN_GO)+'.';
   if(a.carry) w+=' 9 + 1 = 10, so carry 1 to the left.';
   if(a.dropped) w+=' The carry adds a digit, so lose the last zero to keep '+a.n+' significant '+(a.n===1?'figure':'figures')+(/0$/.test(a.res)?'; the zero matters.':'.');
@@ -339,6 +386,7 @@ function tilesHTML(q,st){
     }
     if(st.nx&&i===q.k+1){ c.push('look'); top='look here'; tc='l'; }
     if(st.drop&&i>q.k) c.push('drop');
+    if(q.mode==='nr'&&st.rd&&i===q.k) cap=q.place;
     if(q.mode==='dp'&&st.rd&&i>=q.p&&i<=q.k) cap=ord(i-q.p+1)+' d.p.';
     if(q.mode==='sf'&&st.first&&i>=q.fi&&(st.rd?i<=q.k:i===q.fi)) cap=ord(i-q.fi+1)+' s.f.';
     h+='<div class="col"><div class="top '+tc+'">'+top+'</div><div class="'+c.join(' ')+'">'+q.d[i]+'</div><div class="cap">'+cap+'</div></div>';
@@ -364,83 +412,99 @@ function digitSplitHTML(q){
    +'</div>';
 }
 /* ---------- ruler diagram ---------- */
-function rulerHTML(q){
+function rulerHTML(q,mode){
+  mode=mode||'shade';
   const X0=80, X1=920, px=X0+(X1-X0)*q.f, mid=(X0+X1)/2;
   const nearX=q.up?X1:X0;
   let h='<svg viewBox="0 0 1000 170" role="img" aria-label="A ruler between '+q.lo+' and '+q.hi+'">';
   h+='<rect x="60" y="52" width="880" height="64" rx="8" fill="#fde6c4" stroke="#f28c1e" stroke-width="3"/>';
-  h+='<rect x="'+Math.min(px,nearX)+'" y="52" width="'+Math.abs(nearX-px)+'" height="64" fill="#2e9e5b" opacity=".28"/>';
+  if(mode==='shade') h+='<rect x="'+Math.min(px,nearX)+'" y="52" width="'+Math.abs(nearX-px)+'" height="64" fill="#2e9e5b" opacity=".28"/>';
   for(let i=0;i<=10;i++){
     const x=X0+i*84, len=(i===0||i===10)?44:(i===5?38:22);
     h+='<line x1="'+x+'" y1="52" x2="'+x+'" y2="'+(52+len)+'" stroke="#222" stroke-width="'+((i===0||i===10||i===5)?4:2.5)+'"/>';
   }
-  h+='<line x1="'+mid+'" y1="52" x2="'+mid+'" y2="116" stroke="#d62828" stroke-width="3" stroke-dasharray="6 5"/>';
+  if(mode!=='bare') h+='<line x1="'+mid+'" y1="52" x2="'+mid+'" y2="116" stroke="#d62828" stroke-width="3" stroke-dasharray="6 5"/>';
   const lx=Math.max(120,Math.min(880,px));
   h+='<rect x="'+(lx-70)+'" y="2" width="140" height="36" rx="10" fill="#d62828"/><text x="'+lx+'" y="29" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="Trebuchet MS,Arial,sans-serif">'+show(q.s)+'</text>';
   h+='<polygon points="'+px+',52 '+(px-12)+',38 '+(px+12)+',38" fill="#d62828"/>';
   const lab=(x,t,hl)=>'<text x="'+x+'" y="152" text-anchor="middle" font-size="28" font-weight="700" fill="'+(hl?'#1d6b3d':'#222')+'" font-family="Trebuchet MS,Arial,sans-serif">'+t+'</text>';
-  h+=lab(X0,show(q.lo),!q.up)+lab(X1,show(q.hi),q.up);
-  h+='<text x="'+mid+'" y="142" text-anchor="middle" font-size="20" font-weight="700" fill="#d62828" font-family="Trebuchet MS,Arial,sans-serif">halfway</text>';
+  h+=lab(X0,show(q.lo),mode==='shade'&&!q.up)+lab(X1,show(q.hi),mode==='shade'&&q.up);
+  if(mode!=='bare') h+='<text x="'+mid+'" y="142" text-anchor="middle" font-size="20" font-weight="700" fill="#d62828" font-family="Trebuchet MS,Arial,sans-serif">halfway'+(q.mode==='nr'?' = '+show(String(q.mid)):'')+'</text>';
   return h+'</svg>';
 }
 
 /* ---------- Teach ---------- */
-const T={mode:'dp',level:1,q:null,step:0};
+const T={mode:'nr',level:1,q:null,step:0};
 function newEx(){ T.q=genQ(T.level); T.step=0; }
 function buildSteps(q){
-  const S=[], isDp=q.mode==='dp';
-  const unitW=isDp?(q.n===1?'decimal place':'decimal places'):(q.n===1?'significant figure':'significant figures');
+  const S=[], isDp=q.mode==='dp', isSf=q.mode==='sf', isNr=q.mode==='nr';
+  const up=unitPhrase(q);
   const rdig='<b>'+q.rdig+'</b>';
-  if(!isDp){
+  if(isNr && !q.pow10){
+    const m=q.m;
+    S.push({title:'Find the multiples either side', ruler:'bare', st:{},
+      html:'We are rounding to the nearest <b>'+m+'</b>. Find the two multiples of '+m+' that <b>'+show(q.s)+'</b> sits between: <span class="eq">'+show(q.lo)+' and '+show(q.hi)+'</span>'});
+    S.push({title:'Find the halfway point', ruler:'plain', st:{},
+      html:'Halfway is the number exactly in the middle:<br><span class="eq">('+show(q.lo)+' + '+show(q.hi)+') ÷ 2 = '+show(String(q.mid))+'</span>'});
+    S.push({title:'Which is nearer?', ruler:'shade', st:{},
+      html: q.tie
+        ? '<b>'+show(q.s)+'</b> is exactly halfway. Halfway always goes up, so the answer is <b>'+show(q.res)+'</b>.'
+        : '<b>'+show(q.s)+'</b> is '+(q.up?'<b>above</b>':'<b>below</b>')+' the halfway point '+show(String(q.mid))+', so it is nearer to <b>'+show(q.res)+'</b>.'});
+    S.push({title:'Write the answer', ans:true, st:{},
+      html:'Write the nearer multiple of '+m+'.<br><span class="ansbox">'+show(q.s)+' = '+show(q.res)+'</span> <small>(to '+up+')</small>'});
+    return S;
+  }
+  if(isSf){
     S.push({title:'Find the first significant figure',
       html: q.fi>0
         ? 'Zeros at the front of a number are <b>not</b> significant. The first significant figure is the first digit that is not zero: <b>'+q.d[q.fi]+'</b>.'
         : 'The first digit, <b>'+q.d[0]+'</b>, is not zero, so it is the <b>1st significant figure</b>.',
       st:{first:true}});
   }
+  const unitW=isDp?(q.n===1?'decimal place':'decimal places'):(q.n===1?'significant figure':'significant figures');
+  const first=isSf;
   S.push({title:'Find the rounding digit',
-    html: isDp
-      ? 'We are rounding to <b>'+q.n+' '+unitW+'</b>. Count '+q.n+' '+(q.n===1?'digit':'digits')+' after the decimal point. The digit you land on is the <b>rounding digit</b>: '+rdig+'.'
-      : 'We are rounding to <b>'+q.n+' '+unitW+'</b>. Count '+q.n+' '+(q.n===1?'digit':'digits')+' along from the first significant figure. The digit you land on is the <b>rounding digit</b>: '+rdig+'.',
-    st:{first:true,rd:true}});
+    html: isNr
+      ? 'We are rounding to the nearest <b>'+q.m+'</b>, so we look at the <b>'+q.place+'</b> column. The digit in the '+q.place+' column is the <b>rounding digit</b>: '+rdig+'.'
+      : isDp
+        ? 'We are rounding to <b>'+q.n+' '+unitW+'</b>. Count '+q.n+' '+(q.n===1?'digit':'digits')+' after the decimal point. The digit you land on is the <b>rounding digit</b>: '+rdig+'.'
+        : 'We are rounding to <b>'+q.n+' '+unitW+'</b>. Count '+q.n+' '+(q.n===1?'digit':'digits')+' along from the first significant figure. The digit you land on is the <b>rounding digit</b>: '+rdig+'.',
+    st:{first:first,rd:true}});
   S.push({title:'Look at the next digit',
     html:'Always look at the digit <b>after</b> the one you are rounding to. Here it is <b>'+q.next+'</b>.',
-    st:{first:true,rd:true,nx:true}});
+    st:{first:first,rd:true,nx:true}});
   const half=q.next===5 && /^0*$/.test(q.d.slice(q.k+2));
-  S.push({title:'Shove or let go?', digits:true, ruler:true,
+  S.push({title:'Shove or let go?', digits:true, ruler:'shade',
     html:'There are ten possible next digits, 0 to 9. They split fairly: <b>five</b> go down and <b>five</b> go up. Here the next digit is <b>'+q.next+'</b>, so '+(q.up?'<b>give it a shove</b>: the rounding digit '+rdig+' goes up by 1.':'<b>let it go</b>: the rounding digit '+rdig+' stays the same.')
      +'<br><small>'+(half
        ? 'On the ruler, '+show(q.s)+' is <b>exactly halfway</b> between '+show(q.lo)+' and '+show(q.hi)+'. We have to pick one, and the five-digit group goes up, so it becomes '+show(q.hi)+'. Everyone rounds it the same way.'
        : 'On the ruler, '+show(q.s)+' is closer to '+show(q.up?q.hi:q.lo)+'.')+'</small>',
-    st:{first:true,rd:true,nx:true}});
+    st:{first:first,rd:true,nx:true}});
   if(q.carry){
     S.push({title:'Carry!',
       html:'The rounding digit is 9, and 9 + 1 = 10. Write 0 and carry 1 to the digit on the left.<br><span class="eq">'+show(q.lo)+' + '+show(q.unit)+' = '+show(q.hi)+'</span>'
         +(q.dropped?'<br>That has one digit too many for '+q.n+' significant '+(q.n===1?'figure':'figures')+', so lose the last zero. Write <b>'+show(q.res)+'</b>.'+(/0$/.test(q.res)?' The zero matters: it shows the accuracy.':''):''),
-      st:{first:true,rd:true,nx:true}});
+      st:{first:first,rd:true,nx:true}});
   }
-  let fin=(q.up?'Add 1 to the rounding digit, then':'Keep the rounding digit, then')+' cross out everything after it.';
-  if(q.z>0) fin+=' The digits between the rounding digit and the decimal point become <b>zeros</b> so the number stays the same size.';
+  let fin=(q.up?'Add 1 to the rounding digit, then':'Keep the rounding digit, then')+(isNr?' replace everything after it with zeros.':' cross out everything after it.');
+  if(q.z>0 && !isNr) fin+=' The digits between the rounding digit and the decimal point become <b>zeros</b> so the number stays the same size.';
   if(isDp && /\.\d*0$/.test(q.res)) fin+=' <b>Keep the zero:</b> '+q.n+' '+unitW+' means exactly '+q.n+' '+(q.n===1?'digit':'digits')+' after the point.';
-  if(!isDp && q.z===0 && q.res.indexOf('.')>=0 && /0$/.test(q.res)) fin+=' <b>Keep the zero:</b> it is a significant figure, so it matters.';
-  S.push({title:'Write the answer', ruler:false,
-    html:fin+'<br><span class="ansbox">'+show(q.s)+' = '+show(q.res)+'</span> <small>(to '+q.n+' '+unitW+')</small>',
-    st:{first:true,rd:true,drop:true}, ans:true});
+  if(isSf && q.z===0 && q.res.indexOf('.')>=0 && /0$/.test(q.res)) fin+=' <b>Keep the zero:</b> it is a significant figure, so it matters.';
+  S.push({title:'Write the answer',
+    html:fin+'<br><span class="ansbox">'+show(q.s)+' = '+show(q.res)+'</span> <small>(to '+up+')</small>',
+    st:{first:first,rd:true,drop:true}, ans:true});
   return S;
 }
 function renderTeach(){
   const q=T.q, steps=buildSteps(q), st=steps[T.step], last=T.step===steps.length-1;
-  const unitW=q.mode==='dp'?(q.n===1?'decimal place':'decimal places'):(q.n===1?'significant figure':'significant figures');
   let dots=''; for(let i=0;i<steps.length;i++) dots+='<span class="dot '+(i===T.step?'on':(i<T.step?'past':''))+'"></span>';
-  let mn='';
-  if(st.mn) mn='<div class="mn"><div class="mnhalf shove '+(q.up?'on':'off')+'">Five and above,<br>give it a shove</div><div class="mnhalf go '+(q.up?'off':'on')+'">Four and below,<br>let it go</div></div>';
+  const showTiles=(q.mode!=='nr'||q.pow10);
   $('#teachCard').innerHTML='<div class="dots">'+dots+'</div>'
-    +'<div class="prompt">Round <b>'+show(q.s)+'</b> to <b>'+q.n+' '+unitW+'</b>.</div>'
-    +tilesHTML(q,st.st)
+    +'<div class="prompt">Round <b>'+show(q.s)+'</b> to <b>'+unitPhrase(q)+'</b>.</div>'
+    +(showTiles?tilesHTML(q,st.st):'')
     +(st.ans?resTilesHTML(q):'')
-    +(st.ruler?'<div id="rulerwrap">'+rulerHTML(q)+'</div>':'')
+    +(st.ruler?'<div id="rulerwrap">'+rulerHTML(q,st.ruler)+'</div>':'')
     +(st.digits?digitSplitHTML(q):'')
-    +mn
     +'<h2>'+st.title+'</h2><div class="steptext">'+st.html+'</div>'
     +'<div class="btns">'
     +'<button class="big ghost" data-act="back" '+(T.step===0?'disabled':'')+'>◀ Back</button>'
@@ -450,17 +514,19 @@ function renderTeach(){
     +'</div>';
 }
 function renderChips(){
-  const lv=T.mode==='dp'?[1,2,3]:[4,5,6];
+  const lv=T.mode==='nr'?[1,2,3]:T.mode==='dp'?[4,5,6]:[7,8,9];
   $('#chipbox').innerHTML=lv.map(l=>'<button class="lv '+(l===T.level?'on':'')+'" data-lv="'+l+'">'+l+'</button>').join(' ');
   $('#lvdesc').textContent=LEVEL_INFO[T.level];
+  $('#subNr').classList.toggle('on',T.mode==='nr');
   $('#subDp').classList.toggle('on',T.mode==='dp');
   $('#subSf').classList.toggle('on',T.mode==='sf');
 }
 
 /* ---------- Practise ---------- */
+const RISE=[1,3,4,6,8,9];
 const P={qs:[],done:[],shown:[],fb:[],level:'rise',taught:null};
 function newRound(){
-  if(P.level==='rise') P.qs=[1,2,3,4,5,6].map(genQ);
+  if(P.level==='rise') P.qs=RISE.map(genQ);
   else { const seen={}; P.qs=[]; for(let g=0;g<200&&P.qs.length<6;g++){ const a=genQ(P.level); if(!seen[a.s]){seen[a.s]=1;P.qs.push(a);} } }
   P.done=P.qs.map(()=>false); P.shown=P.qs.map(()=>false); P.fb=P.qs.map(()=>null);
   P.all=false;
@@ -473,15 +539,15 @@ function renderPractise(){
     const fb=P.done[i]?'<div class="fb ok">✔ Correct! '+show(a.s)+' = '+show(a.res)+'</div>'
       : open?'<div class="fb show">Answer: <b>'+show(a.res)+'</b><div class="work">'+workText(a)+'</div></div>'
       : (P.fb[i]?'<div class="fb no">'+P.fb[i]+'</div>':'<div class="fb"></div>');
-    cards+='<div class="qcard '+(P.done[i]?'done':'')+'"><div class="qtop"><div class="qnum">'+(i+1)+'</div><div class="qlv">Level '+(P.level==='rise'?i+1:P.level)+'</div></div>'
+    cards+='<div class="qcard '+(P.done[i]?'done':'')+'"><div class="qtop"><div class="qnum">'+(i+1)+'</div><div class="qlv">Level '+(P.level==='rise'?RISE[i]:P.level)+'</div></div>'
       +'<div class="qtext">'+promptText(a).replace(/Round (.*) to/,'Round <b>$1</b> to')+'</div>'
       +'<div class="row"><input type="text" id="in'+i+'" inputmode="decimal" autocomplete="off" aria-label="Answer to question '+(i+1)+'" '+(P.done[i]?'disabled value="'+show(a.res)+'"':'')+'>'
       +'<button class="big sm" data-act="check" data-i="'+i+'" '+(P.done[i]?'disabled':'')+'>Check</button>'
       +'<button class="big sm ghost" data-act="show" data-i="'+i+'" '+(P.done[i]?'disabled':'')+'>Show answer</button></div>'+fb+'</div>';
   });
-  let sel='<div class="psel"><span>Questions:</span>'+['rise',1,2,3,4,5,6].map(l=>'<button class="lv '+(l===P.level?'on':'')+(l==='rise'?' wide':'')+'" data-act="plevel" data-l="'+l+'">'+(l==='rise'?'Rising 1–6':l)+'</button>').join(' ')+'</div>';
+  let sel='<div class="psel"><span>Questions:</span>'+['rise',1,2,3,4,5,6,7,8,9].map(l=>'<button class="lv '+(l===P.level?'on':'')+(l==='rise'?' wide':'')+'" data-act="plevel" data-l="'+l+'">'+(l==='rise'?'Rising':l)+'</button>').join(' ')+'</div>';
   $('#practiseCard').innerHTML='<div class="phead"><h2 style="margin:0">Practise it</h2><div class="score">Score: '+score+' / 6</div></div>'
-    +sel+'<div id="lvdesc2" class="work" style="margin:4px 0 10px">'+(P.level==='rise'?'Six questions that get harder, from Level 1 to Level 6.':LEVEL_INFO[P.level])+'</div>'
+    +sel+'<div id="lvdesc2" class="work" style="margin:4px 0 10px">'+(P.level==='rise'?'Six questions that get harder: whole numbers, decimal places, then significant figures.':LEVEL_INFO[P.level])+'</div>'
     +'<div class="qgrid">'+cards+'</div>'
     +'<div class="btns"><button class="big org" data-act="all">'+(P.all?'Hide answers':'Show all answers')+'</button>'
     +'<button class="big ghost" data-act="newround">⟳ New questions</button></div>';
@@ -500,8 +566,9 @@ function setView(v){
 }
 $('#tabTeach').onclick=()=>setView('teach');
 $('#tabPractise').onclick=()=>setView('practise');
-$('#subDp').onclick=()=>{T.mode='dp';T.level=1;newEx();setView('teach');};
-$('#subSf').onclick=()=>{T.mode='sf';T.level=4;newEx();setView('teach');};
+$('#subNr').onclick=()=>{T.mode='nr';T.level=1;newEx();setView('teach');};
+$('#subDp').onclick=()=>{T.mode='dp';T.level=4;newEx();setView('teach');};
+$('#subSf').onclick=()=>{T.mode='sf';T.level=7;newEx();setView('teach');};
 $('#chipbox').addEventListener('click',e=>{const b=e.target.closest('[data-lv]'); if(!b) return; T.level=+b.dataset.lv; newEx(); setView('teach');});
 $('#teachCard').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b||b.disabled) return;
