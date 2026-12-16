@@ -82,7 +82,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Programme Maker | `programme-maker/` |
 | Puzzle of the Day | `puzzle-of-the-day/` |
 | Quick On The Draw | `quick-on-the-draw/` |
-| Ratio Station | `ratio-mode/` |
+| Ratio Station | `ratio-station/` |
 | Reading Scales | `reading-scales/` |
 | Recite Pi | `recite-pi/` |
 | Round One | `round-one/` |
