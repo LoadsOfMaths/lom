@@ -136,6 +136,18 @@ body{
 .card.o .hp{--c:var(--orange)}
 .card.b .hp{--c:var(--blue)}
 
+/* ---------- black and white pieces ---------- */
+.mono .tile.o{--base:#fff;--hi:#fff;--lo:#111;color:#111;border:3px solid #111}
+.mono .tile.b{--base:#1a1a1a;--hi:#3c3c3c;--lo:#000;color:#fff}
+.mono .card.o{--c:#6b6b6b;--clo:#444}
+.mono .card.b{--c:#111;--clo:#000}
+.mono .card.o .hp{--c:#6b6b6b}
+.mono .card.b .hp{--c:#111}
+.mono #status .pl.o{background:#fff;color:#111;box-shadow:inset 0 0 0 2px #111}
+.mono #status .pl.b{background:#111;color:#fff}
+.mono #endpanel .big .o{color:#6b6b6b}
+.mono #endpanel .big .b{color:#111}
+
 /* ---------- status ---------- */
 #status{
   font:23px/1.25 var(--display);text-align:center;min-height:2.6em;max-width:calc(4 * var(--cell) + 3 * var(--gap) + 2 * var(--pad) + 40px);
@@ -255,6 +267,7 @@ body{
       <option value="1">I play Blue (second)</option>
     </select>
     <label class="chk"><input type="checkbox" id="hints" checked> Show where I can play</label>
+    <label class="chk"><input type="checkbox" id="mono"> Black and white pieces</label>
     <button class="btn primary" id="newbtn">New game</button>
     <button class="btn grey" id="undobtn">Undo</button>
     <button class="btn" id="helpbtn">How to play</button>
@@ -283,7 +296,7 @@ body{
 <div class="veil" id="helppanel" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="helptitle">
     <h2 id="helptitle">How to play</h2>
-    <p>Two players, Orange and Blue. Each of you has eight pieces: <b>two of each kind</b>. Take turns to put a piece on an empty square.</p>
+    <p>Two players, <b class="n0">Orange</b> and <b class="n1">Blue</b>. Each of you has eight pieces: <b>two of each kind</b>. Take turns to put a piece on an empty square.</p>
     <p><b>Here is the twist:</b> the piece you play decides where your opponent must play next.</p>
     <ul>
       <li><b>Straight</b>: your opponent must play in the same row or column as it.</li>
@@ -291,7 +304,7 @@ body{
       <li><b>Puller</b>: your opponent must play on a square touching it. Corners count as touching.</li>
       <li><b>Pusher</b>: your opponent must play on a square that is <i>not</i> touching it.</li>
     </ul>
-    <p>Orange goes first, on any square around the edge. If you have nowhere to play, you pass, and your opponent may play on <i>any</i> empty square.</p>
+    <p><span class="n0">Orange</span> goes first, on any square around the edge. If you have nowhere to play, you pass, and your opponent may play on <i>any</i> empty square.</p>
     <p><b>Scoring:</b> you score a point for every line of three of your own colour, across, down or diagonally. A line of four counts as two lines of three. The game ends when a player has no pieces left at the start of their turn, and the most points wins.</p>
     <p>Tip: look at where your piece sends your opponent as well as where it lands.</p>
     <div class="row"><button class="btn primary" id="helpclose">Got it</button></div>
@@ -609,6 +622,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 var YM = window.YM;
 var $ = function (id) { return document.getElementById(id); };
 var PNAME = ['Orange', 'Blue'];
+var mono = false;
 var PCLS = ['o', 'b'];
 var TLABEL = YM.TYPE_NAMES;
 var TRULE = [
@@ -625,22 +639,29 @@ var KEYTEXT = [
 ];
 
 /* ---------- piece symbols: what each piece does, drawn as a picture ---------- */
-var SW = 'fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
+var SW = 'fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"';
 var SYMBOLS = [
   /* Straight: cross-hair */
   '<svg viewBox="0 0 40 40" ' + SW + '><path d="M20 4V15M20 25V36M4 20H15M25 20H36"/><circle cx="20" cy="20" r="3.2"/></svg>',
   /* Diagonal: X cross-hair */
   '<svg viewBox="0 0 40 40" ' + SW + '><path d="M7 7L15 15M25 25L33 33M33 7L25 15M15 25L7 33"/><circle cx="20" cy="20" r="3.2"/></svg>',
   /* Puller: arrows pointing in */
-  '<svg viewBox="0 0 40 40" ' + SW + '><path d="M20 4V14M15 9L20 14L25 9M36 20H26M31 15L26 20L31 25M20 36V26M15 31L20 26L25 31M4 20H14M9 15L14 20L9 25"/><circle cx="20" cy="20" r="1.6" fill="#fff"/></svg>',
+  '<svg viewBox="0 0 40 40" ' + SW + '><path d="M20 4V14M15 9L20 14L25 9M36 20H26M31 15L26 20L31 25M20 36V26M15 31L20 26L25 31M4 20H14M9 15L14 20L9 25"/><circle cx="20" cy="20" r="1.6" fill="currentColor"/></svg>',
   /* Pusher: arrows pointing out */
-  '<svg viewBox="0 0 40 40" ' + SW + '><path d="M20 16V5M15 10L20 5L25 10M24 20H35M30 15L35 20L30 25M20 24V35M15 30L20 35L25 30M16 20H5M10 15L5 20L10 25"/><circle cx="20" cy="20" r="1.6" fill="#fff"/></svg>'
+  '<svg viewBox="0 0 40 40" ' + SW + '><path d="M20 16V5M15 10L20 5L25 10M24 20H35M30 15L35 20L30 25M20 24V35M15 30L20 35L25 30M16 20H5M10 15L5 20L10 25"/><circle cx="20" cy="20" r="1.6" fill="currentColor"/></svg>'
 ];
 
 /* ---------- game state ---------- */
 var hist, mode = 'medium', human = 0, sel = 0, hints = true, thinking = false, token = 0, noticeTimer = 0;
 var endDismissed = false, lastRenderedPlaced = -1;
 
+function applyMono() {
+  document.body.classList.toggle('mono', mono);
+  PNAME[0] = mono ? 'White' : 'Orange'; PNAME[1] = mono ? 'Black' : 'Blue';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', mono ? '#222222' : '#F47B3F');
+  for (var k = 0; k < 2; k++) { var ns = document.querySelectorAll('.n' + k); for (var j = 0; j < ns.length; j++) ns[j].textContent = PNAME[k]; }
+  var so = $('side').options; so[0].textContent = 'I play ' + PNAME[0] + ' (first)'; so[1].textContent = 'I play ' + PNAME[1] + ' (second)';
+}
 function cur() { return hist[hist.length - 1]; }
 function vsComputer() { return mode !== 'two'; }
 function cpuTurn(s) { return vsComputer() && !YM.isOver(s) && s.turn !== human; }
@@ -677,10 +698,11 @@ function loadPrefs() {
     var m = localStorage.getItem('ym-mode'); if (m && /^(two|easy|medium|hard)$/.test(m)) mode = m;
     var sd = localStorage.getItem('ym-side'); if (sd === '0' || sd === '1') human = +sd;
     var h = localStorage.getItem('ym-hints'); if (h === '0') hints = false;
+    if (localStorage.getItem('ym-mono') === '1') mono = true;
   } catch (e) {}
 }
 function savePrefs() {
-  try { localStorage.setItem('ym-mode', mode); localStorage.setItem('ym-side', String(human)); localStorage.setItem('ym-hints', hints ? '1' : '0'); } catch (e) {}
+  try { localStorage.setItem('ym-mode', mode); localStorage.setItem('ym-side', String(human)); localStorage.setItem('ym-hints', hints ? '1' : '0'); localStorage.setItem('ym-mono', mono ? '1' : '0'); } catch (e) {}
 }
 
 /* ---------- messages ---------- */
@@ -775,6 +797,7 @@ function render() {
   renderBoard(s, over);
   $('undobtn').disabled = hist.length <= 1 || thinking;
   $('side').style.display = vsComputer() ? '' : 'none';
+  $('mono').checked = mono;
   $('main').setAttribute('data-first', String(vsComputer() ? human : (over ? 0 : s.turn)));
   $('mode').value = mode; $('side').value = String(human); $('hints').checked = hints;
   if (over && !endDismissed) showEnd(s);
@@ -787,7 +810,7 @@ function showEnd(s) {
   else if (vsComputer()) title = ((a > b ? 0 : 1) === human) ? 'You win!' : 'The computer wins';
   else title = PNAME[a > b ? 0 : 1] + ' wins!';
   $('endtitle').textContent = title;
-  $('endscore').innerHTML = '<span class="o">Orange ' + a + '</span> &ndash; <span class="b">' + b + ' Blue</span>';
+  $('endscore').innerHTML = '<span class="o">' + PNAME[0] + ' ' + a + '</span> &ndash; <span class="b">' + b + ' ' + PNAME[1] + '</span>';
   $('endnote').textContent = 'Lines of three are marked in gold on the board. A line of four counts as two.';
   $('endveil').hidden = false;
   $('again').focus();
@@ -866,6 +889,7 @@ $('again').addEventListener('click', newGame);
 $('lookbtn').addEventListener('click', function () { endDismissed = true; $('endveil').hidden = true; });
 $('mode').addEventListener('change', function () { mode = this.value; savePrefs(); newGame(); });
 $('side').addEventListener('change', function () { human = +this.value; savePrefs(); newGame(); });
+$('mono').addEventListener('change', function () { mono = this.checked; savePrefs(); applyMono(); for (var i = 0; i < 16; i++) cellEls[i].removeAttribute('data-sig'); render(); });
 $('hints').addEventListener('change', function () { hints = this.checked; savePrefs(); render(); });
 $('helpbtn').addEventListener('click', function () { $('helppanel').hidden = false; $('helpclose').focus(); });
 $('helpclose').addEventListener('click', function () { $('helppanel').hidden = true; });
@@ -879,6 +903,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 loadPrefs();
+applyMono();
 newGame();
 })();
 </script>
