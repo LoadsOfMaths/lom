@@ -114,6 +114,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Word Wizard | `word-wizard/` |
 | X-Factor | `x-factor/` |
 | Yoikes! | `yoikes/` |
+| Your Move | `your-move/` |
 | Zoo Check-Up | `zoo-check-up/` |
 
 ## Updating a game
