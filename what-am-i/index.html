@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Identify the mystery shape from clues about its sides, angles, symmetry and diagonals.">
+<title>What Am I?</title>
+<style>
+:root{--bg:#071217;--gold:#d8b449;--gold2:#f3dc8a;--paper:#efe6cf;--ink:#1a1712;--steel:#8a9aa8;--red:#ff8b92;--green:#7fe0a3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#e8e8e8;min-height:100vh;
+ background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(90,190,220,.08) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(90,190,220,.08) 39px 40px),radial-gradient(ellipse at 50% 30%,#143240,var(--bg) 75%)}
+main{width:min(96vw,1150px);margin:0 auto;padding-bottom:14px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0 6px}
+h1{font-family:Georgia,serif;color:var(--gold);letter-spacing:.16em;font-size:clamp(1.4rem,3.6vw,2.2rem)}
+header p{font-style:italic;color:var(--steel)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:8px 0}
+button,select{font:inherit;cursor:pointer;color:#e8e8e8;background:#1a2835;border:1px solid #4a6070;border-radius:8px;padding:8px 14px;font-size:clamp(.9rem,1.7vw,1.1rem)}
+button.on,button.pri{background:linear-gradient(#e2c35a,#b8922c);color:#1a1505;border-color:var(--gold2);font-weight:bold}
+button:disabled{opacity:.35;cursor:default}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(clamp(96px,17vh,170px),1fr);gap:clamp(5px,1vw,12px)}
+.tile{border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;position:relative}
+.hid{background:#0d1820;border:1px solid #2b4050;color:#557084;letter-spacing:.2em;font-size:.8rem}
+.hid b{display:block;margin-top:6px;border:2px solid rgba(192,36,47,.5);color:rgba(220,70,80,.7);padding:1px 8px;transform:rotate(-7deg)}
+.shown{background:linear-gradient(165deg,var(--paper),#e2d6b4);color:var(--ink);font-weight:bold;font-size:clamp(.9rem,2.3vw,1.7rem);line-height:1.2}
+.new{animation:in .5s both}
+@keyframes in{from{transform:rotateX(80deg);opacity:0}}
+.shown small{position:absolute;top:4px;right:8px;font-size:.6rem;letter-spacing:.2em;color:#8a7b52}
+.centre{border:2px solid var(--gold);background:radial-gradient(#1d2f3d,#0a131a 75%);color:var(--gold)}
+.centre .q{font:bold clamp(2.5rem,8vw,5.5rem)/1 Georgia,serif}
+.centre .nm{font-weight:bold;font-size:clamp(.85rem,2vw,1.3rem)}
+.centre svg{width:100%;height:clamp(60px,12vh,125px)}
+#msg{text-align:center;min-height:1.6em;color:var(--gold2);font-size:clamp(1rem,2vw,1.25rem);margin:6px 0}
+#msg.bad{color:var(--red)}#msg.good{color:var(--green)}
+#names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#names button{display:flex;align-items:center;gap:8px;text-align:left;padding:5px 8px;font-size:.9rem;line-height:1.15}
+#names svg{width:38px;height:32px;flex:none}
+#names button.wrong,#names button.out{opacity:.3;text-decoration:line-through}
+#names button.fits{border:2px solid var(--gold2);box-shadow:0 0 10px var(--gold)}
+#files{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:8px}
+.file{background:var(--paper);color:var(--ink);border-radius:10px;padding:10px 12px}
+.file svg{width:100%;height:120px}.file h3{text-align:center;font-size:1.05rem}.file li{margin-left:18px;font-size:.92rem}
+.note{text-align:center;color:var(--steel);font-size:.85rem;margin-top:12px}
+.lom{text-align:center;color:#c9ced6;margin-top:16px}
+.hide{display:none!important}
+@media(max-width:600px){.shown{font-size:.85rem}#names{grid-template-columns:repeat(2,1fr)}header p{font-size:.85rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>WHAT AM I?</h1><p>A shape in disguise. Unmask it, Agent.</p></div>
+  <div class="row"><span id="score"></span><button id="snd">Sound: on</button></div>
+</header>
+<div class="row" id="tabs"></div>
+<div class="row" id="levels"></div>
+<div class="row" id="opts"></div>
+<div id="play">
+  <div id="board"></div>
+  <div id="msg" aria-live="polite"></div>
+  <div class="row" id="ctl"></div>
+  <div class="row" id="tool"></div>
+  <div id="names"></div>
+</div>
+<div id="files" class="hide"></div>
+<div class="note">Each name means the ordinary version of the shape: my rectangle is not a square, and my parallelogram is not a rhombus.</div>
+<div class="lom" id="brand"></div>
+</main>
+<script>
+(function(){
+'use strict';
+const BRANDING=true; // set to false for an unbranded school/TES copy
+const $=s=>document.querySelector(s);
+const rad=d=>d*Math.PI/180;
+
+/* ---------- shapes: every property below is measured from these drawings ---------- */
+const reg=n=>Array.from({length:n},(_,i)=>{const a=rad(90+180/n+i*360/n);return[5*Math.cos(a),5*Math.sin(a)]});
+const SHAPES=[
+ ['Equilateral triangle',1,reg(3)],
+ ['Isosceles triangle',1,[[0,0],[6,0],[3,8]]],
+ ['Scalene triangle',1,[[0,0],[9,0],[3,5]]],
+ ['Right-angled isosceles triangle',2,[[0,0],[6,0],[0,6]]],
+ ['Right-angled scalene triangle',2,[[0,0],[8,0],[0,5]]],
+ ['Square',1,[[0,0],[6,0],[6,6],[0,6]]],
+ ['Rectangle',1,[[0,0],[9,0],[9,5],[0,5]]],
+ ['Rhombus',1,[[0,0],[6,0],[6+6*Math.cos(rad(60)),6*Math.sin(rad(60))],[6*Math.cos(rad(60)),6*Math.sin(rad(60))]]],
+ ['Parallelogram',1,[[0,0],[8,0],[11,5],[3,5]]],
+ ['Kite',1,[[0,0],[3,5],[0,7],[-3,5]]],
+ ['Isosceles trapezium',2,[[0,0],[10,0],[7,5],[3,5]]],
+ ['Right-angled trapezium',2,[[0,0],[10,0],[6,5],[0,5]]],
+ ['Trapezium',1,[[0,0],[11,0],[8,5],[2,5]]],
+ ['Arrowhead',2,[[0,8],[-4,0],[0,3],[4,0]]],
+ ['Regular pentagon',1,reg(5)],
+ ['Regular hexagon',1,reg(6)],
+ ['Regular octagon',2,reg(8)],
+ ['Regular decagon',3,reg(10)]
+].map(([name,lv,p])=>({name,lv,p,m:measure(p)}));
+
+function measure(p){
+  const n=p.length,eq=(a,b)=>Math.abs(a-b)<1e-6;
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],len=v=>Math.hypot(v[0],v[1]),cross=(a,b)=>a[0]*b[1]-a[1]*b[0],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+  const area=p.reduce((s,v,i)=>s+cross(v,p[(i+1)%n]),0),dir=Math.sign(area);
+  const sides=p.map((v,i)=>len(sub(p[(i+1)%n],v)));
+  const angs=p.map((v,i)=>{const a=sub(p[(i+n-1)%n],v),b=sub(p[(i+1)%n],v);let t=Math.atan2(cross(b,a),dot(b,a))*180/Math.PI*dir;return(t+360)%360});
+  const groups=a=>{const g=[];a.forEach(x=>{const k=g.find(y=>eq(y[0],x));k?k.push(x):g.push([x])});return g.map(k=>k.length).sort((x,y)=>y-x)};
+  let par=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(eq(cross(sub(p[(i+1)%n],p[i]),sub(p[(j+1)%n],p[j])),0))par++;
+  let rot=0;for(let k=0;k<n;k++)if(sides.every((s,i)=>eq(s,sides[(i+k)%n])&&eq(angs[i],angs[(i+k)%n])))rot++;
+  let lines=0;for(let k=0;k<n;k++)if(angs.every((a,i)=>eq(a,angs[(k-i+2*n)%n]))&&sides.every((s,i)=>eq(s,sides[(k-i-1+2*n)%n])))lines++;
+  const m={n,sides:groups(sides),angs:groups(angs),right:angs.filter(a=>eq(a,90)).length,acute:angs.filter(a=>a<89.9).length,
+    obtuse:angs.filter(a=>a>90.1&&a<180).length,reflex:angs.filter(a=>a>180).length,par,rot,lines,d:null};
+  if(n===4){const[A,B,C,D]=p,e=sub(C,A),f=sub(D,B),den=cross(e,f),t=cross(sub(B,A),f)/den,u=cross(sub(B,A),e)/den;
+    m.d={equal:eq(len(e),len(f)),perp:eq(dot(e,f),0),halfE:eq(t,.5),halfF:eq(u,.5),outside:t<0||t>1||u<0||u>1}}
+  return m;
+}
+
+/* ---------- clues: [group, level, text, test] ---------- */
+const is=(g,x)=>g.join()===x;
+const C=[];
+const add=(g,l,t,f)=>C.push({g,l,t,f});
+add('sides',1,'I have 3 sides',m=>m.n===3);
+add('sides',1,'I have 4 sides',m=>m.n===4);
+add('sides',1,'I have more than 4 sides',m=>m.n>4);
+[5,6,8,10].forEach(n=>add('sides',2,`I have ${n*(n-3)/2} diagonals`,m=>m.n===n));
+add('sum',2,'My interior angles add up to 180°',m=>m.n===3);
+add('sum',2,'My interior angles add up to 360°',m=>m.n===4);
+[5,6,8,10].forEach(n=>add('sum',2,`My interior angles add up to ${(n-2)*180}°`,m=>m.n===n));
+add('eqs',1,'All my sides are the same length',m=>m.sides.length===1);
+add('eqs',1,'No two of my sides are the same length',m=>m.sides[0]===1);
+add('eqs',1,'I have exactly two equal sides',m=>m.n===3&&is(m.sides,'2,1'));
+add('eqs',1,'I have two pairs of equal sides',m=>is(m.sides,'2,2'));
+add('eqs',2,'I have exactly one pair of equal sides',m=>m.n===4&&is(m.sides,'2,1,1'));
+add('eqa',1,'All my angles are equal',m=>m.angs.length===1);
+add('eqa',2,'No two of my angles are equal',m=>m.angs[0]===1);
+add('eqa',2,'I have exactly two equal angles',m=>m.angs[0]===2&&m.angs[1]!==2);
+add('eqa',2,'I have two pairs of equal angles',m=>is(m.angs,'2,2'));
+add('right',1,'I have no right angles',m=>m.right===0);
+add('right',1,'I have exactly one right angle',m=>m.right===1);
+add('right',1,'I have exactly two right angles',m=>m.right===2);
+add('right',1,'I have four right angles',m=>m.right===4);
+add('kind',1,'All my angles are acute',m=>m.acute===m.n);
+add('kind',1,'I have at least one obtuse angle',m=>m.obtuse>0);
+add('kind',2,'I have a reflex angle',m=>m.reflex>0);
+add('kind',2,'I have exactly two acute angles',m=>m.acute===2);
+add('par',1,'I have no parallel sides',m=>m.par===0);
+add('par',1,'I have exactly one pair of parallel sides',m=>m.par===1);
+add('par',1,'I have two pairs of parallel sides',m=>m.par===2);
+add('par',2,'I have more than two pairs of parallel sides',m=>m.par>2);
+[0,1,2,3,4,5,6,8,10].forEach(k=>add('lines',1,k===0?'I have no lines of symmetry':k===1?'I have exactly one line of symmetry':`I have exactly ${k} lines of symmetry`,m=>m.lines===k));
+[1,2,3,4,5,6,8,10].forEach(k=>add('rot',2,`My order of rotational symmetry is ${k}`,m=>m.rot===k));
+add('reg',2,'I am a regular polygon',m=>m.sides.length===1&&m.angs.length===1);
+add('reg',2,'I am not a regular polygon',m=>!(m.sides.length===1&&m.angs.length===1));
+[5,6,8,10].forEach(n=>add('ext',3,`Each of my exterior angles is ${360/n}°`,m=>m.n===n&&m.sides.length===1));
+add('ext',3,'Each of my interior angles is 60°',m=>m.n===3&&m.angs.length===1);
+add('dbis',2,'My diagonals bisect each other',m=>!!m.d&&m.d.halfE&&m.d.halfF);
+add('dbis',3,'Exactly one of my diagonals is cut in half by the other',m=>!!m.d&&m.d.halfE!==m.d.halfF&&!m.d.outside);
+add('dbis',3,'Neither of my diagonals is cut in half by the other',m=>!!m.d&&!m.d.halfE&&!m.d.halfF);
+add('dlen',2,'My diagonals are equal in length',m=>!!m.d&&m.d.equal);
+add('dlen',3,'My diagonals are different lengths',m=>!!m.d&&!m.d.equal);
+add('dang',2,'My diagonals cross at right angles',m=>!!m.d&&m.d.perp&&!m.d.outside);
+add('dang',3,'My diagonals bisect each other at right angles',m=>!!m.d&&m.d.perp&&m.d.halfE&&m.d.halfF);
+add('dout',3,'One of my diagonals lies outside me',m=>!!m.d&&m.d.outside);
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=lv=>SHAPES.filter(s=>s.lv<=lv);
+/* up to 8 true clues, at most one per group, that leave exactly one shape; broadest first */
+function makeClues(shape,lv){
+  const all=pool(lv),cnt=c=>all.filter(s=>c.f(s.m)).length;
+  const truths=C.filter(c=>c.l<=lv&&c.f(shape.m));
+  let best=null;
+  for(let t=0;t<400;t++){
+    const used={},pick=[];
+    for(const c of shuffle(truths.slice())){if(!used[c.g]){used[c.g]=1;pick.push(c);if(pick.length===8)break}}
+    if(all.filter(s=>pick.every(c=>c.f(s.m))).length!==1)continue;
+    pick.sort((a,b)=>cnt(b)-cnt(a));
+    const early=all.filter(s=>pick.slice(0,3).every(c=>c.f(s.m))).length;
+    if(!best||early>best.early)best={pick,early};
+    if(early>2)break;
+  }
+  return best&&best.pick;
+}
+
+/* ---------- drawing ---------- */
+function draw(s,marks,col){
+  const p=s.p,n=p.length,xs=p.map(v=>v[0]),ys=p.map(v=>v[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=Math.max(x1-x0,y1-y0),pad=w*.09;
+  const q=p.map(v=>[v[0]-x0,y1-v[1]]);
+  let h=`<svg viewBox="${-pad} ${-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}" aria-hidden="true"><polygon points="${q.join(' ')}" fill="rgba(63,160,200,.25)" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  if(marks){
+    const L=q.map((v,i)=>Math.hypot(q[(i+1)%n][0]-v[0],q[(i+1)%n][1]-v[1])),classes=[];
+    L.forEach(l=>{if(L.filter(x=>Math.abs(x-l)<1e-6).length>1&&!classes.some(c=>Math.abs(c-l)<1e-6))classes.push(l)});
+    q.forEach((a,i)=>{const b=q[(i+1)%n],k=classes.findIndex(c=>Math.abs(c-L[i])<1e-6);
+      const ux=(b[0]-a[0])/L[i],uy=(b[1]-a[1])/L[i],t=w*.035;
+      for(let j=0;j<=k;j++){const o=(j-k/2)*w*.028,mx=(a[0]+b[0])/2+ux*o,my=(a[1]+b[1])/2+uy*o;
+        h+=`<line x1="${mx-uy*t}" y1="${my+ux*t}" x2="${mx+uy*t}" y2="${my-ux*t}" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`}
+      const z=q[(i+n-1)%n],v1=[z[0]-a[0],z[1]-a[1]],l1=Math.hypot(...v1),v2=[ux,uy],r=w*.07;
+      const d=(v1[0]*v2[0]+v1[1]*v2[1])/l1;
+      if(Math.abs(d)<1e-6){const e=[a[0]+v1[0]/l1*r,a[1]+v1[1]/l1*r],f=[a[0]+ux*r,a[1]+uy*r];
+        h+=`<polyline points="${e} ${[e[0]+ux*r,e[1]+uy*r]} ${f}" fill="none" stroke="${col}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`}
+    });
+  }
+  return h+'</svg>';
+}
+const facts=s=>C.filter(c=>c.f(s.m)).map(c=>c.t);
+
+/* ---------- sound ---------- */
+let ac=null,sound=true;
+function tone(f,t,d){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const sfx={clue:()=>tone(880,0,.1),wrong:()=>tone(130,0,.35),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.3))};
+
+/* ---------- game ---------- */
+const CELLS=[0,1,2,5,8,7,6,3];
+const S={tab:'play',lv:1,mode:'seq',secs:15,total:5,timer:null,tool:'out'};
+let G={},pts=0,done=0,run=null,bag={};
+function nextShape(){const k=S.lv;if(!bag[k]||!bag[k].length){bag[k]=shuffle(pool(k).slice());if(G.shape&&bag[k][bag[k].length-1]===G.shape)bag[k].reverse()}return bag[k].pop()}
+function newPuzzle(){
+  stop();const shape=nextShape(),clues=makeClues(shape,S.lv);
+  G={shape,clues,shown:S.mode==='all'?clues.length:1,over:false,wrong:new Set(),out:new Set()};
+  say(S.mode==='starter'?`Puzzle ${run.results.length+1} of ${S.total}. Write your answer down.`:'File opened. Cross out the shapes I cannot be, then choose Answer.');
+  render();if(S.mode==='starter')tick();
+}
+function stop(){clearTimeout(S.timer)}
+function tick(){S.timer=setTimeout(()=>{
+  if(G.shown<G.clues.length){G.shown++;sfx.clue();render();tick();return}
+  run.results.push({shape:G.shape,clues:G.clues});
+  if(run.results.length<S.total)newPuzzle();else{run.review=0;showReview()}
+},S.secs*1000*(G.shown===G.clues.length?1.5:1))}
+function showReview(){
+  const r=run.results[run.review];G={shape:r.shape,clues:r.clues,shown:r.clues.length,over:true,wrong:new Set(),out:new Set()};
+  say(`Answers: puzzle ${run.review+1} of ${run.results.length}`,'good');render();
+}
+function say(t,c){const m=$('#msg');m.textContent=t;m.className=c||''}
+function render(){
+  const fresh=G.seen||0;if(G.over)G.shown=G.clues.length;G.seen=G.shown;
+  const at={};G.clues.forEach((c,i)=>at[CELLS[i]]=i);
+  let h='';
+  for(let k=0;k<9;k++){
+    if(k===4){h+=G.over?`<div class="tile centre">${draw(G.shape,true,'#f3dc8a')}<div class="nm">${G.shape.name}</div></div>`:'<div class="tile centre"><div class="q">?</div></div>';continue}
+    const i=at[k];
+    h+=i!==undefined&&i<G.shown?`<div class="tile shown${i>=fresh?' new':''}"><small>CLUE ${i+1}</small>${G.clues[i].t}</div>`:i!==undefined?`<div class="tile hid">FILE ${i+1}<b>CLASSIFIED</b></div>`:'<div class="tile hid">&mdash;</div>';
+  }
+  $('#board').innerHTML=h;
+  $('#score').textContent=S.mode==='starter'?'':`Points: ${pts} · Missions: ${done}`;
+  const ctl=$('#ctl');ctl.innerHTML='';
+  const btn=(t,fn,cls,off)=>{const b=document.createElement('button');b.textContent=t;b.className=cls||'';b.disabled=!!off;b.onclick=fn;ctl.appendChild(b)};
+  if(S.mode!=='starter'){
+    if(S.mode==='seq')btn('Next clue',()=>{G.shown++;sfx.clue();say('');render()},'pri',G.over||G.shown>=G.clues.length);
+    btn('Declassify',()=>{G.over=true;say('Identity declassified.','bad');render()},'',G.over);
+    btn('New mission',newPuzzle,G.over?'pri':'');
+  }else if(run.review!==undefined){
+    btn('◀ Previous',()=>{run.review--;showReview()},'',run.review===0);
+    btn('Next ▶',()=>{run.review++;showReview()},'pri',run.review===run.results.length-1);
+    btn('New starter',startRun);
+  }else{
+    btn('Skip to next clue',()=>{stop();if(G.shown<G.clues.length){G.shown++;sfx.clue();render();tick()}else{run.results.push({shape:G.shape,clues:G.clues});if(run.results.length<S.total)newPuzzle();else{run.review=0;showReview()}}});
+    btn('Stop',()=>{S.mode='seq';setup();newPuzzle()});
+  }
+  const tool=$('#tool'),starter=S.mode==='starter';tool.innerHTML='';
+  if(!G.over){
+    const mk=(t,on,fn,off)=>{const b=document.createElement('button');b.textContent=t;if(on)b.className='on';b.disabled=!!off;b.onclick=fn;tool.appendChild(b)};
+    tool.insertAdjacentHTML('beforeend','<span>Tap a shape to:</span>');
+    mk('✗ Cross out',starter||S.tool==='out',()=>{S.tool='out';render()});
+    if(!starter)mk('✓ Answer',S.tool==='ans',()=>{S.tool='ans';render()});
+    mk('Check crossings-out',false,()=>{
+      const bad=pool(S.lv).filter(s=>G.out.has(s.name)&&G.clues.slice(0,G.shown).every(c=>c.f(s.m)));
+      bad.forEach(s=>G.out.delete(s.name));G.fits=new Set(bad.map(s=>s.name));
+      say(bad.length?`Careful: ${bad.length===1?'1 shape still fits':bad.length+' shapes still fit'} the clues. Now highlighted.`:'Good work: everything you crossed out breaks a clue.',bad.length?'bad':'good');render()},!G.out.size);
+    tool.insertAdjacentHTML('beforeend',`<span>${pool(S.lv).filter(s=>!G.out.has(s.name)&&!G.wrong.has(s.name)).length} left</span>`);
+  }
+  const names=$('#names');names.innerHTML='';
+  pool(S.lv).forEach(s=>{const b=document.createElement('button');b.innerHTML=draw(s,false,'#9fd6ee')+`<span>${s.name}</span>`;
+    if(G.wrong.has(s.name))b.className='wrong';else if(!G.over&&G.out.has(s.name))b.className='out';else if(!G.over&&G.fits&&G.fits.has(s.name))b.className='fits';
+    b.setAttribute('aria-pressed',G.out.has(s.name));if(G.over&&s===G.shape)b.className='on';
+    b.disabled=G.over?S.mode!=='starter':G.wrong.has(s.name);
+    b.onclick=()=>{if(G.over)return;G.fits=null;
+      if(starter||S.tool==='out'){G.out.has(s.name)?G.out.delete(s.name):G.out.add(s.name);say('');render();return}
+      if(s===G.shape){const gain=S.mode==='all'?1:Math.max(1,9-G.shown-G.wrong.size);pts+=gain;done++;G.over=true;sfx.win();say(`Mission accomplished, Agent! +${gain} point${gain>1?'s':''}.`,'good')}
+      else{G.wrong.add(s.name);sfx.wrong();const miss=G.clues.slice(0,G.shown).find(c=>!c.f(s.m));
+        say(miss?`Not ${s.name.toLowerCase()}. Check this clue: “${miss.t}”.`:`It could be, from these clues, but it is not ${s.name.toLowerCase()}.`,'bad')}
+      render()};
+    names.appendChild(b)});
+}
+function chips(sel,label,list,cur,fn){const box=$(sel);box.innerHTML=label?`<span>${label}</span>`:'';
+  list.forEach(([v,n])=>{const b=document.createElement('button');b.textContent=n;if(v===cur)b.className='on';b.onclick=()=>fn(v);box.appendChild(b)})}
+function startRun(){run={results:[]};newPuzzle()}
+function go(){if(S.mode==='starter'){stop();run={results:[]};G={shape:null,clues:[],shown:0,over:false,wrong:new Set(),out:new Set()};newPuzzle()}else newPuzzle()}
+function setup(){
+  const files=S.tab==='files';
+  chips('#tabs','',[['play','Mission'],['files','Shape files']],S.tab,v=>{S.tab=v;if(v==='files'&&S.mode==='starter'){S.mode='seq';S.dirty=true}stop();setup();if(v==='play'&&S.dirty){S.dirty=false;go()}});
+  chips('#levels','Clearance:',[[1,'Easy'],[2,'Medium'],[3,'Hard']],S.lv,v=>{S.lv=v;setup();if(!files)go();else S.dirty=true});
+  $('#opts').classList.toggle('hide',files);$('#play').classList.toggle('hide',files);$('#files').classList.toggle('hide',!files);
+  chips('#opts','',[['seq','Clue by clue'],['all','All at once'],['starter','Class starter']],S.mode,v=>{S.mode=v;setup();go()});
+  if(S.mode==='starter'){const o=$('#opts');
+    [['total',[3,5,8,10],'puzzles'],['secs',[5,10,15,20,30],'sec per clue']].forEach(([k,vals,unit])=>{const s=document.createElement('select');s.setAttribute('aria-label',unit);
+      vals.forEach(v=>s.add(new Option(v+' '+unit,v,false,v===S[k])));s.onchange=()=>{S[k]=+s.value;go()};o.appendChild(s)})}
+  if(files)$('#files').innerHTML=pool(S.lv).map(s=>`<div class="file">${draw(s,true,'#1d4d66')}<h3>${s.name}</h3><ul>${C.filter(c=>c.l<=S.lv&&c.f(s.m)).map(c=>`<li>${c.t}</li>`).join('')}</ul></div>`).join('');
+}
+$('#snd').onclick=()=>{sound=!sound;$('#snd').textContent='Sound: '+(sound?'on':'off')};
+if(BRANDING)$('#brand').textContent='Secret Agent Training by www.LoadsOfMaths.co.uk';
+setup();newPuzzle();
+if(window.__LOM_DEV)window.__what={SHAPES,C,S,get G(){return G},pool,makeClues,facts};
+})();
+</script>
+</body>
+</html>
