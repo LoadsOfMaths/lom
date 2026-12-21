@@ -76,7 +76,11 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
 .seg button+button{border-left:2px solid var(--navy)}
 .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .seg button:focus-visible{outline:3px solid var(--orange);outline-offset:-4px}
-.tiles{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15.5rem),1fr));gap:.8rem}
+.tiles{list-style:none;margin:0;padding:0;width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;container-type:inline-size}
+.tiles li{width:100%;min-width:0}
+@container (min-width:31.8rem){.tiles li{width:calc((100% - .8rem)/2)}}
+@container (min-width:48.1rem){.tiles li{width:calc((100% - 1.6rem)/3)}}
+@container (min-width:64.4rem){.tiles li{width:calc((100% - 2.4rem)/4)}}
 .tile{width:100%;height:100%;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:.25rem .7rem;align-items:center;text-align:left;
   background:#fff;border:2px solid var(--line);border-top:6px solid var(--orange);border-radius:16px;padding:.7rem .9rem .8rem;cursor:pointer;color:var(--ink);font:inherit;transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease}
 .tiles li:nth-child(even) .tile{border-top-color:var(--navy2)}
@@ -202,6 +206,22 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
 .cross{color:#b03a2e;font-family:var(--sans)}
 .gap{display:inline-block;width:1.1em}
 
+/* ---------- algebraic proof (Level 13): sentences with maths inside ---------- */
+.w{font-family:var(--sans)}
+.mx{font-family:Cambria,"Cambria Math","STIX Two Text",Georgia,"Times New Roman",serif}
+.nb{white-space:nowrap}
+.pt-q{display:block;line-height:1.5}
+.pt-q .mx{font-size:1.25em}
+.qbig .pt-q{font-size:.5em;padding:0 1rem}
+.cq .pt-q{font-size:.68em}
+.steps{grid-template-columns:minmax(0,1fr)}
+.sl .w{font-size:.68em}
+.sl .w .mx{font-size:1.4em}
+.pv{display:inline-block;font-size:.55em;line-height:1.6}
+.pv .mx{font-size:1.4em}
+.qed{display:inline-block;width:.6em;height:.6em;margin-left:.3em;background:#2f7a4a;font-size:1em;color:transparent;overflow:hidden;vertical-align:baseline}
+.teg .w{font-size:.7em}
+
 /* ---------- question set ---------- */
 .setbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-bottom:.8rem}
 .setbtns{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
@@ -289,6 +309,10 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
 .pa .fgrid{gap:.2rem 1.5rem}
 .pf{margin-top:5mm;font-size:9pt;color:#555;display:flex;justify-content:space-between;font-family:var(--sans)}
 .pf b{font-family:ui-monospace,Menlo,Consolas,monospace;color:#000}
+.pq.prose,.pa.prose{grid-template-columns:1fr}
+.pq.prose .pt-q,.pa .pt-q{display:inline}
+.pa .pv{font-size:.8em}
+.pq.prose .math,.pa.prose .math{font-size:13pt}
 @page{size:A4;margin:12mm}
 @media print{
   body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -312,7 +336,7 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
       </svg>
       <h1 class="htitle"><span class="ho">Algebra</span> <span class="hb">Lab</span></h1>
     </div>
-    <p class="hsub">Step-by-step GCSE algebra, from like terms to quadratics</p>
+    <p class="hsub">Step-by-step GCSE algebra, from like terms to algebraic proof</p>
     <div class="hmode"><span id="modeLbl">Open in</span>
       <div class="seg" role="group" aria-labelledby="modeLbl">
         <button id="mTeach" aria-pressed="true">Teach</button><button id="mSet" aria-pressed="false">Question set</button>
@@ -402,6 +426,11 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
         <option value="fm">Function machine</option>
       </select>
       <small>A function machine only works when the subject appears once; otherwise the balance method is used.</small></div>
+    <div class="row"><label for="sPf">Proofs with a difference of squares: working shown</label>
+      <select id="sPf">
+        <option value="dots">Difference of two squares</option>
+        <option value="exp">Expand both squares</option>
+      </select></div>
     <div class="row"><small>You can also switch method in the working itself, using the buttons on its first step.</small></div>
     <div class="row"><label for="sCount">Questions in a set</label>
       <select id="sCount"><option>4</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></div>
@@ -464,14 +493,14 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
 <script>
 "use strict";
 /* =====================================================================
-   ALGEBRA LAB  (Stages 1-8)  LoadsOfMaths
+   ALGEBRA LAB  (Stages 1-10)  LoadsOfMaths
    Sections:  1 RNG   2 Term model   3 Renderer + arrows   4 Level 1
               5 Level 2   6 Levels 3-5 (single brackets)   7 Level 6 (substitution)
               8 Levels 7-8 (double brackets)   9 Levels 9-10 (factorising quadratics)   9b Level 11 (algebraic fractions)
-              9c Level 12 (rearranging formulae)
+              9c Level 12 (rearranging formulae)   9d Level 13 (algebraic proof)   9e Level 14 (going further)
               10 Level registry, self-test, set seeds and codes   11 UI (title screen, teach, set, print)
    ===================================================================== */
-const BUILD = 'Stage 8: levels 1-12, codes, print, staged FOIL';
+const BUILD = 'Stage 10: levels 1-14 (proof, going further), codes, print, staged FOIL';
 
 /* ---------- 1. Seeded random numbers ---------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -2123,6 +2152,536 @@ function genRearr(R,d,ctx){
   throw new Error('could not build a rearranging question');
 }
 
+/* ---------- 9d. Level 13: algebraic proof ----------
+   Difficulties 1-6 are proofs, 7 is disproof by counterexample. Proofs always use n and m (the usual
+   letters for integers), whatever the Letters setting says. Every difficulty can make at least 20
+   different questions, so any set size works. verify() tests the statement itself with numbers,
+   not the algebra that was used to prove it. */
+const PN=(c,p)=>M.make(c,{n:p||1}),PM=c=>M.make(c,{m:1}),PK=c=>M.make(c,{});
+const pw=t=>'<span class="w">'+t+'</span>';
+const pmx=h=>'<span class="mx">'+h+'</span>';
+const pq=h=>'<span class="pt-q">'+h+'</span>';
+const pans=h=>'<span class="pv">'+h+' <span class="qed">∎</span></span>';
+const pN=()=>varHTML('n',1),pMv=()=>varHTML('m',1);
+const inBr=ts=>'<span class="nb">('+exprHTML(ts)+')</span>';
+const sqOf=ts=>(ts.length===1&&ts[0].c===1?exprHTML([PN(1,2)]):inBr(ts)+'<sup>2</sup>');
+const pScale=(ts,k)=>ts.map(t=>M.make(t.c*k,t.v));
+/* S written as k(inner) + r, with 0 <= r < k */
+function pForm(S,k,r){
+  const inner=simplify(S.concat([PK(-r)])).map(t=>{if(t.c%k)throw new Error('does not factorise');return M.make(t.c/k,t.v);});
+  const lone=inner.length===1&&inner[0].c===1&&!M.isConst(inner[0]);
+  return {inner:inner,html:nspan(k)+(lone?TIMES+exprHTML(inner):inBr(inner))+(r?opSpan(1)+nspan(r):'')};
+}
+const multWords=(k,r)=>r===0?(k===2?'even':'a multiple of '+k):(k===2?'odd':r+' more than a multiple of '+k);
+const PFOIL=[['a0','b0','t','F'],['a0','b1','t','O'],['a1','b0','b','I'],['a1','b1','b','L']]
+  .map((a,i)=>({f:a[0],t:a[1],s:a[2],l:a[3],d:+(i*0.35).toFixed(2)}));
+/* one step that squares a bracket (or a single term such as 2n) */
+function pSquare(ts,title){
+  const sq=simplify(expandProd(ts,ts));
+  if(ts.length===1){
+    return {sq:sq,step:{t:title,nx:'Square it',lines:[sqOf(ts)+EQ+exprHTML([ts[0]])+TIMES+exprHTML([ts[0]])+EQ+exprHTML(sq)],
+      n:'Square the number and the letter: both are multiplied by themselves.'}};
+  }
+  return {sq:sq,step:{t:title,nx:'Expand',lines:[
+    sqOf(ts)+EQ+arwHTML(bracketHTML(ts,'a')+bracketHTML(ts,'b'),PFOIL),
+    EQ+exprHTML(expandProd(ts,ts)),
+    EQ+exprHTML(sq)],n:'Squaring means multiplying the bracket by itself. Four arrows, four terms, then collect.'}};
+}
+function pTry(lines){return {t:'Try some numbers first',nx:'Try numbers',lines:lines,n:'This helps us believe it, but examples are <b>not</b> a proof: we cannot test every integer.'};}
+const numSum=vs=>vs.map((v,i)=>i===0?nspan(numS(v)):opSpan(v)+nspan(Math.abs(v))).join('');
+/* the last two steps of most proofs */
+function pFinish(S,k,r,why){
+  const f=pForm(S,k,r);
+  return [
+    {t:r?'Write it in the form '+k+' × (integer) + '+r:'Factorise to show '+k+' is a factor',nx:'Factorise',lines:[exprHTML(S)+EQ+f.html],
+      n:'This is the key line: it shows the structure we were asked to prove.'},
+    {t:'Conclude',nx:'Conclusion',lines:[pmx(exprHTML(f.inner))+' '+pw('is an integer, so')+' '+pmx(f.html)+' '+pw('is '+multWords(k,r)+'.')],
+      n:why||'Always finish with a sentence that answers the question in words.'}
+  ];
+}
+const pConc=(S,k,r)=>{const f=pForm(S,k,r);return pans(pmx(exprHTML(S)+EQ+f.html)+pw(', which is '+multWords(k,r)+'.'));};
+const numsOk=(fn,k,r)=>{for(let n=-6;n<=9;n++)if(((fn(n)-r)%k+k)%k!==0)return false;return true;};
+
+/* Difference of two squares: a² − b² = (a − b)(a + b). The method switch changes only the working. */
+const pTog=ctx=>({key:'pf',cur:ctx.pf==='exp'?'exp':'dots',opts:[['dots','Difference of two squares'],['exp','Expand']]});
+function pDots(A,B,ctx){
+  const br=t=>t.length>1?inBr(t):exprHTML(t);
+  const signed=(t,sg)=>t.map(m=>opSpan(m.c*sg)+monoHTML(m,{abs:true})).join('');
+  const d=simplify(A.concat(pScale(B,-1))),t=simplify(A.concat(B));
+  const big=h=>'<span class="op">[</span>'+h+'<span class="op">]</span>';
+  return {d:d,sum:t,steps:[
+    {t:'Use the difference of two squares',nx:'Two squares',tog:pTog(ctx),
+      lines:[chipA('<i>a</i>')+'<sup>2</sup>'+opSpan(-1)+chipB('<i>b</i>')+'<sup>2</sup>'+EQ+'('+chipA('<i>a</i>')+opSpan(-1)+chipB('<i>b</i>')+')('+chipA('<i>a</i>')+opSpan(1)+chipB('<i>b</i>')+')',
+        sqOf(A)+opSpan(-1)+sqOf(B),EQ+big(br(A)+opSpan(-1)+br(B))+big(br(A)+opSpan(1)+br(B))],
+      n:'Here a = '+exprText(A)+' and b = '+exprText(B)+'. No squaring out is needed.'},
+    {t:'Simplify each bracket',nx:'Simplify',
+      lines:[pw('a − b:')+' '+exprHTML(A)+signed(B,-1)+EQ+exprHTML(d),pw('a + b:')+' '+exprHTML(A)+signed(B,1)+EQ+exprHTML(t)],
+      n:'Every sign in b changes when it is subtracted.'}
+  ]};
+}
+/* the key line after pDots, when a − b is a number: d(sum) written as k × (integer) */
+function pDotsFactor(w,S,k){
+  const d=w.d[0].c,g=gcdAll(w.sum.map(m=>m.c)),f=pForm(S,k,0);
+  const lines=[nspan(d)+inBr(w.sum)];
+  if(g>1)lines.push(EQ+nspan(d)+TIMES+nspan(g)+inBr(w.sum.map(m=>M.make(m.c/g,m.v))));
+  if(g>1)lines.push(EQ+f.html);
+  return {t:'Multiply the two brackets',nx:'Multiply',lines:lines,n:'This shows that '+k+' is a factor, without expanding any squares.'};
+}
+/* the answer line to match: d(sum) = k(inner), with no expanded form in between */
+function pDotsConc(A,B,S,k){
+  const d=simplify(A.concat(pScale(B,-1)))[0].c,t=simplify(A.concat(B)),f=pForm(S,k,0);
+  const first=nspan(d)+inBr(t);
+  return pans(pmx(d===k?f.html:first+EQ+f.html)+pw(', which is '+multWords(k,0)+'.'));
+}
+/* Identities with double brackets and squares. Each side part is k × (first bracket)(second bracket). */
+function proofIdentity(R){
+  const num=p=>PK(sgnInt(R,1,7,p));
+  const br=a=>[PN(a||1),num(0.4)];
+  const sqPart=(k,A)=>({k:k,A:A,B:A,sq:true}),prPart=(k,A,B)=>({k:k,A:A,B:B,sq:false});
+  const type=R.int(1,5),lead=R.chance(0.35)?R.int(2,3):1;
+  let P;
+  if(type===1)P=[prPart(1,br(lead),br()),prPart(-1,br(),br())];        /* product − product */
+  else if(type===2)P=[sqPart(1,br(lead)),prPart(R.chance(0.5)?1:-1,br(),br())];
+  else if(type===3)P=[prPart(1,br(lead),br()),sqPart(-1,br())];
+  else if(type===4)P=[sqPart(1,br(lead)),sqPart(1,br())];              /* sum of squares */
+  else P=[sqPart(R.int(2,3),br()),prPart(-1,br(lead),br())];
+  /* no common factor inside a bracket, and no (x + a)(x + a) written as a product */
+  const same=(A,B)=>A[0].c===B[0].c&&A[1].c===B[1].c;
+  if(P.some(x=>gcd(x.A[0].c,x.A[1].c)!==1||gcd(x.B[0].c,x.B[1].c)!==1||(!x.sq&&same(x.A,x.B))))return proofIdentity(R);
+  const E=P.map(x=>pScale(simplify(expandProd(x.A,x.B)),x.k));
+  const all=E[0].concat(E[1]),S=simplify(all);
+  if(!S.length||same(P[0].A,P[1].A)&&same(P[0].B,P[1].B))return proofIdentity(R);
+  const body=x=>x.sq?sqOf(x.A):inBr(x.A)+inBr(x.B);
+  const part=x=>'<span class="nb">'+(Math.abs(x.k)>1?nspan(Math.abs(x.k)):'')+body(x)+'</span>';
+  const lhs=part(P[0])+'<wbr>'+opSpan(P[1].k)+part(P[1]);
+  const expand=(x,i)=>{
+    const sq=simplify(expandProd(x.A,x.B)),k=Math.abs(x.k);
+    const lines=[body(x)+EQ+arwHTML(bracketHTML(x.A,'a')+bracketHTML(x.B,'b'),PFOIL),EQ+exprHTML(expandProd(x.A,x.B)),EQ+exprHTML(sq)];
+    if(k>1)lines.push(part(x)+EQ+nspan(k)+inBr(sq)+EQ+exprHTML(pScale(sq,k)));
+    return {t:'Expand the '+(i?'second':'first')+' part',nx:'Expand',lines:lines,
+      n:(x.sq?'Squaring means multiplying the bracket by itself.':'Four arrows, four terms, then collect.')+(k>1?' Then multiply <b>every</b> term by '+k+'.':'')};
+  };
+  const minus=P[1].k<0;
+  const steps=[
+    {t:'Start with one side only',nx:'Left side',lines:[pw('LHS')+EQ+lhs],n:'≡ means “is identical to”: true for <b>every</b> value of n. Work on one side until it looks like the other.'},
+    expand(P[0],0),expand(P[1],1),
+    {t:minus?'Subtract the second part':'Add the two parts',nx:minus?'Subtract':'Add',
+      lines:[exprHTML(E[0])+'<wbr>'+opSpan(P[1].k)+inBr(pScale(E[1],minus?-1:1)),EQ+exprHTML(all),EQ+exprHTML(S)],
+      n:minus?'Keep the second expansion in a bracket: <b>every</b> one of its signs changes.':'Collect the like terms.'},
+    {t:'Conclude',nx:'Conclusion',lines:[pw('LHS')+EQ+exprHTML(S)+EQ+pw('RHS')],n:'The two sides are identical, so the statement is true for all values of n.'}
+  ];
+  return {q:pq(pw('Prove that')+' '+pmx(lhs+'<span class="eqs">≡</span><wbr>'+exprHTML(S))),eg:exprHTML([PN(2)])+', '+exprHTML([PN(2),PK(1)]),
+    answer:pans(pmx(pw('LHS')+EQ+'<wbr>'+exprHTML(all)+EQ+'<wbr>'+exprHTML(S)+EQ+pw('RHS'))),steps:steps,
+    verify(){for(let n=-5;n<=8;n++){
+      const v={n:n},val=x=>x.k*sumEv(x.A,v)*sumEv(x.B,v);
+      if(val(P[0])+val(P[1])!==sumEv(S,v))return false;}
+      return true;}};
+}
+function proofSquaresMultiple(R,ctx){
+  let A,B,p=1,a,b;
+  if(R.chance(0.3)){p=R.int(2,5);a=R.int(1,7);A=[PN(p),PK(a)];B=[PN(p),PK(-a)];b=-a;}
+  else{do{a=R.int(-4,9);b=R.int(-7,7);}while(!a||!b||a-b<2);A=[PN(1),PK(a)];B=[PN(1),PK(b)];}
+  const x=pSquare(A,'Expand the first square'),y=pSquare(B,'Expand the second square');
+  const all=x.sq.concat(pScale(y.sq,-1)),S=simplify(all),k=gcdAll(S.map(t=>t.c));
+  const expr=sqOf(A)+opSpan(-1)+sqOf(B),val=n=>(p*n+a)**2-(p*n+b)**2;
+  const tryL=[1,2,5].map(n=>pw('n = '+n+':')+' '+nspan((p*n+a)**2)+opSpan(-1)+nspan((p*n+b)**2)+EQ+nspan(numS(val(n))));
+  let steps;
+  if(ctx.pf==='exp'){
+    x.step.tog=pTog(ctx);
+    steps=[pTry(tryL),x.step,y.step,
+      {t:'Subtract',nx:'Subtract',lines:[exprHTML(x.sq)+opSpan(-1)+inBr(y.sq),EQ+exprHTML(all),EQ+exprHTML(S)],
+        n:'Keep the second expansion in a bracket: <b>every</b> one of its signs changes.'}].concat(pFinish(S,k,0));
+  }else{
+    const w=pDots(A,B,ctx);
+    steps=[pTry(tryL)].concat(w.steps,[pDotsFactor(w,S,k),pFinish(S,k,0)[1]]);
+  }
+  const stmt=pw('is a multiple of '+k+' for all integers')+' '+pmx(pN());
+  return {q:pq(pw('Prove that')+' '+pmx(expr)+' '+stmt),eg:expr,answer:ctx.pf==='exp'?pConc(S,k,0):pDotsConc(A,B,S,k),steps:steps,
+    verify(){return numsOk(val,k,0);}};
+}
+const PCOUNT=['','','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+function proofConsecutive(R,ctx){
+  const special=R.int(1,8);
+  if(special===1){
+    const big=[PN(1),PK(1)],x=pSquare(big,'Expand the larger square'),S=simplify(x.sq.concat([PN(-1,2)]));
+    const sum=[PN(1),PN(1),PK(1)];
+    let steps=[pTry([nspan(4)+'<sup>2</sup>'+opSpan(-1)+nspan(3)+'<sup>2</sup>'+EQ+nspan(7)+EQ+nspan(4)+opSpan(1)+nspan(3)]),
+      {t:'Write the integers using n',nx:'Define',lines:[pmx(pN())+' '+pw('and')+' '+pmx(exprHTML(big))],n:'Consecutive integers go up by 1.'},
+      x.step,
+      {t:'Subtract the smaller square',nx:'Subtract',lines:[exprHTML(x.sq)+opSpan(-1)+exprHTML([PN(1,2)])+EQ+exprHTML(S)],n:''},
+      {t:'Compare with the sum of the two integers',nx:'Compare',lines:[pN()+opSpan(1)+inBr(big)+EQ+exprHTML(simplify(sum))],n:'The two results are the same expression.'},
+      {t:'Conclude',nx:'Conclusion',lines:[pw('The difference of the squares equals the sum of the integers.')],n:''}];
+    if(ctx.pf==='exp')x.step.tog=pTog(ctx);
+    else{
+      const w=pDots(big,[PN(1)],ctx);
+      steps=steps.slice(0,2).concat(w.steps,[
+        {t:'Multiply the two brackets',nx:'Multiply',lines:[nspan(1)+TIMES+inBr(w.sum)+EQ+exprHTML(S)],n:''}],steps.slice(-2));
+    }
+    return {q:pq(pw('Prove that the difference between the squares of two consecutive integers is equal to the sum of the two integers.')),eg:sqOf(big)+opSpan(-1)+sqOf([PN(1)]),
+      answer:pans(pmx(sqOf(big)+opSpan(-1)+sqOf([PN(1)])+EQ+exprHTML(S)+EQ+pN()+opSpan(1)+inBr(big))),steps:steps,
+      verify(){for(let n=-5;n<=8;n++)if((n+1)**2-n*n!==n+(n+1))return false;return true;}};
+  }
+  const kind=R.pick(['int','int','even','odd']);
+  const count=kind==='int'?R.int(2,11):R.int(2,7);
+  const step=kind==='int'?1:2,first=kind==='int'?[PN(1)]:kind==='even'?[PN(2)]:[PN(2),PK(1)];
+  const list=[];for(let i=0;i<count;i++)list.push(i===0?first:simplify(first.concat([PK(i*step)])));
+  const all=[].concat.apply([],list),S=simplify(all);
+  const konst=(S.find(t=>M.isConst(t))||PK(0)).c,coef=S.find(t=>!M.isConst(t)).c;
+  const k=gcd(coef,konst)||coef;
+  let K=k,r=0;
+  if(k<count){K=coef;r=((konst%coef)+coef)%coef;}
+  const noun=kind==='int'?'integers':kind+' numbers';
+  const val=n=>{const s=kind==='int'?n:kind==='even'?2*n:2*n+1;let t=0;for(let i=0;i<count;i++)t+=s+i*step;return t;};
+  const ex=kind==='int'?4:kind==='even'?4:5;
+  const exList=[];for(let i=0;i<count;i++)exList.push(ex+i*step);
+  const steps=[pTry([numSum(exList)+EQ+nspan(exList.reduce((s,v)=>s+v,0))]),
+    {t:'Write the '+noun+' using n',nx:'Define',lines:[list.map(t=>exprHTML(t)).join(', ')],
+      n:(kind==='int'?'Consecutive integers go up by 1.':kind==='even'?'Every even number is 2 × an integer. The next one is 2 more.':'Every odd number is one more than an even number. The next one is 2 more.')},
+    {t:'Add them',nx:'Add',lines:[list.map((t,i)=>i===0||t.length===1?exprHTML(t):inBr(t)).join('<span class="op">+</span>'),EQ+exprHTML(S)],n:'Collect the n terms, then the numbers.'}
+  ].concat(pFinish(S,K,r));
+  const stmt='Prove that the sum of '+PCOUNT[count]+' consecutive '+noun+' is '+(r===0?(K===2?'always even':'always a multiple of '+K):(K===2?'always odd':'always '+multWords(K,r)))+'.';
+  return {q:pq(pw(stmt)),eg:list.slice(0,3).map(t=>exprHTML(t)).join(', ')+', …',answer:pConc(S,K,r),steps:steps,
+    verify(){return numsOk(val,K,r);}};
+}
+function proofParity(R){
+  const even=[PN(2)],odd=[PN(2),PK(1)],evenM=[PM(2)],oddM=[PM(2),PK(1)];
+  if(R.chance(0.45)){
+    const t=R.pick([
+      {s:'the sum of two even numbers is always even',A:even,B:evenM,op:1,r:0},
+      {s:'the sum of two odd numbers is always even',A:odd,B:oddM,op:1,r:0},
+      {s:'the sum of an even number and an odd number is always odd',A:even,B:oddM,op:1,r:1},
+      {s:'the difference between two odd numbers is always even',A:odd,B:oddM,op:-1,r:0},
+      {s:'the product of two odd numbers is always odd',A:odd,B:oddM,op:0,r:1},
+      {s:'the product of two even numbers is always a multiple of 4',A:even,B:evenM,op:0,r:0,k:4},
+      {s:'the product of an even number and an odd number is always even',A:even,B:oddM,op:0,r:0}
+    ]);
+    const k=t.k||2;
+    const raw=t.op===0?expandProd(t.A,t.B):t.A.concat(pScale(t.B,t.op)),S=simplify(raw);
+    const joined=t.op===0?inBr(t.A)+inBr(t.B):inBr(t.A)+opSpan(t.op)+inBr(t.B);
+    const steps=[{t:'Write each number using algebra',nx:'Define',lines:[pmx(exprHTML(t.A))+' '+pw('and')+' '+pmx(exprHTML(t.B))],
+        n:'Use a <b>different letter</b> for the second number, because the two numbers need not be connected. n and m are integers.'},
+      {t:t.op===0?'Multiply them':t.op>0?'Add them':'Subtract them',nx:t.op===0?'Multiply':t.op>0?'Add':'Subtract',lines:[joined,EQ+exprHTML(S)],n:''}
+    ].concat(pFinish(S,k,t.r));
+    const val=(n,m)=>{const a=(t.A===even?2*n:2*n+1),b=(t.B===evenM?2*m:2*m+1);return t.op===0?a*b:a+t.op*b;};
+    return {q:pq(pw('Prove that '+t.s+'.')),eg:joined,answer:pConc(S,k,t.r),steps:steps,
+      verify(){for(let n=-4;n<=6;n++)for(let m=-4;m<=6;m++)if(((val(n,m)-t.r)%k+k)%k)return false;return true;}};
+  }
+  const isOdd=R.chance(0.65),a=R.int(2,9),b=R.int(1,9),base=isOdd?odd:even;
+  const raw=pScale(base,a).concat([PK(b)]),S=simplify(raw),konst=(isOdd?a:0)+b,r=konst%2;
+  const word=isOdd?'odd':'even';
+  const steps=[{t:'Write the '+word+' number using algebra',nx:'Define',lines:[exprHTML(base)],n:'n is an integer.'},
+    {t:'Multiply by '+a+' and add '+b,nx:'Build it',lines:[nspan(a)+inBr(base)+opSpan(1)+nspan(b),EQ+exprHTML(S)],n:''}
+  ].concat(pFinish(S,2,r));
+  return {q:pq(pw('Prove that when an '+word+' number is multiplied by '+a+' and then '+b+' is added, the result is always '+(r?'odd':'even')+'.')),
+    eg:nspan(a)+inBr(base)+opSpan(1)+nspan(b),answer:pConc(S,2,r),steps:steps,
+    verify(){return numsOk(n=>a*(isOdd?2*n+1:2*n)+b,2,r);}};
+}
+/* sums and differences of squares; each entry: two brackets, + or −, and what the result is */
+function proofSquares(R,ctx){
+  const type=R.int(1,10);
+  let A,B,op=-1,k,r=0,stmt,note='n is an integer.';
+  if(type<=3){
+    const g=R.int(2,9);A=[PN(1),PK(g)];B=[PN(1)];k=g%2?g:2*g;
+    stmt='Prove that the difference between the squares of two integers that differ by '+g+' is always a multiple of '+k+'.';
+  }else if(type<=5){
+    const j=R.int(1,6);A=[PN(2),PK(2*j+1)];B=[PN(2),PK(1)];k=j%2?8*j:4*j;
+    stmt=j===1?'Prove that the difference between the squares of two consecutive odd numbers is always a multiple of 8.'
+      :'Prove that the difference between the squares of two odd numbers which differ by '+(2*j)+' is always a multiple of '+k+'.';
+  }else if(type<=7){
+    const j=R.int(1,6);A=[PN(2),PK(2*j)];B=[PN(2)];k=j%2?4*j:8*j;
+    stmt=j===1?'Prove that the difference between the squares of two consecutive even numbers is always a multiple of 4.'
+      :'Prove that the difference between the squares of two even numbers which differ by '+(2*j)+' is always a multiple of '+k+'.';
+  }else if(type===8){
+    op=1;A=[PN(2),PK(1)];B=[PN(2),PK(3)];k=8;r=2;
+    stmt='Prove that the sum of the squares of two consecutive odd numbers is always 2 more than a multiple of 8.';
+  }else if(type===9){
+    op=1;A=[PN(1)];B=[PN(1),PK(1)];k=2;r=1;
+    stmt='Prove that the sum of the squares of two consecutive integers is always odd.';
+  }else{
+    op=1;A=[PN(2)];B=[PN(2),PK(2)];k=4;r=0;
+    stmt='Prove that the sum of the squares of two consecutive even numbers is always a multiple of 4.';
+  }
+  const big=op<0?A:B,small=op<0?B:A;
+  const first=op<0?big:A,second=op<0?small:B;
+  const x=pSquare(first,'Square the '+(op<0?'larger':'first')+' number'),y=pSquare(second,'Square the '+(op<0?'smaller':'second')+' number');
+  const all=x.sq.concat(pScale(y.sq,op)),S=simplify(all);
+  const val=n=>sumEv(first,{n:n})**2+op*sumEv(second,{n:n})**2;
+  const e1=sumEv(first,{n:3}),e2=sumEv(second,{n:3});
+  const steps=[pTry([nspan(e1)+'<sup>2</sup>'+opSpan(op)+nspan(e2)+'<sup>2</sup>'+EQ+nspan(numS(val(3)))]),
+    {t:'Write the numbers using n',nx:'Define',lines:[pmx(exprHTML(second))+' '+pw('and')+' '+pmx(exprHTML(first))],n:note},
+    x.step,y.step,
+    {t:op<0?'Subtract':'Add',nx:op<0?'Subtract':'Add',lines:[exprHTML(x.sq)+opSpan(op)+inBr(y.sq),EQ+exprHTML(S)],
+      n:op<0?'Every sign in the second bracket changes when you subtract it.':''}
+  ].concat(pFinish(S,k,r));
+  if(op<0){
+    if(ctx.pf==='exp')x.step.tog=pTog(ctx);
+    else{
+      const w=pDots(first,second,ctx);
+      steps.splice(2,steps.length-3,w.steps[0],w.steps[1],pDotsFactor(w,S,k));
+    }
+  }
+  return {q:pq(pw(stmt)),eg:sqOf(first)+opSpan(op)+sqOf(second),answer:op<0&&ctx.pf!=='exp'?pDotsConc(first,second,S,k):pConc(S,k,r),steps:steps,
+    verify(){return numsOk(val,k,r);}};
+}
+function proofPositive(R){
+  const p=sgnInt(R,1,7,0.5),r=R.chance(0.15)?0:R.int(1,9);
+  const br=[PN(1),PK(p)],expr=[PN(1,2),PN(2*p),PK(p*p+r)],word=r?'always positive':'never negative';
+  const sq=sqOf(br),done=sq+(r?opSpan(1)+nspan(r):'');
+  const steps=[
+    pTry([0,2,-3].map(n=>pw('n = '+numS(n)+':')+' '+nspan(n*n+2*p*n+p*p+r))),
+    {t:'Complete the square: halve the number of n',nx:'Halve it',lines:[sq+EQ+exprHTML(simplify(expandProd(br,br)))],
+      n:'Half of '+numS(2*p)+' is '+numS(p)+', so start with this square.'},
+    {t:'Adjust the number term',nx:'Adjust',lines:[exprHTML(expr)+EQ+done],
+      n:r?'The square gives '+(p*p)+' but we need '+(p*p+r)+', so add '+r+'.':'The number term already matches.'},
+    {t:'Use the key fact',nx:'Key fact',lines:[sq+'<span class="eqs">≥</span>'+nspan(0)],n:'A real number squared is never negative. It is 0 only when n = '+numS(-p)+'.'},
+    {t:'Conclude',nx:'Conclusion',lines:[done+'<span class="eqs">≥</span>'+nspan(r)+(r?'<span class="eqs">&gt;</span>'+nspan(0):'')],
+      n:'So the expression is '+word+', whatever the value of n.'}
+  ];
+  return {q:pq(pw('Prove that')+' '+pmx(exprHTML(expr))+' '+pw('is '+(r?'positive':'never negative')+' for all values of')+' '+pmx(pN())),eg:exprHTML(expr),
+    answer:pans(pmx(exprHTML(expr)+EQ+done+'<span class="eqs">≥</span>'+nspan(r))+pw(', so it is '+word+'.')),steps:steps,
+    verify(){for(let n=-20;n<=20;n+=0.5){const v=n*n+2*p*n+p*p+r;if(r?v<=0:v<0)return false;}return true;}};
+}
+const isPrime=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;};
+/* a false statement: claim words, maths for the tile, the value to choose, the working and why it fails */
+function counterItem(R){
+  const t=R.int(1,9);
+  if(t<=2){
+    const a=R.int(1,9),lhs=sqOf([PN(1),PK(a)]),rhs=exprHTML([PN(1,2),PK(a*a)]);
+    return {claim:pmx(lhs+EQ+rhs)+' '+pw('for all values of')+' '+pmx(pN()),eg:lhs+EQ+rhs,pick:'n = 1',
+      work:[pw('LHS:')+' '+nspan(1+a)+'<sup>2</sup>'+EQ+nspan((1+a)**2),pw('RHS:')+' '+nspan(1)+opSpan(1)+nspan(a*a)+EQ+nspan(1+a*a)],
+      why:(1+a)**2+' ≠ '+(1+a*a),check:(1+a)**2!==1+a*a};
+  }
+  if(t===3){
+    const k=R.int(2,9);
+    return {claim:pmx(exprHTML([PN(1,2)])+'<span class="eqs">≥</span>'+exprHTML([PN(k)]))+' '+pw('for all positive integers')+' '+pmx(pN()),eg:exprHTML([PN(1,2)])+'<span class="eqs">≥</span>'+exprHTML([PN(k)]),pick:'n = 1',
+      work:[exprHTML([PN(1,2)])+EQ+nspan(1),exprHTML([PN(k)])+EQ+nspan(k)],why:'1 is less than '+k,check:1<k};
+  }
+  if(t===4){
+    const k=R.pick([2,4,6,8,10,12]),list=[];for(let i=1;i<=k;i++)list.push(i);const s=k*(k+1)/2;
+    return {claim:pw('The sum of '+(PCOUNT[k]||'twelve')+' consecutive integers is always a multiple of '+k),eg:pN()+opSpan(1)+inBr([PN(1),PK(1)])+opSpan(1)+'…',pick:'1 to '+k,
+      work:[numSum(list)+EQ+nspan(s)],why:s+' is not a multiple of '+k,check:s%k!==0};
+  }
+  if(t===5){
+    const p=R.pick([5,11,17,41]),sg=R.chance(0.5)?1:-1,n=sg>0?p-1:p,v=n*n+sg*n+p,e=[PN(1,2),PN(sg),PK(p)];
+    return {claim:pmx(exprHTML(e))+' '+pw('is prime for all positive integers')+' '+pmx(pN()),eg:exprHTML(e),pick:'n = '+n,
+      work:[nspan(n)+'<sup>2</sup>'+opSpan(sg)+nspan(n)+opSpan(1)+nspan(p)+EQ+nspan(v),nspan(v)+EQ+nspan(p)+TIMES+nspan(v/p)],
+      why:v+' is not prime',check:!isPrime(v),hint:'Look for a value that makes every term share the factor '+p+'.'};
+  }
+  if(t===6){
+    const k=R.int(2,9);
+    return {claim:pw('If')+' '+pmx(exprHTML([PN(1,2)])+EQ+nspan(k*k))+' '+pw('then')+' '+pmx(pN()+EQ+nspan(k)),eg:exprHTML([PN(1,2)])+EQ+nspan(k*k),pick:'n = '+MINUS+k,
+      work:['('+nspan(MINUS+k)+')<sup>2</sup>'+EQ+nspan(k*k)],why:'n² = '+k*k+' is true but n = '+k+' is not',check:(-k)*(-k)===k*k};
+  }
+  if(t===7){
+    const k=R.int(3,9);
+    return {claim:pw('The product of a positive integer and '+k+' is always even'),eg:exprHTML([PN(k)]),pick:'the integer 1',
+      work:[nspan(1)+TIMES+nspan(k)+EQ+nspan(k)],why:k+' is odd',check:k%2===1,need:k%2===1};
+  }
+  if(t===8){
+    const k=R.int(1,12),n=k%2?0:1,v=n*n+k,e=[PN(1,2),PK(k)];
+    return {claim:pmx(exprHTML(e))+' '+pw('is even for all integers')+' '+pmx(pN()),eg:exprHTML(e),pick:'n = '+n,
+      work:[nspan(n)+'<sup>2</sup>'+opSpan(1)+nspan(k)+EQ+nspan(v)],why:v+' is odd',check:v%2===1};
+  }
+  const o=R.pick([
+    {claim:'The sum of two prime numbers is always even',eg:nspan(2)+opSpan(1)+nspan(3),pick:'2 and 3',work:nspan(2)+opSpan(1)+nspan(3)+EQ+nspan(5),why:'5 is odd'},
+    {claim:'The difference between two prime numbers is always even',eg:nspan(5)+opSpan(-1)+nspan(2),pick:'5 and 2',work:nspan(5)+opSpan(-1)+nspan(2)+EQ+nspan(3),why:'3 is odd'},
+    {claim:'The square of a number is always greater than or equal to the number',eg:exprHTML([PN(1,2)])+'<span class="eqs">≥</span>'+pN(),pick:'n = 0.5',work:nspan('0.5')+'<sup>2</sup>'+EQ+nspan('0.25'),why:'0.25 is less than 0.5'},
+    {claim:'The cube of a number is always greater than its square',eg:exprHTML([PN(1,3)])+'<span class="eqs">&gt;</span>'+exprHTML([PN(1,2)]),pick:'n = '+MINUS+'2',work:'('+nspan(MINUS+'2')+')<sup>3</sup>'+EQ+nspan(MINUS+'8'),why:MINUS+'8 is less than 4'},
+    {claim:'The product of two numbers is always greater than their sum',eg:nspan(1)+TIMES+nspan(5),pick:'1 and 5',work:nspan(1)+TIMES+nspan(5)+EQ+nspan(5)+', '+nspan(1)+opSpan(1)+nspan(5)+EQ+nspan(6),why:'5 is less than 6'},
+    {claim:'All prime numbers are odd',eg:nspan(2),pick:'2',work:nspan(2)+EQ+nspan(1)+TIMES+nspan(2),why:'2 is prime and even'},
+    {claim:'n² + 1 is prime for every even number n',eg:exprHTML([PN(1,2),PK(1)]),pick:'n = 8',work:nspan(8)+'<sup>2</sup>'+opSpan(1)+nspan(1)+EQ+nspan(65)+EQ+nspan(5)+TIMES+nspan(13),why:'65 is not prime'},
+    {claim:'2ⁿ − 1 is prime whenever n is prime',eg:nspan(2)+'<sup><i>n</i></sup>'+opSpan(-1)+nspan(1),pick:'n = 11',work:nspan(2)+'<sup>11</sup>'+opSpan(-1)+nspan(1)+EQ+nspan(2047)+EQ+nspan(23)+TIMES+nspan(89),why:'2047 is not prime'}
+  ]);
+  const claim=o.claim.replace('n²',pmx(exprHTML([PN(1,2)]))).replace('2ⁿ',pmx(nspan(2)+'<sup><i>n</i></sup>'));
+  return {claim:pw(claim),eg:o.eg,pick:o.pick,work:[o.work],why:o.why,check:true};
+}
+function proofCounter(R){
+  let it;do{it=counterItem(R);}while(it.need===false);
+  const steps=[
+    {t:'What do we need?',nx:'The plan',lines:[pw('Just <b>one</b> example where it fails.')],n:'“For all” or “always” is false if it fails even once. This is called a counterexample.'},
+    {t:'Choose a value to test',nx:'Choose',lines:[pw('Try '+it.pick)],n:it.hint||'Good values to try: 0, 1, 2, negatives and fractions.'},
+    {t:'Work it out',nx:'Work it out',lines:it.work,n:''},
+    {t:'Conclude',nx:'Conclusion',lines:[pw(it.why+', so the statement is <b>false</b>.')],n:'Say which value you used and why it breaks the statement.'}
+  ];
+  return {q:pq(pw('Show that this statement is false:')+' '+it.claim),eg:it.eg,
+    answer:pans(pw('False. Counterexample: '+it.pick+' ('+it.why+').')),steps:steps,
+    verify(){return it.check===true;}};
+}
+const PROOF_GEN=[proofIdentity,proofSquaresMultiple,proofConsecutive,proofParity,proofSquares,proofPositive,proofCounter];
+function proofTidy(q,d){
+  q.d=d;q.prose=true;
+  /* long lines may wrap before a + or − (arrow diagrams stay on one line) */
+  q.steps.forEach(st=>{st.lines=st.lines.map(l=>l.indexOf('class="arw')<0?l.replace(/<span class="op">/g,'<wbr><span class="op">'):l);});
+  q.answer=q.answer.replace(/<span class="op">/g,'<wbr><span class="op">');
+  return q;
+}
+function genProof(R,d,ctx){return proofTidy(PROOF_GEN[d-1](R,ctx),d);}
+
+/* ---------- 9e. Level 14: going further ----------
+   Harder proofs that build on Level 13. Every difficulty can make at least 20 different questions. */
+const digitM=(c,l)=>M.make(c,{[l]:1});
+const placeValue=(ws,ls)=>ws.map((w,i)=>digitM(w,ls[i]));
+function furtherDigits(R){
+  const ab=['a','b'],abc=['a','b','c'],abcd=['a','b','c','d'];
+  /* [words, letters, place values of the number, what is taken or added, k] */
+  const items=[
+    ['the difference between a two-digit number and its reverse',ab,[10,1],[1,10],-1,9],
+    ['the sum of a two-digit number and its reverse',ab,[10,1],[1,10],1,11],
+    ['the difference between a three-digit number and its reverse',abc,[100,10,1],[1,10,100],-1,99],
+    ['the difference between a three-digit number and its reverse',abc,[100,10,1],[1,10,100],-1,9],
+    ['the difference between a three-digit number and its reverse',abc,[100,10,1],[1,10,100],-1,11],
+    ['the difference between a four-digit number and its reverse',abcd,[1000,100,10,1],[1,10,100,1000],-1,9],
+    ['a two-digit number minus the sum of its digits',ab,[10,1],[1,1],-1,9],
+    ['a three-digit number minus the sum of its digits',abc,[100,10,1],[1,1,1],-1,9],
+    ['a four-digit number minus the sum of its digits',abcd,[1000,100,10,1],[1,1,1,1],-1,9],
+    ['a two-digit number with both digits the same',['a'],[11],null,0,11],
+    ['a three-digit number with all its digits the same',['a'],[111],null,0,37],
+    ['a three-digit number with all its digits the same',['a'],[111],null,0,3],
+    ['a four-digit palindrome (digits abba)',ab,[1001,110],null,0,11],
+    ['a four-digit number of the form abab',ab,[1010,101],null,0,101]
+  ];
+  [7,11,13,77,91,143,1001].forEach(k=>items.push(['a six-digit number of the form abcabc',abc,[100100,10010,1001],null,0,k]));
+  [3,7,13,37].forEach(k=>items.push(['a six-digit number of the form ababab',ab,[101010,10101],null,0,k]));
+  const it=R.pick(items),words=it[0],ls=it[1],ws=it[2],other=it[3],op=it[4],k=it[5];
+  const N=placeValue(ws,ls),O=other?placeValue(other,ls):[],all=N.concat(pScale(O,op)),S=simplify(all);
+  const name=words.indexOf('abba')>0?'abba':words.indexOf('abcabc')>0?'abcabc':words.indexOf('ababab')>0?'ababab':words.indexOf('abab')>0?'abab':'';
+  const written=name==='abba'?[1000,100,10,1].map((w,i)=>digitM(w,'abba'[i])):name?name.split('').map((l,i)=>digitM(Math.pow(10,name.length-1-i),l)):N;
+  const inner=S.map(t=>M.make(t.c/k,t.v)),form=nspan(k)+inBr(inner);
+  const lines=[pw('number')+EQ+exprHTML(written)];
+  if(name)lines.push(EQ+exprHTML(N));
+  if(other)lines.push(pw(op<0&&words.indexOf('digits')>0?'sum of digits':'reverse')+EQ+exprHTML(words.indexOf('digits')>0?ls.map(l=>digitM(1,l)):O));
+  const steps=[{t:'Write it using place value',nx:'Place value',lines:lines,
+    n:'Each letter is one digit. A two-digit number with digits a and b is 10a + b, not ab.'}];
+  if(other)steps.push({t:op<0?'Subtract':'Add',nx:op<0?'Subtract':'Add',lines:[inBr(N)+opSpan(op)+inBr(O),EQ+exprHTML(S)],n:op<0?'Every sign in the second bracket changes.':''});
+  steps.push({t:'Factorise to show '+k+' is a factor',nx:'Factorise',lines:[exprHTML(S)+EQ+form],n:'This is the key line.'},
+    {t:'Conclude',nx:'Conclusion',lines:[pmx(exprHTML(inner))+' '+pw('is an integer, so the result is a multiple of '+k+'.')],n:''});
+  const val=(ds,w)=>ds.reduce((s,d,i)=>s+d*w[i],0);
+  return {q:pq(pw('Prove that '+words+' is always a multiple of '+k+'.')),eg:exprHTML(placeValue([10,1],ab)),
+    answer:pans(pmx(exprHTML(S)+EQ+form)+pw(', a multiple of '+k+'.')),steps:steps,
+    verify(){for(let i=0;i<60;i++){const ds=ls.map(()=>Math.floor(Math.random()*10));if((val(ds,ws)+(other?op*val(ds,other):0))%k)return false;}return true;}};
+}
+function furtherTrick(R){
+  const n=[PN(1)],square=R.chance(0.3);
+  let text,rows=[],result,run;
+  if(square){
+    const a=2*R.int(1,12);result=a/2;
+    text=['add '+a,'square the answer','subtract the square of your number','divide by '+(2*a),'take away your number'];
+    const big=[PN(1),PK(a)],sq=simplify(expandProd(big,big)),d=[PN(2*a),PK(a*a)];
+    rows=[exprHTML(big),sqOf(big)+EQ+exprHTML(sq),exprHTML(d),fracHTML(exprHTML(d),nspan(2*a))+EQ+exprHTML([PN(1),PK(a/2)]),nspan(a/2)];
+    run=x=>((x+a)*(x+a)-x*x)/(2*a)-x;
+  }else{
+    const a=R.int(1,12),b=R.int(2,9),j=R.int(1,9),c=b*j;result=a-j;
+    text=['add '+a,'multiply by '+b,'subtract '+c,'divide by '+b,'take away your number'];
+    const s1=[PN(1),PK(a)],s2=[PN(b),PK(a*b)],s3=simplify(s2.concat([PK(-c)])),s4=simplify([PN(1),PK(a-j)]);
+    rows=[exprHTML(s1),nspan(b)+inBr(s1)+EQ+exprHTML(s2),exprHTML(s3.length?s3:[PK(0)]),
+      fracHTML(exprHTML(s3),nspan(b))+EQ+exprHTML(s4),nspan(numS(a-j))];
+    run=x=>((x+a)*b-c)/b-x;
+  }
+  const ex=7,steps=[pTry([pw('Start with 7. The answer is')+' '+nspan(numS(result))+pw('.')]),
+    {t:'Call the number n',nx:'Call it n',lines:[pmx(pN())],n:'n stands for any number at all.'}];
+  text.forEach((t,i)=>steps.push({t:t.charAt(0).toUpperCase()+t.slice(1),nx:'Next instruction',lines:[rows[i]],n:''}));
+  steps.push({t:'Conclude',nx:'Conclusion',lines:[pw('The n has gone, so the answer is always '+numS(result)+'.')],n:'It does not depend on the number chosen.'});
+  return {q:pq(pw('Think of a number, '+text.join(', ')+'. Prove that the answer is always '+numS(result)+'.')),eg:pN()+opSpan(1)+nspan(ex),
+    answer:pans(pw('Starting with n, every step simplifies to '+numS(result)+', which does not depend on n.')),steps:steps,
+    verify(){for(let x=-8;x<=12;x++)if(Math.abs(run(x)-result)>1e-9)return false;return true;}};
+}
+function furtherCubes(R){
+  const type=R.int(1,3),br=c=>inBr([PN(1),PK(c)]);
+  let e,m,lines,why,val;
+  if(type===1){
+    const k=R.int(1,7);e=[PN(k,3),PN(-k)];m=6*k;val=n=>k*(n*n*n-n);
+    const pre=k>1?nspan(k):'';
+    lines=[exprHTML(e)];if(k>1)lines.push(EQ+nspan(k)+inBr([PN(1,3),PN(-1)]));
+    lines.push(EQ+pre+pN()+inBr([PN(1,2),PK(-1)]),EQ+pre+br(-1)+pN()+br(1));why='';
+  }else if(type===2){
+    const k=R.int(1,5),s=R.chance(0.5)?1:-1;e=[PN(k,3),PN(3*s*k,2),PN(2*k)];m=6*k;val=n=>k*(n*n*n+3*s*n*n+2*n);
+    const pre=k>1?nspan(k):'';
+    lines=[exprHTML(e),EQ+pre+pN()+inBr([PN(1,2),PN(3*s),PK(2)]),EQ+pre+pN()+br(s)+br(2*s)];why='';
+  }else{
+    const j=R.pick([-4,-3,-2,-1,1,2,3,4,5]),c=6*j-1;e=[PN(1,3),PN(c)];m=6;val=n=>n*n*n+c*n;
+    lines=[exprHTML(e),EQ+inBr([PN(1,3),PN(-1)])+opSpan(j)+nspan(Math.abs(6*j))+pN(),EQ+br(-1)+pN()+br(1)+opSpan(j)+monoHTML(PN(6*Math.abs(j)))];
+    why='Split the n term so that n³ − n appears: it factorises into three consecutive integers.';
+  }
+  const k=m/6;
+  const steps=[pTry([1,2,3,4].map(n=>pw('n = '+n+':')+' '+nspan(numS(val(n))))),
+    {t:'Factorise',nx:'Factorise',lines:lines,n:why||'Common factor first, then factorise what is left.'},
+    {t:'Spot the three consecutive integers',nx:'Key fact',lines:[pmx(br(-1)+pN()+br(1))+' '+pw('or')+' '+pmx(pN()+br(1)+br(2))],
+      n:'In three consecutive integers at least one is even and exactly one is a multiple of 3, so their product is a multiple of 6.'},
+    {t:'Conclude',nx:'Conclusion',lines:[pw(type===3?'Both parts are multiples of 6, so their total is a multiple of 6.':'The product is a multiple of 6'+(k>1?', and it is multiplied by '+k+', so the result is a multiple of '+m+'.':'.'))],n:''}];
+  return {q:pq(pw('Prove that')+' '+pmx(exprHTML(e))+' '+pw('is a multiple of '+m+' for all integers')+' '+pmx(pN())),eg:exprHTML(e),
+    answer:pans(pw(type===3?'It is (n − 1)n(n + 1) plus a multiple of 6, so it is a multiple of 6.':'It is '+(k>1?k+' × ':'')+'a product of three consecutive integers, so it is a multiple of '+m+'.')),steps:steps,
+    verify(){return numsOk(val,m,0);}};
+}
+function furtherSequence(R){
+  if(R.chance(0.5)){
+    const a=R.int(2,5),p=R.int(1,6),r=R.int(1,9),e=[PN(a,2),PN(-2*a*p),PK(a*p*p+r)];
+    const br=[PN(1),PK(-p)],sq=sqOf(br),done=nspan(a)+sq+opSpan(1)+nspan(r),val=n=>a*n*n-2*a*p*n+a*p*p+r;
+    const steps=[pTry([1,2,3].map(n=>pw('term '+n+':')+' '+nspan(val(n)))),
+      {t:'Take the factor out of the n terms',nx:'Factor out',lines:[exprHTML(e)+EQ+nspan(a)+inBr([PN(1,2),PN(-2*p)])+opSpan(1)+nspan(a*p*p+r)],n:''},
+      {t:'Complete the square',nx:'Complete it',lines:[EQ+nspan(a)+'<span class="op">[</span>'+sq+opSpan(-1)+nspan(p*p)+'<span class="op">]</span>'+opSpan(1)+nspan(a*p*p+r),EQ+done],n:''},
+      {t:'Use the key fact',nx:'Key fact',lines:[sq+'<span class="eqs">≥</span>'+nspan(0)],n:'A square is never negative.'},
+      {t:'Conclude',nx:'Conclusion',lines:[done+'<span class="eqs">≥</span>'+nspan(r)+'<span class="eqs">&gt;</span>'+nspan(0)],n:'So every term of the sequence is positive.'}];
+    return {q:pq(pw('The nth term of a sequence is')+' '+pmx(exprHTML(e))+pw('. Prove that every term is positive.')),eg:exprHTML(e),
+      answer:pans(pmx(exprHTML(e)+EQ+done+'<span class="eqs">≥</span>'+nspan(r))+pw(', so every term is positive.')),steps:steps,
+      verify(){for(let n=1;n<=40;n++)if(val(n)<=0)return false;return true;}};
+  }
+  const b=sgnInt(R,1,9,0.4),c=sgnInt(R,1,9,0.4),e=[PN(1,2),PN(b),PK(c)],val=n=>n*n+b*n+c;
+  const next=[PN(1),PK(1)],expanded=simplify(expandProd(next,next).concat([PN(b),PK(b),PK(c)]));
+  const S=simplify(expanded.concat(pScale(e,-1))),r=((1+b)%2+2)%2,word=r?'odd':'even',f=pForm(S,2,r);
+  const steps=[pTry([pw('terms:')+' '+[1,2,3,4].map(n=>nspan(numS(val(n)))).join(', ')]),
+    {t:'Write the next term: replace n with n + 1',nx:'Next term',lines:[sqOf(next)+opSpan(b)+nspan(Math.abs(b))+inBr(next)+opSpan(c)+nspan(Math.abs(c)),EQ+exprHTML(expanded)],n:''},
+    {t:'Subtract the nth term',nx:'Subtract',lines:[inBr(expanded)+opSpan(-1)+inBr(e),EQ+exprHTML(S)],n:'Every sign in the second bracket changes.'}
+  ].concat(pFinish(S,2,r));
+  return {q:pq(pw('The nth term of a sequence is')+' '+pmx(exprHTML(e))+pw('. Prove that the difference between consecutive terms is always '+word+'.')),eg:exprHTML(e),
+    answer:pans(pmx(exprHTML(S)+EQ+f.html)+pw(', which is '+word+'.')),steps:steps,
+    verify(){for(let n=1;n<=20;n++)if((((val(n+1)-val(n))%2)+2)%2!==r)return false;return true;}};
+}
+function furtherTriples(R){
+  const T=(c,n,m)=>M.make(c,{n:n||0,m:m||0});
+  const type=R.int(1,4);
+  let A,B,C,note='n is an integer greater than 1.';
+  if(type===1){const a=R.int(1,9);A=[T(2*a,1)];B=[T(1,2),T(-a*a)];C=[T(1,2),T(a*a)];if(a>1)note='n is an integer greater than '+a+'.';}
+  else if(type===2){const k=R.int(1,7);A=[T(2*k,1),T(k)];B=[T(2*k,2),T(2*k,1)];C=[T(2*k,2),T(2*k,1),T(k)];note='n is a positive integer.';}
+  else if(type===3){const k=R.int(1,7);A=[T(4*k,1)];B=[T(4*k,2),T(-k)];C=[T(4*k,2),T(k)];note='n is a positive integer.';}
+  else{const k=R.int(1,5);A=[T(2*k,1,1)];B=[T(k,2),T(-k,0,2)];C=[T(k,2),T(k,0,2)];note='n and m are positive integers with n greater than m.';}
+  const sq=X=>simplify(expandProd(X,X)),a2=sq(A),b2=sq(B),c2=sq(C),sum=simplify(a2.concat(b2));
+  const sides=[A,B,C].map(x=>pmx(exprHTML(x)));
+  const step=(X,X2,t)=>X.length===1?{t:t,nx:'Square it',lines:[sqOf(X)+EQ+exprHTML(X2)],n:''}
+    :{t:t,nx:'Square it',lines:[sqOf(X)+EQ+inBr(X)+inBr(X),EQ+exprHTML(expandProd(X,X)),EQ+exprHTML(X2)],n:'Every term in one bracket multiplies every term in the other.'};
+  const steps=[{t:'Decide what must be shown',nx:'The plan',lines:[pw('shortest² + other² = longest²')],
+      n:'If the squares of two sides add up to the square of the third, the triangle is right-angled. '+pmx(exprHTML(C))+' is the longest side. '+note},
+    step(A,a2,'Square the first side'),step(B,b2,'Square the second side'),
+    {t:'Add them',nx:'Add',lines:[exprHTML(a2)+opSpan(1)+inBr(b2),EQ+exprHTML(sum)],n:''},
+    step(C,c2,'Square the longest side'),
+    {t:'Conclude',nx:'Conclusion',lines:[pw('Both give')+' '+pmx(exprHTML(c2))+pw(', so the triangle is right-angled.')],n:'This is Pythagoras’ theorem used in reverse.'}];
+  return {q:pq(pw('A triangle has sides')+' '+sides[0]+', '+sides[1]+' '+pw('and')+' '+sides[2]+pw('. Prove that it is right-angled.')),eg:exprHTML(A)+', '+exprHTML(B),
+    answer:pans(pmx(sqOf(A)+opSpan(1)+sqOf(B)+EQ+exprHTML(sum)+EQ+sqOf(C))+pw(', so it is right-angled.')),steps:steps,
+    verify(){for(let i=0;i<8;i++){const m=1+i%3,n=12+i,v={n:n,m:m};if(sumEv(A,v)**2+sumEv(B,v)**2!==sumEv(C,v)**2)return false;}return true;}};
+}
+function furtherProducts(R){
+  let a,b;
+  if(R.chance(0.3)){a=1;b=2;}else{do{a=R.int(1,7);b=R.int(a+1,8);}while((a*b)%2);}
+  const h=a*b/2,C=h*h,s=a+b,br=c=>inBr([PN(1),PK(c)]);
+  const P=()=>varHTML('p',1),u=[PN(1,2),PN(s)],root=[PN(1,2),PN(s),PK(h)];
+  const factors=pN()+br(a)+br(b)+br(s);
+  const val=n=>n*(n+a)*(n+b)*(n+s)+C;
+  const pe=M.make(1,{p:1}),p2=M.make(1,{p:2});
+  const words=a===1&&b===2?'the product of four consecutive integers, plus 1,':'';
+  const steps=[pTry([1,2,3].map(n=>pw('n = '+n+':')+' '+nspan(val(n))+EQ+nspan(Math.abs(n*n+s*n+h))+'<sup>2</sup>')),
+    {t:'Pair the brackets cleverly',nx:'Pair them',lines:[pN()+br(s)+EQ+exprHTML(u),br(a)+br(b)+EQ+exprHTML(u.concat([PK(a*b)]))],
+      n:'Pairing the first with the last, and the middle two, gives the same n² and n terms twice.'},
+    {t:'Use one letter for the repeated part',nx:'Substitute',lines:[pw('Let')+' '+P()+EQ+exprHTML(u),P()+inBr([pe,PK(a*b)])+opSpan(1)+nspan(C)],n:''},
+    {t:'Expand and factorise',nx:'Factorise',lines:[EQ+exprHTML([p2,M.make(a*b,{p:1}),PK(C)]),EQ+inBr([pe,PK(h)])+'<sup>2</sup>'],n:'It is a perfect square.'},
+    {t:'Put n back',nx:'Put n back',lines:[inBr(root)+'<sup>2</sup>'],n:''},
+    {t:'Conclude',nx:'Conclusion',lines:[pmx(exprHTML(root))+' '+pw('is an integer, so the expression is a square number.')],n:''}];
+  const e=factors+opSpan(1)+nspan(C);
+  return {q:pq(pw('Prove that')+' '+pmx(e)+' '+pw('is a square number for all positive integers')+' '+pmx(pN())),eg:e,
+    answer:pans(pmx(e+EQ+inBr(root)+'<sup>2</sup>')+pw(', a square number.')),steps:steps,
+    verify(){for(let n=1;n<=12;n++){const r=n*n+s*n+h;if(val(n)!==r*r)return false;}return true;}};
+}
+const FURTHER_GEN=[furtherDigits,furtherTrick,furtherCubes,furtherSequence,furtherTriples,furtherProducts];
+function genFurther(R,d,ctx){return proofTidy(FURTHER_GEN[d-1](R),d);}
+
 /* ---------- 10. Level registry, generate(), self-test ----------
    To add a level: push an entry with { id, name, instr, sub:[descriptions], gen(R,d,ctx) }.
    gen returns { instr, q, answer, steps:[{t,lines,n}], d, verify() }.
@@ -2213,14 +2772,29 @@ const LEVELS=[
     'Squares and roots (y = x² + 3, y = √(x − 2))',
     'Subject twice: collect and factorise (5x + 4y = 6xy − u)',
     'Subject twice inside a root (y = √((3x + 6)/(5x − 6)))',
-    'Real formulae (v = u + at, A = ½bh, v² = u² + 2as)']}
+    'Real formulae (v = u + at, A = ½bh, v² = u² + 2as)']},
+  {id:'proof',name:'13. Algebraic proof',instr:'Algebraic proof',setInstr:'Prove or disprove each statement',gen:genProof,sub:[
+    'Prove an identity ((n + 3)(n + 4) − (n + 1)² ≡ 5n + 11)',
+    'Always a multiple ((n + 5)² − (n + 3)²)',
+    'Consecutive integers, evens and odds',
+    'Odd and even numbers (2n, 2n + 1)',
+    'Sums and differences of squares',
+    'Always positive (complete the square)',
+    'Disprove by counterexample']},
+  {id:'further',name:'14. Going further',instr:'Algebraic proof',setInstr:'Prove each statement',gen:genFurther,sub:[
+    'Digit proofs (10a + b)',
+    'Think of a number',
+    'Cubics and consecutive integers (n³ − n)',
+    'Sequences and nth terms',
+    'Pythagorean triples',
+    'Surprising square numbers']}
 ];
 function generate(levelIdx,diff,ctx,seed){
   const R=makeRng(seed),lvl=LEVELS[levelIdx];
   const d=diff===0?R.int(1,lvl.sub.length):diff;
   const q=lvl.gen(R,d,ctx);q.instr=lvl.instr;q.li=levelIdx;q.diff=diff;q.seed=seed;return q;
 }
-const TEST_CTXS=[{letters:'xyz',div:'sign',fq:'ac',rf:'bal'},{letters:'abc',div:'frac',fq:'insp',rf:'fm'},{letters:'mixed',div:'mix',fq:'grid',rf:'bal'}];
+const TEST_CTXS=[{letters:'xyz',div:'sign',fq:'ac',rf:'bal'},{letters:'abc',div:'frac',fq:'insp',rf:'fm',pf:'exp'},{letters:'mixed',div:'mix',fq:'grid',rf:'bal'}];
 function selfTest(perCell){
   const bad=[];let count=0;
   LEVELS.forEach((lvl,li)=>{
@@ -2298,7 +2872,7 @@ if(typeof module!=='undefined'&&module.exports){
 function initUI(){
   const $=id=>document.getElementById(id);
   const KEY='algebraApp',OLDKEY='algebraApp.stage1';
-  const DEF={level:0,diff:1,view:'teach',count:6,letters:'xyz',div:'sign',fq:'ac',rf:'bal',cues:false,colour:true,size:1,incWork:false,pSpace:'small',pAns:'ans',pName:true};
+  const DEF={level:0,diff:1,view:'teach',count:6,letters:'xyz',div:'sign',fq:'ac',rf:'bal',pf:'dots',cues:false,colour:true,size:1,incWork:false,pSpace:'small',pAns:'ans',pName:true};
   let S;
   try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY)||'{}'));}catch(e){S=Object.assign({},DEF);}
   const QS=location.search;
@@ -2318,7 +2892,7 @@ function initUI(){
   });
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
-  const ctx=()=>({letters:S.letters,div:S.div,fq:S.fq,rf:S.rf});
+  const ctx=()=>({letters:S.letters,div:S.div,fq:S.fq,rf:S.rf,pf:S.pf});
   const redraw=()=>drawArrows(document.querySelector('main'));
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   /* the UI fonts have no ² glyph, so powers in level names are drawn as superscripts */
@@ -2349,7 +2923,7 @@ function initUI(){
   function fillHome(){
     $('tiles').innerHTML=LEVELS.map((l,i)=>{
       const eg=generate(i,1,ctx(),1009+i*37);
-      return '<li><button class="tile" data-li="'+i+'"><span class="tn">'+(i+1)+'</span><span class="tname">'+supd(levelName(i))+'</span><span class="teg math">'+eg.q+'</span></button></li>';
+      return '<li><button class="tile" data-li="'+i+'"><span class="tn">'+(i+1)+'</span><span class="tname">'+supd(levelName(i))+'</span><span class="teg math">'+(eg.eg||eg.q)+'</span></button></li>';
     }).join('');
     $('mTeach').setAttribute('aria-pressed',S.view==='teach'?'true':'false');
     $('mSet').setAttribute('aria-pressed',S.view==='set'?'true':'false');
@@ -2465,11 +3039,11 @@ function initUI(){
     let h='<section class="page">'+head('')+
       (S.pName?'<div class="pname"><span>Name</span><span>Date</span></div>':'')+
       '<p class="pi">'+esc(setInstr(S.level))+'.</p>'+
-      '<ol class="pq sp-'+S.pSpace+'">'+items.map((q,i)=>'<li><span class="pn">'+(i+1)+'</span><span class="math">'+q.q+'</span></li>').join('')+'</ol>'+foot+'</section>';
+      '<ol class="pq sp-'+S.pSpace+(items[0].prose?' prose':'')+'">'+items.map((q,i)=>'<li><span class="pn">'+(i+1)+'</span><span class="math">'+q.q+'</span></li>').join('')+'</ol>'+foot+'</section>';
     if(S.pAns!=='none'){
       const work=S.pAns==='work';
       h+='<section class="page">'+head('Answers')+'<ol class="pa'+(work?' work':'')+'">'+items.map((q,i)=>
-        '<li><div class="arow"><span class="pn">'+(i+1)+'</span><span class="math">'+(work?q.q+'<span class="eqs">=</span>':'')+q.answer+'</span></div>'+
+        '<li><div class="arow"><span class="pn">'+(i+1)+'</span><span class="math">'+(work?q.q+(q.prose?' ':'<span class="eqs">=</span>'):'')+q.answer+'</span></div>'+
         (work&&q.steps.length?stepsHTML(q.steps):'')+'</li>').join('')+'</ol>'+foot+'</section>';
     }
     $('printArea').innerHTML=h;
@@ -2566,7 +3140,7 @@ function initUI(){
 
   /* settings panel */
   function openPanel(){
-    $('sLetters').value=S.letters;$('sDiv').value=S.div;$('sFq').value=S.fq;$('sRf').value=S.rf;
+    $('sLetters').value=S.letters;$('sDiv').value=S.div;$('sFq').value=S.fq;$('sRf').value=S.rf;$('sPf').value=S.pf;
     $('sCount').value=String(S.count);$('sSize').value=String(S.size);$('sCues').checked=!!S.cues;$('sColour').checked=S.colour!==false;
     $('build').textContent=BUILD;openOverlay('panel',$('closePanel'));
   }
@@ -2578,6 +3152,7 @@ function initUI(){
   $('sDiv').addEventListener('change',e=>{S.div=e.target.value;save();invalidate();});
   $('sFq').addEventListener('change',e=>{S.fq=e.target.value;save();invalidate();});
   $('sRf').addEventListener('change',e=>{S.rf=e.target.value;save();invalidate();});
+  $('sPf').addEventListener('change',e=>{S.pf=e.target.value;save();invalidate();});
   $('sCount').addEventListener('change',e=>{S.count=+e.target.value;save();SET.items=null;if(!atHome()&&S.view==='set')buildSet();});
   $('sSize').addEventListener('change',e=>{S.size=+e.target.value;save();applyLook();});
   $('sCues').addEventListener('change',e=>{S.cues=e.target.checked;save();applyLook();});
