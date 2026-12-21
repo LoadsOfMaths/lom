@@ -12,6 +12,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | About Time | `about-time/` |
 | Algebra Lab | `algebra-lab/` |
 | Angle Detective | `angle-detective/` |
+| Angles | `angles/` |
 | Baked Bean Sim | `baked-bean-sim/` |
 | Block Shift | `block-shift/` |
 | Bouncer | `bouncer/` |

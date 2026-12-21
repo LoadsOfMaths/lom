@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Measure and draw angles with a protractor, then explore the angles of regular and irregular polygons.">
+<title>Angles</title>
+<style>
+:root{--orange:#F47B3F;--orange-d:#d9622a;--blue:#3F73B8;--blue-d:#2c5590;--grey:#5b6573;--ink:#1f2937;--card:#fffdf7;--ok:#2f8f5b;--no:#b83a3a;
+  --head:"Super Bouncer","Anak Orang","Baloo 2","Trebuchet MS","Segoe UI Rounded",system-ui,sans-serif;
+  --body:"Anak Orang","Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+html{font-size:clamp(15px,.9vw + 9px,20px)}
+body{margin:0;font-family:var(--body);color:var(--ink);min-height:100vh;
+  background:
+   conic-gradient(from 160deg at 12% -5%,transparent 0 8deg,rgba(255,196,120,.20) 14deg 26deg,transparent 34deg),
+   conic-gradient(from 165deg at 88% -5%,transparent 0 6deg,rgba(130,180,255,.20) 14deg 26deg,transparent 34deg),
+   radial-gradient(ellipse at 50% 115%,#5a2a68 0,transparent 60%),#17142f;
+  background-attachment:fixed}
+button,input{font:inherit}
+button{cursor:pointer}
+.top{display:flex;align-items:center;gap:1rem;padding:.5rem 1rem;color:#fff;border-bottom:4px solid var(--orange);background:rgba(10,8,28,.55)}
+h1{margin:0;font-family:var(--head);font-size:1.9rem;line-height:1.05}
+.tag{font-style:italic;color:#ffd9c4;font-size:.95rem}
+.sp{flex:1}
+.brand{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.wrap{max-width:1150px;margin:0 auto;padding:.7rem}
+.row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.35rem 0}
+.tab,.chip,.btn{border:2px solid var(--blue);background:#fff;color:var(--blue-d);border-radius:999px;padding:.35rem .95rem;font-weight:700;min-height:2.3rem}
+.tab{border-radius:10px;font-size:1.05rem}
+.tab.on,.chip.on{background:var(--blue);color:#fff;border-color:#9fc0ee}
+.modes .tab.on{background:var(--orange);border-color:#ffd9c4}
+.btn.pri{background:var(--orange);border-color:var(--orange-d);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.lab{color:#fff;font-weight:700}
+.card{background:var(--card);border-radius:14px;padding:.7rem .9rem;margin:.5rem 0;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.q{font-size:1.35rem;font-weight:700;margin:.2rem 0}
+.fb{font-weight:700;min-height:1.4em;margin:.4rem 0}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+svg.board{display:block;width:100%;height:auto;max-height:70vh;touch-action:none;user-select:none;-webkit-user-select:none}
+input[type=number]{width:6.5rem;padding:.3rem .5rem;border:2px solid var(--blue);border-radius:8px}
+input[type=range]{width:min(22rem,60vw);accent-color:var(--orange)}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.6rem;align-items:start}
+@media(max-width:800px){.split{grid-template-columns:1fr}h1{font-size:1.5rem}.brand{display:none}svg.board{max-height:none}}
+.facts div{margin:.35rem 0}.facts b{color:var(--orange-d)}
+.hint{color:var(--grey);font-size:.9rem}
+.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h1>Angles</h1><div class="tag">I&rsquo;m Lovin&rsquo; Angles Instead</div></div>
+  <div class="sp"></div><div class="brand" id="brand"></div>
+</div>
+<div class="wrap">
+  <div class="row" id="secs"></div>
+  <div class="row modes" id="modes"></div>
+  <div class="row" id="opts"></div>
+  <div id="view"></div>
+</div>
+<script>
+(function(){
+'use strict';
+const BRANDING = true; // set to false for an unbranded school/TES copy
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const norm=d=>((d%360)+360)%360;
+const diff=(a,b)=>{const d=norm(a-b);return d>180?d-360:d};
+/* screen point at angle a (anticlockwise, degrees) and distance r from (x,y) */
+const pt=(x,y,a,r)=>[x+r*Math.cos(rad(a)),y-r*Math.sin(rad(a))];
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function txt(p,x,y,s,a){const t=el('text',Object.assign({x,y,'text-anchor':'middle','dominant-baseline':'central'},a||{}),p);t.textContent=s;return t}
+function line(p,a,b,stroke,w,extra){return el('line',Object.assign({x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,'stroke-width':w,'stroke-linecap':'round'},extra||{}),p)}
+function arc(p,x,y,r,from,sweep,stroke,w){const a=pt(x,y,from,r),b=pt(x,y,from+sweep,r);
+  return el('path',{d:`M${a} A${r} ${r} 0 ${sweep>180?1:0} 0 ${b}`,fill:'none',stroke,'stroke-width':w},p)}
+function chips(box,label,list,cur,fn,cls){box.innerHTML=label?`<span class="lab">${label}</span>`:'';
+  list.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.className=(cls||'chip')+(v===cur?' on':'');b.textContent=n;b.onclick=()=>fn(v);box.appendChild(b)})}
+function svgPoint(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
+function dragger(svg,node,fn){node.classList.add('drag');node.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
+  let last=svgPoint(svg,e);
+  const mv=ev=>{const p=svgPoint(svg,ev);fn(p,last);last=p};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
+
+/* ================= PROTRACTOR ================= */
+const W=1000,H=700,V=[500,370],R=250;
+const narrow=()=>matchMedia('(max-width:600px)').matches;
+const park=()=>narrow()?{x:500,y:675,rot:0}:{x:285,y:640,rot:0};
+const S={sec:'pro',mode:'learn',level:'acute',turn:false,step:0};
+let A={}, P={x:200,y:600,rot:0};
+
+function newAngle(){
+  const L=S.level==='mixed'?pick(['acute','obtuse','reflex']):S.level;
+  const size=L==='acute'?rnd(15,85):L==='obtuse'?rnd(95,170):rnd(190,345);
+  const base=S.turn?rnd(0,359):pick([0,180]);
+  A={size,base,type:L,arm:base+60,done:false};
+  /* level base: open the angle upwards */
+  if(!S.turn&&base===180){A.base=180-size}
+  A.arm=A.base+(A.base>90&&A.base<270?-40:40);
+  P=park();
+}
+function protractor(g){
+  const grp=el('g',{transform:`translate(${P.x} ${P.y}) rotate(${-P.rot})`},g);
+  const body=el('path',{d:`M${-R-18} 0 A${R+18} ${R+18} 0 0 1 ${R+18} 0 L${R+18} 24 L${-R-18} 24 Z`,fill:'rgba(150,205,255,.28)',stroke:'#2c5590','stroke-width':2},grp);
+  for(let d=0;d<=180;d++){const L=d%10===0?22:d%5===0?16:9;line(grp,pt(0,0,d,R),pt(0,0,d,R-L),'#14345e',d%10===0?2:1)}
+  for(let d=0;d<=180;d+=10){
+    for(const [r,v,c] of [[R-36,180-d,'#14345e'],[R-62,d,'#b84a12']]){const q=pt(0,0,d,r);
+      txt(grp,q[0],d===0||d===180?q[1]-9:q[1],v,{'font-size':r===R-36?17:15,fill:c,'font-weight':700,transform:`rotate(${d===0||d===180?0:90-d} ${q[0]} ${d===0||d===180?q[1]-9:q[1]})`})}
+  }
+  line(grp,[-R,0],[R,0],'#14345e',1.5);line(grp,[0,8],[0,-24],'#14345e',1.5);
+  el('circle',{cx:0,cy:0,r:6,fill:'none',stroke:'#b83a3a','stroke-width':2},grp);
+  grp.querySelectorAll('text,line,circle').forEach(n=>n.style.pointerEvents='none');
+  return {grp,body};
+}
+/* snap the centre onto the vertex, and the zero line onto a fixed arm */
+function snap(){
+  if(Math.hypot(P.x-V[0],P.y-V[1])<16){P.x=V[0];P.y=V[1];
+    const arms=S.mode==='draw'?[A.base]:[A.base,A.base+A.size];
+    for(const a of arms)for(const t of [a,a+180])if(Math.abs(diff(P.rot,t))<4)P.rot=norm(t)}
+}
+function drawBoard(){
+  const svg=$('#board');svg.innerHTML='';
+  svg.setAttribute('viewBox',narrow()?`190 0 620 ${H}`:`0 0 ${W} ${H}`);
+  const draw=S.mode==='draw', learn=S.mode==='learn';
+  const demo=learn?S.step:0;
+  if(learn){
+    if(demo>=1){P.x=V[0];P.y=V[1]}else{const q=park();P.x=q.x;P.y=q.y}
+    P.rot=demo>=2?A.base:0;
+    if(demo>=2&&A.size>180)P.rot=norm(A.base+A.size); /* reflex: measure the inner angle */
+  }
+  const arm2=draw?A.arm:A.base+A.size;
+  line(svg,V,pt(...V,A.base,300),'#1f2937',5);
+  line(svg,V,pt(...V,arm2,300),draw?'#3F73B8':'#1f2937',5);
+  el('circle',{cx:V[0],cy:V[1],r:6,fill:'#1f2937'},svg);
+  const sweep=norm(arm2-A.base);
+  if(!draw)arc(svg,...V,48,A.base,A.size,'#F47B3F',5);
+  if(draw&&A.done){arc(svg,...V,58,A.base,A.size,'#2f8f5b',4);line(svg,V,pt(...V,A.base+A.size,300),'#2f8f5b',3,{'stroke-dasharray':'10 8'})}
+  if(!draw&&A.done){const m=pt(...V,A.base+A.size/2,90);txt(svg,m[0],m[1],A.size+'\u00B0',{'font-size':34,'font-weight':700,fill:'#d9622a',stroke:'#fffdf7','stroke-width':6,'paint-order':'stroke'})}
+  const pr=protractor(svg);
+  if(!learn){
+    dragger(svg,pr.body,(p,l)=>{P.x+=p[0]-l[0];P.y+=p[1]-l[1];snap();drawBoard()});
+    const h=pt(P.x,P.y,P.rot+90,R+18);
+    const knob=el('circle',{cx:h[0],cy:h[1],r:20,fill:'#F47B3F',stroke:'#fff','stroke-width':3},svg);
+    txt(svg,h[0],h[1],'\u21BB',{'font-size':28,fill:'#fff'}).style.pointerEvents='none';
+    dragger(svg,knob,p=>{P.rot=norm(deg(Math.atan2(P.y-p[1],p[0]-P.x))-90);snap();drawBoard()});
+  }
+  if(draw){
+    const e=pt(...V,A.arm,300);
+    const k=el('circle',{cx:e[0],cy:e[1],r:22,fill:'#3F73B8',stroke:'#fff','stroke-width':4},svg);
+    dragger(svg,k,p=>{A.arm=Math.round(deg(Math.atan2(V[1]-p[1],p[0]-V[0])));A.done=false;const f=$('#fb');if(f)f.textContent='';drawBoard()});
+  }
+}
+function learnSteps(){
+  const reflex=A.size>180, inner=reflex?360-A.size:A.size;
+  return [
+   ['Look first',`Is it acute, obtuse or reflex? This one is <b>${reflex?'reflex':A.size<90?'acute':'obtuse'}</b>. Estimate it before you pick up the protractor.`],
+   ['Centre on the vertex','Put the small circle of the protractor exactly on the point where the two lines meet.'],
+   ['Zero line on one arm',(reflex?'A semicircular protractor only reaches 180\u00B0, so we measure the angle <i>inside</i> first. ':'')+'Turn the protractor until its flat zero line lies along one arm.'],
+   ['Count up from 0',(()=>{const first=norm((reflex?A.base+A.size:A.base)-P.rot);const scale=Math.abs(diff(first,0))<1?'inner orange':'outer blue';
+      return `Use the scale that starts at <b>0</b> on your arm: here the <b>${scale}</b> numbers. Follow them round to the other arm: <b>${inner}\u00B0</b>.`})()],
+   reflex?['Take from 360',`360\u00B0 \u2212 ${inner}\u00B0 = <b>${A.size}\u00B0</b>`]:['Check your estimate',`The angle is <b>${A.size}\u00B0</b>. It is ${A.size<90?'less':'more'} than 90\u00B0, as it should be.`]
+  ];
+}
+function proView(){
+  chips($('#modes'),'',[['learn','Learn'],['measure','Measure'],['draw','Draw']],S.mode,v=>{S.mode=v;S.step=0;newAngle();render()},'tab');
+  chips($('#opts'),'Angles:',[['acute','Acute'],['obtuse','Obtuse'],['reflex','Reflex'],['mixed','Mixed']],S.level,v=>{S.level=v;S.step=0;newAngle();render()});
+  const b=document.createElement('button');b.type='button';b.className='chip'+(S.turn?' on':'');b.textContent='Turned angles';b.onclick=()=>{S.turn=!S.turn;S.step=0;newAngle();render()};$('#opts').appendChild(b);
+  $('#view').innerHTML=`<div class="card" id="task"></div><div class="card"><svg class="board" id="board" viewBox="0 0 ${W} ${H}" role="img" aria-label="Angle and protractor"></svg></div>`;
+  drawBoard();
+  const t=$('#task');
+  if(S.mode==='learn'){
+    const st=learnSteps(), s=st[S.step];
+    t.innerHTML=`<div class="q">Step ${S.step+1} of ${st.length}: ${s[0]}</div><div>${s[1]}</div>
+      <div class="row"><button class="btn" id="back" ${S.step?'':'disabled'}>Back</button><button class="btn pri" id="next">${S.step<st.length-1?'Next step':'New angle'}</button></div>`;
+    A.done=S.step===st.length-1;drawBoard();
+    $('#back').onclick=()=>{S.step--;render()};
+    $('#next').onclick=()=>{if(S.step<st.length-1)S.step++;else{S.step=0;newAngle()}render()};
+  }else if(S.mode==='measure'){
+    t.innerHTML=`<div class="q">Measure the angle marked in orange.</div>
+      <div class="hint">Drag the protractor. Turn it with the orange knob.</div>
+      <div class="row"><input type="number" id="ans" inputmode="numeric" min="0" max="360" aria-label="Your answer in degrees"> &deg;
+      <button class="btn pri" id="chk">Check</button><button class="btn" id="show">Show answer</button><button class="btn" id="new">New angle</button></div><div class="fb" id="fb" aria-live="polite"></div>`;
+    const fb=(c,m)=>{const f=$('#fb');f.className='fb '+c;f.textContent=m};
+    const chk=()=>{const v=parseFloat($('#ans').value),x=A.size;if(isNaN(v))return fb('no','Type your answer first.');
+      const off=Math.abs(v-x);
+      if(off<=2){A.done=true;drawBoard();fb('ok',off===0?`Spot on: ${x}\u00B0.`:`Well measured. It is ${x}\u00B0, and within 2\u00B0 counts.`)}
+      else if(Math.abs(v-(180-x))<=2)fb('no','Check your scale. Start counting from the 0 that sits on your arm.');
+      else if(x>180&&Math.abs(v-(360-x))<=2)fb('no','That is the angle on the other side. The orange one is reflex, so take it from 360\u00B0.');
+      else fb('no',v<x?'Too small. Try again.':'Too big. Try again.')};
+    $('#chk').onclick=chk;$('#ans').onkeydown=e=>{if(e.key==='Enter')chk()};
+    $('#show').onclick=()=>{A.done=true;drawBoard();fb('ok',`The angle is ${A.size}\u00B0.`)};
+    $('#new').onclick=()=>{newAngle();render()};
+  }else{
+    t.innerHTML=`<div class="q">Draw an angle of ${A.size}&deg;${A.size>180?' (reflex)':''}.</div>
+      <div class="hint">Measure anticlockwise from the black line. Place the protractor, then drag the blue dot.</div>
+      <div class="row"><button class="btn pri" id="chk">Check</button><button class="btn" id="new">New angle</button></div><div class="fb" id="fb" aria-live="polite"></div>`;
+    $('#chk').onclick=()=>{const got=norm(A.arm-A.base),off=Math.abs(got-A.size);A.done=true;drawBoard();const f=$('#fb');
+      f.className='fb '+(off<=2?'ok':'no');
+      f.textContent=off<=2?`Great drawing: you made ${got}\u00B0.`:Math.abs(got-(180-A.size))<=2?`You drew ${got}\u00B0. Check which scale starts at 0.`:`You drew ${got}\u00B0. The green dashed line shows ${A.size}\u00B0.`};
+    $('#new').onclick=()=>{newAngle();render()};
+  }
+}
+
+/* ================= POLYGONS ================= */
+const G={mode:'reg',n:5,show:'int',pts:null,q:null,qType:'mixed',score:0,tried:0};
+const NAMES={3:'Triangle',4:'Quadrilateral',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon',9:'Nonagon',10:'Decagon',11:'Hendecagon',12:'Dodecagon'};
+const name=n=>NAMES[n]||n+'-sided polygon';
+const regName=n=>n===3?'Equilateral triangle':n===4?'Square':'Regular '+name(n).toLowerCase();
+const fmt=x=>(Math.round(x*10)/10).toString();
+const regular=(n,r=250,cx=500,cy=350)=>Array.from({length:n},(_,i)=>pt(cx,cy,-90-180/n+i*360/n,r));
+/* interior angles for vertices listed anticlockwise on screen */
+function interiors(p){const n=p.length;return p.map((v,i)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n];
+  const t=q=>deg(Math.atan2(v[1]-q[1],q[0]-v[0]));return norm(t(a)-t(b))})}
+/* whole numbers that still add to the exact total */
+function whole(a){const tot=(a.length-2)*180,f=a.map(Math.floor);let left=tot-f.reduce((s,x)=>s+x,0);
+  a.map((x,i)=>[x-f[i],i]).sort((x,y)=>y[0]-x[0]).forEach(([,i])=>{if(left>0){f[i]++;left--}});return f}
+function crosses(p){const n=p.length,o=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));
+  for(let i=0;i<n;i++)for(let j=i+2;j<n;j++){if(i===0&&j===n-1)continue;const a=p[i],b=p[(i+1)%n],c=p[j],d=p[(j+1)%n];
+    if(o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b))return true}return false}
+function poly(svg,p,labels,show){
+  el('polygon',{points:p.join(' '),fill:'#fbe3d4',stroke:'#2c5590','stroke-width':4,'stroke-linejoin':'round'},svg);
+  const n=p.length,ang=interiors(p);
+  if(show==='tri')for(let i=2;i<n-1;i++)line(svg,p[0],p[i],'#d9622a',3,{'stroke-dasharray':'9 7'});
+  p.forEach((v,i)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n];const dir=q=>deg(Math.atan2(v[1]-q[1],q[0]-v[0]));
+    let from=dir(b),sw=ang[i],col='#F47B3F';
+    if(show==='ext'){const back=dir(a);const fwd=back+180;line(svg,v,pt(...v,fwd,75),'#5b6573',2.5,{'stroke-dasharray':'6 6'});
+      from=dir(b);sw=norm(fwd-from);if(sw>180){sw=360-sw;from=fwd}col='#2f8f5b'}
+    if(show!=='tri'){arc(svg,...v,28,from,sw,col,4);
+      if(labels&&labels[i]!=null){let m=pt(...v,from+sw/2,show==='ext'?60:58);txt(svg,m[0],m[1],labels[i],{'font-size':n>12?17:24,'font-weight':700,fill:'#1f2937',stroke:'#fffdf7','stroke-width':5,'paint-order':'stroke'})}}
+  });
+}
+function irregularStart(n){return regular(n,240).map(([x,y])=>[x+rnd(-35,35),y+rnd(-35,35)])}
+function polyView(){
+  chips($('#modes'),'',[['reg','Regular'],['irr','Irregular'],['prac','Practise']],G.mode,v=>{G.mode=v;if(v==='prac')newQ();if(v==='irr'){G.n=Math.min(G.n,10);G.pts=irregularStart(G.n)}render()},'tab');
+  const o=$('#opts');
+  if(G.mode==='prac')return practise(o);
+  chips(o,'Show:',[['int','Interior angles'],['ext','Exterior angles'],['tri','Triangles']],G.show,v=>{G.show=v;render()});
+  $('#view').innerHTML=`<div class="card"><div class="row"><label for="n"><b>Number of sides:</b></label><input type="range" id="n" min="3" max="${G.mode==='reg'?20:10}" value="${G.n}"><b id="nv"></b>
+    ${G.mode==='irr'?'<button class="btn" id="shuf">New shape</button>':''}</div></div>
+    <div class="split"><div class="card"><svg class="board" id="board" viewBox="0 0 1000 700" role="img" aria-label="Polygon"></svg></div><div class="card facts" id="facts"></div></div>`;
+  $('#n').oninput=e=>{G.n=+e.target.value;if(G.mode==='irr')G.pts=irregularStart(G.n);paint()};
+  if(G.mode==='irr')$('#shuf').onclick=()=>{G.pts=irregularStart(G.n);paint()};
+  paint();
+}
+function paint(){
+  const svg=$('#board'),n=G.n,irr=G.mode==='irr';svg.innerHTML='';
+  const p=irr?G.pts:regular(n);
+  $('#nv').textContent=n;
+  const raw=interiors(p),reflex=raw.some(a=>a>180),sum=(n-2)*180;
+  const ints=irr?whole(raw):raw.map(()=>sum/n);
+  const extOK=!(G.show==='ext'&&reflex);
+  const show=extOK?G.show:'int';
+  const labels=ints.map(a=>(show==='ext'?fmt(180-a):fmt(a))+'\u00B0');
+  poly(svg,p,n<=14?labels:labels.map((l,i)=>i===0?l:null),show);
+  if(irr)p.forEach((v,i)=>{const k=el('circle',{cx:v[0],cy:v[1],r:15,fill:'#3F73B8',stroke:'#fff','stroke-width':3},svg);
+    dragger(svg,k,q=>{const next=G.pts.slice();next[i]=[Math.max(60,Math.min(940,q[0])),Math.max(60,Math.min(640,q[1]))];
+      const near=next.some((w,j)=>j!==i&&Math.hypot(w[0]-next[i][0],w[1]-next[i][1])<50);
+      if(!near&&!crosses(next)){G.pts=next;paint()}})});
+  let h=`<div class="q">${irr?'Irregular '+name(n).toLowerCase():regName(n)}</div>`;
+  if(G.show==='tri')h+=`<div>${n-2} triangle${n>3?'s':''} &times; 180&deg; = <b>${sum}&deg;</b></div><div class="hint">${reflex?'This shape has a reflex angle, so some dashed lines may fall outside it. It still splits into '+(n-2)+' triangles.':'Every diagonal from one corner cuts off another triangle.'}</div>`;
+  else h+=`<div>Sum of interior angles<br>(${n} &minus; 2) &times; 180&deg; = <b>${sum}&deg;</b></div>`;
+  if(!irr)h+=`<div>Each exterior angle<br>360&deg; &divide; ${n} = <b>${fmt(360/n)}&deg;</b></div><div>Each interior angle<br>180&deg; &minus; ${fmt(360/n)}&deg; = <b>${fmt(sum/n)}&deg;</b></div>`;
+  else h+=`<div>${ints.join('&deg; + ')}&deg; = <b>${sum}&deg;</b></div><div class="hint">Drag any corner. Which total never changes?</div>`;
+  if(G.show==='ext')h+=extOK?`<div>Exterior angles add to <b>360&deg;</b>: one full turn as you walk round the edge.</div>`:'<div class="hint">Push the dented corner back out to see exterior angles.</div>';
+  $('#facts').innerHTML=h;
+}
+function newQ(){
+  const types=['sum','int','ext','sides','miss'];
+  const t=G.qType==='mixed'?pick(types):G.qType;
+  const nice=[5,6,8,9,10,12,15,18,20];
+  let q={t,done:false};
+  if(t==='sum'){const n=rnd(4,12);Object.assign(q,{n,a:(n-2)*180,text:`What do the interior angles of a ${name(n).toLowerCase()} add up to?`,why:`(${n} \u2212 2) \u00D7 180\u00B0 = ${(n-2)*180}\u00B0`})}
+  if(t==='int'){const n=pick(nice);Object.assign(q,{n,a:180-360/n,text:`Find one interior angle of a regular ${name(n).toLowerCase()}.`,why:`Exterior angle 360\u00B0 \u00F7 ${n} = ${360/n}\u00B0, so interior = ${180-360/n}\u00B0`})}
+  if(t==='ext'){const n=pick(nice);Object.assign(q,{n,a:360/n,text:`Find one exterior angle of a regular ${name(n).toLowerCase()}.`,why:`360\u00B0 \u00F7 ${n} = ${360/n}\u00B0`})}
+  if(t==='sides'){const n=pick(nice),inside=Math.random()<.5,v=inside?180-360/n:360/n;
+    Object.assign(q,{n,a:n,unit:'sides',text:`A regular polygon has ${inside?'an interior':'an exterior'} angle of ${v}\u00B0. How many sides has it?`,why:(inside?`Exterior = 180\u00B0 \u2212 ${v}\u00B0 = ${360/n}\u00B0. `:'')+`360 \u00F7 ${360/n} = ${n}`,hide:true})}
+  if(t==='miss'){const n=rnd(4,7);let p,a;do{p=irregularStart(n);a=whole(interiors(p))}while(crosses(p)||a.some(x=>x>172||x<35));
+    const i=rnd(0,n-1);Object.assign(q,{n,p,i,ang:a,a:a[i],text:'Find the missing angle x. (Not drawn accurately.)',why:`Total ${(n-2)*180}\u00B0. ${(n-2)*180}\u00B0 \u2212 ${(n-2)*180-a[i]}\u00B0 = ${a[i]}\u00B0`})}
+  G.q=q;
+}
+function practise(o){
+  chips(o,'Questions:',[['sum','Angle sum'],['int','Interior'],['ext','Exterior'],['sides','How many sides?'],['miss','Missing angle'],['mixed','Mixed']],G.qType,v=>{G.qType=v;newQ();render()});
+  const q=G.q;
+  $('#view').innerHTML=`<div class="card"><div class="q">${q.text}</div>
+    <div class="row"><input type="number" id="ans" inputmode="decimal" aria-label="Your answer"> ${q.unit||'&deg;'}
+    <button class="btn pri" id="chk">Check</button><button class="btn" id="show">Show working</button><button class="btn" id="new">Next question</button><span class="sp"></span><b id="score">${G.score} / ${G.tried}</b></div>
+    <div class="fb" id="fb" aria-live="polite"></div></div>
+    <div class="card"><svg class="board" id="board" viewBox="0 0 1000 700" role="img" aria-label="Diagram"></svg></div>`;
+  const svg=$('#board');
+  if(q.hide)txt(svg,500,350,'?',{'font-size':260,'font-weight':700,fill:'#c9d6e8'});
+  else if(q.t==='miss')poly(svg,q.p,q.ang.map((a,i)=>i===q.i?'x':a+'\u00B0'),'int');
+  else{const lab=q.t==='sum'?null:regular(q.n).map((_,i)=>i===0?'?':null);poly(svg,regular(q.n),lab,q.t==='ext'?'ext':'int')}
+  const mark=ok=>{if(!q.done){q.done=true;G.tried++;if(ok)G.score++;$('#score').textContent=G.score+' / '+G.tried}};
+  const say=(c,m)=>{const f=$('#fb');f.className='fb '+c;f.textContent=m};
+  const chk=()=>{const v=parseFloat($('#ans').value);if(isNaN(v))return say('no','Type your answer first.');
+    const ok=Math.abs(v-q.a)<.05;mark(ok);say(ok?'ok':'no',ok?'Correct. '+q.why:'Not yet. Have another go, or show the working.')};
+  $('#chk').onclick=chk;$('#ans').onkeydown=e=>{if(e.key==='Enter')chk()};
+  $('#show').onclick=()=>{mark(false);say('ok',q.why)};
+  $('#new').onclick=()=>{newQ();render()};
+}
+
+function render(){
+  chips($('#secs'),'',[['pro','Protractor'],['poly','Polygons']],S.sec,v=>{S.sec=v;if(v==='poly'&&G.mode==='prac'&&!G.q)newQ();render()},'tab');
+  S.sec==='pro'?proView():polyView();
+}
+$('#brand').textContent=BRANDING?'LoadsOfMaths':'';
+newAngle();render();
+if(window.__LOM_DEV)window.__angles={S,G,get A(){return A},get P(){return P},render,whole,interiors,regular};
+})();
+</script>
+</body>
+</html>
