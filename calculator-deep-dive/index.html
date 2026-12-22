@@ -201,6 +201,8 @@ function keysFor(sum){
     else if(p.r){ keys.push({k:'sqrt'}); run(p.r[0]); keys.push({k:'right'}); }
     else if(p.nr){ keys.push({k:'SHIFT'},{k:'sqrt',nth:true}); run(p.nr[0]); keys.push({k:'right'}); run(p.nr[1]); keys.push({k:'right'}); }
     else if(p.ans)keys.push({k:'Ans'});
+    else if(p.x)keys.push({k:'x'});
+    else if(p.call)keys.push({k:'FUNCTION'},{k:'choose',to:p.call+'(x)',call:p.call});
     else if(p.v)keys.push({k:'SHIFT'},{k:LETTER_KEY[p.v],letter:p.v});
     else if(p.pi)keys.push({k:'SHIFT'},{k:'7',pi:true});
     else if(p.sq)keys.push({k:'sq'});
@@ -270,7 +272,7 @@ function changeKeys(change){
   const open=model==='plus'?[{k:'SHIFT'},{k:'FORMAT',menu:true}]:[{k:'FORMAT',menu:true}];
   return[...open,{k:'choose',to:change}];
 }
-const demoKeys=d=>{if(d.ans)return ansKeys(d);if(d.prog)return progKeys(d);const k=[...keysFor(d.sum),...changeKeys(d.change)];
+const demoKeys=d=>{if(d.fun)return funKeys(d);if(d.ans)return ansKeys(d);if(d.prog)return progKeys(d);const k=[...keysFor(d.sum),...changeKeys(d.change)];
   if(d.approx)k.splice(-1,1,{k:'SHIFT'},{k:'EXE',approx:true});   // SHIFT EXE (≈) gives a decimal
   return k;};
 const FORMATS=['Standard','Decimal','Prime Factor','Recurring Decimal','Improper Fraction','Mixed Number','Standard Form'];
@@ -278,16 +280,24 @@ const FORMATS=['Standard','Decimal','Prime Factor','Recurring Decimal','Improper
 function screen(keys,count){
   let root=[],stack=[{list:root}],result='',menu=null,done=false,last=0;
   let vars=null,at=0,pop=false,edit=null,caret=null;                 // the VARIABLE screen
+  let defining=null;                                                 // the f(x)= screen
   const cur=()=>stack[stack.length-1];
   const d=current,mem={A:0,B:0,C:0,...d.old};
   const open=(list,p)=>{list.push(p);stack.push({list:boxesOf(p)[0],p,at:0});};
   for(let i=0;i<count;i++){
-    if(d.ans&&done&&!['SHIFT','EXE','AC'].includes(keys[i].k)){       // typing after an answer starts a new line
+    if((d.ans||d.fun)&&done&&!['SHIFT','EXE','AC'].includes(keys[i].k)){       // typing after an answer starts a new line
       const k=keys[i].k;root=OPS.includes(k)||k==='sq'||k==='pow'?[AN]:[];stack=[{list:root}];result='';done=false;}
     const key=keys[i],k=key.k,top=cur(),list=top.list;
     if(k==='SHIFT')continue;
     if(k==='AC'){root=[];stack=[{list:root}];result='';done=false;vars=null;pop=false;edit=null;continue;}
     if(k==='Ans'){cur().list.push(AN);continue;}
+    if(d.fun){
+      if(k==='FUNCTION'){menu=['f(x)','g(x)','Define f(x)','Define g(x)'];continue;}
+      if(key.define){menu=null;defining=key.define;root=[];stack=[{list:root}];continue;}
+      if(key.call){menu=null;list.push({call:key.call});continue;}
+      if(k==='x'){list.push(XV);continue;}
+      if(k==='EXE'&&key.saves){mem[key.saves]=d.fun.defs[key.saves];defining=null;root=[];stack=[{list:root}];continue;}
+    }
     if(k==='VARIABLE'){vars=true;at=0;continue;}
     if(vars){
       if(key.move)at+=k==='down'?2:k==='right'?1:-1;
@@ -315,7 +325,7 @@ function screen(keys,count){
     else if(k==='sqrt')open(list,key.nth?{nr:[[],[]]}:{r:[[]]});
     else if(k==='down'||k==='right'){const boxes=boxesOf(top.p);
       if(top.at<boxes.length-1){top.at++;top.list=boxes[top.at];}else stack.pop();}
-    else if(k==='EXE'&&key.sum){caret=null;done=true;last=mem.Ans=val(key.sum,mem);result=display(last);}
+    else if(k==='EXE'&&key.sum){caret=null;done=true;last=mem.Ans=val(key.sum,mem);result=Number.isFinite(last)?display(last):'Math ERROR';}
     else if(k==='EXE'){done=true;result=d.approx?display(approx(d.sum)):standard(evaluate(d.sum));}
     else if(k==='CATALOG')menu=['Function Analysis','Probability','Numeric Calc'];
     else if(k==='FORMAT'){ if(key.menu)menu=FORMATS; else result=calcDecimal(valueOf(d.sum)).replace('-','−'); }
@@ -356,6 +366,8 @@ function screen(keys,count){
       else if(p.nr)h+='<span class="rt"><sup>'+slot(p.nr[0])+'</sup>'+RAD+'<span class="und">'+slot(p.nr[1])+'</span></span>';
       else if(p.sq)h+='<sup>2</sup>';
       else if(p.ans)h+='Ans';
+      else if(p.x)h+='<i>x</i>';
+      else if(p.call)h+=p.call+'(';
       else if(p.v)h+=p.v;
       else if(p.pi)h+='π';
       else if(p.inv)h+='<sup>−1</sup>';
@@ -365,7 +377,7 @@ function screen(keys,count){
     mark(list.length);
     return h;
   };
-  let h='<div class="expr">'+draw(root)+(active===root?'<span class="caret"></span>':'')+'</div><div class="res">'+result+'</div>';
+  let h='<div class="expr">'+(defining?defining+'(<i>x</i>)=':'')+draw(root)+(active===root?'<span class="caret"></span>':'')+'</div><div class="res">'+result+'</div>';
   if(menu){
     const next=keys[count]&&keys[count].to;
     h+='<div class="menu">'+menu.map(n=>'<div class="'+(n===next?'sel':'')+'">'+n+'</div>').join('')+'</div>';
@@ -401,6 +413,15 @@ const keyRow=keys=>'<div class="keys">'+keys.map(k=>'<span class="key'+keyClass(
 function explain(keys,i){
   if(i===0)return'Start on the <b>Calculate</b> screen (from HOME). Press <b>Next key</b> to begin.';
   const k=keys[i-1],n=k.k;
+  if(current.fun){
+    if(n==='FUNCTION')return'<b>FUNCTION</b> opens the menu for f(x) and g(x).';
+    if(k.define)return'Choose <b>Define '+k.define+'(x)</b>. An empty <b>'+k.define+'(x)=</b> screen appears.';
+    if(k.call)return'Choose <b>'+k.call+'(x)</b>. It types <b>'+k.call+'(</b> into your sum.';
+    if(n==='x')return'The <b>x</b> key types the variable x.';
+    if(n===')')return'Close the bracket.';
+    if(k.saves)return'<b>EXE</b> saves the rule for '+k.saves+'(x). You are back on the Calculate screen.';
+    if(k.line)return(k.approx?'SHIFT then <b>EXE</b> gives a decimal: ':'<b>EXE</b> works it out: ')+'<b>'+k.line+'</b>.';
+  }
   if(n==='SHIFT')return'<b>SHIFT</b> gets the second job of the next key.';
   if(n==='Ans')return'The <b>Ans</b> key types your last answer into the sum.';
   if(k.count){const at=k.label?' This is <b>'+k.label+'</b>.':'';return k.count===1?(k.approx?'SHIFT then <b>EXE</b> gives a decimal.':'<b>EXE</b> works it out.')+' <b>Press 1</b> on this line.'+at:'Press '+(k.approx?'SHIFT then ':'')+'<b>EXE</b> again. The same sum runs with the newest Ans. <b>Press '+k.count+'</b>.'+at;}
@@ -680,6 +701,8 @@ function val(list,mem){
     if(p==='acos('){const v=expr();i++;return Math.acos(v)*180/Math.PI;}
     if(typeof p==='string')return Number(p);
     if(p.ans)return mem.Ans;
+    if(p.x)return mem.x;
+    if(p.call){const v=expr();i++;return val(mem[p.call],{...mem,x:v});}
     if(p.nr)return Math.cbrt(val(p.nr[1],mem));
     if(p.v)return mem[p.v];
     if(p.pi)return Math.PI;
@@ -1086,8 +1109,205 @@ const tie=q=>{if(q.kind!=='dp'&&q.kind!=='sf')return false;
 const fair=make=>()=>{let q;do q=make();while(tie(q));return q;};
 [...ANS_ITERATION,...SEQUENCES].forEach(L=>{L.make=L.make.map(fair);L.exam=L.exam.map(fair);});
 
+/* =================== Functions ===================
+   A question here is d.fun = {defs:{f,g}, lines:[sum,...]}. The rules are
+   defined first, then each line is typed and finished with EXE.
+   {x:1} is the x key, {call:'f'} types f( from the FUNCTION menu.        */
+const XV={x:1};
+const call=(n,v)=>[{call:n},...num(v),')'];                       // f(3)
+const comp=(a,b,v)=>[{call:a},{call:b},...num(v),')',')'];       // a(b(v))
+/* how a rule or a line looks on paper */
+function onPaper(list){
+  let h='';
+  list.forEach(p=>{
+    if(typeof p==='string')h+=OPS.includes(p)?' '+p+' ':p==='neg'?'−':p;
+    else if(p.x)h+='x';
+    else if(p.call)h+=p.call+'(';
+    else if(p.sq)h+='<sup>2</sup>';
+    else if(p.f)h+=fr(onPaper(p.f[0]),onPaper(p.f[1]));
+    else if(p.r)h+=paper.root(onPaper(p.r[0]));
+  });
+  return h;
+}
+/* the rule with a number written in for x */
+function putIn(list,v){
+  const t=showNum(v),b=v<0?'('+t+')':t;
+  return onPaper(list.map((p,i)=>p.x?(i&&typeof list[i-1]==='string'&&/\d$/.test(list[i-1])?'×':'')+b
+    :p.f?{f:[[putIn(p.f[0],v)],[putIn(p.f[1],v)]]}:p.r?{r:[[putIn(p.r[0],v)]]}:p));
+}
+const answer=(defs,line)=>val(line,{...defs});
+const shownValue=y=>Number.isFinite(y)?display(y):'Math ERROR';
+function funKeys(d){
+  const{defs,lines}=d.fun,keys=[];
+  Object.keys(defs).forEach(n=>{
+    keys.push({k:'FUNCTION'},{k:'choose',to:'Define '+n+'(x)',define:n});
+    const part=keysFor(defs[n]),exe=part.pop();
+    keys.push(...part,Object.assign(exe,{saves:n}));
+  });
+  lines.forEach(line=>{
+    const y=answer(defs,line),approx=Number.isFinite(y)&&!whole(y);
+    const part=keysFor(line),exe=part.pop();
+    keys.push(...part);
+    if(approx)keys.push({k:'SHIFT'});
+    keys.push(Object.assign(exe,{sum:line,approx,line:onPaper(line)+' = '+shownValue(y)}));
+  });
+  return keys;
+}
+function funQ(ask,defs,lines,extra){
+  return Object.assign({ask,fun:{defs,lines},want:'calc',kind:'exact',x:answer(defs,lines[lines.length-1])},extra);
+}
+const is=(n,rule)=>M(n+'(x) = '+onPaper(rule));
+const defineAsk=defs=>Object.keys(defs).map(n=>is(n,defs[n])).join(' and ');
+
+/* rules */
+const lin=(a,b)=>[String(a),XV,b<0?'−':'+',String(Math.abs(b))];
+const sqPlus=c=>[XV,SQ,c<0?'−':'+',String(Math.abs(c))];
+const sqLess=b=>[XV,SQ,'−',String(b),XV];
+const bracket=(a,b)=>[String(a),'(',XV,b<0?'−':'+',String(Math.abs(b)),')'];
+const over=(b,d)=>[{f:[[XV,b<0?'−':'+',String(Math.abs(b))],[String(d)]]}];
+const shift=(b)=>[XV,b<0?'−':'+',String(Math.abs(b))];
+const sign=()=>pick([-1,1]);
+const anyRule=()=>pick([()=>lin(rnd(2,9),sign()*rnd(1,12)),()=>sqPlus(sign()*rnd(1,12)),()=>bracket(rnd(2,6),sign()*rnd(1,9))])();
+const traps=(q,list)=>{q.traps=list.filter(t=>Number.isFinite(t[0])&&Math.abs(t[0]-q.x)>1e-9);return q;};
+const RULE_MISS='Not quite. Check the rule you saved for each letter, then the number in the bracket.';
+
+/* level 1: define f(x), find f(3) */
+function evalOne(){
+  const f=anyRule(),a=pick([3,rnd(4,15)]);
+  return funQ('Define '+is('f',f)+'. Find '+M('f('+a+')')+'.',{f},[call('f',a)],{hint:RULE_MISS});
+}
+function evalNegative(){
+  const b=rnd(2,7),c=rnd(2,15),a=-rnd(2,9),f=pick([sqLess(b),sqPlus(c)]);
+  const q=funQ('Define '+is('f',f)+'. Find '+M('f('+showNum(a)+')')+'.',{f},[call('f',a)],{hint:'Not quite. Type the negative number with the (−) key.'});
+  return traps(q,[[q.x-2*a*a,'It looks as if the square came out negative. ('+showNum(a)+')² is '+a*a+', which is positive.']]);
+}
+function evalFraction(){
+  const d=pick([4,5,8]),b=rnd(1,9),a=rnd(10,40),f=over(b,d);
+  return funQ('Define '+is('f',f)+'. Find '+M('f('+a+')')+'. Give your answer as a decimal.',{f},[call('f',a)],{hint:'Not quite. Use the fraction key, so the whole top is divided by '+d+'.'});
+}
+
+/* level 2: f(x) and g(x) together */
+function both(){
+  let f,g;do{f=anyRule();g=anyRule();}while(onPaper(f)===onPaper(g));
+  return{f,g};
+}
+function addBoth(){
+  const d=both(),a=rnd(2,9),b=rnd(2,9)*sign(),o=pick(['+','×']),line=[...call('f',a),o,...call('g',b)];
+  const q=funQ('Define '+defineAsk(d)+'. Work out '+M(onPaper(line))+'.',d,[line],{hint:RULE_MISS});
+  return traps(q,[[answer(d,[...call('g',a),o,...call('f',b)]),'That has f and g the wrong way round.']]);
+}
+function howFar(){
+  let d,a,y,z;
+  do{d=both();a=rnd(2,12);y=answer(d,call('f',a));z=answer(d,call('g',a));}while(y===z);
+  const line=y>z?[...call('f',a),'−',...call('g',a)]:[...call('g',a),'−',...call('f',a)];
+  return funQ('Define '+defineAsk(d)+'. Find '+M('f('+a+')')+' and '+M('g('+a+')')+'. How much bigger is the larger one?',d,[call('f',a),call('g',a),line],{hint:RULE_MISS});
+}
+function multiple(){
+  const d=both(),a=rnd(2,9),b=rnd(2,9),k=rnd(2,5),line=[String(k),...call('f',a),'+',...call('g',b)];
+  return funQ('Define '+defineAsk(d)+'. Work out '+M(k+'f('+a+') + g('+b+')')+'.',d,[line],{hint:'Not quite. '+k+'f('+a+') means '+k+' lots of f('+a+').'});
+}
+
+/* level 3: composites. The function nearest the number is done first */
+function compQ(d,order,a){
+  const[o,i]=order,line=comp(o,i,a),other=comp(i,o,a);
+  const lines=o===i?[line]:[other,line];                       // show both orders, the asked one last
+  const q=funQ('Define '+defineAsk(d)+'. Find <b>'+M(o+i+'('+showNum(a)+')')+'</b>.',d,lines,
+    {hint:'Not quite. '+o+i+' means do '+i+' first, then '+o+'.'});
+  return traps(q,o===i?[[answer(d,call(o,a)),'That is '+o+'('+showNum(a)+'). Now put that answer back into '+o+'.']]
+    :[[answer(d,other),'That is '+i+o+'('+showNum(a)+'). In '+o+i+', '+i+' is done first.'],
+      [answer(d,call(o,a))*answer(d,call(i,a)),'That multiplies the two answers. '+o+i+'('+showNum(a)+') puts one function inside the other.']]);
+}
+function composite(){
+  let d,a,order;
+  do{
+    d={f:lin(rnd(2,5),sign()*rnd(1,9)),g:pick([()=>shift(sign()*rnd(2,9)),()=>sqPlus(sign()*rnd(1,6)),()=>lin(rnd(2,4),sign()*rnd(1,7))])()};
+    a=rnd(-4,8)||3;order=pick([['f','g'],['g','f']]);
+  }while(answer(d,comp('f','g',a))===answer(d,comp('g','f',a))||Math.abs(answer(d,comp(...order,a)))>2000);
+  return compQ(d,order,a);
+}
+const firstComposite=()=>compQ({f:lin(2,1),g:shift(3)},pick([['f','g'],['g','f']]),4);
+function selfComposite(){
+  const d={f:lin(rnd(2,4),sign()*rnd(1,7))},a=rnd(2,8);
+  return compQ(d,['f','f'],a);
+}
+
+/* level 4: is g the inverse of f? */
+const fx=(f,g)=>({f,g});
+const PAIRS=[
+  {d:fx(lin(2,3),over(-3,2)),is:0,fg:['2 × '+fr('x − 3',2)+' + 3','x'],gf:[fr('(2x + 3) − 3',2),'x']},
+  {d:fx(lin(3,-4),over(4,3)),is:0,fg:['3 × '+fr('x + 4',3)+' − 4','x'],gf:[fr('(3x − 4) + 4',3),'x']},
+  {d:fx(lin(5,1),over(-1,5)),is:0,fg:['5 × '+fr('x − 1',5)+' + 1','x'],gf:[fr('(5x + 1) − 1',5),'x']},
+  {d:fx([{f:[[XV],['4']]},'−','3'],bracket(4,3)),is:0,fg:[fr('4(x + 3)',4)+' − 3','x'],gf:['4('+fr('x',4)+' − 3 + 3)','x']},
+  {d:fx(lin(3,-4),[{f:[[XV],['3']]},'+','4']),is:1,fg:['3('+fr('x',3)+' + 4) − 4','x + 8'],gf:[fr('3x − 4',3)+' + 4','x + '+fr(8,3)]},
+  {d:fx(lin(2,6),[{f:[[XV],['2']]},'−','6']),is:1,fg:['2('+fr('x',2)+' − 6) + 6','x − 6'],gf:[fr('2x + 6',2)+' − 6','x − 3']},
+  {d:fx(lin(3,-4),lin(3,4)),is:1,fg:['3(3x + 4) − 4','9x + 8'],gf:['3(3x − 4) + 4','9x − 8']},
+  {d:fx(bracket(5,-2),[{f:[[XV],['5']]},'−','2']),is:1,fg:['5('+fr('x',5)+' − 2 − 2)','x − 20'],gf:[fr('5(x − 2)',5)+' − 2','x − 4']},
+  {d:fx(lin(2,-3),lin(3,-6)),is:1,v:[3,5,-2.5],fg:['2(3x − 6) − 3','6x − 15'],gf:['3(2x − 3) − 6','6x − 15'],fluke:1},
+  {d:fx([{f:[['1'],[XV]]}],[{f:[['1'],[XV]]}]),is:0,v:[5,-4,2.5],self:1,fg:['1 ÷ '+fr(1,'x'),'x'],gf:['1 ÷ '+fr(1,'x'),'x']},
+  {d:fx(['6','−',XV],['6','−',XV]),is:0,self:1,fg:['6 − (6 − x)','x'],gf:['6 − (6 − x)','x']},
+  {d:fx([XV,SQ],[{r:[[XV]]}]),is:2,v:[5,2.25,-3],fg:['('+paper.root('x')+')<sup>2</sup>','x'],gf:[paper.root('x<sup>2</sup>'),'x']}
+];
+const CHOICES=['Yes','No','Only for x ≥ 0'];
+const REASON=[
+  'Every test gave x back, both ways round. That is a good check, but only algebra proves it.',
+  'A test did not give x back. One failure is enough to show that g is not the inverse.',
+  'For x = 0 or more, both give x back. For negative x they do not.'
+];
+function checksFor(P){
+  const v=P.v||[5,-3,2.5];
+  if(P.is===2)return[comp('f','g',v[0]),comp('g','f',v[0]),comp('f','g',v[1]),comp('g','f',v[1]),comp('g','f',v[2]),comp('f','g',v[2])];
+  return v.flatMap(x=>[comp('f','g',x),comp('g','f',x)]);
+}
+const proof=P=>{
+  if(P.is===2)return'Write '+M('fg(x) = '+P.fg[0]+' = x')+', which needs '+M('x ≥ 0')+' because you cannot square root a negative number. Write '+M('gf(x) = '+P.gf[0])+', which is x only when x ≥ 0: '+M('gf(−3) = 3')+'. So g is the inverse of f only if the domain of f is '+M('x ≥ 0')+'.';
+  const line=(n,w)=>M(n+'(x) = '+w[0]+' = '+w[1]);
+  return'Write '+line('fg',P.fg)+' and '+line('gf',P.gf)+'. '+(P.is===0?'Both simplify to x, so g is the inverse of f.'+(P.self?' f is its own inverse.':'')+(P.d.f[0].f&&P.self?' (x cannot be 0.)':''):'They are not x, so g is not the inverse of f.');
+};
+function inverseQ(P,ask){
+  const lines=checksFor(P);
+  return{ask:ask||'Define '+defineAsk(P.d)+'. Test '+M('fg(x)')+' and '+M('gf(x)')+' with several values, including a negative and a decimal. <b>Is g the inverse of f?</b>',
+    fun:{defs:P.d,lines},choices:CHOICES,right:P.is,work:proof(P),
+    hint:P.is===0?'Not quite. Check your typing: did every test give back the number you started with?':P.is===2?'Not quite. Compare a positive test with a negative one.':P.fluke?'Not quite. x = 3 is a fluke. Try another number.':'Not quite. Test both ways round and compare each answer with the number you put in.'};
+}
+const inverse=()=>inverseQ(pick(PAIRS));
+
+/* exam: find fg(x) in the form ax + b, then check it on the calculator */
+function formQ(){
+  const a=rnd(2,5),b=sign()*rnd(1,9),c=sign()*rnd(2,7),d={f:lin(a,b),g:shift(c)},m=a*c+b;
+  return Object.assign(funQ(defineAsk(d)+'. Find '+M('fg(x)')+' in the form '+M('px + q')+'. Type p and q with a comma between them.',d,[comp('f','g',4)]),
+    {pair:[a,m],hint:'Not quite. Put the whole of g(x) in place of x in f, then expand. Check: your expression with x = 4 should equal fg(4).',
+     work:'Write '+M('fg(x) = f('+onPaper(d.g)+') = '+a+'('+onPaper(d.g)+')'+(b<0?' − ':' + ')+Math.abs(b))+', then simplify to '+M(a+'x'+signed(m,''))+'. Check: your calculator’s fg(4) should match your expression when x = 4.'});
+}
+const subst=(n,rule,a)=>M(n+'('+showNum(a)+') = '+putIn(rule,a)+' = '+showNum(answer({r:rule},call('r',a))));
+const examEval=(rule,a)=>()=>worked(funQ(is('f',rule)+'. Work out '+M('f('+showNum(a)+')')+'.',{f:rule},[call('f',a)]),'Show the substitution: '+subst('f',rule,a)+'.');
+
+const FUNCTIONS=[
+ {name:'1 · Define f(x), find f(3)',why:'You need '+M('f(3)')+', '+M('f(−2)')+' and '+M('f(10)')+' for the same function. Save the rule once, then just ask for each one.',
+  make:[evalOne,evalOne,evalNegative,evalFraction],
+  watch:['<b>f(3)</b> means put 3 in place of x. It does not mean f × 3.','Type x with the <b>x</b> key, not a letter from the memories.','Define the rule again for each new question. An old rule may still be saved.','The guide lists things that wipe f(x) and g(x), including Reset and changing Input/Output. Check your rule is still there.','f(x) puts the whole number in, so f(−3) squares −3 correctly.'],
+  exam:[examEval(sqLess(5),-3),examEval(over(7,5),9),examEval(sqPlus(-7),-4)]},
+ {name:'2 · Using f(x) and g(x)',why:'Two rules, lots of values. Save one as f and one as g, and use them inside an ordinary sum.',
+  make:[addBoth,howFar,multiple],
+  watch:['Check which rule is <b>f</b> and which is <b>g</b> before you save them.','<b>2f(3)</b> means two lots of f(3). It is not f(6).','Close each bracket before the next + or ×.','Saving a new f(x) replaces the old one.'],
+  exam:[()=>{const d={f:lin(2,5),g:sqPlus(-3)};return worked(funQ(defineAsk(d)+'. Work out '+M('f(4) − g(−2)')+'.',d,[[...call('f',4),'−',...call('g',-2)]]),'Show both values: '+subst('f',d.f,4)+' and '+subst('g',d.g,-2)+', then '+M('13 − 1 = 12')+'.');},
+        ()=>{const d={f:lin(3,-1),g:[XV,SQ]};return worked(funQ(defineAsk(d)+'. Work out '+M('2f(5) + g(3)')+'.',d,[['2',...call('f',5),'+',...call('g',3)]]),'Show '+M('f(5) = 14')+' and '+M('g(3) = 9')+', then '+M('2 × 14 + 9 = 37')+'.');}]},
+ {name:'3 · fg(x) and gf(x) (H)',why:'Is '+M('fg(4)')+' the same as '+M('gf(4)')+'? Save both rules, type one inside the other, and see.',
+  make:[firstComposite,composite,composite,composite,selfComposite],
+  watch:['<b>fg(x) means g first, then f</b>: the same as f(g(x)). Read it from the right.','Type it as you would write f(g(4)): <b>f(</b>, then <b>g(</b>, then 4, then two brackets.','The order matters. gf(x) does f first.','fg(x) is <b>not</b> f(x) × g(x).','The calculator checks numbers. It will not give you the algebra for fg(x).'],
+  exam:[formQ,
+        ()=>{const d={f:shift(-4),g:[XV,SQ]};return worked(funQ(defineAsk(d)+'. Work out '+M('gf(10)')+'.',d,[comp('g','f',10)]),'f is done first: '+M('f(10) = 10 − 4 = 6')+', then '+M('g(6) = 6<sup>2</sup> = 36')+'.');},
+        ()=>{const d={f:lin(3,2),g:shift(-5)};return worked(funQ(defineAsk(d)+'. Solve '+M('fg(x) = 8')+'. Check your answer with the calculator.',d,[comp('f','g',7)],{x:7}),'Write '+M('fg(x) = 3(x − 5) + 2 = 3x − 13')+', then solve '+M('3x − 13 = 8')+'. Check that '+M('fg(7)')+' gives 8.');}]},
+ {name:'4 · Is g the inverse of f? (H)',why:'You have found '+M('f<sup>−1</sup>(x)')+'. Is it right? An inverse undoes the function, so '+M('fg(x)')+' and '+M('gf(x)')+' should both give back x.',
+  make:[inverse],
+  watch:['<b>Testing values is a check, not a proof.</b> For a proof, show with algebra that fg(x) = x and gf(x) = x.','One test that fails <b>does</b> prove they are not inverses.','One test that works can be a fluke. Use several values, including a negative and a decimal.','Check both ways round: fg(x) and gf(x).','x² and √x only undo each other when x ≥ 0.','You cannot test x = 0 in 1 ÷ x.'],
+  exam:[()=>inverseQ(PAIRS[1],'Show that '+is('g',PAIRS[1].d.g)+' is the inverse of '+is('f',PAIRS[1].d.f)+'. Check on your calculator, then choose: is it the inverse?'),
+        ()=>{const q=inverseQ(PAIRS[4],'For '+is('f',PAIRS[4].d.f)+', Sam says '+M('f<sup>−1</sup>(x) = '+onPaper(PAIRS[4].d.g))+'. Call Sam’s rule g. <b>Is Sam right?</b>');
+          q.work+=' Sam undid the steps in the wrong order. The inverse is '+M('f<sup>−1</sup>(x) = '+fr('x + 4',3))+'.';return q;},
+        ()=>inverseQ(PAIRS[11],defineAsk(PAIRS[11].d)+'. <b>Is g the inverse of f?</b>')]}
+];
+
 /* ---------- state and views ---------- */
-const SECTIONS=[{title:'Fractions',levels:FRACTIONS},{title:'Powers and roots',levels:POWERS},{title:'Letter memory',levels:LETTER_MEMORY},{title:'Ans and iteration',levels:ANS_ITERATION},{title:'Sequences and interest',levels:SEQUENCES}];
+const SECTIONS=[{title:'Fractions',levels:FRACTIONS},{title:'Powers and roots',levels:POWERS},{title:'Letter memory',levels:LETTER_MEMORY},{title:'Ans and iteration',levels:ANS_ITERATION},{title:'Sequences and interest',levels:SEQUENCES},{title:'Functions',levels:FUNCTIONS}];
 SECTIONS.forEach(x=>x.score=x.levels.map(()=>0));
 let section=SECTIONS[0],LEVELS=section.levels,level=0,mode='press',current=null,step=0,examAt=0,typed='',marked=null;
 const MODES=[['press','Press it'],['turn','Your turn'],['exam','Exam spot']];
@@ -1107,6 +1327,11 @@ function render(){
   tabs($('#modes'),MODES.map(m=>m[1]),MODES.findIndex(m=>m[0]===mode),i=>{mode=MODES[i][0];fresh();render();});
   if(mode==='press')pressView();else questionView();
 }
+/* answers so far, for Functions */
+function checks(keys,i){
+  const done=keys.slice(0,i).filter(k=>k.line);
+  return done.length?'<div class="tally">'+done.map(k=>k.line).join(' &nbsp;·&nbsp; ')+'</div>':'';
+}
 /* how many times EXE has been pressed on the repeated line */
 function tally(keys,i){
   if(!keys.some(k=>k.count))return'';
@@ -1116,7 +1341,7 @@ function tally(keys,i){
 function pressView(){
   const keys=demoKeys(current);
   $('#view').innerHTML='<div class="card why"><p><b>Why bother?</b> '+LEVELS[level].why+'</p></div>'+
-   '<div class="demo"><div class="shell"><div class="lcd">'+screen(keys,step)+'</div>'+tally(keys,step)+'<div class="keys" id="strip">'+
+   '<div class="demo"><div class="shell"><div class="lcd">'+screen(keys,step)+'</div>'+tally(keys,step)+checks(keys,step)+'<div class="keys" id="strip">'+
    keys.map((k,i)=>'<button type="button" class="key'+keyClass(k.k)+(i>=step?' todo':'')+(i===step-1?' now':'')+'" aria-label="'+keyName(k)+'">'+keyFace(k)+'</button>').join('')+
    '</div></div><div class="card"><p class="q">'+current.ask+'</p><p class="say" aria-live="polite">'+explain(keys,step)+'</p>'+
    '<div class="row"><button type="button" class="btn" id="bBack"'+(step?'':' disabled')+'>Back</button><button type="button" class="btn go" id="bNext"'+(step<keys.length?'':' disabled')+'>Next key</button><button type="button" class="btn" id="bNew">New example</button></div>'+
@@ -1177,7 +1402,14 @@ function judgeRoots(){
   if(right.length)return[false,parts.length<2?'That is one solution. Change the − to + (or back) to find the other.':'One of those is right. Check the other: did you change only the sign in front of the root?'];
   return[false,'Not quite. '+current.hint];
 }
+/* p, q typed in order */
+function judgePair(){
+  const parts=typed.split(',').map(t=>t.trim().replace('−','-'));
+  if(parts.length!==2||parts.some(t=>!/^-?\d+(\.\d+)?$/.test(t)))return[false,'Type two numbers with a comma between them.'];
+  return parts.every((t,i)=>Number(t)===current.pair[i])?[true,'Correct.']:[false,current.hint];
+}
 function judge(){
+  if(current.pair)return judgePair();
   if(current.roots)return judgeRoots();
   if(current.want==='calc')return judgeCalc(parse(typed));
   const exact=evaluate(current.sum),v=exact.c,a=parse(typed),w=current.want;
@@ -1200,7 +1432,7 @@ function judge(){
 const FRACTION_PAD=['7','8','9','/','⌫','4','5','6','space','Clear','1','2','3','.','•','0'];
 const POWER_PAD=['7','8','9','/','⌫','4','5','6','−','Clear','1','2','3','.','×','0','×10ˣ','^','√'];
 const LETTER_PAD=['7','8','9','−','⌫','4','5','6','.','Clear','1','2','3','0'];
-const pad=()=>section.title==='Fractions'?FRACTION_PAD:section.title==='Powers and roots'?POWER_PAD:current.roots?[...LETTER_PAD,',']:LETTER_PAD;
+const pad=()=>section.title==='Fractions'?FRACTION_PAD:section.title==='Powers and roots'?POWER_PAD:current.roots||current.pair?[...LETTER_PAD,',']:LETTER_PAD;
 function padPress(k){
   if(marked&&marked[0])return;
   if(k==='⌫')typed=typed.endsWith('×10^')?typed.slice(0,-4):typed.slice(0,typed.endsWith('\u0307')?-2:-1);
@@ -1213,31 +1445,40 @@ function check(){
   if(!typed||(marked&&marked[0]))return;
   marked=judge();if(marked[0])section.score[level]++;questionView();
 }
+function choose(i){
+  if(marked&&marked[0])return;
+  const ok=i===current.right;
+  marked=ok?[true,'Correct. '+REASON[i]]:[false,current.hint];
+  if(ok&&!current.tried)section.score[level]++;                  // a pearl for first time only
+  current.tried=true;current.chosen=i;questionView();
+}
 function questionView(){
   const exam=mode==='exam',L=LEVELS[level];
   const prettyTyped=typed.replace(/\^(−?\d*)/g,(m,e)=>'<sup>'+(e||'▫')+'</sup>').replace(/^(−?\d+ )?(−?\d*√?\d+)\/(\d*)$/,(m,w,n,d)=>(w||'')+fr(n,d||'&nbsp;'));
   $('#view').innerHTML='<div class="card"><p class="q">'+current.ask+'</p>'+
    '<p class="pearls">'+(exam?'Question '+(examAt%L.exam.length+1)+' of '+L.exam.length:'Use your own calculator. Pearls collected on this level: <b>'+section.score[level]+'</b>')+'</p>'+
+   (current.choices?'<div class="row">'+current.choices.map((c,i)=>'<button type="button" class="tab" data-c="'+i+'" aria-pressed="'+(current.chosen===i)+'">'+c+'</button>').join('')+'</div>':
    '<div class="ans" aria-live="polite">'+(prettyTyped||'<span style="color:#8a9aa6;font-size:1rem">your answer</span>')+'</div>'+
-   '<div class="pad">'+pad().map(k=>'<button type="button" data-k="'+k+'">'+(k==='•'?'• recur':k)+'</button>').join('')+'<button type="button" class="btn go" style="grid-column:span '+(5-pad().length%5)+'" id="bCheck">Check</button></div>'+
+   '<div class="pad">'+pad().map(k=>'<button type="button" data-k="'+k+'">'+(k==='•'?'• recur':k)+'</button>').join('')+'<button type="button" class="btn go" style="grid-column:span '+(5-pad().length%5)+'" id="bCheck">Check</button></div>')+
    (marked?'<div class="fb '+(marked[0]?'ok':'no')+'">'+marked[1]+'</div>':'')+
    '<div class="row"><button type="button" class="btn" id="bKeys">'+(current.showKeys?'Hide the keys':'Show me the keys')+'</button><button type="button" class="btn" id="bNew">'+(exam?'Next exam question':'New question')+'</button></div>'+
-   (current.showKeys?keyRow(demoKeys(current)):'')+
-   (exam&&(marked||current.showKeys)?'<div class="fb ok"><b>What to write down:</b> '+current.work+'</div>':'')+'</div>'+watchBox();
+   (current.showKeys?keyRow(demoKeys(current))+(current.fun?checks(demoKeys(current),999).replace('class="tally"','class="pearls"'):''):'')+
+   ((exam&&(marked||current.showKeys))||(current.choices&&marked&&marked[0])?'<div class="fb ok"><b>What to write down:</b> '+current.work+'</div>':'')+'</div>'+watchBox();
   $('#view').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>padPress(b.dataset.k));
-  $('#bCheck').onclick=check;
+  $('#view').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>choose(+b.dataset.c));
+  if($('#bCheck'))$('#bCheck').onclick=check;
   $('#bKeys').onclick=()=>{current.showKeys=!current.showKeys;questionView();};
   $('#bNew').onclick=()=>{if(exam)examAt++;fresh();questionView();};
 }
 document.addEventListener('keydown',e=>{
-  if($('#app').hidden||mode==='press'||!$('#panel').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if($('#app').hidden||mode==='press'||current.choices||!$('#panel').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
   const k={Backspace:'⌫',' ':'space','-':'−','*':'×',x:'×',e:'×10ˣ'}[e.key]||e.key;
   if(e.key==='Enter'){if(!e.target.closest('button')){e.preventDefault();check();}}
   else if(pad().includes(k)){e.preventDefault();padPress(k);}
 });
 
 /* ---------- home and settings ---------- */
-const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again, never round too soon',true],['Ans and iteration','The key that remembers your last answer',true],['Sequences and interest','Ans again: sequences and compound interest',true],['Functions','f(x), g(x) and composites'],['Statistics','Lists, frequency tables and lines of best fit'],['Table and Ratio','Quick recap of two handy apps']];
+const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again, never round too soon',true],['Ans and iteration','The key that remembers your last answer',true],['Sequences and interest','Ans again: sequences and compound interest',true],['Functions','f(x), g(x), composites and inverses',true],['Statistics','Lists, frequency tables and lines of best fit'],['Table and Ratio','Quick recap of two handy apps']];
 $('#dive').innerHTML=STOPS.map((s,i)=>'<li class="depth"><span>'+(i+1)*10+' m</span><button type="button" class="stop"'+(s[2]?'':' disabled')+'><b>'+s[0]+'</b><small>'+s[1]+(s[2]?'':' · surfacing soon')+'</small></button></li>').join('');
 function go(inside){$('#home').hidden=inside;$('#app').hidden=!inside;$('#panel').hidden=true;window.scrollTo(0,0);}
 document.querySelectorAll('#dive .stop:not([disabled])').forEach((b,i)=>b.onclick=()=>{
