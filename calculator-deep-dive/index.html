@@ -75,6 +75,10 @@ summary{cursor:pointer;font-family:var(--ui);color:var(--orange2);min-height:36p
 .slot.cur:not(:empty)::after,.expr>.caret{content:"";display:inline-block;width:2px;height:1em;background:var(--orange2);vertical-align:middle;margin-left:1px}
 .mx{display:inline-flex;align-items:center;gap:.1em;vertical-align:middle}
 .bar{text-decoration:overline}
+sup{font-size:.68em;line-height:0}
+.rt{display:inline-flex;align-items:flex-start;vertical-align:middle}.rt>.sur{font-size:1.15em;line-height:1.1}.rt>.und{border-top:.08em solid currentColor;padding:0 .12em;margin-top:.08em}
+.rt>sup{position:static;line-height:1;margin-right:-.3em}
+.pw{display:inline-block;vertical-align:super;font-size:.68em;line-height:1}
 .menu{position:absolute;inset:.4rem;background:#dfe9dc;border:2px solid #222;border-radius:4px;font-family:var(--sans);font-size:1rem;overflow:auto}
 .menu div{padding:.12rem .5rem}.menu div.sel{background:#222;color:#dfe9dc}
 .keys{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
@@ -168,36 +172,88 @@ const imp=q=>q.d===1?String(q.n):fr(q.n,q.d);
 const mixed=q=>{if(q.d===1)return String(q.n);const w=Math.floor(q.n/q.d),r=q.n-w*q.d;return w?w+fr(r,q.d):fr(r,q.d);};
 
 /* ---------- the calculator model ----------
-   A sum is a list of pieces:  '12'  '+'  {f:[top,bottom]}  {m:[whole,top,bottom]}
+   A sum is a list of pieces.  Text: '12'  '+'  '('  ')'  ','  'neg' (the (−) key)
+   Boxes: {f:[top,bottom]} {m:[whole,top,bottom]} {p:[power]} {r:[inside]} {nr:[index,inside]}
+   Others: {sq} {inv} {e} (the ×10ˣ key)  {fn:'GCD'}
    keysFor() turns it into key presses; screen() replays them.           */
 const F=(t,b)=>({f:[[String(t)],[String(b)]]});
 const MX=(w,t,b)=>({m:[[String(w)],[String(t)],[String(b)]]});
 const OPS=['+','−','×','÷'];
+const boxesOf=p=>p.f||p.m||p.p||p.r||p.nr;
 function keysFor(sum){
   const keys=[];
   const typed=s=>[...s].forEach(c=>keys.push({k:c}));
   const run=list=>list.forEach(p=>{
-    if(typeof p==='string'){ if(OPS.includes(p))keys.push({k:p}); else typed(p); }
+    if(typeof p==='string'){
+      if(p==='neg')keys.push({k:'neg'});
+      else if(p===',')keys.push({k:'SHIFT'},{k:')',comma:true});
+      else if(OPS.includes(p)||p==='('||p===')')keys.push({k:p});
+      else typed(p); }
     else if(p.f){ keys.push({k:'frac'}); run(p.f[0]); keys.push({k:'down'}); run(p.f[1]); keys.push({k:'right'}); }
-    else { keys.push({k:'SHIFT'},{k:'frac',mixed:true}); run(p.m[0]); keys.push({k:'right'}); run(p.m[1]); keys.push({k:'down'}); run(p.m[2]); keys.push({k:'right'}); }
+    else if(p.m){ keys.push({k:'SHIFT'},{k:'frac',mixed:true}); run(p.m[0]); keys.push({k:'right'}); run(p.m[1]); keys.push({k:'down'}); run(p.m[2]); keys.push({k:'right'}); }
+    else if(p.p){ keys.push({k:'pow'}); run(p.p[0]); keys.push({k:'right'}); }
+    else if(p.r){ keys.push({k:'sqrt'}); run(p.r[0]); keys.push({k:'right'}); }
+    else if(p.nr){ keys.push({k:'SHIFT'},{k:'sqrt',nth:true}); run(p.nr[0]); keys.push({k:'right'}); run(p.nr[1]); keys.push({k:'right'}); }
+    else if(p.sq)keys.push({k:'sq'});
+    else if(p.inv)keys.push({k:'SHIFT'},{k:'pow',inv:true});
+    else if(p.e)keys.push({k:'exp'});
+    else keys.push({k:'CATALOG'},{k:'choose',to:'Numeric Calc'},{k:'choose',to:p.fn,fn:true});
   });
   run(sum);
-  if(keys.length&&keys[keys.length-1].k==='right')keys.pop();   // EXE works from inside the last box
+  while(keys.length&&keys[keys.length-1].k==='right')keys.pop();   // EXE works from inside the last box
   keys.push({k:'EXE'});
   return keys;
 }
-function valueOf(list){
-  const items=list.map(p=>{
-    if(typeof p==='string')return OPS.includes(p)?p:decimalQ(p);
-    if(p.f)return div(valueOf(p.f[0]),valueOf(p.f[1]));
-    const w=valueOf(p.m[0]);return add(w,div(valueOf(p.m[1]),valueOf(p.m[2])));
-  });
-  const terms=[items[0]],signs=[];
-  for(let i=1;i<items.length;i+=2){const o=items[i],v=items[i+1];
-    if(o==='×'||o==='÷')terms[terms.length-1]=(o==='×'?mul:div)(terms[terms.length-1],v);
-    else{signs.push(o);terms.push(v);}}
-  return terms.reduce((a,b,i)=>(signs[i-1]==='+'?add:sub)(a,b));
+
+/* exact values: a rational number, or a surd  c√s  (s has no square factors) */
+const V=(c,s=1)=>{if(c.n===0)return{c,s:1};let out=1;for(let i=2;i*i<=s;i++)while(s%(i*i)===0){s/=i*i;out*=i;}return{c:mul(c,Q(out)),s};};
+const vmul=(a,b)=>V(mul(a.c,b.c),a.s*b.s);
+const vdiv=(a,b)=>V(div(a.c,mul(b.c,Q(b.s))),a.s*b.s);
+const vadd=(a,b,sign)=>{if(a.c.n&&b.c.n&&a.s!==b.s)throw new Error('unlike surds');return V((sign>0?add:sub)(a.c,b.c),a.c.n?a.s:b.s);};
+const iroot=(x,n)=>{const r=Math.sign(x)*Math.round(Math.abs(x)**(1/n));if(r**n!==x)throw new Error('not exact');return r;};
+const qroot=(q,n)=>Q(iroot(q.n,n),iroot(q.d,n));
+const vsqrt=v=>V(Q(1,v.c.d),v.c.n*v.c.d);
+function vpow(v,e){                      // e is a rational
+  if(e.d>1)v=V(qroot(v.c,e.d));
+  let out=V(Q(1));for(let i=0;i<Math.abs(e.n);i++)out=vmul(out,v);
+  return e.n<0?vdiv(V(Q(1)),out):out;
 }
+function evaluate(list){
+  let i=0;
+  const expr=()=>{let a=term();while(list[i]==='+'||list[i]==='−'){const o=list[i++];a=vadd(a,term(),o==='+'?1:-1);}return a;};
+  const term=()=>{let a=factor();while(list[i]==='×'||list[i]==='÷'){const o=list[i++];a=(o==='×'?vmul:vdiv)(a,factor());}return a;};
+  const factor=()=>{ if(list[i]==='neg'){i++;const v=factor();return V(Q(-v.c.n,v.c.d),v.s);} return powered(); };
+  const powered=()=>{let v=primary();for(;;){const p=list[i];
+    if(!p||typeof p==='string')return v;
+    if(p.sq)v=vmul(v,v);else if(p.inv)v=vdiv(V(Q(1)),v);else if(p.p)v=vpow(v,evaluate(p.p[0]).c);else return v;
+    i++;}};
+  const primary=()=>{const p=list[i++];
+    if(p==='('){const v=expr();i++;return v;}
+    if(typeof p==='string'){let q=decimalQ(p);
+      if(list[i]&&list[i].e){i++;let sign=1;if(list[i]==='neg'){sign=-1;i++;}const t=10**Number(list[i++]);q=sign>0?mul(q,Q(t)):div(q,Q(t));}
+      return V(q);}
+    if(p.f)return vdiv(evaluate(p.f[0]),evaluate(p.f[1]));
+    if(p.m)return vadd(evaluate(p.m[0]),vdiv(evaluate(p.m[1]),evaluate(p.m[2])),1);
+    if(p.r)return vsqrt(evaluate(p.r[0]));
+    if(p.nr)return V(qroot(evaluate(p.nr[1]).c,evaluate(p.nr[0]).c.n));
+    const a=evaluate([list[i++]]).c.n;i++;const b=evaluate([list[i++]]).c.n;i++;
+    return V(Q(p.fn==='GCD'?gcd(a,b):a*b/gcd(a,b)));
+  };
+  return expr();
+}
+const valueOf=list=>evaluate(list).c;
+
+/* how results look */
+const surdText=v=>(Math.abs(v.c.n)===1?(v.c.n<0?'−':''):String(v.c.n).replace('-','−'))+'√'+v.s;
+const standard=v=>{
+  if(v.s>1)return v.c.d===1?surdText(v):fr(surdText(v),v.c.d);
+  const q=v.c;if(q.d>1&&(String(Math.abs(q.n))+q.d).length>9)return calcDecimal(q).replace('-','−');
+  return imp(q).replace('-','−');
+};
+function stdParts(q){const[a,k]=(q.n/q.d).toExponential(9).split('e');return{a:String(Number(a)),k:Number(k)};}
+function primesOf(n){const out=[];for(let d=2;n>1;d++)while(n%d===0){out.push(d);n/=d;}return out;}
+function primeText(n){const c={};primesOf(n).forEach(d=>c[d]=(c[d]||0)+1);return Object.keys(c).map(d=>d+(c[d]>1?'<sup>'+c[d]+'</sup>':'')).join('×');}
+
 /* after EXE come the answer-changing presses */
 function changeKeys(change){
   if(!change)return[];
@@ -206,35 +262,68 @@ function changeKeys(change){
   return[...open,{k:'choose',to:change}];
 }
 const demoKeys=d=>[...keysFor(d.sum),...changeKeys(d.change)];
+const FORMATS=['Standard','Decimal','Prime Factor','Recurring Decimal','Improper Fraction','Mixed Number','Standard Form'];
 
 function screen(keys,count){
   const root=[],stack=[{list:root}];let result='',menu=null,done=false;
   const cur=()=>stack[stack.length-1];
-  const q=()=>valueOf(d.sum);
-  let d=current;
+  const d=current;
+  const open=(list,p)=>{list.push(p);stack.push({list:boxesOf(p)[0],p,at:0});};
   for(let i=0;i<count;i++){
     const key=keys[i],k=key.k,top=cur(),list=top.list;
     if(k==='SHIFT')continue;
-    if(/^[0-9.]$/.test(k)){ if(typeof list[list.length-1]==='string'&&!OPS.includes(list[list.length-1]))list[list.length-1]+=k; else list.push(k); }
-    else if(OPS.includes(k))list.push(k);
-    else if(k==='frac'){const p=key.mixed?{m:[[],[],[]]}:{f:[[],[]]};list.push(p);stack.push({list:(p.f||p.m)[0],p,at:0});}
-    else if(k==='down'||k==='right'){const boxes=top.p.f||top.p.m;
+    if(/^[0-9.]$/.test(k)){ if(/^[0-9.]+$/.test(list[list.length-1]))list[list.length-1]+=k; else list.push(k); }
+    else if(k===')'&&key.comma)list.push(',');
+    else if(OPS.includes(k)||k==='('||k===')'||k==='neg')list.push(k);
+    else if(k==='frac')open(list,key.mixed?{m:[[],[],[]]}:{f:[[],[]]});
+    else if(k==='pow'){ if(key.inv)list.push(INV); else open(list,{p:[[]]}); }
+    else if(k==='sq')list.push(SQ);
+    else if(k==='exp')list.push(E);
+    else if(k==='sqrt')open(list,key.nth?{nr:[[],[]]}:{r:[[]]});
+    else if(k==='down'||k==='right'){const boxes=boxesOf(top.p);
       if(top.at<boxes.length-1){top.at++;top.list=boxes[top.at];}else stack.pop();}
-    else if(k==='EXE'){done=true;result=imp(q());}
-    else if(k==='FORMAT'){ if(key.menu)menu=true; else result=calcDecimal(q()); }
-    else if(k==='choose'){menu=null;const v=q();
-      result=key.to==='Decimal'?calcDecimal(v):key.to==='Recurring Decimal'?calcRecurring(v):key.to==='Mixed Fraction'?mixed(v):imp(v);}
+    else if(k==='EXE'){done=true;result=standard(evaluate(d.sum));}
+    else if(k==='CATALOG')menu=['Function Analysis','Probability','Numeric Calc'];
+    else if(k==='FORMAT'){ if(key.menu)menu=FORMATS; else result=calcDecimal(valueOf(d.sum)).replace('-','−'); }
+    else if(k==='choose'){
+      if(key.to==='Numeric Calc'){menu=['GCD','LCM','Absolute Value'];continue;}
+      menu=null;
+      if(key.fn){list.push({fn:key.to});continue;}
+      const v=valueOf(d.sum);
+      if(key.to==='Decimal')result=calcDecimal(v).replace('-','−');
+      else if(key.to==='Recurring Decimal')result=calcRecurring(v);
+      else if(key.to==='Mixed Number')result=mixed(v);
+      else if(key.to==='Prime Factor')result=primeText(v.n);
+      else if(key.to==='Standard Form'){const t=stdParts(v);result=t.a+'×10<sup>'+String(t.k).replace('-','−')+'</sup>';}
+      else result=imp(v);
+    }
   }
   const active=done?null:cur().list;
-  const draw=list=>list.map(p=>{
-    if(typeof p==='string')return OPS.includes(p)?' '+p+' ':p;
-    const slot=l=>'<span class="slot'+(l===active?' cur':'')+'">'+draw(l)+'</span>';
-    return p.f?fr(slot(p.f[0]),slot(p.f[1])):'<span class="mx">'+slot(p.m[0])+fr(slot(p.m[1]),slot(p.m[2]))+'</span>';
-  }).join('');
+  const draw=list=>{
+    let h='',exp=false;
+    list.forEach(p=>{
+      const slot=l=>'<span class="slot'+(l===active?' cur':'')+'">'+draw(l)+'</span>';
+      if(typeof p==='string'){
+        if(OPS.includes(p)||p===')')exp=false;
+        const t=OPS.includes(p)?' '+p+' ':p==='neg'?'−':p;
+        h+=exp?'<sup>'+t+'</sup>':t;
+      }
+      else if(p.f)h+=fr(slot(p.f[0]),slot(p.f[1]));
+      else if(p.m)h+='<span class="mx">'+slot(p.m[0])+fr(slot(p.m[1]),slot(p.m[2]))+'</span>';
+      else if(p.p)h+='<span class="pw">'+slot(p.p[0])+'</span>';
+      else if(p.r)h+='<span class="rt"><span class="sur">√</span><span class="und">'+slot(p.r[0])+'</span></span>';
+      else if(p.nr)h+='<span class="rt"><sup>'+slot(p.nr[0])+'</sup><span class="sur">√</span><span class="und">'+slot(p.nr[1])+'</span></span>';
+      else if(p.sq)h+='<sup>2</sup>';
+      else if(p.inv)h+='<sup>−1</sup>';
+      else if(p.e){h+='×10';exp=true;}
+      else h+=p.fn+'(';
+    });
+    return h;
+  };
   let h='<div class="expr">'+draw(root)+(active===root?'<span class="caret"></span>':'')+'</div><div class="res">'+result+'</div>';
   if(menu){
     const next=keys[count]&&keys[count].to;
-    h+='<div class="menu">'+['Standard','Decimal','Recurring Decimal','Improper Fraction','Mixed Fraction'].map(n=>'<div class="'+(n===next?'sel':'')+'">'+n+'</div>').join('')+'</div>';
+    h+='<div class="menu">'+menu.map(n=>'<div class="'+(n===next?'sel':'')+'">'+n+'</div>').join('')+'</div>';
   }
   return h;
 }
@@ -242,23 +331,37 @@ function screen(keys,count){
 const FRAC_ICON='<svg viewBox="0 0 16 22" width="16" height="22" aria-hidden="true"><path d="M4 1h8v7H4zM4 14h8v7H4zM1 11h14" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 function keyFace(key){
   if(key.k==='frac')return FRAC_ICON;
+  if(key.k==='sq')return'x²';
+  if(key.k==='pow')return'x<sup>▫</sup>';
+  if(key.k==='sqrt')return'√▫';
+  if(key.k==='exp')return'×10ˣ';
+  if(key.k==='neg')return'(−)';
   if(key.k==='down')return'▼';
   if(key.k==='right')return'▶';
   if(key.k==='SHIFT')return'⇧ SHIFT';
   if(key.k==='choose')return'“'+key.to+'”';
   return key.k;
 }
-const keyName=key=>key.k==='frac'?(key.mixed?'mixed number':'fraction'):keyFace(key);
+const NAMES={frac:'fraction key',sq:'square key',pow:'power key',sqrt:'square root key',exp:'times ten to the power key',neg:'negative key'};
+const keyName=key=>key.k==='frac'&&key.mixed?'mixed number':NAMES[key.k]||keyFace(key);
 const keyClass=k=>k==='SHIFT'?' shift':k==='EXE'?' exe':'';
-const keyRow=keys=>'<div class="keys">'+keys.map(k=>'<span class="key'+keyClass(k.k)+'" title="'+(k.k==='frac'?'fraction key':'')+'">'+keyFace(k)+'</span>').join('')+'</div>';
+const keyRow=keys=>'<div class="keys">'+keys.map(k=>'<span class="key'+keyClass(k.k)+'" title="'+(NAMES[k.k]||'')+'">'+keyFace(k)+'</span>').join('')+'</div>';
 function explain(keys,i){
   if(i===0)return'Start on the <b>Calculate</b> screen (from HOME). Press <b>Next key</b> to begin.';
   const k=keys[i-1],n=k.k;
   if(n==='SHIFT')return'<b>SHIFT</b> gets the second job of the next key.';
   if(n==='frac')return k.mixed?'SHIFT then the <b>fraction key</b> gives three boxes: whole number, top, bottom.':'The <b>fraction key</b>. You get a box for the top and a box for the bottom.';
+  if(n==='sq')return'The <b>square</b> key.';
+  if(n==='pow')return k.inv?'SHIFT then the power key gives <b>to the power −1</b>, the reciprocal.':'The <b>power key</b> opens a small box for any power.';
+  if(n==='sqrt')return k.nth?'SHIFT then √ gives <b>any root</b>. Type the small number first.':'The <b>square root</b> key. Type what goes under the root.';
+  if(n==='exp')return'<b>×10ˣ</b> types “times ten to the power” in one press.';
+  if(n==='neg')return'<b>(−)</b> makes a negative number. It is not the subtract key.';
+  if(n==='(')return'Open a <b>bracket</b>.';
+  if(n===')')return k.comma?'SHIFT then <b>)</b> types a <b>comma</b>.':'Close the <b>bracket</b>.';
   if(n==='down')return'<b>▼</b> moves down to the bottom box.';
-  if(n==='right')return'<b>▶</b> moves right, on to the next box or out of the fraction.';
-  if(n==='EXE')return'<b>EXE</b> works it out. Fractions come out already in their simplest form.';
+  if(n==='right')return'<b>▶</b> moves right, on to the next box or out of this one.';
+  if(n==='EXE')return'<b>EXE</b> works it out.';
+  if(n==='CATALOG')return'<b>CATALOG</b> holds the functions that have no key of their own.';
   if(n==='FORMAT')return k.menu?(model==='plus'?'SHIFT then <b>FORMAT</b> opens the Format menu.':'<b>FORMAT</b> opens the Format menu.'):'One press of <b>FORMAT</b> swaps to a decimal. Press it again to swap back.';
   if(n==='choose')return'Press the <b>number beside '+k.to+'</b> (or move to it and press OK).';
   return'Press <b>'+n+'</b>.';
@@ -277,9 +380,9 @@ function twoFractions(){let a,b,o,v;do{a=proper(12);b=proper(12);o=pick(OPS);v=v
 function toImproper(){const[n,d]=proper(9),w=rnd(2,9);
   return{ask:'Write '+M(w+fr(n,d))+' as an improper fraction.',sum:[MX(w,n,d)],want:'improper'};}
 function toMixed(){const[n,d]=proper(9),w=rnd(2,9),t=w*d+n;
-  return{ask:'Write '+M(fr(t,d))+' as a mixed number.',sum:[F(t,d)],change:'Mixed Fraction',want:'mixed'};}
+  return{ask:'Write '+M(fr(t,d))+' as a mixed number.',sum:[F(t,d)],change:'Mixed Number',want:'mixed'};}
 function mixedSum(){let s,v;do{const a=proper(8),b=proper(8),o=pick(['+','−','×','÷']);s=[MX(rnd(2,5),...a),o,MX(1,...b)];v=valueOf(s);}while(v.n<=v.d||v.d===1);
-  return{ask:'Work out '+M(show.sum(s))+'. Give your answer as a mixed number.',sum:s,change:'Mixed Fraction',want:'mixed'};}
+  return{ask:'Work out '+M(show.sum(s))+'. Give your answer as a mixed number.',sum:s,change:'Mixed Number',want:'mixed'};}
 function fracToDec(){const d=pick([4,5,8,16,20,25,40]);let n;do{n=rnd(1,d-1);}while(gcd(n,d)>1);
   return{ask:'Write '+M(fr(n,d))+' as a decimal.',sum:[F(n,d)],change:'Decimal',want:'decimal'};}
 function decToFrac(){const d=pick([4,5,8,20,25,40]);let n;do{n=rnd(1,d-1);}while(gcd(n,d)>1);const s=String(n/d);
@@ -292,7 +395,7 @@ function bigFraction(){let a,b,c,e;do{a=rnd(12,95)/10;b=rnd(12,95)/10;c=rnd(51,9
   const s=[{f:[[String(a),'+',String(b)],[String(c),'−',String(e)]]}];
   return{ask:'Work out '+M(show.sum(s))+'. Give your answer as a decimal.',sum:s,change:'Decimal',want:'decimal'};}
 
-const LEVELS=[
+const FRACTIONS=[
  {name:'1 · Simplify',why:'Can you simplify '+M(fr(84,126))+' in one go? Your calculator can, and it adds fractions with different denominators too.',
   make:[simplify,twoFractions],
   watch:['If the bottom number lands next to the top one, you have not pressed ▼.','Press ▶ to get <b>out</b> of a fraction before typing + or −.','If a question says “show your working”, a calculator answer on its own earns very little.'],
@@ -301,7 +404,7 @@ const LEVELS=[
  {name:'2 · Mixed numbers',why:'Typing '+M('2'+fr(1,3))+' as 2 then a fraction can give completely the wrong answer. There is a proper mixed number template hiding on the fraction key.',
   make:[toImproper,toMixed,mixedSum],
   watch:['Use <b>SHIFT</b> + fraction key for a mixed number. Do not type the whole number and then an ordinary fraction.','Answers come out as improper fractions. Change them with the Format menu, or set SETTINGS › Calc Settings › Fraction Result › Mixed Number.'],
-  exam:[()=>{let s;do{s=[MX(rnd(1,3),...proper(8)),'+',MX(rnd(1,3),...proper(8))];}while(valueOf(s).d===1);return{ask:'Ravi cycles '+M(show.sum([s[0]]))+' miles to the shop, then '+M(show.sum([s[2]]))+' miles to the park. How far is that altogether? Give a mixed number.',sum:s,change:'Mixed Fraction',want:'mixed',work:'Show each mixed number as an improper fraction, then a common denominator.'};},
+  exam:[()=>{let s;do{s=[MX(rnd(1,3),...proper(8)),'+',MX(rnd(1,3),...proper(8))];}while(valueOf(s).d===1);return{ask:'Ravi cycles '+M(show.sum([s[0]]))+' miles to the shop, then '+M(show.sum([s[2]]))+' miles to the park. How far is that altogether? Give a mixed number.',sum:s,change:'Mixed Number',want:'mixed',work:'Show each mixed number as an improper fraction, then a common denominator.'};},
         ()=>{const s=[MX(4,1,2),'÷',F(3,4)];return{ask:'A plank is '+M('4'+fr(1,2))+' m long. How many pieces '+M(fr(3,4))+' m long can be cut from it?',sum:s,want:'simplest',work:'Write '+M(fr(9,2)+' ÷ '+fr(3,4)+' = '+fr(9,2)+' × '+fr(4,3))+'.'};}]},
  {name:'3 · Decimals',why:'Which is bigger, '+M(fr(7,11))+' or 0.64? One key press settles it.',
   make:[fracToDec,decToFrac,recurring],
@@ -315,8 +418,106 @@ const LEVELS=[
         ()=>{const s=[{f:[['14.4','+','9.6'],['7.5','−','2.7']]}];return{ask:'Work out '+M(show.sum(s))+'.',sum:s,want:'simplest',work:'Write the top (24) and the bottom (4.8) before the final answer.'};}]}
 ];
 
+/* =================== Powers and roots =================== */
+const SQ={sq:1}, INV={inv:1}, E={e:1};
+const PW=e=>({p:[[].concat(e).map(String)]});
+const RT=r=>({r:[[].concat(r)]});
+const NR=(n,r)=>({nr:[[String(n)],[].concat(r)]});
+const neg=n=>['neg',String(n)];
+const fmtN=q=>calcDecimal(q);                       // for terminating decimals
+const sumQ=(ask,sum,extra)=>Object.assign({ask,sum,want:'number'},extra);
+const paper={ // how the question looks in an exam
+  sq:(b,k)=>b+'<sup>'+k+'</sup>',
+  root:(r,n)=>'<span class="rt">'+(n?'<sup>'+n+'</sup>':'')+'<span class="sur">√</span><span class="und">'+r+'</span></span>'
+};
+
+/* level 1 */
+function squares(){const n=pick([rnd(12,35),rnd(11,95)/10]),minus=Math.random()<.35,b=String(n);
+  return minus?sumQ('Work out '+M(paper.sq('(−'+b+')',2))+'.',['(','neg',b,')',SQ])
+              :sumQ('Work out '+M(paper.sq(b,2))+'.',[b,SQ]);}
+function cubes(){const b=String(pick([rnd(6,25),rnd(11,45)/10]));return sumQ('Work out '+M(paper.sq(b,3))+'.',[b,PW(3)]);}
+function sqRoots(){const b=pick([rnd(13,45),rnd(11,39)/10]),r=String(Math.round(b*b*100)/100);
+  return sumQ('Work out '+M(paper.root(r))+'.',[RT(r)]);}
+function cubeRoots(){const b=rnd(6,21),r=b**3;return sumQ('Work out '+M(paper.root(r,3))+'.',[NR(3,String(r))]);}
+function hypot(){const[a,b]=pick([[5,12],[8,15],[7,24],[20,21],[9,40],[12,35]]),k=rnd(1,4);
+  return sumQ('Work out '+M(paper.root(paper.sq(a*k,2)+' + '+paper.sq(b*k,2)))+'.',[RT([String(a*k),SQ,'+',String(b*k),SQ])]);}
+
+/* level 2 */
+function anyPower(){const[b,k]=pick([[2,rnd(7,14)],[3,rnd(5,9)],[4,rnd(4,6)],[5,rnd(4,6)],[7,rnd(4,5)],[1.5,rnd(3,5)]]);
+  return sumQ('Work out '+M(paper.sq(b,k))+'.',[String(b),PW(k)]);}
+function anyRoot(){const[n,b]=pick([[4,rnd(5,15)],[5,rnd(3,9)],[6,rnd(3,5)],[7,rnd(2,4)]]),r=b**n;
+  return sumQ('Work out '+M(paper.root(r,n))+'.',[NR(n,String(r))]);}
+function reciprocal(){const x=String(pick([4,5,8,16,20,25,40,.2,.4,.8,1.6,2.5]));
+  return sumQ('Find the reciprocal of '+M(x)+'.',[x,INV]);}
+function powerSum(){const a=rnd(4,9),n=rnd(3,4),b=rnd(2,6);
+  return sumQ('Work out '+M(paper.sq(a,n)+' − '+paper.root(b**4,4))+'.',[String(a),PW(n),'−',NR(4,String(b**4))]);}
+
+/* level 3 */
+const tidy=x=>String(Number(x.toPrecision(12)));
+const sfText=(a,k)=>a+' × 10<sup>'+String(k).replace('-','−')+'</sup>';
+const sfParts=(a,k)=>k<0?[a,E,'neg',String(-k)]:[a,E,String(k)];
+function toStd(){const a=rnd(11,98)/10,k=pick([4,5,6,7,-3,-4,-5]),s=tidy(a*10**k);
+  return{ask:'Write '+M(s)+' in standard form.',sum:[s],change:'Standard Form',want:'std'};}
+function fromStd(){const a=tidy(rnd(11,98)/10),k=pick([3,4,5,6,-2,-3,-4]);
+  return{ask:'Write '+M(sfText(a,k))+' as an ordinary number.',sum:sfParts(a,k),change:'Decimal',want:'ordinary'};}
+function stdCalc(){const times=Math.random()<.5,b=pick([2,4,5]),m=rnd(4,7),n=pick([-3,-2,2,3]);
+  const a=times?rnd(21,89)/10:rnd(11,19)/10*b, A=tidy(a), o=times?'×':'÷';
+  return{ask:'Work out '+M('('+sfText(A,m)+') '+o+' ('+sfText(b,n)+')')+'. Give your answer in standard form.',
+    sum:['(',...sfParts(A,m),')',o,'(',...sfParts(String(b),n),')'],change:'Standard Form',want:'std'};}
+
+/* level 4 */
+function factorise(){let n;do{n=2**rnd(1,4)*3**rnd(0,3)*5**rnd(0,2)*pick([1,7,11,13]);}while(n<60||n>3000);
+  return{ask:'Write '+M(n)+' as a product of its prime factors.',sum:[String(n)],change:'Prime Factor',want:'primes'};}
+function pair(){let a,b,g;do{g=pick([6,8,12,14,15,18,21,24]);a=g*rnd(2,11);b=g*rnd(2,11);}while(a===b||gcd(a,b)!==g);return[a,b];}
+const fnSum=(fn,a,b)=>[{fn},String(a),',',String(b),')'];
+function hcf(){const[a,b]=pair();return sumQ('Find the highest common factor (HCF) of '+M(a)+' and '+M(b)+'.',fnSum('GCD',a,b));}
+function lcm(){const[a,b]=pair();return sumQ('Find the lowest common multiple (LCM) of '+M(a)+' and '+M(b)+'.',fnSum('LCM',a,b));}
+
+/* level 5 */
+function simpleSurd(){const k=rnd(2,9),r=pick([2,3,5,6,7,10]);
+  return{ask:'Simplify '+M(paper.root(k*k*r))+'.',sum:[RT(String(k*k*r))],want:'surd'};}
+function addSurds(){const r=pick([2,3,5,7]),a=rnd(2,6),b=rnd(2,6),x=a*a*r,y=b*b*r;
+  return{ask:'Write '+M(paper.root(x)+' + '+paper.root(y))+' in the form '+M('a√b')+'.',sum:[RT(String(x)),'+',RT(String(y))],want:'surd'};}
+function rationalise(){const r=pick([2,3,5,7]),t=r*rnd(2,6);
+  return{ask:'Rationalise the denominator of '+M(fr(t,paper.root(r)))+'.',sum:[{f:[[String(t)],[RT(String(r))]]}],want:'surd'};}
+function negPower(){const[b,k]=pick([[2,3],[2,4],[2,5],[3,2],[3,3],[4,2],[5,2],[5,3],[10,3]]);
+  return sumQ('Work out '+M(paper.sq(b,'−'+k))+'.',[String(b),PW(neg(k))]);}
+function fracPower(){const[base,d,n]=pick([[8,3,2],[27,3,2],[64,3,2],[125,3,2],[16,4,3],[81,4,3],[25,2,3],[49,2,3],[32,5,3]]),m=Math.random()<.4?'−':'';
+  const exp=[{f:[[String(n)],[String(d)]]}];if(m)exp.unshift('neg');
+  return sumQ('Work out '+M(base+'<sup>'+m+fr(n,d)+'</sup>')+'.',[String(base),{p:[exp]}]);}
+
+const POWERS=[
+ {name:'1 · Squares and roots',why:'What is '+M('(−7)<sup>2</sup>')+'? Press the keys carelessly and your calculator says −49. It is doing exactly what you asked.',
+  make:[squares,cubes,sqRoots,cubeRoots,hypot],
+  watch:['To square a negative number, put it in <b>brackets</b>. Without them, '+M('−3<sup>2</sup>')+' means “square 3, then make it negative”.','Use the <b>(−)</b> key for a negative number, not the subtract key.','There is no separate cube root key: use <b>SHIFT</b> + √ and put 3 in the small box.','Press ▶ to get out from under a root before typing anything else.','A decimal answer may appear as a fraction. Press <b>FORMAT</b> to see the decimal.'],
+  exam:[()=>sumQ('Work out the value of '+M('x<sup>2</sup> − 5x')+' when '+M('x = −4')+'.',['(','neg','4',')',SQ,'−','5','×','(','neg','4',')'],{work:'Show the substitution with brackets: (−4)<sup>2</sup> − 5 × (−4) = 16 + 20.'}),
+        ()=>sumQ('A cube has a volume of 2744 cm³. Find the length of one edge, in cm.',[NR(3,'2744')],{work:'Write '+M(paper.root(2744,3))+' = 14 cm.'})]},
+ {name:'2 · Any power or root',why:'Would you rather press × fourteen times, or work out '+M('2<sup>14</sup>')+' with one key?',
+  make:[anyPower,anyRoot,reciprocal,powerSum],
+  watch:['After typing the power, press ▶ to come back down.',M('2<sup>5</sup>')+' is not 2 × 5.','The reciprocal of a number is 1 ÷ that number. It is <b>SHIFT</b> + the power key.'],
+  exam:[()=>sumQ('£1 is doubled every day. How many pounds is it worth after 20 doublings?',['2',PW(20)],{work:'Write '+M('2<sup>20</sup>')+' before the answer.'}),
+        ()=>sumQ('A number multiplied by itself five times gives 7776, so '+M('n<sup>5</sup> = 7776')+'. Find n.',[NR(5,'7776')],{work:'Write n = '+M(paper.root(7776,5))+'.'})]},
+ {name:'3 · Standard form',why:'Light travels about 300 000 000 metres every second. Counting noughts is where mistakes creep in.',
+  make:[toStd,fromStd,stdCalc],
+  watch:['The <b>×10ˣ</b> key already includes the “× 10”. Do not type × 10 as well.','Use <b>(−)</b> for a negative power.','The first number must be at least 1 and less than 10.','Write '+M('× 10<sup>n</sup>')+' in your answer, never a calculator shorthand such as E.'],
+  exam:[()=>({ask:'The distance to the Sun is '+M(sfText('1.5',8))+' km. Light travels '+M(sfText('3',5))+' km each second. How many seconds does sunlight take to reach us? Give your answer as an ordinary number.',sum:[...sfParts('1.5',8),'÷',...sfParts('3',5)],want:'ordinary',work:'Write ('+sfText('1.5',8)+') ÷ ('+sfText('3',5)+').'}),
+        ()=>({ask:'A grain of sand has a mass of '+M(sfText('6.7',-4))+' g. Find the mass of '+M('20 000')+' grains, in grams. Give your answer in standard form.',sum:[...sfParts('6.7',-4),'×','20000'],change:'Standard Form',want:'std',work:'Write '+sfText('6.7',-4)+' × 20 000 = 13.4, then put it in standard form.'})]},
+ {name:'4 · Primes, HCF, LCM',why:'Find every prime factor of 2520. By hand that is a factor tree. Your calculator does it in one menu choice.',
+  make:[factorise,hcf,lcm],
+  watch:['The calculator calls the HCF the <b>GCD</b> (greatest common divisor). They are the same thing.','Put a comma between the two numbers: <b>SHIFT</b> + <b>)</b>.','If a question says “show your working”, you still need a factor tree or a Venn diagram.'],
+  exam:[()=>sumQ('One bus leaves every 12 minutes and another every 18 minutes. They leave together at 9 am. After how many minutes do they next leave together?',fnSum('LCM',12,18),{work:'List multiples, or use prime factors: 2<sup>2</sup> × 3<sup>2</sup> = 36.'}),
+        ()=>sumQ('A florist has 84 roses and 126 tulips. Every bunch is identical and no flowers are left over. What is the greatest number of bunches?',fnSum('GCD',84,126),{work:'Show 84 = 2<sup>2</sup> × 3 × 7 and 126 = 2 × 3<sup>2</sup> × 7, so HCF = 2 × 3 × 7.'})]},
+ {name:'5 · Surds and powers (H)',why:'Is your answer '+M('6√2')+' or 8.485281374? When a question says “exact”, only one of them will do.',
+  make:[simpleSurd,addSurds,rationalise,negPower,fracPower],
+  watch:['A negative power means a <b>reciprocal</b>. It does not make the answer negative.','For a fractional power, use the fraction key <b>inside</b> the power box.','Your calculator simplifies surds, but a non-calculator paper will expect every step.'],
+  exam:[()=>({ask:'Show that '+M(paper.root(75)+' − '+paper.root(12))+' can be written as '+M('k√3')+'. Type the whole answer, including √3.',sum:[RT('75'),'−',RT('12')],want:'surd',work:'Show '+M('5√3 − 2√3')+'. The calculator only checks the final answer.'}),
+        ()=>sumQ('Work out the value of '+M('<span>(</span>'+fr(2,3)+'<span>)</span><sup>−3</sup>')+'.',['(',F(2,3),')',PW(neg(3))],{work:'Turn the fraction upside down, then cube: '+M('('+fr(3,2)+')<sup>3</sup>')+'.'})]}
+];
+
 /* ---------- state and views ---------- */
-let level=0,mode='press',current=null,step=0,examAt=0,typed='',marked=null,score=[0,0,0,0];
+const SECTIONS=[{title:'Fractions',levels:FRACTIONS},{title:'Powers and roots',levels:POWERS}];
+SECTIONS.forEach(x=>x.score=x.levels.map(()=>0));
+let section=SECTIONS[0],LEVELS=section.levels,level=0,mode='press',current=null,step=0,examAt=0,typed='',marked=null;
 const MODES=[['press','Press it'],['turn','Your turn'],['exam','Exam spot']];
 
 function fresh(){
@@ -351,6 +552,16 @@ function pressView(){
 /* ---------- answers ---------- */
 function parse(s){
   s=s.trim();let m;
+  const minus=s.startsWith('−'),sign=q=>minus?Q(-q.n,q.d):q;
+  if(section.title!=='Fractions'){
+    if((m=s.match(/^(\d+(?:\.\d+)?)×10\^(−?)(\d+)$/))){const t=10**+m[3],a=decimalQ(m[1]);return{form:'std',q:m[2]?div(a,Q(t)):mul(a,Q(t)),low:Number(m[1])>=1&&Number(m[1])<10};}
+    if(/^\d+(\^\d+)?(×\d+(\^\d+)?)*$/.test(s)&&/[×^]/.test(s)){
+      let n=1,prime=true;s.split('×').forEach(t=>{const[b,e=1]=t.split('^').map(Number);n*=b**e;if(b<2||primesOf(b).length!==1)prime=false;});
+      return{form:'primes',q:Q(n),low:prime};}
+    if((m=s.match(/^(−?)(\d*)√(\d+)(?:\/(\d+))?$/))&&m[4]!=='0'){const c=Q((m[1]?-1:1)*Number(m[2]||1),Number(m[4]||1)),v=V(c,+m[3]);
+      return{form:'surd',q:v.c,s:v.s,low:v.s===+m[3]&&(!m[4]||gcd(+(m[2]||1),+m[4])===1)};}
+    if(minus){const r=parse(s.slice(1));return r&&r.q&&(r.form==='whole'||r.form==='decimal'||r.form==='fraction')?{...r,q:sign(r.q)}:null;}
+  }
   if((m=s.match(/^(\d+) (\d+)\/(\d+)$/))&&+m[3])return{form:'mixed',q:Q(+m[1]*+m[3]+ +m[2],+m[3]),low:+m[2]<+m[3]&&gcd(+m[2],+m[3])===1};
   if((m=s.match(/^(\d+)\/(\d+)$/))&&+m[2])return{form:'fraction',q:Q(+m[1],+m[2]),low:gcd(+m[1],+m[2])===1&&+m[2]>1};
   if(/\u0307/.test(s))return{form:'recurring',text:s};
@@ -358,8 +569,14 @@ function parse(s){
   return null;
 }
 function judge(){
-  const v=valueOf(current.sum),a=parse(typed),w=current.want;
-  if(!a)return[false,'I can’t read that yet. For a mixed number type the whole number, a space, then the fraction, such as 2 1/3.'];
+  const exact=evaluate(current.sum),v=exact.c,a=parse(typed),w=current.want;
+  if(!a)return[false,section.title==='Fractions'?'I can’t read that yet. For a mixed number type the whole number, a space, then the fraction, such as 2 1/3.':'I can’t read that yet. Type powers with ^, for example 2^3×5, and standard form with the ×10ˣ button.'];
+  if(w==='surd')return a.form==='surd'&&a.s===exact.s&&eq(a.q,v)?(a.low?[true,'Correct.']:[false,'Right value, but the surd can be simplified further.']):[false,'Not quite. Give the exact answer as a simplified surd, using the √ button.'];
+  if(a.form==='surd')return[false,'Not quite. This answer has no surd in it.'];
+  if(w==='primes')return a.form==='primes'&&eq(a.q,v)?(a.low?[true,'Correct.']:[false,'Right product, but some of those numbers are not prime.']):[false,'Not quite. Type the primes with × between them, using ^ for repeats.'];
+  if(w==='std'){if(!a.q||!eq(a.q,v))return[false,'Not quite. Check the power of ten.'];return a.form==='std'&&a.low?[true,'Correct.']:[false,'Right value. Now write it in standard form, with the first number between 1 and 10.'];}
+  if(w==='ordinary')return a.q&&eq(a.q,v)?(a.form==='whole'||a.form==='decimal'?[true,'Correct.']:[false,'Right value. Now write it as an ordinary number.']):[false,'Not quite. Count the places again.'];
+  if(w==='number'){if(a.form==='std'||a.form==='primes')return[false,'Give your answer as a single number.'];if(!a.q||!eq(a.q,v))return[false,'Not quite. Check each key press, then try again.'];return a.form==='fraction'&&!a.low?[false,'Right value, but not in its simplest form yet.']:[true,'Correct.'];}
   if(w==='recurring')return a.text===ukRecurring(v)?[true,'Correct, with the dots in the right places.']:[false,'Not yet. Put dots over the first and last digits that repeat (one dot if only one digit repeats).'];
   if(!a.q||!eq(a.q,v))return[false,'Not quite. Check each key press, then try again.'];
   if(w==='decimal')return a.form==='decimal'||a.form==='whole'?[true,'Correct.']:[false,'Right value. Now change it to a decimal.'];
@@ -369,26 +586,28 @@ function judge(){
   if(a.form==='decimal'&&v.d!==1)return[false,'Right value, but give it as a fraction.'];
   return a.low?[true,'Correct.']:[false,'Right value, but not in its simplest form yet.'];
 }
-const PAD=['7','8','9','/','⌫','4','5','6','space','Clear','1','2','3','.','•','0'];
+const FRACTION_PAD=['7','8','9','/','⌫','4','5','6','space','Clear','1','2','3','.','•','0'];
+const POWER_PAD=['7','8','9','/','⌫','4','5','6','−','Clear','1','2','3','.','×','0','×10ˣ','^','√'];
+const pad=()=>section.title==='Fractions'?FRACTION_PAD:POWER_PAD;
 function padPress(k){
   if(marked&&marked[0])return;
-  if(k==='⌫')typed=typed.slice(0,typed.endsWith('\u0307')?-2:-1);
+  if(k==='⌫')typed=typed.endsWith('×10^')?typed.slice(0,-4):typed.slice(0,typed.endsWith('\u0307')?-2:-1);
   else if(k==='Clear')typed='';
   else if(k==='•'){if(/\d$/.test(typed)&&typed.includes('.'))typed+='\u0307';}
-  else if(typed.length<16)typed+=k==='space'?' ':k;
+  else if(typed.length<28)typed+=k==='space'?' ':k==='×10ˣ'?'×10^':k;
   marked=null;questionView();
 }
 function check(){
   if(!typed||(marked&&marked[0]))return;
-  marked=judge();if(marked[0])score[level]++;questionView();
+  marked=judge();if(marked[0])section.score[level]++;questionView();
 }
 function questionView(){
   const exam=mode==='exam',L=LEVELS[level];
-  const prettyTyped=typed.replace(/^(\d+ )?(\d+)\/(\d*)$/,(m,w,n,d)=>(w||'')+fr(n,d||'&nbsp;'));
+  const prettyTyped=typed.replace(/\^(−?\d*)/g,(m,e)=>'<sup>'+(e||'▫')+'</sup>').replace(/^(−?\d+ )?(−?\d*√?\d+)\/(\d*)$/,(m,w,n,d)=>(w||'')+fr(n,d||'&nbsp;'));
   $('#view').innerHTML='<div class="card"><p class="q">'+current.ask+'</p>'+
-   '<p class="pearls">'+(exam?'Question '+(examAt%L.exam.length+1)+' of '+L.exam.length:'Use your own calculator. Pearls collected on this level: <b>'+score[level]+'</b>')+'</p>'+
+   '<p class="pearls">'+(exam?'Question '+(examAt%L.exam.length+1)+' of '+L.exam.length:'Use your own calculator. Pearls collected on this level: <b>'+section.score[level]+'</b>')+'</p>'+
    '<div class="ans" aria-live="polite">'+(prettyTyped||'<span style="color:#8a9aa6;font-size:1rem">your answer</span>')+'</div>'+
-   '<div class="pad">'+PAD.map(k=>'<button type="button" data-k="'+k+'">'+(k==='•'?'• recur':k)+'</button>').join('')+'<button type="button" class="btn go" style="grid-column:span 4" id="bCheck">Check</button></div>'+
+   '<div class="pad">'+pad().map(k=>'<button type="button" data-k="'+k+'">'+(k==='•'?'• recur':k)+'</button>').join('')+'<button type="button" class="btn go" style="grid-column:span '+(5-pad().length%5)+'" id="bCheck">Check</button></div>'+
    (marked?'<div class="fb '+(marked[0]?'ok':'no')+'">'+marked[1]+'</div>':'')+
    '<div class="row"><button type="button" class="btn" id="bKeys">'+(current.showKeys?'Hide the keys':'Show me the keys')+'</button><button type="button" class="btn" id="bNew">'+(exam?'Next exam question':'New question')+'</button></div>'+
    (current.showKeys?keyRow(demoKeys(current)):'')+
@@ -400,16 +619,18 @@ function questionView(){
 }
 document.addEventListener('keydown',e=>{
   if($('#app').hidden||mode==='press'||!$('#panel').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
-  const k=e.key==='Backspace'?'⌫':e.key===' '?'space':e.key;
+  const k={Backspace:'⌫',' ':'space','-':'−','*':'×',x:'×',e:'×10ˣ'}[e.key]||e.key;
   if(e.key==='Enter'){if(!e.target.closest('button')){e.preventDefault();check();}}
-  else if(PAD.includes(k)){e.preventDefault();padPress(k);}
+  else if(pad().includes(k)){e.preventDefault();padPress(k);}
 });
 
 /* ---------- home and settings ---------- */
-const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors'],['Letter memory','Store it once, use it again'],['Ans and iteration','The key that remembers your last answer'],['Sequences and interest','Ans again: sequences and compound interest'],['Functions','f(x), g(x) and composites'],['Statistics','Lists, frequency tables and lines of best fit'],['Table and Ratio','Quick recap of two handy apps']];
+const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again'],['Ans and iteration','The key that remembers your last answer'],['Sequences and interest','Ans again: sequences and compound interest'],['Functions','f(x), g(x) and composites'],['Statistics','Lists, frequency tables and lines of best fit'],['Table and Ratio','Quick recap of two handy apps']];
 $('#dive').innerHTML=STOPS.map((s,i)=>'<li class="depth"><span>'+(i+1)*10+' m</span><button type="button" class="stop"'+(s[2]?'':' disabled')+'><b>'+s[0]+'</b><small>'+s[1]+(s[2]?'':' · surfacing soon')+'</small></button></li>').join('');
 function go(inside){$('#home').hidden=inside;$('#app').hidden=!inside;$('#panel').hidden=true;window.scrollTo(0,0);}
-$('#dive .stop').onclick=()=>{go(true);fresh();render();};
+document.querySelectorAll('#dive .stop:not([disabled])').forEach((b,i)=>b.onclick=()=>{
+  section=SECTIONS[i];LEVELS=section.levels;level=0;examAt=0;mode='press';
+  $('.top h2').textContent=section.title;go(true);fresh();render();});
 $('#bHome').onclick=()=>go(false);
 document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>$('#panel').hidden=!$('#panel').hidden);
 $('#bSetClose').onclick=()=>$('#panel').hidden=true;
