@@ -82,6 +82,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Probability Lab | `probability-lab/` |
 | Programme Maker | `programme-maker/` |
 | Puzzle of the Day | `puzzle-of-the-day/` |
+| Quadratics Lab | `quadratics-lab/` |
 | Quick On The Draw | `quick-on-the-draw/` |
 | Ratio Station | `ratio-station/` |
 | Reading Scales | `reading-scales/` |
