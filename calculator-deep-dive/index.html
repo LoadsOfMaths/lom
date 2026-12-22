@@ -81,7 +81,7 @@ sup{font-size:.68em;line-height:0}
 .pw{display:inline-block;vertical-align:super;font-size:.68em;line-height:1}
 .menu{position:absolute;inset:.4rem;background:#dfe9dc;border:2px solid #222;border-radius:4px;font-family:var(--sans);font-size:1rem;overflow:auto}
 .menu div{padding:.12rem .5rem}.menu div.sel{background:#222;color:#dfe9dc}
-.vars{font-family:var(--sans);font-size:1.1rem}.vars div{padding:.2rem .5rem}.vars div.sel{background:#222;color:#dfe9dc}
+.vars{font-family:var(--sans);font-size:1.1rem;display:grid;grid-template-columns:1fr 1fr;column-gap:.4rem}.vars div{padding:.2rem .5rem}.vars div.sel{background:#222;color:#dfe9dc}
 .vars+.menu{inset:auto .4rem .4rem auto;width:8rem}
 .keys{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
 .key{display:inline-flex;align-items:center;justify-content:center;min-width:2.5rem;min-height:2.5rem;padding:0 .45rem;border-radius:10px;background:#f3f5f7;color:#111;font-weight:700;border:0;border-bottom:4px solid #9aa7b1}
@@ -275,7 +275,7 @@ const FORMATS=['Standard','Decimal','Prime Factor','Recurring Decimal','Improper
 
 function screen(keys,count){
   let root=[],stack=[{list:root}],result='',menu=null,done=false,last=0;
-  let vars=null,row=0,pop=false,edit=null;                 // the VARIABLE screen
+  let vars=null,at=0,pop=false,edit=null;                 // the VARIABLE screen
   const cur=()=>stack[stack.length-1];
   const d=current,mem={A:0,B:0,C:0,...d.old};
   const open=(list,p)=>{list.push(p);stack.push({list:boxesOf(p)[0],p,at:0});};
@@ -283,11 +283,11 @@ function screen(keys,count){
     const key=keys[i],k=key.k,top=cur(),list=top.list;
     if(k==='SHIFT')continue;
     if(k==='AC'){root=[];stack=[{list:root}];result='';done=false;vars=null;pop=false;edit=null;continue;}
-    if(k==='VARIABLE'){vars=true;row=0;continue;}
+    if(k==='VARIABLE'){vars=true;at=0;continue;}
     if(vars){
-      if(k==='down')row++;
-      else if(k==='OK'){ if(key.store){mem[LETTERS[row]]=last;pop=false;} else pop=true; }
-      else if(k==='EXE'){mem[LETTERS[row]]=val(key.sum,mem);edit=null;}
+      if(key.move)at+=k==='down'?2:k==='right'?1:-1;
+      else if(k==='OK'){ if(key.store){mem[GRID[at]]=last;pop=false;} else pop=true; }
+      else if(k==='EXE'){mem[GRID[at]]=val(key.sum,mem);edit=null;}
       else edit=(edit||'')+(k==='neg'?'−':k);
       continue;
     }
@@ -322,8 +322,8 @@ function screen(keys,count){
     }
   }
   if(vars){
-    const shown=(l,i)=>'<div class="'+(i===row?'sel':'')+'">'+l+' = '+(i===row&&edit!==null?edit+'▏':display(mem[l]))+'</div>';
-    return'<div class="vars">'+LETTERS.map(shown).join('')+'</div>'+
+    const shown=(l,i)=>'<div class="'+(i===at?'sel':'')+'">'+l+' = '+(i===at&&edit!==null?edit+'▏':display(mem[l]||0))+'</div>';
+    return'<div class="vars">'+GRID.map(shown).join('')+'</div>'+
       (pop?'<div class="menu"><div class="'+(keys[count]&&keys[count].store?'sel':'')+'">Store</div><div>Recall</div><div>Edit</div></div>':'');
   }
   const active=done?null:cur().list;
@@ -368,6 +368,7 @@ function keyFace(key){
   if(key.k==='neg')return'(−)';
   if(key.k==='down')return'▼';
   if(key.k==='right')return'▶';
+  if(key.k==='left')return'◀';
   if(key.k==='SHIFT')return'⇧ SHIFT';
   if(key.k==='choose')return'“'+key.to+'”';
   if(key.letter)return key.k+' '+key.letter;
@@ -376,7 +377,7 @@ function keyFace(key){
   if(key.store)return'OK “Store”';
   return key.k;
 }
-const NAMES={frac:'fraction key',sq:'square key',pow:'power key',sqrt:'square root key',exp:'times ten to the power key',neg:'negative key',down:'down arrow',right:'right arrow'};
+const NAMES={frac:'fraction key',sq:'square key',pow:'power key',sqrt:'square root key',exp:'times ten to the power key',neg:'negative key',down:'down arrow',right:'right arrow',left:'left arrow'};
 const keyName=key=>key.k==='frac'&&key.mixed?'mixed number':NAMES[key.k]||keyFace(key);
 const keyClass=k=>k==='SHIFT'?' shift':k==='EXE'?' exe':'';
 const keyRow=keys=>'<div class="keys">'+keys.map(k=>'<span class="key'+keyClass(k.k)+'" title="'+(NAMES[k.k]||'')+'">'+keyFace(k)+'</span>').join('')+'</div>';
@@ -384,13 +385,14 @@ function explain(keys,i){
   if(i===0)return'Start on the <b>Calculate</b> screen (from HOME). Press <b>Next key</b> to begin.';
   const k=keys[i-1],n=k.k;
   if(n==='SHIFT')return'<b>SHIFT</b> gets the second job of the next key.';
+  if(k.move)return'<b>'+keyFace(k)+'</b> moves the highlight. The letters run <b>across, then down</b>: B is beside A, and C is below A.';
   if(k.letter)return'SHIFT then <b>'+n+'</b> types the letter <b>'+k.letter+'</b>. The calculator uses whatever is stored in it.';
   if(k.pi)return'SHIFT then <b>7</b> types <b>π</b>.';
   if(n==='cos')return k.inv?'SHIFT then <b>cos</b> gives <b>cos⁻¹</b>, to find an angle.':'The <b>cos</b> key. It opens a bracket for you.';
   if(n==='VARIABLE')return'<b>VARIABLE</b> shows what every letter is holding right now.';
   if(n==='OK')return k.store?'<b>Store</b> puts your last answer into the letter. The old value is gone.':'<b>OK</b> opens the choices for the highlighted letter.';
   if(n==='AC')return'<b>AC</b> goes back to a clear Calculate screen. The letters keep their values.';
-  if(k.entry)return n==='EXE'?'<b>EXE</b> saves the number into the highlighted letter.':n==='down'?'<b>▼</b> moves the highlight down to the next letter.':'Type the number straight into the highlighted letter: <b>'+keyFace(k)+'</b>.';
+  if(k.entry)return n==='EXE'?'<b>EXE</b> saves the number into the highlighted letter.':'Type the number straight into the highlighted letter: <b>'+keyFace(k)+'</b>.';
   if(n==='frac')return k.mixed?'SHIFT then the <b>fraction key</b> gives three boxes: whole number, top, bottom.':'The <b>fraction key</b>. You get a box for the top and a box for the bottom.';
   if(n==='sq')return'The <b>square</b> key.';
   if(n==='pow')return k.inv?'SHIFT then the power key gives <b>to the power −1</b>, the reciprocal.':'The <b>power key</b> opens a small box for any power.';
@@ -634,6 +636,10 @@ POWERS.push(CALC_LEVEL);
      {sum}          the final calculation
    d.old holds whatever was left in the letters beforehand.                  */
 const LETTERS=['A','B','C'], LETTER_KEY={A:'4',B:'5',C:'6'};   // SHIFT 4, 5, 6
+/* the VARIABLE screen runs ACROSS then down: B is right of A, C is below A */
+const GRID=['A','B','C','D','E','F','x','y','z'];
+const moves=(from,to)=>{const a=GRID.indexOf(from),b=GRID.indexOf(to),across=b%2-a%2,down=(b>>1)-(a>>1);
+  return[...Array(Math.abs(across)).fill(across>0?'right':'left'),...Array(down).fill('down')];};
 const vA={v:'A'}, vB={v:'B'}, vC={v:'C'}, PI={pi:1};
 const num=x=>x<0?['neg',String(-x)]:[String(x)];
 /* decimal value of a sum, using the letters in mem. Side by side means multiply (4AC, 2πA). */
@@ -670,9 +676,9 @@ function progKeys(d){
   const keys=[],mem={A:0,B:0,C:0,...d.old};
   d.prog.forEach(s=>{
     if(s.set){
-      keys.push({k:'VARIABLE'});let row=0;
+      keys.push({k:'VARIABLE'});let at='A';
       s.set.forEach(([l,v])=>{
-        while(row<LETTERS.indexOf(l)){keys.push({k:'down',entry:true});row++;}
+        moves(at,l).forEach(k=>keys.push({k,move:true}));at=l;
         keysFor(v).forEach(k=>keys.push(Object.assign(k,{entry:true},k.k==='EXE'?{sum:v}:{})));
         mem[l]=val(v,mem);
       });
@@ -684,7 +690,7 @@ function progKeys(d){
     keys.push(Object.assign(exe,{sum:s.sum,approx:!whole(x)}));
     if(s.to){
       mem[s.to]=x;keys.push({k:'VARIABLE'});
-      for(let r=0;r<LETTERS.indexOf(s.to);r++)keys.push({k:'down'});
+      moves('A',s.to).forEach(k=>keys.push({k,move:true}));
       keys.push({k:'OK'},{k:'OK',store:true},{k:'AC'});
     }else if(s.drop)keys.push({k:'AC'});
   });
@@ -792,7 +798,7 @@ const worked=(q,work)=>Object.assign(q,{work});
 const LETTER_MEMORY=[
  {name:'1 · Store and recall',why:'You need the answer to '+M('6.8 × 37.4')+' three more times. Type it again each time, or park it in a letter and call it back with two keys?',
   make:[storeOne,storeOne,storeTwo,oldValue],
-  watch:['A letter keeps its value after <b>AC</b>, after changing app and after switching off. <b>An old value may still be sitting there</b> from your last lesson.','If you do not choose <b>Store</b>, nothing changes. Check with the VARIABLE key.','To clear every letter: SETTINGS › Reset › Variable Memory.','You can also use VARIABLE › Recall to type a letter.'],
+  watch:['On the VARIABLE screen the letters run <b>across, then down</b>. Use ▶ to get from A to B, and ▼ to get from A to C.','A letter keeps its value after <b>AC</b>, after changing app and after switching off. <b>An old value may still be sitting there</b> from your last lesson.','If you do not choose <b>Store</b>, nothing changes. Check with the VARIABLE key.','To clear every letter: SETTINGS › Reset › Variable Memory.','You can also use VARIABLE › Recall to type a letter.'],
   exam:[()=>worked(letterQ('A ticket costs £6.75. A club sells 248 tickets. Store the total in <b>A</b>. Costs are £980. What is the profit, in pounds?',
           [{sum:['6.75','×','248'],to:'A'},{sum:[vA,'−','980']}]),'Write '+M('6.75 × 248 = 1674')+', then '+M('1674 − 980 = 694')+'.'),
         ()=>worked(letterQ('A school buys 36 books at £7.45 and 18 calculators at £9.60. Store each total in a letter. How many pounds is that altogether?',
