@@ -18,6 +18,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Bouncer | `bouncer/` |
 | Brain Gym | `brain-gym/` |
 | Bubble Pop | `bubble-pop/` |
+| Calculator Deep Dive | `calculator-deep-dive/` |
 | Calendar Countdown | `calendar-countdown/` |
 | Can You Predict the Future? | `predict-the-future/` |
 | Card Magic | `card-magic/` |
