@@ -291,7 +291,10 @@ function screen(keys,count){
       else edit=(edit||'')+(k==='neg'?'−':k);
       continue;
     }
-    if(key.back){caret={list:root[0].f[0],i:3};stack=[{list:root}];done=false;result='';continue;}
+    if(key.nav!==undefined){                        // cursor arrows, back into the formula
+      const [top,bottom]=root[0].f, inside=top[3].r[0];
+      caret=[{list:root,i:1},{list:bottom,i:2},{list:bottom,i:1},{list:bottom,i:0},{list:inside,i:0},{list:top,i:3}][key.nav];
+      stack=[{list:root}];done=false;result='';continue;}
     if(k==='del'){caret.list.splice(--caret.i,1);continue;}
     if(key.retype){caret.list.splice(caret.i++,0,k);continue;}
     if(key.letter){list.push({v:key.letter});continue;}
@@ -374,7 +377,8 @@ function keyFace(key){
   if(key.k==='neg')return'(−)';
   if(key.k==='down')return'▼';
   if(key.k==='right')return'▶';
-  if(key.k==='left')return key.back?'◀ … ◀':'◀';
+  if(key.k==='left')return'◀';
+  if(key.k==='up')return'▲';
   if(key.k==='del')return'⌫';
   if(key.k==='SHIFT')return'⇧ SHIFT';
   if(key.k==='choose')return'“'+key.to+'”';
@@ -384,7 +388,7 @@ function keyFace(key){
   if(key.store)return'OK “Store”';
   return key.k;
 }
-const NAMES={frac:'fraction key',sq:'square key',pow:'power key',sqrt:'square root key',exp:'times ten to the power key',neg:'negative key',down:'down arrow',right:'right arrow',left:'left arrow',del:'delete key'};
+const NAMES={frac:'fraction key',sq:'square key',pow:'power key',sqrt:'square root key',exp:'times ten to the power key',neg:'negative key',down:'down arrow',up:'up arrow',right:'right arrow',left:'left arrow',del:'delete key'};
 const keyName=key=>key.k==='frac'&&key.mixed?'mixed number':NAMES[key.k]||keyFace(key);
 const keyClass=k=>k==='SHIFT'?' shift':k==='EXE'?' exe':'';
 const keyRow=keys=>'<div class="keys">'+keys.map(k=>'<span class="key'+keyClass(k.k)+'" title="'+(NAMES[k.k]||'')+'">'+keyFace(k)+'</span>').join('')+'</div>';
@@ -392,7 +396,7 @@ function explain(keys,i){
   if(i===0)return'Start on the <b>Calculate</b> screen (from HOME). Press <b>Next key</b> to begin.';
   const k=keys[i-1],n=k.k;
   if(n==='SHIFT')return'<b>SHIFT</b> gets the second job of the next key.';
-  if(k.back)return'Press <b>◀</b> to go back into the formula. The cursor starts at the right-hand end: keep pressing until it is just after the <b>−</b> in front of the root.';
+  if(k.nav!==undefined)return'Use the cursor arrows to locate the spot just before the square root: <b>◀ ◀ ◀ ◀ ▲ ◀</b>.'+(k.nav===5?' You are there, just after the <b>−</b>.':k.nav?'':' The first press takes you back into the formula.');
   if(n==='del')return'<b>Delete</b> removes the − sign.';
   if(k.retype)return'Type <b>+</b> in its place. Then work it out again for the second solution.';
   if(k.move)return'<b>'+keyFace(k)+'</b> moves the highlight. The letters run <b>across, then down</b>: B is beside A, and C is below A.';
@@ -695,7 +699,7 @@ function progKeys(d){
       keys.push({k:'AC'});return;
     }
     const x=val(s.sum,mem),part=keysFor(s.sum),exe=part.pop();
-    if(s.flip)keys.push({k:'left',back:true},{k:'del'},{k:'+',retype:true});   // change the − to + in the last sum
+    if(s.flip)keys.push(...['left','left','left','left','up','left'].map((k,nav)=>({k,nav})),{k:'del'},{k:'+',retype:true});   // change the − to + in the last sum
     else keys.push(...part);
     if(!whole(x))keys.push({k:'SHIFT'});             // SHIFT EXE (≈) gives a decimal
     keys.push(Object.assign(exe,{sum:s.sum,approx:!whole(x)}));
@@ -830,7 +834,7 @@ const LETTER_MEMORY=[
         ()=>worked(fromVolume(),'Show '+M('r = √(V ÷ πh)')+' with your numbers, write r to at least 4 figures, then '+M('2πrh')+'.')]},
  {name:'4 · Quadratic and cosine rule (H)',why:'The quadratic formula uses b twice and a twice. Store a, b and c once, and the negative signs look after themselves.',
   make:[quadratic,cosSide,cosAngle],
-  watch:['For the second solution, press ◀ to go back into the formula, delete the − in front of the root, type + and press SHIFT EXE again.','<b>Overwrite all three letters</b> for every new question. One old value left in C gives a believable wrong answer.','Type a negative value with the <b>(−)</b> key. After that, B² is positive and −B changes its sign for you.','For the cosine rule the calculator must be in <b>degrees</b>.','A letter is only a box: the calculator’s A need not be the A in your triangle.'],
+  watch:['For the second solution, use the cursor arrows (◀ ◀ ◀ ◀ ▲ ◀) to locate the spot just before the square root, delete the −, type + and press SHIFT EXE again.','<b>Overwrite all three letters</b> for every new question. One old value left in C gives a believable wrong answer.','Type a negative value with the <b>(−)</b> key. After that, B² is positive and −B changes its sign for you.','For the cosine rule the calculator must be in <b>degrees</b>.','A letter is only a box: the calculator’s A need not be the A in your triangle.'],
   exam:[()=>worked(quadratic(),'Write the formula with your numbers substituted, including brackets round a negative b, then both solutions.'),
         ()=>worked(cosSide(),'Write '+M('a<sup>2</sup> = b<sup>2</sup> + c<sup>2</sup> − 2bc cos A')+' with your numbers, then a² and then a.'),
         ()=>worked(cosAngle(),'Write '+M('cos A = (b<sup>2</sup> + c<sup>2</sup> − a<sup>2</sup>) ÷ 2bc')+' with your numbers, then cos A, then the angle.')]}
