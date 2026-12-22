@@ -76,7 +76,7 @@ summary{cursor:pointer;font-family:var(--ui);color:var(--orange2);min-height:36p
 .mx{display:inline-flex;align-items:center;gap:.1em;vertical-align:middle}
 .bar{text-decoration:overline}
 sup{font-size:.68em;line-height:0}
-.rt{display:inline-flex;align-items:flex-start;vertical-align:middle}.rt>.sur{font-size:1.15em;line-height:1.1}.rt>.und{border-top:.08em solid currentColor;padding:0 .12em;margin-top:.08em}
+.rt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .05em}.rt>.rad{width:.55em;height:auto;flex:none;margin-top:.08em}.rt>.und{border-top:.08em solid currentColor;padding:0 .12em;margin-top:.08em}
 .rt>sup{position:static;line-height:1;margin-right:-.3em}
 .pw{display:inline-block;vertical-align:super;font-size:.68em;line-height:1}
 .menu{position:absolute;inset:.4rem;background:#dfe9dc;border:2px solid #222;border-radius:4px;font-family:var(--sans);font-size:1rem;overflow:auto}
@@ -176,6 +176,7 @@ const mixed=q=>{if(q.d===1)return String(q.n);const w=Math.floor(q.n/q.d),r=q.n-
    Boxes: {f:[top,bottom]} {m:[whole,top,bottom]} {p:[power]} {r:[inside]} {nr:[index,inside]}
    Others: {sq} {inv} {e} (the ×10ˣ key)  {fn:'GCD'}
    keysFor() turns it into key presses; screen() replays them.           */
+const RAD='<svg class="rad" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12l2.5-1L5 19l5-19" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
 const F=(t,b)=>({f:[[String(t)],[String(b)]]});
 const MX=(w,t,b)=>({m:[[String(w)],[String(t)],[String(b)]]});
 const OPS=['+','−','×','÷'];
@@ -261,7 +262,9 @@ function changeKeys(change){
   const open=model==='plus'?[{k:'SHIFT'},{k:'FORMAT',menu:true}]:[{k:'FORMAT',menu:true}];
   return[...open,{k:'choose',to:change}];
 }
-const demoKeys=d=>[...keysFor(d.sum),...changeKeys(d.change)];
+const demoKeys=d=>{const k=[...keysFor(d.sum),...changeKeys(d.change)];
+  if(d.approx)k.splice(-1,1,{k:'SHIFT'},{k:'EXE',approx:true});   // SHIFT EXE (≈) gives a decimal
+  return k;};
 const FORMATS=['Standard','Decimal','Prime Factor','Recurring Decimal','Improper Fraction','Mixed Number','Standard Form'];
 
 function screen(keys,count){
@@ -282,7 +285,7 @@ function screen(keys,count){
     else if(k==='sqrt')open(list,key.nth?{nr:[[],[]]}:{r:[[]]});
     else if(k==='down'||k==='right'){const boxes=boxesOf(top.p);
       if(top.at<boxes.length-1){top.at++;top.list=boxes[top.at];}else stack.pop();}
-    else if(k==='EXE'){done=true;result=standard(evaluate(d.sum));}
+    else if(k==='EXE'){done=true;result=d.approx?display(approx(d.sum)):standard(evaluate(d.sum));}
     else if(k==='CATALOG')menu=['Function Analysis','Probability','Numeric Calc'];
     else if(k==='FORMAT'){ if(key.menu)menu=FORMATS; else result=calcDecimal(valueOf(d.sum)).replace('-','−'); }
     else if(k==='choose'){
@@ -311,8 +314,8 @@ function screen(keys,count){
       else if(p.f)h+=fr(slot(p.f[0]),slot(p.f[1]));
       else if(p.m)h+='<span class="mx">'+slot(p.m[0])+fr(slot(p.m[1]),slot(p.m[2]))+'</span>';
       else if(p.p)h+='<span class="pw">'+slot(p.p[0])+'</span>';
-      else if(p.r)h+='<span class="rt"><span class="sur">√</span><span class="und">'+slot(p.r[0])+'</span></span>';
-      else if(p.nr)h+='<span class="rt"><sup>'+slot(p.nr[0])+'</sup><span class="sur">√</span><span class="und">'+slot(p.nr[1])+'</span></span>';
+      else if(p.r)h+='<span class="rt">'+RAD+'<span class="und">'+slot(p.r[0])+'</span></span>';
+      else if(p.nr)h+='<span class="rt"><sup>'+slot(p.nr[0])+'</sup>'+RAD+'<span class="und">'+slot(p.nr[1])+'</span></span>';
       else if(p.sq)h+='<sup>2</sup>';
       else if(p.inv)h+='<sup>−1</sup>';
       else if(p.e){h+='×10';exp=true;}
@@ -360,7 +363,7 @@ function explain(keys,i){
   if(n===')')return k.comma?'SHIFT then <b>)</b> types a <b>comma</b>.':'Close the <b>bracket</b>.';
   if(n==='down')return'<b>▼</b> moves down to the bottom box.';
   if(n==='right')return'<b>▶</b> moves right, on to the next box or out of this one.';
-  if(n==='EXE')return'<b>EXE</b> works it out.';
+  if(n==='EXE')return k.approx?'SHIFT then <b>EXE</b> (≈) gives the answer straight away as a decimal.':'<b>EXE</b> works it out.';
   if(n==='CATALOG')return'<b>CATALOG</b> holds the functions that have no key of their own.';
   if(n==='FORMAT')return k.menu?(model==='plus'?'SHIFT then <b>FORMAT</b> opens the Format menu.':'<b>FORMAT</b> opens the Format menu.'):'One press of <b>FORMAT</b> swaps to a decimal. Press it again to swap back.';
   if(n==='choose')return'Press the <b>number beside '+k.to+'</b> (or move to it and press OK).';
@@ -428,7 +431,7 @@ const fmtN=q=>calcDecimal(q);                       // for terminating decimals
 const sumQ=(ask,sum,extra)=>Object.assign({ask,sum,want:'number'},extra);
 const paper={ // how the question looks in an exam
   sq:(b,k)=>b+'<sup>'+k+'</sup>',
-  root:(r,n)=>'<span class="rt">'+(n?'<sup>'+n+'</sup>':'')+'<span class="sur">√</span><span class="und">'+r+'</span></span>'
+  root:(r,n)=>'<span class="rt">'+(n?'<sup>'+n+'</sup>':'')+''+RAD+'<span class="und">'+r+'</span></span>'
 };
 
 /* level 1 */
@@ -514,6 +517,77 @@ const POWERS=[
         ()=>sumQ('Work out the value of '+M('<span>(</span>'+fr(2,3)+'<span>)</span><sup>−3</sup>')+'.',['(',F(2,3),')',PW(neg(3))],{work:'Turn the fraction upside down, then cube: '+M('('+fr(3,2)+')<sup>3</sup>')+'.'})]}
 ];
 
+/* level 6: calculator paper. Roots here are usually irrational, so work in decimals. */
+function approx(list){
+  let i=0;
+  const expr=()=>{let a=term();while(list[i]==='+'||list[i]==='−'){const o=list[i++],b=term();a=o==='+'?a+b:a-b;}return a;};
+  const term=()=>{let a=factor();while(list[i]==='×'||list[i]==='÷'){const o=list[i++],b=factor();a=o==='×'?a*b:a/b;}return a;};
+  const factor=()=>{if(list[i]==='neg'){i++;return-factor();}let v=primary();while(list[i]&&list[i].sq){i++;v*=v;}return v;};
+  const primary=()=>{const p=list[i++];
+    if(p==='('){const v=expr();i++;return v;}
+    if(typeof p==='string')return Number(p);
+    if(p.f)return approx(p.f[0])/approx(p.f[1]);
+    if(p.r)return Math.sqrt(approx(p.r[0]));
+    return Math.cbrt(approx(p.nr[1]));          // only cube roots are used here
+  };
+  return expr();
+}
+const display=x=>String(Number(x.toPrecision(10))).replace('-','−');
+function paperSum(list){
+  return list.map(p=>{
+    if(typeof p==='string')return OPS.includes(p)?' '+p+' ':p==='neg'?'−':p;
+    if(p.f)return fr(paperSum(p.f[0]),paperSum(p.f[1]));
+    if(p.r)return paper.root(paperSum(p.r[0]));
+    if(p.nr)return paper.root(paperSum(p.nr[1]),3);
+    return'<sup>2</sup>';
+  }).join('');
+}
+const dp=(a,b)=>String(rnd(a*10,b*10)/10);        // a number with up to 1 d.p.
+const dp2=(a,b)=>String(rnd(a*100,b*100)/100);
+const ROUNDS=[['full'],['full'],['sf',3],['dp',2],['dp',1]];
+/* turns a list of pieces into a question; rejects answers that come out too neatly */
+function calcQ(build,round){
+  let sum,x;
+  do{sum=build();x=approx(sum);}while(!(x>0.1&&x<1000)||display(x).replace('.','').length<8);
+  const[kind,n]=round||pick(ROUNDS);
+  return{sum,want:'calc',approx:true,kind,n,
+    ask:'Work out '+M(paperSum(sum))+'. '+(kind==='full'?'Write down all the figures on your calculator display.':'Give your answer correct to '+n+(kind==='sf'?' significant figures.':' decimal place'+(n>1?'s':'')+'.'))};
+}
+const FR=(t,b)=>({f:[t,b]});
+const rootTop=()=>pick([
+  ()=>[FR([RT([dp(10,90)]),'+',dp(2,15)],[dp(6,12),'−',dp(1,5)])],
+  ()=>[FR([RT([dp(20,90),'−',dp(2,15)])],[dp2(1,6),'×',dp(2,5)])],
+  ()=>[FR([dp(3,9),'+',RT([dp(20,200)])],[dp(2,6),SQ,'−',dp(1,3)])]
+])();
+const rootBottom=()=>pick([
+  ()=>[FR([dp(12,60),'×',dp(2,9)],[RT([dp(6,12),SQ,'−',dp(2,5),SQ])])],
+  ()=>[FR([dp(20,80),'+',dp(5,30)],[RT([dp2(2,20)])])],
+  ()=>[FR([dp(4,12),SQ,'+',dp(5,20)],[dp(8,15),'−',RT([dp(5,40)])])]
+])();
+const rootOfFraction=()=>pick([
+  ()=>[RT([FR([dp(15,90),'+',dp(3,20)],[dp(6,14),'−',dp(1,5)])])],
+  ()=>[RT([FR([dp(3,9),SQ,'+',dp(5,30)],[dp2(1,8)])])],
+  ()=>[RT([FR([dp(40,200)],[dp(3,9),'×',dp2(1,4)])])]
+])();
+const cubeRootSum=()=>pick([
+  ()=>[NR(3,[FR([dp(20,90),'+',dp(3,20)],[dp(2,9),'−',dp2(0.1,1.5)])])],
+  ()=>[FR([NR(3,[dp(30,300)])],[dp(4,9),'−',dp2(1,3)])],
+  ()=>[FR([dp(8,30),SQ],[NR(3,[dp(10,60),'+',dp(2,9)])])]
+])();
+const calcTop=()=>calcQ(rootTop), calcBottom=()=>calcQ(rootBottom), calcRootFr=()=>calcQ(rootOfFraction), calcCube=()=>calcQ(cubeRootSum);
+/* exam versions show the working a marker wants to see */
+function calcExam(build,round){
+  const q=calcQ(build,round),p=q.sum[0];
+  const f=p.f?p:(p.r?p.r[0]:p.nr[1])[0];
+  q.work='Write the value of the top ('+display(approx(f.f[0]))+') and of the bottom ('+display(approx(f.f[1]))+'), then every figure ('+display(approx(q.sum))+'…)'+(q.kind==='full'?'.':' before you round.');
+  return q;
+}
+const CALC_LEVEL={name:'6 · Calculator paper',why:'A big fraction full of decimals and roots is easy marks, if you type it in one go and never round in the middle.',
+  make:[calcTop,calcTop,calcTop,calcBottom,calcBottom,calcBottom,calcRootFr,calcRootFr,calcRootFr,calcCube],
+  watch:['Press the <b>fraction key first</b>, so the whole top and whole bottom stay together.','Press ▶ to get out from under a root, then ▼ to reach the bottom of the fraction.','For a square root of a fraction, press √ first and then the fraction key.','Do not round until the very end.','Write down the full display before you round. It can earn a mark on its own.'],
+  exam:[()=>calcExam(rootTop,['full']),()=>calcExam(rootBottom,['sf',3]),()=>calcExam(rootOfFraction,['dp',2]),()=>calcExam(cubeRootSum,['full'])]};
+POWERS.push(CALC_LEVEL);
+
 /* ---------- state and views ---------- */
 const SECTIONS=[{title:'Fractions',levels:FRACTIONS},{title:'Powers and roots',levels:POWERS}];
 SECTIONS.forEach(x=>x.score=x.levels.map(()=>0));
@@ -568,7 +642,22 @@ function parse(s){
   if(/^\d+(\.\d+)?$/.test(s))return{form:s.includes('.')?'decimal':'whole',q:decimalQ(s),low:true};
   return null;
 }
+function judgeCalc(a){
+  const x=approx(current.sum),{kind,n}=current;
+  if(!a||!/^\d+(\.\d+)?$/.test(typed.trim()))return[false,'Type your answer as a decimal.'];
+  const t=typed.trim(),given=Number(t);
+  if(kind==='full'){
+    const places=(t.split('.')[1]||'').length,figures=t.replace('.','').replace(/^0+/,'').length,unit=10**-places;
+    if(Math.abs(given-x)<unit&&figures>=6)return[true,'Correct. The display shows '+display(x)+'.'];
+    return Math.abs(given-x)<unit&&figures>=2?[false,'Close, but write down more of the figures on your display.']:[false,'Not quite. Check the top and the bottom of each fraction, and where each root ends.'];
+  }
+  const want=kind==='dp'?x.toFixed(n):x.toPrecision(n),plain=want.includes('e')?String(Number(want)):want;
+  if(t===plain)return[true,'Correct.'];
+  if(given===Number(plain))return[false,'Right value. Now show exactly '+n+(kind==='sf'?' significant figures.':' decimal place'+(n>1?'s':'')+', including any zeros.')];
+  return[false,Math.abs(given-x)/x<.01?'Very close. Check your rounding.':'Not quite. Check the top and the bottom of each fraction, and where each root ends.'];
+}
 function judge(){
+  if(current.want==='calc')return judgeCalc(parse(typed));
   const exact=evaluate(current.sum),v=exact.c,a=parse(typed),w=current.want;
   if(!a)return[false,section.title==='Fractions'?'I can’t read that yet. For a mixed number type the whole number, a space, then the fraction, such as 2 1/3.':'I can’t read that yet. Type powers with ^, for example 2^3×5, and standard form with the ×10ˣ button.'];
   if(w==='surd')return a.form==='surd'&&a.s===exact.s&&eq(a.q,v)?(a.low?[true,'Correct.']:[false,'Right value, but the surd can be simplified further.']):[false,'Not quite. Give the exact answer as a simplified surd, using the √ button.'];
