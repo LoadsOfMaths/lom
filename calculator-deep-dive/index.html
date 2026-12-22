@@ -75,7 +75,8 @@ summary{cursor:pointer;font-family:var(--ui);color:var(--orange2);min-height:36p
 .slot.cur:not(:empty)::after,.expr .caret{content:"";display:inline-block;width:2px;height:1em;background:var(--orange2);vertical-align:middle;margin-left:1px}
 .mx{display:inline-flex;align-items:center;gap:.1em;vertical-align:middle}
 .bar{text-decoration:overline}
-sup{font-size:.68em;line-height:0}
+sup,sub{font-size:.68em;line-height:0}
+.tally{color:#fff;font-family:var(--ui);margin-top:.5rem}.tally b{color:#ffd54a;font-size:1.3em}
 .rt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 .05em}.rt>.rad{width:.55em;height:auto;flex:none;margin-top:.08em}.rt>.und{border-top:.08em solid currentColor;padding:0 .12em;margin-top:.08em}
 .rt>sup{position:static;line-height:1;margin-right:-.3em}
 .pw{display:inline-block;vertical-align:super;font-size:.68em;line-height:1}
@@ -199,6 +200,7 @@ function keysFor(sum){
     else if(p.p){ keys.push({k:'pow'}); run(p.p[0]); keys.push({k:'right'}); }
     else if(p.r){ keys.push({k:'sqrt'}); run(p.r[0]); keys.push({k:'right'}); }
     else if(p.nr){ keys.push({k:'SHIFT'},{k:'sqrt',nth:true}); run(p.nr[0]); keys.push({k:'right'}); run(p.nr[1]); keys.push({k:'right'}); }
+    else if(p.ans)keys.push({k:'Ans'});
     else if(p.v)keys.push({k:'SHIFT'},{k:LETTER_KEY[p.v],letter:p.v});
     else if(p.pi)keys.push({k:'SHIFT'},{k:'7',pi:true});
     else if(p.sq)keys.push({k:'sq'});
@@ -268,7 +270,7 @@ function changeKeys(change){
   const open=model==='plus'?[{k:'SHIFT'},{k:'FORMAT',menu:true}]:[{k:'FORMAT',menu:true}];
   return[...open,{k:'choose',to:change}];
 }
-const demoKeys=d=>{if(d.prog)return progKeys(d);const k=[...keysFor(d.sum),...changeKeys(d.change)];
+const demoKeys=d=>{if(d.ans)return ansKeys(d);if(d.prog)return progKeys(d);const k=[...keysFor(d.sum),...changeKeys(d.change)];
   if(d.approx)k.splice(-1,1,{k:'SHIFT'},{k:'EXE',approx:true});   // SHIFT EXE (≈) gives a decimal
   return k;};
 const FORMATS=['Standard','Decimal','Prime Factor','Recurring Decimal','Improper Fraction','Mixed Number','Standard Form'];
@@ -280,9 +282,12 @@ function screen(keys,count){
   const d=current,mem={A:0,B:0,C:0,...d.old};
   const open=(list,p)=>{list.push(p);stack.push({list:boxesOf(p)[0],p,at:0});};
   for(let i=0;i<count;i++){
+    if(d.ans&&done&&!['SHIFT','EXE','AC'].includes(keys[i].k)){       // typing after an answer starts a new line
+      const k=keys[i].k;root=OPS.includes(k)||k==='sq'||k==='pow'?[AN]:[];stack=[{list:root}];result='';done=false;}
     const key=keys[i],k=key.k,top=cur(),list=top.list;
     if(k==='SHIFT')continue;
     if(k==='AC'){root=[];stack=[{list:root}];result='';done=false;vars=null;pop=false;edit=null;continue;}
+    if(k==='Ans'){cur().list.push(AN);continue;}
     if(k==='VARIABLE'){vars=true;at=0;continue;}
     if(vars){
       if(key.move)at+=k==='down'?2:k==='right'?1:-1;
@@ -310,7 +315,7 @@ function screen(keys,count){
     else if(k==='sqrt')open(list,key.nth?{nr:[[],[]]}:{r:[[]]});
     else if(k==='down'||k==='right'){const boxes=boxesOf(top.p);
       if(top.at<boxes.length-1){top.at++;top.list=boxes[top.at];}else stack.pop();}
-    else if(k==='EXE'&&key.sum){caret=null;done=true;last=val(key.sum,mem);result=display(last);}
+    else if(k==='EXE'&&key.sum){caret=null;done=true;last=mem.Ans=val(key.sum,mem);result=display(last);}
     else if(k==='EXE'){done=true;result=d.approx?display(approx(d.sum)):standard(evaluate(d.sum));}
     else if(k==='CATALOG')menu=['Function Analysis','Probability','Numeric Calc'];
     else if(k==='FORMAT'){ if(key.menu)menu=FORMATS; else result=calcDecimal(valueOf(d.sum)).replace('-','−'); }
@@ -350,6 +355,7 @@ function screen(keys,count){
       else if(p.r)h+='<span class="rt">'+RAD+'<span class="und">'+slot(p.r[0])+'</span></span>';
       else if(p.nr)h+='<span class="rt"><sup>'+slot(p.nr[0])+'</sup>'+RAD+'<span class="und">'+slot(p.nr[1])+'</span></span>';
       else if(p.sq)h+='<sup>2</sup>';
+      else if(p.ans)h+='Ans';
       else if(p.v)h+=p.v;
       else if(p.pi)h+='π';
       else if(p.inv)h+='<sup>−1</sup>';
@@ -396,6 +402,10 @@ function explain(keys,i){
   if(i===0)return'Start on the <b>Calculate</b> screen (from HOME). Press <b>Next key</b> to begin.';
   const k=keys[i-1],n=k.k;
   if(n==='SHIFT')return'<b>SHIFT</b> gets the second job of the next key.';
+  if(n==='Ans')return'The <b>Ans</b> key types your last answer into the sum.';
+  if(k.count){const at=k.label?' This is <b>'+k.label+'</b>.':'';return k.count===1?(k.approx?'SHIFT then <b>EXE</b> gives a decimal.':'<b>EXE</b> works it out.')+' <b>Press 1</b> on this line.'+at:'Press '+(k.approx?'SHIFT then ':'')+'<b>EXE</b> again. The same sum runs with the newest Ans. <b>Press '+k.count+'</b>.'+at;}
+  if(k.first)return(k.approx?'SHIFT then <b>EXE</b> gives a decimal.':'<b>EXE</b> works it out.')+' The answer is now held in <b>Ans</b>.';
+  if(current.ans&&OPS.includes(n)&&keys[i-2]&&keys[i-2].k==='EXE')return'Press <b>'+n+'</b>. The calculator types <b>Ans</b> in front for you.';
   if(k.nav!==undefined)return'Use the cursor arrows to locate the spot just before the square root: <b>◀ ◀ ◀ ◀ ▲ ◀</b>.'+(k.nav===5?' You are there, just after the <b>−</b>.':k.nav?'':' The first press takes you back into the formula.');
   if(n==='del')return'<b>Delete</b> removes the − sign.';
   if(k.retype)return'Type <b>+</b> in its place. Then work it out again for the second solution.';
@@ -405,7 +415,7 @@ function explain(keys,i){
   if(n==='cos')return k.inv?'SHIFT then <b>cos</b> gives <b>cos⁻¹</b>, to find an angle.':'The <b>cos</b> key. It opens a bracket for you.';
   if(n==='VARIABLE')return'<b>VARIABLE</b> shows what every letter is holding right now.';
   if(n==='OK')return k.store?'<b>Store</b> puts your last answer into the letter. The old value is gone.':'<b>OK</b> opens the choices for the highlighted letter.';
-  if(n==='AC')return'<b>AC</b> goes back to a clear Calculate screen. The letters keep their values.';
+  if(n==='AC')return current.ans?'<b>AC</b> clears the screen. <b>Ans is still there.</b>':'<b>AC</b> goes back to a clear Calculate screen. The letters keep their values.';
   if(k.entry)return n==='EXE'?'<b>EXE</b> saves the number into the highlighted letter.':'Type the number straight into the highlighted letter: <b>'+keyFace(k)+'</b>.';
   if(n==='frac')return k.mixed?'SHIFT then the <b>fraction key</b> gives three boxes: whole number, top, bottom.':'The <b>fraction key</b>. You get a box for the top and a box for the bottom.';
   if(n==='sq')return'The <b>square</b> key.';
@@ -659,16 +669,18 @@ const num=x=>x<0?['neg',String(-x)]:[String(x)];
 /* decimal value of a sum, using the letters in mem. Side by side means multiply (4AC, 2πA). */
 function val(list,mem){
   let i=0;
-  const starts=p=>p!==undefined&&!OPS.includes(p)&&p!==')'&&!p.sq;
+  const starts=p=>p!==undefined&&!OPS.includes(p)&&p!==')'&&!p.sq&&!p.p;
   const expr=()=>{let a=term();while(list[i]==='+'||list[i]==='−'){const o=list[i++],b=term();a=o==='+'?a+b:a-b;}return a;};
   const term=()=>{let a=factor();for(;;){const p=list[i];
     if(p==='×'){i++;a*=factor();}else if(p==='÷'){i++;a/=factor();}else if(starts(p))a*=factor();else return a;}};
-  const factor=()=>{if(list[i]==='neg'){i++;return-factor();}let v=primary();while(list[i]&&list[i].sq){i++;v*=v;}return v;};
+  const factor=()=>{if(list[i]==='neg'){i++;return-factor();}let v=primary();while(list[i]&&(list[i].sq||list[i].p)){const o=list[i++];v=o.sq?v*v:v**val(o.p[0],mem);}return v;};
   const primary=()=>{const p=list[i++];
     if(p==='('){const v=expr();i++;return v;}
     if(p==='cos('){const v=expr();i++;return Math.cos(v*Math.PI/180);}
     if(p==='acos('){const v=expr();i++;return Math.acos(v)*180/Math.PI;}
     if(typeof p==='string')return Number(p);
+    if(p.ans)return mem.Ans;
+    if(p.nr)return Math.cbrt(val(p.nr[1],mem));
     if(p.v)return mem[p.v];
     if(p.pi)return Math.PI;
     if(p.f)return val(p.f[0],mem)/val(p.f[1],mem);
@@ -840,8 +852,241 @@ const LETTER_MEMORY=[
         ()=>worked(cosAngle(),'Write '+M('cos A = (b<sup>2</sup> + c<sup>2</sup> − a<sup>2</sup>) ÷ 2bc')+' with your numbers, then cos A, then the angle.')]}
 ];
 
+/* =================== Ans and iteration ===================
+   A question here is d.ans = {lines, n, label}. Each line is a sum, typed once
+   and finished with EXE. The LAST line is then repeated until EXE has been
+   pressed n times on it. {ans:1} is the Ans key.                            */
+const AN={ans:1};
+const autoAns=p=>p!==undefined&&(OPS.includes(p)||!!p.sq||!!p.p);        // the calculator types Ans itself
+const isBox=p=>!!(p&&(p.f||p.r||p.nr));
+function ansRun(lines,n){                  // every answer, in order; the last n come from the last line
+  const mem={Ans:0},out=[];
+  lines.forEach((s,i)=>{for(let k=0;k<(i===lines.length-1?n:1);k++)out.push(mem.Ans=val(s,mem));});
+  return out;
+}
+function ansKeys(d){
+  const{lines,n,label}=d.ans,mem={Ans:0},keys=[];
+  lines.forEach((s,i)=>{
+    const last=i===lines.length-1,times=last?n:1,vals=[];
+    for(let k=0;k<times;k++)vals.push(mem.Ans=val(s,mem));
+    const approx=vals.some(x=>Math.abs(x-Math.round(x))>1e-9);          // SHIFT EXE (≈) gives a decimal
+    const part=keysFor(s);part.pop();
+    if(i&&isBox(s[0]))keys.push({k:'AC'});                                // clear first; Ans is kept
+    else if(i&&s[0].ans&&autoAns(s[1]))part.shift();
+    keys.push(...part);
+    for(let k=1;k<=times;k++){
+      if(approx)keys.push({k:'SHIFT'});
+      const exe={k:'EXE',sum:s,approx};
+      if(last&&i)Object.assign(exe,{count:k,label:label?label(k):''});
+      else exe.first=true;
+      keys.push(exe);
+    }
+  });
+  return keys;
+}
+function ansQ(ask,lines,n,extra){
+  const all=ansRun(lines,n);
+  return Object.assign({ask,ans:{lines,n},want:'calc',kind:'exact',x:all[all.length-1]},extra);
+}
+const START='Not quite. Did you type the start value and press EXE <b>first</b>? Then count your EXE presses again.';
+/* wrong answers we can recognise: one press too few or too many */
+function slips(q,say){
+  const{lines,n}=q.ans,all=ansRun(lines,n+1),L=all.length;
+  q.traps=[[all[L-3],'That is one EXE press short. '+say],[all[L-1],'That is one EXE press too many. '+say]].concat(q.traps||[]);
+  return q;
+}
+/* the answer is how many presses it takes to pass a target */
+function countQ(ask,lines,passed,label,extra){
+  let n=1;
+  while(n<40){const all=ansRun(lines,n);if(passed(all[all.length-1]))break;n++;}
+  return ansQ(ask,lines,n,Object.assign({x:n,hint:'Not quite. Start again and tally each press of EXE as you make it.',
+    traps:[[n-1,'At that point you have not passed it yet. Press once more.'],[n+1,'It had already passed it one press earlier.']]},extra,{ans:{lines,n,label}}));
+}
+const by=(x,op,y)=>[x,op,y];
+const times=m=>by(AN,'×',String(m));
+const nth=n=>n+(['th','st','nd','rd'][(n%100>>3)^1&&n%10]||'th');
+const money=x=>x.toFixed(2);
+const pounds=x=>'£'+x.toLocaleString('en-GB');
+
+/* level 1: what Ans holds */
+function carryOn(){
+  const a=rnd(17,48),b=rnd(13,39),[op,c,words]=pick([['÷',pick([4,5,8]),'divide it by'],['+',rnd(150,900),'add'],['−',rnd(20,99),'subtract']]);
+  return ansQ('Work out '+M(a+' × '+b)+'. Without retyping the answer, '+words+' '+M(c)+'.',[by(String(a),'×',String(b)),[AN,op,String(c)]],1,{hint:'Not quite. Work out the first sum, press EXE, then start with the operation key.'});
+}
+function takeFrom(){
+  const a=rnd(12,29),b=rnd(11,28),t=pick([1000,2000,5000]);
+  return ansQ('Work out '+M(a+' × '+b)+', then use <b>Ans</b> to take that away from '+M(t)+'.',[by(String(a),'×',String(b)),[String(t),'−',AN]],1,
+    {hint:'Not quite. Type the big number, then −, then the Ans key.',traps:[[a*b-t,'That is the wrong way round. Type '+t+' first, then − Ans.']]});
+}
+function latest(){
+  const a=rnd(21,68),b=rnd(23,79),c=rnd(6,19),d=rnd(6,14),k=rnd(3,9);
+  return ansQ('Maya works out '+M(a+' + '+b)+' and presses EXE. Then she works out '+M(c+' × '+d)+' and presses EXE. Then she works out '+M('Ans × '+k)+'. What is her last answer?',
+    [by(String(a),'+',String(b)),by(String(c),'×',String(d)),times(k)],1,{hint:'Not quite. Ans holds only the most recent answer.',traps:[[(a+b)*k,'That uses the first answer. Ans was replaced by the second one.']]});
+}
+function rootAns(){
+  const r=rnd(12,45),a=rnd(11,r*r-11);
+  return ansQ('Work out '+M(a+' + '+(r*r-a))+', then find the square root of the answer using <b>Ans</b>.',[by(String(a),'+',String(r*r-a)),[{r:[[AN]]}]],1,{hint:'Not quite. Press AC, then √, then Ans. AC does not empty Ans.'});
+}
+
+/* level 2: repeated percentage change */
+const CHANGES=[
+  {a:()=>rnd(12,90)*100,p:()=>pick([3,4,6,8,12]),up:1,u:'years',ask:(a,p)=>'A town has '+a.toLocaleString('en-GB')+' people. The population grows by '+p+'% each year. How many people will there be after',end:', to the nearest whole number?',dp:0},
+  {a:()=>rnd(64,240)*100,p:()=>pick([9,12,15,18]),up:0,u:'years',ask:(a,p)=>'A car costs '+pounds(a)+' and loses '+p+'% of its value each year. What is it worth, in pounds to the nearest penny, after',end:'?',dp:2},
+  {a:()=>rnd(15,60)*10,p:()=>pick([15,20,25,35]),up:0,u:'bounces',ask:(a,p)=>'A ball is dropped from '+a+' cm. Each bounce reaches '+(100-p)+'% of the height before. How high, in cm correct to 1 decimal place, is the bounce after',end:'?',dp:1}
+];
+function change(){
+  const c=pick(CHANGES),a=c.a(),p=c.p(),n=rnd(3,6),m=(100+(c.up?p:-p))/100;
+  const q=ansQ(c.ask(a,p)+' <b>'+n+' '+c.u+'</b>'+c.end,[[String(a)],times(m)],n,{kind:'dp',n:c.dp,hint:START});
+  q.ans.label=k=>'after '+k+' '+(k===1?c.u.slice(0,-1):c.u);
+  q.traps=[[a*(1+(c.up?1:-1)*n*p/100),'That takes '+p+'% of the starting amount every time. Each change is a percentage of the newest value, so multiply by '+m+' each press.']];
+  return slips(q,'You need '+n+' presses after the × '+m+'.');
+}
+function howLong(){
+  const a=rnd(12,48)*500,p=pick([8,10,12,15,20]),m=(100-p)/100,t=Math.round(a*pick([.5,.4,.6])/100)*100;
+  return countQ('A van costs '+pounds(a)+' and loses '+p+'% of its value each year. After how many <b>whole years</b> is it first worth less than '+pounds(t)+'?',[[String(a)],times(m)],x=>x<t,k=>'after '+k+(k===1?' year':' years'));
+}
+function noStart(){
+  const u=rnd(11,19),v=rnd(3,9),s=rnd(3,8)*100;
+  return ansQ('Jo works out '+M(u+' × '+v)+'. Jo now wants '+pounds(s)+' to grow by 10% twice, but forgets to enter '+M(s)+' and just presses '+M('× 1.1')+', EXE, EXE. What number is on the screen?',
+    [by(String(u),'×',String(v)),times(1.1)],2,{kind:'dp',n:2,hint:'Not quite. Ans still held the old answer, so follow the keys from there.',traps:[[s*1.21,'That is what Jo wanted. But '+s+' was never entered, so Ans still held '+u*v+'.']]});
+}
+
+/* levels 3 and 4: x(n+1) = f(x(n)) */
+const X='x<sub>n</sub>', xn=k=>'x<sub>'+k+'</sub>';
+function formula(){
+  const a=rnd(2,6),b=rnd(3,9);
+  return pick([
+    ()=>({f:[{nr:[['3'],[String(a),AN,'+',String(b)]]}],x0:rnd(1,3),text:paper.root(a+X+' + '+b,3)}),
+    ()=>({f:[{r:[[String(a),AN,'+',String(b)]]}],x0:rnd(1,3),text:paper.root(a+X+' + '+b)}),
+    ()=>{const c=rnd(3,b*b);return{f:[{f:[[String(c)],[AN,'+',String(b)]]}],x0:1,text:fr(c,X+' + '+b)};},
+    ()=>{const c=rnd(1,3),d=rnd(5,9);return{f:[{f:[[AN,{p:[['3']]},'+',String(c)],[String(d)]]}],x0:0,text:fr(X+'<sup>3</sup> + '+c,d)};}
+  ])();
+}
+const seq=(f,n)=>ansRun([[String(f.x0)],f.f],n);
+const intro=f=>M(xn('n+1')+' = '+f.text)+' and '+M(xn(0)+' = '+f.x0)+'. ';
+function iterate(){
+  let f,n,v;
+  do{f=formula();n=rnd(2,4);v=seq(f,n+1).slice(1);}while(rounded(v[n-1],'dp',4)===rounded(v[n-2],'dp',4)||rounded(v[n-1],'dp',4)===rounded(v[n],'dp',4));
+  const q=ansQ(intro(f)+'Find '+M(xn(n))+', correct to 4 decimal places.',[[String(f.x0)],f.f],n,{kind:'dp',n:4,hint:START});
+  q.ans.label=xn;
+  return slips(q,xn(n)+' needs exactly '+n+' presses on the formula.');
+}
+/* first n where two values in a row agree to d places */
+function settles(f,d){
+  const v=seq(f,30).slice(1),root=v[v.length-1];
+  for(let i=1;i<v.length;i++)if(rounded(v[i],'dp',d)===rounded(v[i-1],'dp',d))return rounded(v[i],'dp',d)===rounded(root,'dp',d)?{n:i+1,v}:null;
+  return null;
+}
+function toAccuracy(){
+  let f,s,d;
+  do{f=formula();d=pick([2,3]);s=settles(f,d);}while(!s||s.n<3||s.n>8);
+  const q=ansQ(intro(f)+'Iterate until two values in a row agree to '+d+' decimal places. Give that value, correct to '+d+' decimal places.',[[String(f.x0)],f.f],s.n,{kind:'dp',n:d,hint:START});
+  q.ans.label=xn;q.it={f,d,s};
+  return q;
+}
+function howMany(){
+  let f,s;
+  do{f=formula();s=settles(f,3);}while(!s||s.n<3||s.n>8);
+  const lines=[[String(f.x0)],f.f];
+  return ansQ(intro(f)+'What is the <b>first</b> value of '+M('n')+' for which '+M(xn('n'))+' and the value before it agree to 3 decimal places?',lines,s.n,
+    {x:s.n,hint:'Not quite. Tally each press: the first press on the formula gives x<sub>1</sub>.',ans:{lines,n:s.n,label:xn},traps:[[s.n-1,'Compare those two again: they do not agree to 3 decimal places yet.'],[s.n+1,'They already agreed one press earlier.']]});
+}
+
+/* sequences and interest */
+function arithmetic(){
+  const d=pick([-1,1,1])*rnd(3,17),a=d<0?rnd(60,200):rnd(4,60),n=rnd(6,9),op=d<0?'−':'+';
+  const q=ansQ('An arithmetic sequence starts at '+M(a)+' and '+(d<0?'goes down':'goes up')+' by '+M(Math.abs(d))+' each time. Find the <b>'+nth(n)+' term</b>.',[[String(a)],[AN,op,String(Math.abs(d))]],n-1,{hint:START});
+  q.ans.label=k=>'term '+(k+1);
+  return slips(q,'The start value is already term 1, so the '+nth(n)+' term needs '+(n-1)+' presses.');
+}
+function firstPast(){
+  const up=Math.random()<.5,a=up?rnd(3,30):rnd(70,150),d=rnd(6,19),t=up?a+d*rnd(5,9)+rnd(1,5):0;
+  const q=countQ('The sequence '+M(a+', '+(up?a+d:a-d)+', '+(up?a+2*d:a-2*d)+', …')+' carries on. Which <b>term number</b> is the first to be '+(up?'more than '+M(t):'negative')+'?',[[String(a)],[AN,up?'+':'−',String(d)]],x=>up?x>t:x<0,k=>'term '+(k+1));
+  const k=q.ans.n;q.x=k+1;q.hint='Not quite. The start value is term 1, so add 1 to your number of presses.';
+  q.traps=[[k,'That is the number of presses. The start value was term 1, so add 1.']];
+  return q;
+}
+function geometric(){
+  const[a,r]=pick([[rnd(2,9),3],[rnd(3,25),2],[rnd(2,9)*64,.5],[rnd(2,12)*16,1.5],[rnd(2,8),4]]),n=rnd(5,8);
+  const q=ansQ('A geometric sequence starts at '+M(a)+' and has common ratio '+M(r)+'. Find the <b>'+nth(n)+' term</b>.',[[String(a)],times(r)],n-1,{hint:START});
+  q.ans.label=k=>'term '+(k+1);
+  q.traps=[];
+  return slips(q,'The start value is already term 1, so the '+nth(n)+' term needs '+(n-1)+' presses.');
+}
+function firstOver(){
+  const a=rnd(3,9),r=pick([2,3]),t=pick([500,1000,2000,5000]);
+  const q=countQ('A sequence starts at '+M(a)+' and each term is '+M(r)+' times the one before. Which <b>term number</b> is the first to be more than '+M(t)+'?',[[String(a)],times(r)],x=>x>t,k=>'term '+(k+1));
+  const k=q.ans.n;q.x=k+1;q.hint='Not quite. The start value is term 1, so add 1 to your number of presses.';
+  q.traps=[[k,'That is the number of presses. The start value was term 1, so add 1.']];
+  return q;
+}
+const rate=()=>pick([1.5,2,2.5,3,3.5,4,4.5,5]);
+const mult=r=>Number((1+r/100).toFixed(4));
+function interest(){
+  const p=rnd(4,60)*100,r=rate(),n=rnd(3,6),m=mult(r);
+  const q=ansQ(pounds(p)+' is invested at '+r+'% <b>compound</b> interest per year. How much is it worth after <b>'+n+' years</b>? Give your answer in pounds, to the nearest penny.',[[String(p)],times(m)],n,{kind:'dp',n:2,hint:START});
+  q.ans.label=k=>'end of year '+k;
+  q.traps=[[p+p*n*r/100,'That is simple interest. With compound interest, multiply the newest amount by '+m+' each year.'],[q.x-p,'That is just the interest. The question asks what the money is worth.']];
+  return slips(q,n+' years means '+n+' presses.');
+}
+function yearsTo(){
+  const p=rnd(8,50)*100,r=pick([3,4,5,6]),m=mult(r),t=Math.round(p*pick([1.2,1.25,1.3])/50)*50;
+  return countQ(pounds(p)+' is invested at '+r+'% compound interest per year. After how many <b>whole years</b> is it first worth more than '+pounds(t)+'?',[[String(p)],times(m)],x=>x>t,k=>'end of year '+k);
+}
+
+const exam=(make,work)=>()=>{const q=make();return worked(q,typeof work==='function'?work(q):work);};
+const fixed=(ask,start,step,n,label,extra,work)=>()=>{const q=ansQ(ask,[[String(start)],step],n,extra);q.ans.label=label;return worked(q,work);};
+const iterWork=q=>{const{f,d,s}=q.it;return'Write every value to at least '+(d+2)+' decimal places: '+s.v.slice(0,s.n).map((x,i)=>M(xn(i+1)+' = '+x.toFixed(d+2))).join(', ')+'. Then state that '+M(rounded(q.x,'dp',d))+' is correct to '+d+' decimal places.';};
+const ANS_ITERATION=[
+ {name:'1 · What Ans holds',why:'You have just worked out '+M('34 × 27')+' and need to take it away from 2000. Do you really have to type 918 again?',
+  make:[carryOn,takeFrom,latest,rootAns],
+  watch:['<b>Ans</b> holds only your <b>most recent</b> answer. The next EXE replaces it.','Press +, −, × or ÷ straight after an answer and the calculator types Ans for you.','<b>AC does not empty Ans</b>, and nor does switching off. An old answer may still be in there.','If Ans is not at the start of the sum, press the <b>Ans</b> key where you need it.'],
+  exam:[]},
+ {name:'2 · Repeated percentage change',why:'Grow something by 4% six times. Type it six times, or type it once and press EXE, EXE, EXE?',
+  make:[change,change,change,howLong,noStart],
+  watch:['<b>Type the start value and press EXE first.</b> Without that, Ans is whatever was left over.','Use a multiplier: up 4% is × 1.04, down 15% is × 0.85.','<b>Count your EXE presses.</b> Tally them on paper if it helps.','Do not round part way. Ans keeps every figure.'],
+  exam:[fixed('A pond holds 2400 litres of water and loses 6% each week. How much is left after 5 weeks? Give your answer in litres to the nearest litre.',2400,times(.94),5,k=>'after '+k+' weeks',{kind:'dp',n:0,hint:START},'Write '+M('2400 × 0.94<sup>5</sup>')+', then the unrounded display, then your rounded answer.'),
+        exam(howLong,'Show the value for the year before and the year after it passes the target. Both are needed to prove it is the first.')]},
+ {name:'3 · x<sub>n+1</sub> = f(x<sub>n</sub>) (H)',why:'An exam asks for '+M(xn(1))+', '+M(xn(2))+' and '+M(xn(3))+'. Set '+M(xn(0))+', type the formula once with <b>Ans</b> for '+M(X)+', then each EXE gives the next one.',
+  make:[iterate],
+  watch:['<b>Enter x<sub>0</sub> and press EXE first</b>, even when it is 0 or 1.','Wherever the formula says x<sub>n</sub>, press <b>Ans</b>.','First press on the formula is x<sub>1</sub>, second is x<sub>2</sub>. <b>Count them.</b>','If a fraction or root comes first, press AC before typing it. Ans is still there.','Use SHIFT then EXE to see decimals.'],
+  exam:[exam(iterate,q=>'Write the substitution for '+M(xn(1))+', then every value up to '+M(xn(q.ans.n))+' with all the figures on your display.'),
+        exam(iterate,q=>'Label each value '+M(xn(1))+', '+M(xn(2))+' and so on. Round only the answer the question asks you to round.')]},
+ {name:'4 · To a required accuracy (H)',why:'How do you know when to stop? Keep pressing until the figures you care about stop changing.',
+  make:[toAccuracy,toAccuracy,howMany],
+  watch:['Compare <b>each value with the one before it</b>, rounded to the accuracy asked for.','Figures further along will still be changing. That is fine.','Start again from x<sub>0</sub> if you lose count: type it, EXE, then the formula.','Write the values down. An answer with no iterations shown earns very little.'],
+  exam:[exam(toAccuracy,iterWork),exam(toAccuracy,iterWork)]}
+];
+/* level 1 exam questions have two lines of their own */
+ANS_ITERATION[0].exam=[
+  ()=>worked(ansQ('Tickets cost £7.85 and 164 are sold. Costs are £730. Work out the profit, in pounds, without retyping the takings.',[by('164','×','7.85'),[AN,'−','730']],1,{kind:'dp',n:2}),'Write '+M('164 × 7.85 = 1287.40')+', then '+M('1287.40 − 730 = 557.40')+'.'),
+  ()=>worked(ansQ('A rectangle measures 6.4 cm by 3.5 cm. A square has the same area. Find its side length, in cm correct to 3 significant figures.',[by('6.4','×','3.5'),[{r:[[AN]]}]],1,{kind:'sf',n:3}),'Write '+M('6.4 × 3.5 = 22.4')+', then '+M(paper.root('22.4'))+' with the unrounded display before you round.')
+];
+const SEQUENCES=[
+ {name:'1 · Arithmetic sequences',why:'What is the 9th term of '+M('17, 30, 43, …')+'? Type 17, then + 13, and let EXE do the rest.',
+  make:[arithmetic,arithmetic,firstPast],
+  watch:['The start value is <b>term 1</b>. The 9th term needs <b>8</b> presses, not 9.','<b>Enter the first term and press EXE</b> before the + or −.','Count out loud or tally. Losing count is the easiest way to go wrong.'],
+  exam:[exam(arithmetic,'List every term, numbered. For a far-off term, use '+M('a + (n − 1)d')+' and check with the calculator.'),exam(firstPast,'List the terms either side of the one you chose, with their term numbers.')]},
+ {name:'2 · Geometric sequences',why:'Each term is 1.5 times the last. Enter the first, type × 1.5 once, then press EXE for each new term.',
+  make:[geometric,geometric,firstOver],
+  watch:['The start value is <b>term 1</b>, so the nth term needs n − 1 presses.','Multiply by the common ratio. Do not add it.','If the terms are not whole numbers, use SHIFT then EXE for decimals.'],
+  exam:[exam(geometric,'List every term, numbered, or write '+M('ar<sup>n−1</sup>')+' with your numbers.'),exam(firstOver,'Show the last term below the target and the first term above it, with their term numbers.')]},
+ {name:'3 · Compound interest',why:'£850 at 3.5% for 5 years. Press EXE five times and you see the balance at the end of every year.',
+  make:[interest,interest,interest,yearsTo],
+  watch:['The amount invested is <b>year 0</b>, so 5 years is 5 presses.','3.5% is × 1.035, not × 1.35.','<b>Compound</b> means on the newest amount. <b>Simple</b> interest adds the same sum each year.','Money needs two decimal places: write £1009.40, not £1009.4.'],
+  exam:[exam(interest,'Write the start amount × multiplier<sup>years</sup>, then the unrounded display, then the answer in pounds and pence.'),
+        fixed('Sam invests £3500 for 4 years at 2.5% compound interest. How much <b>interest</b> does Sam earn? Find the final amount with Ans first, then take away 3500. Answer to the nearest penny.',3500,times(1.025),4,k=>'end of year '+k,{kind:'dp',n:2,x:3500*(1.025**4-1),hint:START},'Write '+M('3500 × 1.025<sup>4</sup>')+', then subtract '+M('3500')+'.')]}
+];
+
+/* no exact halves (such as 6714.225), where rounding could go either way */
+const tie=q=>{if(q.kind!=='dp'&&q.kind!=='sf')return false;
+  const t=Number((q.kind==='dp'?q.x*10**q.n:q.x/10**(Math.floor(Math.log10(Math.abs(q.x)))-q.n+1)).toPrecision(12));
+  return Math.abs(Math.abs(t%1)-.5)<1e-6;};
+const fair=make=>()=>{let q;do q=make();while(tie(q));return q;};
+[...ANS_ITERATION,...SEQUENCES].forEach(L=>{L.make=L.make.map(fair);L.exam=L.exam.map(fair);});
+
 /* ---------- state and views ---------- */
-const SECTIONS=[{title:'Fractions',levels:FRACTIONS},{title:'Powers and roots',levels:POWERS},{title:'Letter memory',levels:LETTER_MEMORY}];
+const SECTIONS=[{title:'Fractions',levels:FRACTIONS},{title:'Powers and roots',levels:POWERS},{title:'Letter memory',levels:LETTER_MEMORY},{title:'Ans and iteration',levels:ANS_ITERATION},{title:'Sequences and interest',levels:SEQUENCES}];
 SECTIONS.forEach(x=>x.score=x.levels.map(()=>0));
 let section=SECTIONS[0],LEVELS=section.levels,level=0,mode='press',current=null,step=0,examAt=0,typed='',marked=null;
 const MODES=[['press','Press it'],['turn','Your turn'],['exam','Exam spot']];
@@ -861,10 +1106,16 @@ function render(){
   tabs($('#modes'),MODES.map(m=>m[1]),MODES.findIndex(m=>m[0]===mode),i=>{mode=MODES[i][0];fresh();render();});
   if(mode==='press')pressView();else questionView();
 }
+/* how many times EXE has been pressed on the repeated line */
+function tally(keys,i){
+  if(!keys.some(k=>k.count))return'';
+  const done=keys.slice(0,i).filter(k=>k.count),k=done[done.length-1];
+  return'<div class="tally">Presses on the repeated line: <b>'+done.length+'</b>'+(k&&k.label?' &middot; '+k.label:'')+'</div>';
+}
 function pressView(){
   const keys=demoKeys(current);
   $('#view').innerHTML='<div class="card why"><p><b>Why bother?</b> '+LEVELS[level].why+'</p></div>'+
-   '<div class="demo"><div class="shell"><div class="lcd">'+screen(keys,step)+'</div><div class="keys" id="strip">'+
+   '<div class="demo"><div class="shell"><div class="lcd">'+screen(keys,step)+'</div>'+tally(keys,step)+'<div class="keys" id="strip">'+
    keys.map((k,i)=>'<button type="button" class="key'+keyClass(k.k)+(i>=step?' todo':'')+(i===step-1?' now':'')+'" aria-label="'+keyName(k)+'">'+keyFace(k)+'</button>').join('')+
    '</div></div><div class="card"><p class="q">'+current.ask+'</p><p class="say" aria-live="polite">'+explain(keys,step)+'</p>'+
    '<div class="row"><button type="button" class="btn" id="bBack"'+(step?'':' disabled')+'>Back</button><button type="button" class="btn go" id="bNext"'+(step<keys.length?'':' disabled')+'>Next key</button><button type="button" class="btn" id="bNew">New example</button></div>'+
@@ -948,7 +1199,7 @@ function judge(){
 const FRACTION_PAD=['7','8','9','/','⌫','4','5','6','space','Clear','1','2','3','.','•','0'];
 const POWER_PAD=['7','8','9','/','⌫','4','5','6','−','Clear','1','2','3','.','×','0','×10ˣ','^','√'];
 const LETTER_PAD=['7','8','9','−','⌫','4','5','6','.','Clear','1','2','3','0'];
-const pad=()=>section.title==='Fractions'?FRACTION_PAD:section.title==='Letter memory'?(current.roots?[...LETTER_PAD,',']:LETTER_PAD):POWER_PAD;
+const pad=()=>section.title==='Fractions'?FRACTION_PAD:section.title==='Powers and roots'?POWER_PAD:current.roots?[...LETTER_PAD,',']:LETTER_PAD;
 function padPress(k){
   if(marked&&marked[0])return;
   if(k==='⌫')typed=typed.endsWith('×10^')?typed.slice(0,-4):typed.slice(0,typed.endsWith('\u0307')?-2:-1);
@@ -985,7 +1236,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- home and settings ---------- */
-const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again, never round too soon',true],['Ans and iteration','The key that remembers your last answer'],['Sequences and interest','Ans again: sequences and compound interest'],['Functions','f(x), g(x) and composites'],['Statistics','Lists, frequency tables and lines of best fit'],['Table and Ratio','Quick recap of two handy apps']];
+const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again, never round too soon',true],['Ans and iteration','The key that remembers your last answer',true],['Sequences and interest','Ans again: sequences and compound interest',true],['Functions','f(x), g(x) and composites'],['Statistics','Lists, frequency tables and lines of best fit'],['Table and Ratio','Quick recap of two handy apps']];
 $('#dive').innerHTML=STOPS.map((s,i)=>'<li class="depth"><span>'+(i+1)*10+' m</span><button type="button" class="stop"'+(s[2]?'':' disabled')+'><b>'+s[0]+'</b><small>'+s[1]+(s[2]?'':' · surfacing soon')+'</small></button></li>').join('');
 function go(inside){$('#home').hidden=inside;$('#app').hidden=!inside;$('#panel').hidden=true;window.scrollTo(0,0);}
 document.querySelectorAll('#dive .stop:not([disabled])').forEach((b,i)=>b.onclick=()=>{
