@@ -293,7 +293,7 @@ function screen(keys,count){
     if(k==='Ans'){cur().list.push(AN);continue;}
     if(d.fun){
       if(k==='FUNCTION'){menu=['f(x)','g(x)','Define f(x)','Define g(x)'];continue;}
-      if(key.define){menu=null;defining=key.define;root=[];stack=[{list:root}];continue;}
+      if(key.define){menu=null;defining=key.define;root=[...d.old[key.define]];stack=[{list:root}];continue;}
       if(key.call){menu=null;list.push({call:key.call});continue;}
       if(k==='x'){list.push(XV);continue;}
       if(k==='EXE'&&key.saves){mem[key.saves]=d.fun.defs[key.saves];defining=null;root=[];stack=[{list:root}];continue;}
@@ -415,7 +415,8 @@ function explain(keys,i){
   const k=keys[i-1],n=k.k;
   if(current.fun){
     if(n==='FUNCTION')return'<b>FUNCTION</b> opens the menu for f(x) and g(x).';
-    if(k.define)return'Choose <b>Define '+k.define+'(x)</b>. An empty <b>'+k.define+'(x)=</b> screen appears.';
+    if(k.define)return'Choose <b>Define '+k.define+'(x)</b>. The <b>last rule saved</b> may still be there.';
+    if(n==='AC')return'<b>AC</b> clears the old rule, ready for the new one.';
     if(k.call)return'Choose <b>'+k.call+'(x)</b>. It types <b>'+k.call+'(</b> into your sum.';
     if(n==='x')return'The <b>x</b> key types the variable x.';
     if(n===')')return'Close the bracket.';
@@ -1136,11 +1137,13 @@ function putIn(list,v){
     :p.f?{f:[[putIn(p.f[0],v)],[putIn(p.f[1],v)]]}:p.r?{r:[[putIn(p.r[0],v)]]}:p));
 }
 const answer=(defs,line)=>val(line,{...defs});
+/* rules left over from somebody's last question */
+const oldRules=()=>({f:lin(rnd(2,9),rnd(1,9)),g:sqPlus(rnd(1,9))});
 const shownValue=y=>Number.isFinite(y)?display(y):'Math ERROR';
 function funKeys(d){
   const{defs,lines}=d.fun,keys=[];
   Object.keys(defs).forEach(n=>{
-    keys.push({k:'FUNCTION'},{k:'choose',to:'Define '+n+'(x)',define:n});
+    keys.push({k:'FUNCTION'},{k:'choose',to:'Define '+n+'(x)',define:n},{k:'AC'});   // the old rule is still there
     const part=keysFor(defs[n]),exe=part.pop();
     keys.push(...part,Object.assign(exe,{saves:n}));
   });
@@ -1154,7 +1157,7 @@ function funKeys(d){
   return keys;
 }
 function funQ(ask,defs,lines,extra){
-  return Object.assign({ask,fun:{defs,lines},want:'calc',kind:'exact',x:answer(defs,lines[lines.length-1])},extra);
+  return Object.assign({ask,fun:{defs,lines},old:oldRules(),want:'calc',kind:'exact',x:answer(defs,lines[lines.length-1])},extra);
 }
 const is=(n,rule)=>M(n+'(x) = '+onPaper(rule));
 const defineAsk=defs=>Object.keys(defs).map(n=>is(n,defs[n])).join(' and ');
@@ -1266,7 +1269,7 @@ const proof=P=>{
 function inverseQ(P,ask){
   const lines=checksFor(P);
   return{ask:ask||'Define '+defineAsk(P.d)+'. Test '+M('fg(x)')+' and '+M('gf(x)')+' with several values, including a negative and a decimal. <b>Is g the inverse of f?</b>',
-    fun:{defs:P.d,lines},choices:CHOICES,right:P.is,work:proof(P),
+    fun:{defs:P.d,lines},old:oldRules(),choices:CHOICES,right:P.is,work:proof(P),
     hint:P.is===0?'Not quite. Check your typing: did every test give back the number you started with?':P.is===2?'Not quite. Compare a positive test with a negative one.':P.fluke?'Not quite. x = 3 is a fluke. Try another number.':'Not quite. Test both ways round and compare each answer with the number you put in.'};
 }
 const inverse=()=>inverseQ(pick(PAIRS));
@@ -1284,7 +1287,7 @@ const examEval=(rule,a)=>()=>worked(funQ(is('f',rule)+'. Work out '+M('f('+showN
 const FUNCTIONS=[
  {name:'1 · Define f(x), find f(3)',why:'You need '+M('f(3)')+', '+M('f(−2)')+' and '+M('f(10)')+' for the same function. Save the rule once, then just ask for each one.',
   make:[evalOne,evalOne,evalNegative,evalFraction],
-  watch:['<b>f(3)</b> means put 3 in place of x. It does not mean f × 3.','Type x with the <b>x</b> key, not a letter from the memories.','Define the rule again for each new question. An old rule may still be saved.','The guide lists things that wipe f(x) and g(x), including Reset and changing Input/Output. Check your rule is still there.','f(x) puts the whole number in, so f(−3) squares −3 correctly.'],
+  watch:['<b>f(3)</b> means put 3 in place of x. It does not mean f × 3.','Type x with the <b>x</b> key, not a letter from the memories.','The Define screen still shows your <b>old rule</b>. Press <b>AC</b> before typing the new one.','Pressing <b>ON</b> wipes f(x) and g(x). So do some resets and settings changes.','f(x) puts the whole number in, so f(−3) squares −3 correctly.'],
   exam:[examEval(sqLess(5),-3),examEval(over(7,5),9),examEval(sqPlus(-7),-4)]},
  {name:'2 · Using f(x) and g(x)',why:'Two rules, lots of values. Save one as f and one as g, and use them inside an ordinary sum.',
   make:[addBoth,howFar,multiple],
