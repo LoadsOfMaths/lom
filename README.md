@@ -105,6 +105,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Tracey | `tracey/` |
 | Transformation Lab | `transformation-lab/` |
 | Triangle Tangle | `triangle-tangle/` |
+| Trig Graph Lab | `trig-graph-lab/` |
 | Trio | `trio/` |
 | Units, Tens and Hundreds | `units-tens-hundreds/` |
 | Vector Lab | `vector-lab/` |
