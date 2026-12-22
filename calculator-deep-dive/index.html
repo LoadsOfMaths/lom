@@ -875,8 +875,10 @@ function ansKeys(d){
     else if(i&&s[0].ans&&autoAns(s[1]))part.shift();
     keys.push(...part);
     for(let k=1;k<=times;k++){
-      if(approx)keys.push({k:'SHIFT'});
-      const exe={k:'EXE',sum:s,approx};
+      // after one SHIFT EXE the answers stay as decimals (checked on a CW+ for ×; roots and fractions not yet)
+      const shift=approx&&(k===1||s.some(isBox));
+      if(shift)keys.push({k:'SHIFT'});
+      const exe={k:'EXE',sum:s,approx:shift};
       if(last&&i)Object.assign(exe,{count:k,label:label?label(k):''});
       else exe.first=true;
       keys.push(exe);
