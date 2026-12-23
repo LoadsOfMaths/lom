@@ -100,6 +100,24 @@ sup,sub{font-size:.68em;line-height:0}
 .pearls{font-family:var(--ui);color:var(--muted)}
 .panel{position:fixed;z-index:5;right:.6rem;top:3.8rem;background:#fff;border:3px solid var(--navy);border-radius:14px;padding:.8rem 1rem;max-width:min(92vw,24rem);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .panel label{display:block;margin:.5rem 0;min-height:32px}
+/* statistics */
+.card h3{font-family:var(--heading);font-weight:normal;color:var(--navy);margin:.2rem 0;font-size:1.5rem}
+.data{border-collapse:collapse;margin:.5rem 0;font-family:var(--sans);font-size:1rem}
+.data th,.data td{border:2px solid var(--line);padding:.2rem .6rem;text-align:center}.data th{background:var(--tint)}
+.scroll,.q{overflow-x:auto}
+.ed{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:1rem}.ed th,.ed td{border:1px solid #777;text-align:right;padding:.1rem .4rem;height:1.6rem}.ed td.sel{background:#222;color:#dfe9dc}
+.res1{font-family:var(--sans);font-size:1.15rem}.res1 div{padding:.1rem .4rem}.res1 .sel{background:#222;color:#dfe9dc}
+.boxes{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+.box{min-width:6.5rem;min-height:4rem;border:3px solid var(--line);border-radius:12px;background:#fff;text-align:left;padding:.2rem .6rem}
+.box small{display:block;color:var(--muted)}.box span{font-family:var(--maths);font-size:1.5rem}
+.box.on{border-color:var(--navy);box-shadow:0 0 0 3px #ffd54a}.box.yes{background:var(--ok)}.box.no{background:var(--bad)}
+.pad .go{min-height:48px}
+details.further{background:#e8f4fb;border-color:var(--blue)}details.further>summary{color:var(--navy);font-size:1.15rem}
+details.further .card{box-shadow:none;border:2px solid var(--line)}
+.beyond{background:#fff7ee;border:2px solid #f3c49d;border-radius:12px;padding:.5rem .8rem;margin:.4rem 0}
+.scatter{display:block;width:100%;max-width:34rem;height:auto;margin:.4rem auto}.scatter text{font:13px var(--sans);fill:var(--ink)}
+.stats .scroll{max-width:100%}.further,.further .card{min-width:0}
+.bands{font-size:.95rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1316,6 +1334,7 @@ let section=SECTIONS[0],LEVELS=section.levels,level=0,mode='press',current=null,
 const MODES=[['press','Press it'],['turn','Your turn'],['exam','Exam spot']];
 
 function fresh(){
+  if(section.stats)return;
   const L=LEVELS[level];
   current=mode==='exam'?L.exam[examAt%L.exam.length]():pick(L.make)();
   step=0;typed='';marked=null;
@@ -1326,6 +1345,7 @@ function tabs(el,items,on,go){
 }
 function watchBox(){return watch?'<details><summary>Watch out!</summary><ul>'+LEVELS[level].watch.map(w=>'<li>'+w+'</li>').join('')+'</ul></details>':'';}
 function render(){
+  if(section.stats){statsRender();return;}
   tabs($('#levels'),LEVELS.map(l=>l.name),level,i=>{level=i;examAt=0;fresh();render();});
   tabs($('#modes'),MODES.map(m=>m[1]),MODES.findIndex(m=>m[0]===mode),i=>{mode=MODES[i][0];fresh();render();});
   if(mode==='press')pressView();else questionView();
@@ -1474,14 +1494,257 @@ function questionView(){
   $('#bNew').onclick=()=>{if(exam)examAt++;fresh();questionView();};
 }
 document.addEventListener('keydown',e=>{
-  if($('#app').hidden||mode==='press'||current.choices||!$('#panel').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if($('#app').hidden||section.stats||mode==='press'||current.choices||!$('#panel').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
   const k={Backspace:'⌫',' ':'space','-':'−','*':'×',x:'×',e:'×10ˣ'}[e.key]||e.key;
   if(e.key==='Enter'){if(!e.target.closest('button')){e.preventDefault();check();}}
   else if(pad().includes(k)){e.preventDefault();padPress(k);}
 });
 
+/* ---------- Statistics (its own view: walk-throughs, now you try, Going Further) ---------- */
+const sum=a=>a.reduce((s,v)=>s+v,0);
+const expandF=(x,f)=>x.flatMap((v,i)=>Array(f?f[i]:1).fill(v));
+const medianOf=a=>{const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;};
+function oneVar(x,f){                       // quartiles as the calculator does them: medians of the two halves
+  const d=expandF(x,f).sort((a,b)=>a-b),n=d.length,S=sum(d),mean=S/n,SS=sum(d.map(v=>v*v)),vr=Math.max(0,SS/n-mean*mean);
+  return{n,S,SS,mean,vr,sd:Math.sqrt(vr),s2:vr*n/(n-1),min:d[0],q1:medianOf(d.slice(0,n>>1)),med:medianOf(d),q3:medianOf(d.slice(Math.ceil(n/2))),max:d[n-1]};
+}
+function regress(x,y){
+  const n=x.length,mx=sum(x)/n,my=sum(y)/n;let xx=0,yy=0,xy=0;
+  x.forEach((v,i)=>{xx+=(v-mx)**2;yy+=(y[i]-my)**2;xy+=(v-mx)*(y[i]-my);});
+  return{r:xy/Math.sqrt(xx*yy),b:xy/xx,a:my-xy/xx*mx};
+}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const num4=v=>String(Number(v.toPrecision(10))).replace('-','−');
+
+/* mock screens */
+const menuLCD=(title,items,on)=>'<div class="menu"><div><b>'+title+'</b></div>'+items.map((t,i)=>'<div class="'+(i===on?'sel':'')+'">'+t+'</div>').join('')+'</div>';
+function editorLCD(heads,cols,cur){           // cur = [row, column]
+  const rows=Math.max(...cols.map(c=>c.length))+1,from=Math.max(0,Math.min(cur[0]-3,rows-4));
+  let h='<table class="ed"><tr><th></th>'+heads.map(t=>'<th>'+t+'</th>').join('')+'</tr>';
+  for(let r=from;r<Math.min(rows,from+4);r++)h+='<tr><th>'+(r+1)+'</th>'+heads.map((_,c)=>'<td class="'+(r===cur[0]&&c===cur[1]?'sel':'')+'">'+(cols[c][r]===undefined?'':num4(cols[c][r]))+'</td>').join('')+'</tr>';
+  return h+'</table>';
+}
+const listLCD=(lines,mark)=>'<div class="res1">'+lines.map(([l,v])=>'<div class="'+(mark.includes(l)?'sel':'')+'">'+l+' = '+num4(v)+'</div>').join('')+'</div>';
+const oneVarLines=o=>[['x̄',o.mean],['Σx',o.S],['Σx²',o.SS],['σ²x',o.vr],['σx',o.sd],['s²x',o.s2],['sx',Math.sqrt(o.s2)],['n',o.n],['min(x)',o.min],['Q1',o.q1],['Med',o.med],['Q3',o.q3],['max(x)',o.max]];
+
+/* key strips */
+const st=(k,say,lcd)=>({k,say,lcd});
+function startSteps(type){
+  return[st('HOME','Press <b>HOME</b> to see the calculator’s apps.',()=>menuLCD('Apps',['Calculate','Statistics','Table'],0)),
+    st('OK','Move to <b>Statistics</b> with the arrows, then press <b>OK</b>.',()=>menuLCD('Statistics',['1-Variable','2-Variable'],type==='1-Variable'?0:1)),
+    st('OK','Choose <b>'+type+'</b> and press <b>OK</b>.',()=>editorLCD(type==='1-Variable'?['x']:['x','y'],type==='1-Variable'?[[]]:[[],[]],[0,0]))];
+}
+function freqSteps(on,heads){
+  return[st('TOOLS','Press <b>TOOLS</b> (the ••• key).',()=>menuLCD('Tools',['Frequency','Edit'],0)),
+    st('OK','Choose <b>Frequency</b>.',()=>menuLCD('Frequency',['On','Off'],on?0:1)),
+    st('OK','Choose <b>'+(on?'On':'Off')+'</b>. Changing this setting <b>wipes any data</b> already typed in.',()=>menuLCD('Frequency',['On'+(on?' ✓':''),'Off'+(on?'':' ✓')],on?0:1)),
+    st('AC','Press <b>AC</b> to get back to the table.',()=>editorLCD(heads,heads.map(()=>[]),[0,0]))];
+}
+function columnSteps(heads,cols,c){
+  return cols[c].map((v,i)=>st(num4(v)+' EXE',(i?'':'Now the <b>'+heads[c]+'</b> column. ')+'Type <b>'+num4(v)+'</b> and press <b>EXE</b>.',
+    ()=>editorLCD(heads,cols.map((col,j)=>j<c?col:j===c?col.slice(0,i+1):[]),[i+1,c])));
+}
+function acrossSteps(heads,cols,c){            // back to the top, then one column right
+  const n=cols[0].length,done=cols.map((col,j)=>j<=c?col:[]);
+  return[st('▲ ×'+n,'Press <b>▲</b> '+n+' times to go back to row 1.',()=>editorLCD(heads,done,[0,c])),
+    st('▶','Press <b>▶</b> to move to the top of the <b>'+heads[c+1]+'</b> column.',()=>editorLCD(heads,done,[0,c+1]))];
+}
+function freqEntry(x,f){
+  return[...startSteps('1-Variable'),...freqSteps(true,['x','Freq']),...columnSteps(['x','Freq'],[x,f],0),...acrossSteps(['x','Freq'],[x,f],0),...columnSteps(['x','Freq'],[x,f],1)];
+}
+function resultSteps(o,reads){
+  const lines=oneVarLines(o),at=l=>lines.findIndex(q=>q[0]===l);
+  const view=(mark,l)=>()=>listLCD(lines.slice(Math.min(Math.max(0,at(l)-2),lines.length-5)).slice(0,5),mark);
+  return[st('OK','With all the data in, press <b>OK</b>.',()=>menuLCD('',['1-Var Results','Statistics Calc'],0)),
+    st('OK','Choose <b>1-Var Results</b>.',view([],'x̄')),
+    ...reads.map(([l,say])=>st(at(l)<3?'read':'▼ scroll',at(l)<3?say:'Scroll down with <b>▼</b>. '+say,view([l],l)))];
+}
+function walk(el,ask,steps){
+  let i=0;
+  const draw=()=>{
+    el.innerHTML='<div class="demo"><div class="shell"><div class="lcd">'+(i?steps[i-1].lcd():'<div class="expr">Ready</div>')+'</div><div class="keys">'+
+      steps.map((s,j)=>'<button type="button" class="key'+(s.k==='EXE'?' exe':'')+(j>=i?' todo':'')+(j===i-1?' now':'')+'">'+s.k+'</button>').join('')+
+      '</div></div><div class="card"><div class="q">'+ask+'</div><p class="say" aria-live="polite">'+(i?steps[i-1].say:'Press <b>Next key</b> to begin.')+'</p><div class="row"><button type="button" class="btn" data-a="back"'+(i?'':' disabled')+'>Back</button><button type="button" class="btn go" data-a="next"'+(i<steps.length?'':' disabled')+'>Next key</button></div></div></div>';
+    el.querySelector('[data-a=back]').onclick=()=>{i--;draw();};
+    el.querySelector('[data-a=next]').onclick=()=>{i++;draw();};
+    [...el.querySelector('.keys').children].forEach((b,j)=>b.onclick=()=>{i=j+1;draw();});
+  };
+  draw();
+}
+
+/* now you try */
+function quiz(el,make,id){
+  let q,typed,at,marks,shown;
+  const fresh=()=>{q=make();typed=q.parts.map(()=>'');at=0;marks=null;shown=false;};
+  const right=(p,t)=>{const v=Number(t.replace('−','-'));return t!==''&&Number.isFinite(v)&&Math.abs(v-(p.dp===undefined?p.v:Number(p.v.toFixed(p.dp))))<1e-9;};
+  const draw=()=>{
+    el.innerHTML='<div class="card"><p class="pearls">Now you try, on your own calculator. Pearls collected: <b>'+(section.pearls[id]||0)+'</b></p><div class="q">'+q.ask+'</div>'+
+      '<div class="boxes">'+q.parts.map((p,i)=>'<button type="button" class="box'+(i===at?' on':'')+(marks?(marks[i]?' yes':' no'):'')+'" data-b="'+i+'"><small>'+p.label+'</small><span>'+(typed[i]||'&nbsp;')+'</span></button>').join('')+'</div>'+
+      '<div class="pad">'+['7','8','9','−','⌫','4','5','6','.','Clear','1','2','3','0'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'<button type="button" class="btn go" data-a="check">Check</button></div>'+
+      (marks?'<div class="fb '+(marks.every(Boolean)?'ok':'no')+'">'+(marks.every(Boolean)?'Correct. '+(q.after||''):'Not quite. '+(q.hint||'Check the red boxes.'))+'</div>':'')+
+      (shown?'<div class="fb ok">'+q.parts.map(p=>p.label+' = <b>'+(p.dp===undefined?num4(p.v):p.v.toFixed(p.dp).replace('-','−'))+'</b>').join(' &nbsp;·&nbsp; ')+'</div>':'')+
+      '<div class="row"><button type="button" class="btn" data-a="show">Show answers</button><button type="button" class="btn" data-a="new">New question</button></div></div>';
+    el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{at=+b.dataset.b;draw();});
+    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+      typed[at]=k==='⌫'?typed[at].slice(0,-1):k==='Clear'?'':(typed[at]+k).slice(0,10);marks=null;draw();});
+    el.querySelector('[data-a=check]').onclick=()=>{
+      const done=marks&&marks.every(Boolean);marks=q.parts.map((p,i)=>right(p,typed[i]));
+      if(!done&&!shown&&marks.every(Boolean))section.pearls[id]=(section.pearls[id]||0)+1;draw();};
+    el.querySelector('[data-a=show]').onclick=()=>{shown=true;draw();};
+    el.querySelector('[data-a=new]').onclick=()=>{fresh();draw();};
+  };
+  fresh();draw();
+}
+
+/* data */
+const table=(head,rows)=>'<table class="data">'+[head,...rows].map((r,i)=>'<tr>'+r.map((c,j)=>i&&j?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table>';
+const across=(labels,cols)=>'<table class="data">'+cols.map((c,i)=>'<tr><th>'+labels[i]+'</th>'+c.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>';
+const FREQ_SETS=[['Goals','Matches',0],['Pets','Students',0],['Siblings','Students',0],['Books read','Students',1],['Late buses in a week','Weeks',0]];
+function freqData(total){                      // total fixes n (odd, so the calculator's quartiles match (n+1)/4)
+  const[x0,f0,lo]=pick(FREQ_SETS),x=[0,1,2,3,4].map(i=>i+lo);let f;
+  do{f=x.map(()=>rnd(2,11));if(total)f[4]=total-sum(f.slice(0,4));}while(f[4]<1||f[4]>14);
+  return{x,f,x0,f0,o:oneVar(x,f),tab:across([x0,f0+' (frequency)'],[x,f])};
+}
+const GROUPS=[['Time, t (minutes)','t',0,10],['Height, h (cm)','h',140,10],['Mass, m (grams)','m',80,20],['Distance, d (km)','d',0,4],['Reaction time, r (hundredths of a second)','r',10,6]];
+function groupData(){
+  const[head,v,start,w]=pick(GROUPS),f=[rnd(2,8),rnd(6,14),rnd(9,18),rnd(5,12),rnd(2,7)];
+  const lo=f.map((_,i)=>start+i*w),x=lo.map(a=>a+w/2),classes=lo.map(a=>a+' &lt; '+v+' ≤ '+(a+w));
+  return{x,f,o:oneVar(x,f),tab:table([head,'Frequency'],classes.map((c,i)=>[c,f[i]]))};
+}
+
+/* correlation */
+const SCENES=[
+  {x:'Hours of revision',y:'Test mark (%)',sign:1,x0:1,xs:1,y0:30,ys:5},
+  {x:'Temperature (°C)',y:'Ice lollies sold',sign:1,x0:12,xs:2,y0:10,ys:6},
+  {x:'Height (cm)',y:'Arm span (cm)',sign:1,x0:146,xs:4,y0:142,ys:4},
+  {x:'Age of car (years)',y:'Value (£ hundreds)',sign:-1,x0:1,xs:1,y0:30,ys:8},
+  {x:'Temperature (°C)',y:'Hot chocolates sold',sign:-1,x0:2,xs:2,y0:15,ys:5},
+  {x:'Hours of screen time',y:'Hours of sleep',sign:-1,x0:1,xs:1,y0:5,ys:.6}];
+const NOTHING={x:'House number',y:'Test mark (%)',sign:1,x0:3,xs:9,y0:35,ys:7};
+const TARGETS=[.04,.22,.25,.4,.45,.62,.65,.76,.8,.92];
+const strength=r=>{const a=Math.abs(r);return a<.1?0:a<.3?1:a<.7?2:3;};
+const STRENGTHS=['No linear correlation','Weak','Moderate','Strong'];
+const verdict=r=>strength(r)?STRENGTHS[strength(r)]+' '+(r>0?'positive':'negative')+' correlation':'No linear correlation';
+function correlated(target,scene,n=8){
+  const norm=a=>{const m=sum(a)/a.length,d=a.map(v=>v-m),s=Math.sqrt(sum(d.map(v=>v*v)));return d.map(v=>v/s);};
+  for(let tries=0;tries<4000;tries++){
+    const i=shuffle([0,1,2,3,4,5,6,7,8,9,10,11]).slice(0,n).sort((a,b)=>a-b),zx=norm(i);
+    let e=norm(i.map(()=>Math.random()));const dot=sum(e.map((v,k)=>v*zx[k]));e=norm(e.map((v,k)=>v-dot*zx[k]));
+    const z=zx.map((v,k)=>scene.sign*target*v+Math.sqrt(1-target*target)*e[k]);
+    const x=i.map(v=>scene.x0+v*scene.xs),y=z.map(v=>Number((scene.y0+scene.ys*3+v*scene.ys*6).toFixed(scene.ys<1?1:0)));
+    const g=regress(x,y);
+    if(Math.abs(Math.abs(g.r)-target)<.02&&y.every(v=>v>0&&(scene.ys<1?v<12:!scene.y.includes('%')||v<=100)))return{x,y,scene,...g};
+  }
+  return correlated(target,scene,n);
+}
+function scatter(d,line){
+  const lo=a=>Math.min(...a),hi=a=>Math.max(...a),pad=a=>(hi(a)-lo(a))*.12||1;
+  const x0=lo(d.x)-pad(d.x),x1=hi(d.x)+pad(d.x),y0=lo(d.y)-pad(d.y),y1=hi(d.y)+pad(d.y);
+  const X=v=>50+(v-x0)/(x1-x0)*330,Y=v=>230-(v-y0)/(y1-y0)*215;
+  return'<svg class="scatter" viewBox="0 0 400 270" role="img" aria-label="Scatter graph of '+d.scene.y+' against '+d.scene.x+'"><path d="M50 10V230H385" fill="none" stroke="#0d3b66" stroke-width="2"/>'+
+    (line?'<line x1="'+X(lo(d.x))+'" y1="'+Y(d.a+d.b*lo(d.x))+'" x2="'+X(hi(d.x))+'" y2="'+Y(d.a+d.b*hi(d.x))+'" stroke="#c95714" stroke-width="3"/>':'')+
+    d.x.map((v,i)=>'<path d="M'+(X(v)-6)+' '+(Y(d.y[i])-6)+'l12 12m0-12l-12 12" stroke="#1f6f9f" stroke-width="3" fill="none"/>').join('')+
+    [lo(d.x),hi(d.x)].map(v=>'<text x="'+X(v)+'" y="246" text-anchor="middle">'+v+'</text>').join('')+
+    [lo(d.y),hi(d.y)].map(v=>'<text x="44" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>').join('')+
+    '<text x="215" y="265" text-anchor="middle">'+d.scene.x+'</text><text transform="translate(12 120) rotate(-90)" text-anchor="middle">'+d.scene.y+'</text></svg>';
+}
+const pairTable=d=>'<div class="scroll">'+across([d.scene.x,d.scene.y],[d.x,d.y])+'</div>';
+function pairSteps(x,y){
+  return[...startSteps('2-Variable'),...freqSteps(false,['x','y']),...columnSteps(['x','y'],[x,y],0),...acrossSteps(['x','y'],[x,y],0),...columnSteps(['x','y'],[x,y],1)];
+}
+function regSteps(g,says){
+  const res=mark=>()=>'<div class="res1"><div>y = a+bx</div>'+[['a',g.a],['b',g.b],['r',g.r]].map(([l,v])=>'<div class="'+(mark.includes(l)?'sel':'')+'">'+l+' = '+num4(Number(v.toFixed(6)))+'</div>').join('')+'</div>';
+  return[st('OK','With all the pairs in, press <b>OK</b>.',()=>menuLCD('',['2-Var Results','Reg Results','Statistics Calc'],1)),
+    st('OK','Choose <b>Reg Results</b>, not 2-Var Results: that is where <b>r</b> lives.',()=>menuLCD('Reg Results',['y=a+bx','y=a+bx+cx²'],0)),
+    st('OK','Choose <b>y=a+bx</b>, the straight line.',res(says.mark)),
+    st('read',says.say,res(says.mark))];
+}
+function teaser(el){
+  let last=-1,d,guess,dir,shown;
+  const fresh=()=>{let t;do t=rnd(0,TARGETS.length-1);while(t===last);last=t;d=correlated(TARGETS[t],t?pick(SCENES):NOTHING);guess=dir=null;shown=false;};
+  const draw=()=>{
+    const s=strength(d.r),ready=guess===0||(guess!==null&&dir!==null),good=guess===s&&(!s||dir===(d.r>0?0:1));
+    const opts=(list,on,key)=>'<div class="row">'+list.map((t,i)=>'<button type="button" class="tab" data-'+key+'="'+i+'" aria-pressed="'+(on===i)+'">'+t+'</button>').join('')+'</div>';
+    el.innerHTML='<div class="card"><h3>How strong is the correlation?</h3><div class="beyond"><b>Beyond GCSE Maths:</b> you won’t be asked to calculate r. In your exam, judge correlation from the scatter graph. Use r here to train your eye.</div>'+
+      scatter(d)+'<p><b>1. Guess by eye.</b></p>'+opts(STRENGTHS,guess,'g')+(guess?opts(['Positive','Negative'],dir,'d'):'')+
+      (ready?'<p><b>2. Find r.</b> Key these into your calculator, using the steps below if you need them.</p><div class="scroll">'+pairTable(d)+'</div><div class="row"><button type="button" class="btn go" data-a="r">Reveal r</button></div>':'')+
+      (shown&&ready?'<div class="fb '+(good?'ok':'no')+'">r = <b>'+d.r.toFixed(2).replace('-','−')+'</b>: '+verdict(d.r).toLowerCase()+'. '+(good?'Your eye was right.':'You said '+STRENGTHS[guess].toLowerCase()+(guess?' '+['positive','negative'][dir]:'')+'. Look again at how closely the points follow a straight line.')+'</div>':'')+
+      '<p class="bands">Ignore the sign for strength: under 0.1 none · 0.1 to under 0.3 weak · 0.3 to under 0.7 moderate · 0.7 and over strong. The sign gives the direction. These are a rule of thumb.</p><div class="row"><button type="button" class="btn" data-a="new">New graph</button></div></div><div class="keysteps"></div>';
+    el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{guess=+b.dataset.g;shown=false;draw();});
+    el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{dir=+b.dataset.d;shown=false;draw();});
+    if(el.querySelector('[data-a=r]'))el.querySelector('[data-a=r]').onclick=()=>{shown=true;draw();};
+    el.querySelector('[data-a=new]').onclick=()=>{fresh();draw();};
+    if(ready)walk(el.querySelector('.keysteps'),'Find r for this graph.',[...pairSteps(d.x,d.y),...regSteps(d,{mark:['r'],say:'Read <b>r</b>. Is its size under 0.1, 0.3 or 0.7, or bigger?'})]);
+  };
+  fresh();draw();
+}
+
+/* levels */
+const why=t=>'<div class="card why"><p><b>Why bother?</b> '+t+'</p></div>';
+const slot=(el,cls)=>{const d=document.createElement('div');if(cls)d.className=cls;el.appendChild(d);return d;};
+function further(el,title,intro){
+  const d=slot(el);d.innerHTML='<details class="further"><summary>Going Further: '+title+'</summary><p>'+intro+'</p></details>';return d.firstChild;
+}
+const STATS=[
+ {name:'1 · Frequency table',why:'Type the table in once and the calculator does every multiplication and addition for Σfx and Σf.',
+  watch:['The screen says <b>Σx</b>, but with a Freq column it is your table’s <b>Σfx</b>.','<b>n</b> is the total frequency, <b>Σf</b>. It is not the number of rows.','Values go in x, how often goes in Freq. Don’t swap them.','Changing the Frequency setting wipes the data.'],
+  build(el){
+    const d=freqData();
+    walk(slot(el),'Find the mean.'+d.tab,[...freqEntry(d.x,d.f),...resultSteps(d.o,[['x̄','<b>x̄</b> is the mean.'],['Σx','<b>Σx</b> here means <b>Σfx</b>, the total of all the values.'],['n','<b>n</b> is <b>Σf</b>. Check: x̄ = Σx ÷ n.']])]);
+    quiz(slot(el),()=>{const q=freqData();return{ask:'Use the table to find the total of the '+q.x0.toLowerCase()+' (Σfx), the total frequency (Σf) and the mean, to 2 decimal places.'+q.tab,
+      parts:[{label:'Σfx',v:q.o.S},{label:'Σf',v:q.o.n},{label:'Mean',v:q.o.mean,dp:2}],hint:'Check each frequency went in beside the right value.',after:'On paper, still write Σfx ÷ Σf.'};},'freq');
+  }},
+ {name:'2 · Grouped data',why:'You don’t know the exact values, so type each class’s <b>mid-interval value</b> as x. The calculator then gives an estimate of the mean.',
+  watch:['Type the <b>middle</b> of each class, not an end.','The mean is only an <b>estimate</b>.','<b>Ignore Med, Q1, Q3, min and max</b>. They only tell you about the midpoints.','The modal class comes straight from the table, not from the calculator.'],
+  build(el){
+    const d=groupData();
+    walk(slot(el),'Estimate the mean. The mid-interval values are '+d.x.join(', ')+'.'+d.tab,[...freqEntry(d.x,d.f),...resultSteps(d.o,[['x̄','<b>x̄</b> is the <b>estimated</b> mean.'],['Σx','<b>Σx</b> is Σfx, using the midpoints.'],['n','<b>n</b> is the total frequency.']])]);
+    quiz(slot(el),()=>{const q=groupData();return{ask:'Find Σfx, Σf and an estimate of the mean, to 2 decimal places.'+q.tab,
+      parts:[{label:'Σfx',v:q.o.S},{label:'Σf',v:q.o.n},{label:'Estimated mean',v:q.o.mean,dp:2}],hint:'Did you type the mid-interval values as x?'};},'group');
+    const g=further(el,'estimated standard deviation (GCSE Statistics)','The same entry also gives <b>σx</b>, an estimate of the standard deviation.');
+    quiz(slot(g),()=>{const q=groupData();return{ask:'Estimate the standard deviation, to 2 decimal places.'+q.tab,parts:[{label:'σx',v:q.o.sd,dp:2}],hint:'Use σx, not sx.'};},'groupsd');
+  }},
+ {name:'3 · The 1-Var list',why:'The calculator gives thirteen results. For GCSE Maths you only need some of them.',
+  watch:['For a box plot you need five numbers: <b>min, Q1, Med, Q3, max</b>. Only three are quartiles (Med is Q2).','Interquartile range = <b>Q3 − Q1</b>. Range = <b>max − min</b>.','<b>Quartile warning:</b> with an even number of values, Q1 and Q3 can differ from the (n+1)/4 method. For 1 to 10 the calculator gives Q1 = 3, but (n+1)/4 gives 2.75. Use your exam method.','Leave <b>s²x</b> and <b>sx</b> alone at GCSE.'],
+  build(el){
+    slot(el,'card').innerHTML='<h3>Which results do I need?</h3>'+table(['Results','Who needs them'],[['x̄, Σx, n','GCSE Maths: mean, total, how many'],['min(x), Q1, Med, Q3, max(x)','GCSE Maths: box plots'],['σx, Σx², σ²x','Going Further, below'],['s²x, sx','Not needed']]);
+    const d=freqData(pick([23,27,31]));
+    walk(slot(el),'Find the five numbers for a box plot.'+d.tab,[...freqEntry(d.x,d.f),...resultSteps(d.o,[['min(x)','<b>min(x)</b>, the smallest value.'],['Q1','<b>Q1</b>, the lower quartile.'],['Med','<b>Med</b>, the median.'],['Q3','<b>Q3</b>, the upper quartile.'],['max(x)','<b>max(x)</b>, the largest value.']])]);
+    quiz(slot(el),()=>{const q=freqData(pick([23,27,31,35]));return{ask:'Find the five numbers for a box plot, then the interquartile range.'+q.tab,
+      parts:[['Min','min'],['Q1','q1'],['Median','med'],['Q3','q3'],['Max','max']].map(([label,k])=>({label,v:q.o[k]})).concat({label:'IQR',v:q.o.q3-q.o.q1})};},'box');
+    const g=further(el,'standard deviation (GCSE Statistics)','<b>σx</b> is the standard deviation (dividing by n). <b>σ²x</b> is the variance. <b>Σx²</b> is the total you need to show the formula in your working.');
+    quiz(slot(g),()=>{const q=freqData();return{ask:'Find Σx², the standard deviation and the variance. Give the last two to 2 decimal places.'+q.tab,
+      parts:[{label:'Σx²',v:q.o.SS},{label:'σx',v:q.o.sd,dp:2},{label:'σ²x',v:q.o.vr,dp:2}]};},'sd');
+  }},
+ {name:'4 · How strong?',why:'Is that weak or moderate? <b>r</b> puts a number on it, from −1 to 1. It measures how close the points are to a <b>straight line</b>.',
+  watch:['Use <b>2-Variable</b> with Frequency <b>off</b>.','<b>r</b> is under <b>Reg Results › y=a+bx</b>.','r near 0 means no <b>linear</b> correlation. A clear curve can still give r near 0.','Strong correlation does not show that one thing causes the other.','One outlier can change r a lot.'],
+  build(el){
+    teaser(slot(el));
+    const g=further(el,'line of best fit, y = a + bx','The same results screen gives <b>a</b> (where the line crosses the y-axis) and <b>b</b> (its gradient).');
+    const fit=slot(g),newFit=()=>{const d=correlated(pick([.8,.92]),pick(SCENES));
+      fit.innerHTML='<div class="card">'+pairTable(d)+scatter(d,true)+'<p>The line is y = a + bx, with a = <b>'+num4(Number(d.a.toFixed(2)))+'</b> and b = <b>'+num4(Number(d.b.toFixed(2)))+'</b> (2 d.p.).</p></div>';
+      walk(slot(fit),'Find a and b.',[...pairSteps(d.x,d.y),...regSteps(d,{mark:['a','b'],say:'Read <b>a</b> and <b>b</b>. The line of best fit is y = a + bx.'})]);};
+    newFit();
+    quiz(slot(g),()=>{const d=correlated(pick([.8,.92]),pick(SCENES));return{ask:'Find a and b for the line of best fit, to 2 decimal places.'+pairTable(d),parts:[{label:'a',v:d.a,dp:2},{label:'b',v:d.b,dp:2}]};},'fit');
+    const s=further(el,'Spearman’s rank correlation coefficient','Type the <b>ranks</b> in place of the data. With no tied ranks, the r you get is Spearman’s coefficient. In an exam, show the method you have been taught.');
+    const ranks=()=>{let x,y,r;do{x=[1,2,3,4,5,6,7];y=shuffle(x);r=regress(x,y).r;}while(Math.abs(r)<.2);return{x,y,...regress(x,y),tab:across(['Contestant','Judge 1 rank','Judge 2 rank'],[['A','B','C','D','E','F','G'],x,y])};};
+    const e=ranks(),sw=slot(s);slot(sw,'card').innerHTML='<p>Two judges rank seven bakes.</p><div class="scroll">'+e.tab+'</div>';
+    walk(slot(sw),'How well do the judges agree?',[...pairSteps(e.x,e.y),...regSteps(e,{mark:['r'],say:'With ranks typed in, <b>r</b> is Spearman’s coefficient.'})]);
+    quiz(slot(s),()=>{const q=ranks();return{ask:'Find Spearman’s coefficient, to 2 decimal places.<div class="scroll">'+q.tab+'</div>',parts:[{label:'Spearman',v:q.r,dp:2}]};},'rank');
+  }}
+];
+SECTIONS.push({title:'Statistics',levels:STATS,score:STATS.map(()=>0),stats:true,pearls:{}});
+function statsRender(){
+  tabs($('#levels'),LEVELS.map(l=>l.name),level,i=>{level=i;statsRender();window.scrollTo(0,0);});
+  $('#modes').innerHTML='';
+  const L=LEVELS[level],v=$('#view');
+  v.innerHTML=why(L.why);
+  L.build(slot(v,'stats'));
+  slot(v).innerHTML=watchBox();
+}
+
 /* ---------- home and settings ---------- */
-const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again, never round too soon',true],['Ans and iteration','The key that remembers your last answer',true],['Sequences and interest','Ans again: sequences and compound interest',true],['Functions','f(x), g(x), composites and inverses',true],['Statistics','Lists, frequency tables and lines of best fit'],['Table and Ratio','Quick recap of two handy apps']];
+const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again, never round too soon',true],['Ans and iteration','The key that remembers your last answer',true],['Sequences and interest','Ans again: sequences and compound interest',true],['Functions','f(x), g(x), composites and inverses',true],['Statistics','Frequency tables, grouped means, box plots and correlation',true],['Table and Ratio','Quick recap of two handy apps']];
 $('#dive').innerHTML=STOPS.map((s,i)=>'<li class="depth"><span>'+(i+1)*10+' m</span><button type="button" class="stop"'+(s[2]?'':' disabled')+'><b>'+s[0]+'</b><small>'+s[1]+(s[2]?'':' · surfacing soon')+'</small></button></li>').join('');
 function go(inside){$('#home').hidden=inside;$('#app').hidden=!inside;$('#panel').hidden=true;window.scrollTo(0,0);}
 document.querySelectorAll('#dive .stop:not([disabled])').forEach((b,i)=>b.onclick=()=>{
