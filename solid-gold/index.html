@@ -131,6 +131,15 @@ table.kt{border-collapse:collapse;font-size:1.1rem;width:100%}
 table.kt th,table.kt td{border:2px solid var(--line);padding:6px 9px;text-align:center}
 table.kt th{background:#f3f7fd;color:var(--grey);font-size:.9rem}
 table.kt td.f{font-weight:800;color:var(--orange)}
+table.ft{margin:8px 0;font-size:1.3rem}
+table.ft th .u{font-weight:400}
+table.ft tr.hi th,table.ft tr.hi td{background:#fff1d6}
+table.ft .kk{white-space:nowrap}
+table.ft input.tin{width:100%;max-width:7.5rem;font:inherit;font-weight:700;text-align:center;padding:6px 4px;border:2px solid var(--blue);border-radius:8px;box-sizing:border-box}
+table.ft input.tin.ok{border-color:var(--c3);background:#eaf8ec}
+table.ft input.tin.bad{border-color:var(--bad);background:#fdecec}
+.ftwrap{margin:4px 0}
+@media (max-width:560px){table.ft{font-size:.95rem;table-layout:fixed}table.kt.ft th,table.kt.ft td{padding:4px 3px;overflow-wrap:anywhere}table.ft th:first-child{width:31%}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .kchip{font-family:inherit;font-weight:800;font-size:1.1rem;border:3px solid var(--line);background:#fff;border-radius:12px;padding:3px 12px;cursor:pointer;color:var(--ink)}
 .kchip.on{border-color:var(--orange);background:#fff4e8}
@@ -470,6 +479,7 @@ function checkK(q,input){
   return {ok:false,msg:'Not quite. Check your working, or press Show working.'};
 }
 function check(q,input){
+  if(q.ans.kind==='table')return checkTable(q,input);
   if(q.ans.kind==='ratio')return checkRatio(q,input);
   if(q.ans.kind==='k')return checkK(q,input);
   return checkNum(q,input);
@@ -1902,8 +1912,10 @@ const P5_DEF={
  MM:{label:'Areas → volume (or volumes → area)',fields:[{k:'gX',lab:'known measurement, solid 1',def:20},{k:'gY',lab:'known measurement, solid 2',def:45},{k:'M',lab:'the other measurement of solid 1',def:40}],sels:[{k:'m',lab:'the two given are',opts:[['A','surface areas (find a volume)'],['V','volumes (find an area)']]},{k:'from',lab:'solid 1',opts:[['A','A'],['B','B']]}]},
  ratio:{label:'Ratio of areas / volumes / lengths',fields:[{k:'a',lab:'ratio, first number',def:4},{k:'b',lab:'ratio, second number',def:9}],sels:[{k:'mi',lab:'the ratio given is of',opts:[['A','surface areas'],['V','volumes'],['L','lengths']]},{k:'mo',lab:'find the ratio of',opts:[['V','volumes'],['A','surface areas'],['L','lengths']]}]},
  findK:{label:'Find the scale factor k',fields:[{k:'MA',lab:'measurement of A',def:20},{k:'MB',lab:'measurement of B',def:45}],sels:[{k:'m',lab:'it is a',opts:[['A','surface area'],['V','volume'],['L','length']]}]},
- model:{label:'Model and real thing (scale 1 : n)',fields:[{k:'n',lab:'scale 1 : n, n =',def:50},{k:'M',lab:'measurement of the model',def:120}],sels:[{k:'m',lab:'it is a',opts:[['A','surface area'],['V','volume']]}]}
+ model:{label:'Model and real thing (scale 1 : n)',fields:[{k:'n',lab:'scale 1 : n, n =',def:50},{k:'M',lab:'measurement of the model',def:120}],sels:[{k:'m',lab:'it is a',opts:[['A','surface area'],['V','volume']]}]},
+ table:{label:'Factor table: k, k² and k³',fields:[{k:'gX',def:20},{k:'gY',def:45},{k:'M1',def:6},{k:'M2',def:40}],sels:[{k:'g',lab:'both solids have a known',opts:[['A','surface area'],['V','volume'],['L','length']]},{k:'from',lab:'fully known solid',opts:[['A','A'],['B','B']]}]}
 };
+const TABLE_DEF={L:{gX:4,gY:6,M1:40,M2:24},A:{gX:20,gY:45,M1:6,M2:40},V:{gX:16,gY:54,M1:4,M2:20}};
 const nOf=m=>m==='L'?1:m==='A'?2:3;
 const MWORD={L:'length',A:'surface area',V:'volume'};
 const kN=n=>n===1?'k':n===2?'k²':'k³';
@@ -1946,7 +1958,98 @@ function scaleViz(k,base=[2,1,1]){
   const fA=a*c,fB=a*c*k*k,vA=a*b*c,vB=a*b*c*k*k*k;
   return {svg:svgW(g,W,H,'viz'),k,face:[fA,fB],cubes:[vA,vB],dims:[A,B]};
 }
+/* ---------- factor table: one known pair gives k, k² and k³, then two missing measurements ---------- */
+const fTxt=x=>{const f=approxFrac(x,1000);return f&&Math.abs(f.n/f.d-x)<1e-9?rStr(f):'≈ '+num(+x.toPrecision(4))};
+const fHTML=x=>{const f=approxFrac(x,1000);return f&&Math.abs(f.n/f.d-x)<1e-9?rHTML(f):'≈ '+num(+x.toPrecision(4))};
+const vHTML=x=>Math.abs(x*1000-Math.round(x*1000))<1e-7?num(x):fHTML(x);
+const TKEY={L:1,A:2,V:3};
+function tableHTML(t,show){
+  /* show: {f1,f2,f3,L,A,V} flags for what has been filled in; hi: highlighted row */
+  const rows=['L','A','V'].map(m=>{
+    const n=TKEY[m],known=m===t.g;
+    const xv=vHTML(t.X[m]),yv=known||show[m]?vHTML(t.Y[m]):'?';
+    const cells=t.from==='A'?[xv,yv]:[yv,xv];
+    return `<tr class="${show.hi===m?'hi':''}"><th>${t.lab[m]} <span class="u">(${t.unit[m]})</span></th><td>${cells[0]}</td><td>${cells[1]}</td><td class="f">${kN(n)} = ${show['f'+n]?fHTML(Math.pow(t.k,n)):'?'}</td></tr>`;
+  }).join('');
+  return `<table class="kt ft"><tr><th></th><th>A</th><th>B</th><th>factor ${t.from} → ${t.to}</th></tr>${rows}</table>`;
+}
+function buildTable(p,o){
+  const lu='cm';
+  const ctx=p.ctx?CTX5.find(c=>c.id===p.ctx):null;
+  const fam=ctx?ctx.fam:(p.fam||'cyl'),F=FAMS[fam];
+  const g=p.g||'A',from=p.from==='B'?'B':'A',to=from==='A'?'B':'A';
+  const {gX,gY,M1,M2}=p;
+  if(!(gX>0&&gY>0&&M1>0&&M2>0))return {err:'Every number must be positive.'};
+  if(gX===gY)return {err:'The two measurements are the same, so k = 1. Use different numbers.'};
+  const ng=nOf(g);
+  if(!ratioInfo(gX,gY,ng).perfect){
+    const ri=ratioInfo(gX,gY,ng);
+    return {err:`${ri.a} : ${ri.b} does not give a neat value of k. Try ${g==='A'?'areas in a ratio like 4 : 9':g==='V'?'volumes in a ratio like 8 : 27':'simpler lengths'}.`};
+  }
+  const k=rootOf(gY/gX,ng);
+  const others=['L','A','V'].filter(m=>m!==g),[a1,a2]=others;
+  const lab={L:ctx?ctx.len:F.len,A:ctx?ctx.Aw:'surface area',V:ctx?ctx.Vw:'volume'};
+  const unit={L:lu,A:lu+'²',V:lu+'³'};
+  const X={[g]:gX,[a1]:M1,[a2]:M2},Y={[g]:gY,[a1]:fz(M1*Math.pow(k,TKEY[a1])),[a2]:fz(M2*Math.pow(k,TKEY[a2]))};
+  const t={g,from,to,k,X,Y,lab,unit};
+  const plural=ctx?ctx.pl:F.pl;
+  const intro=ctx?`Here are two ${plural}, A and B, of the same shape. They are mathematically similar.`:`${F.pl[0].toUpperCase()+F.pl.slice(1)} A and B are mathematically similar.`;
+  const val=(m,v)=>`${vHTML(v)} ${unit[m]}`;
+  const text=`${intro} The ${lab[g]} of <b>${from}</b> is ${val(g,gX)} and the ${lab[g]} of <b>${to}</b> is ${val(g,gY)}. The ${lab[a1]} of <b>${from}</b> is ${val(a1,M1)} and its ${lab[a2]} is ${val(a2,M2)}. Complete the table: find k, k² and k³ from ${from} to ${to}, then the ${lab[a1]} and ${lab[a2]} of <b>${to}</b>.`;
+  const cell=(v,traps)=>({val:v,txt:fTxt(v),traps:(traps||[]).filter(x=>isFinite(x[0])&&!close(x[0],v,1e-9))});
+  const cells={
+    f1:cell(k,[[gY/gX,S_RATIOK(ng)],[1/k,'That factor goes the wrong way. Divide '+to+' by '+from+'.']]),
+    f2:cell(k*k,[[k,S_K],[2*k,'k² means k × k, not 2 × k.'],[1/(k*k),'That factor goes the wrong way. Divide '+to+' by '+from+'.']]),
+    f3:cell(k*k*k,[[k,S_K],[3*k,'k³ means k × k × k, not 3 × k.'],[k*k,'That is k². The volume factor is k³.'],[1/(k*k*k),'That factor goes the wrong way. Divide '+to+' by '+from+'.']])
+  };
+  const vt=m=>{const n=TKEY[m],x=X[m];const list=[[x/Math.pow(k,n),S_WAY]];
+    if(n>1)list.push([x*k,S_K]);if(n===3)list.push([x*k*k,'You used k² for a <b>volume</b>. Volumes scale by <b>k³</b>.']);
+    if(n===2)list.push([x*k*k*k,'You used k³ for an <b>area</b>. Areas scale by <b>k²</b>.']);
+    return cell(Y[m],list)};
+  cells[a1]=vt(a1);cells[a2]=vt(a2);
+  const q={tab:'sim',kind:'table',p,o,find:'table',lu,traps:[],methods:[],fam,title:P5_DEF.table.label,table:t,text};
+  q.ans={kind:'table',cells,order:['f1','f2','f3',a1,a2]};
+  q.spec={fam,task:'simTable',g,gX,gY,M1,M2,a1,a2};
+  const tag=side=>{const isX=side===from;if(g==='L')return {t:num(isX?gX:gY)+' cm'};if(a1!=='L')return null;return {t:isX?num(M1)+' cm':'?'}};
+  q.fig=simFig(fam,p.asp||F.asp,from==='A'?k:1/k,lab.L,tag('A'),tag('B'));
+  q.stepsFn=()=>{
+    const S=[],show={hi:g};
+    const step=(obj)=>{obj.html=`<div class="ftwrap">${tableHTML(t,show)}</div>`+(obj.html||'');S.push(obj)};
+    step({t:`Put everything you know into a table. The <b>${lab[g]}</b> row has both values, so start there.`});
+    show['f'+ng]=true;
+    step({t:`Factor for the ${lab[g]} row: ${to} ÷ ${from}. This is <b>${kN(ng)}</b>.`,m:[`${kN(ng)} = ${vHTML(gY)} ÷ ${vHTML(gX)} = ${fHTML(gY/gX)}`]});
+    if(ng>1){show.f1=true;
+      step({t:`Take the ${ng===2?'square root':'cube root'} to get the length factor k`,m:[`k = ${rootSym(ng)}(${fHTML(gY/gX)}) = ${fHTML(k)}`],slip:`Do not use ${fHTML(gY/gX)} as k: it is ${kN(ng)}.`});}
+    const todo=[1,2,3].filter(n=>!show['f'+n]);
+    todo.forEach(n=>show['f'+n]=true);
+    step({t:'Use k to fill in the other factors',m:todo.map(n=>`${kN(n)} = (${fHTML(k)})${pwr(n)} = ${fHTML(Math.pow(k,n))}`),slip:S_K});
+    others.forEach(m=>{const n=TKEY[m];show[m]=true;show.hi=m;
+      step({t:`Missing ${lab[m]}: multiply ${from}’s value by ${kN(n)}`,m:[`${lab[m]} of ${to} = ${vHTML(X[m])} × ${fHTML(Math.pow(k,n))} = ${vHTML(Y[m])} ${unit[m]}`]});});
+    show.hi=null;
+    step({t:'Completed table',final:true,note:k<1?`k is less than 1, so every measurement of ${to} is smaller than ${from}’s.`:`k is more than 1, so every measurement of ${to} is bigger than ${from}’s.`});
+    return S;
+  };
+  q.steps=()=>q.stepsFn();
+  q.kdraw=k;q.legend='';
+  return q;
+}
+function checkTable(q,input){
+  const a=q.ans,state={};let blank=0,bad=0,msg='';
+  a.order.forEach(id=>{
+    const s=String(input&&input[id]!=null?input[id]:'').trim();
+    if(!s){blank++;return}
+    const c=a.cells[id],P=parseAlg(s);
+    if(!P||P.p!==0){bad++;state[id]='bad';msg=msg||'Type a whole number, a decimal or a fraction like 9/4.';return}
+    if(close(P.c,c.val,1e-9)||close(P.c,Number(c.val.toPrecision(3)),1e-9)){state[id]='ok';return}
+    bad++;state[id]='bad';
+    const tr=c.traps.find(x=>close(P.c,x[0],1e-6));if(tr&&!msg)msg=tr[1];
+  });
+  if(bad)return {ok:false,state,msg:msg||'Check the boxes marked in red, or press Show working.'};
+  if(blank)return {ok:false,neutral:true,state,msg:blank===a.order.length?'Fill in the table first.':'Right so far. Now fill in the empty boxes.'};
+  return {ok:true,state};
+}
 function buildSim(type,p,o){
+  if(type==='table')return buildTable(p,o);
   const lu='cm';
   const ctx=p.ctx?CTX5.find(c=>c.id===p.ctx):null;
   const fam=ctx?ctx.fam:(p.fam||'cyl'),F=FAMS[fam];
@@ -2134,10 +2237,23 @@ function buildSim(type,p,o){
 }
 
 /* ---------- generator for tab 5 ---------- */
-const LEVELS5=['Whole-number scale factor k','Fractional scale factor k','Find k from a ratio of areas or volumes','Worded problems: models, tins, balls and boxes','Mixed: everything so far'];
+const LEVELS5=['Whole-number scale factor k','Fractional scale factor k','Find k from a ratio of areas or volumes','Worded problems: models, tins, balls and boxes','Mixed: everything so far','Factor table: k, k² and k³, then missing measurements'];
 const COPR=[[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[3,5],[1,5],[4,5],[3,2],[4,3],[5,2],[5,3]];
 const THINGS=['a ship','a bridge','a car','a statue','a lighthouse','an aeroplane'];
 function gen5(level,pref,conv){
+  if(level===6){
+    for(let tries=0;tries<100;tries++){
+      const [u,v]=pick(COPR),g=pick(['L','A','A','V','V']),t=g==='L'?rint(2,4):pick([1,1,2,3,5]);
+      const p={g,from:coin()?'A':'B',gX:u**nOf(g)*t,gY:v**nOf(g)*t};
+      const [a1,a2]=['L','A','V'].filter(x=>x!==g);
+      const M=m=>m==='L'?u*rint(2,5):u**nOf(m)*rint(2,6);
+      p.M1=M(a1);p.M2=M(a2);
+      if(coin()){const c=pick(CTX5);p.ctx=c.id;p.fam=c.fam}else p.fam=pick(['cuboid','cyl','cone','sph','pyr']);
+      const q=buildSim('table',p,{fmt:'dec',conv:false});
+      if(q&&!q.err)return q;
+    }
+    return null;
+  }
   for(let tries=0;tries<200;tries++){
     const fmt=pref==='mix'?pick(['dec','pi']):pref;
     const o={fmt,conv:!!conv};
@@ -2259,12 +2375,15 @@ function controls(tab,T){
   };
   sel('kind',tab===5?'Question type':'Solid',Object.entries(D).map(([k,d])=>[k,d.label]),T.kind,setKind);
   if(tab===5){
-    (D[T.kind].sels||[]).forEach(s=>sel('s_'+s.k,s.lab,s.opts,p[s.k],v=>{p[s.k]=v}));
-    if(['kscale','lenM','MLen','MM','findK'].includes(T.kind)){
+    (D[T.kind].sels||[]).forEach(s=>sel('s_'+s.k,s.lab,s.opts,p[s.k],v=>{p[s.k]=v;if(T.kind==='table'&&s.k==='g')Object.assign(p,TABLE_DEF[v])}));
+    if(['kscale','lenM','MLen','MM','findK','table'].includes(T.kind)){
       sel('ctx','Context',[['','Plain solids']].concat(SG.CTX5.map(c=>[c.id,c.one])),p.ctx||'',v=>{if(v){p.ctx=v}else delete p.ctx});
       if(!p.ctx)sel('fam','Shape',Object.entries(SG.FAMS).map(([k,f])=>[k,f.one]),p.fam||'cyl',v=>{p.fam=v});
     }
-    D[T.kind].fields.forEach(fieldNum);
+    if(T.kind==='table'){
+      const X=p.from==='B'?'B':'A',Y=X==='A'?'B':'A',w={L:'length',A:'surface area',V:'volume'},[a1,a2]=['L','A','V'].filter(x=>x!==p.g);
+      [['gX',`${w[p.g]} of ${X}`],['gY',`${w[p.g]} of ${Y}`],['M1',`${w[a1]} of ${X}`],['M2',`${w[a2]} of ${X}`]].forEach(([k,lab])=>fieldNum({k,lab}));
+    }else D[T.kind].fields.forEach(fieldNum);
   }else{
     const fs=findsOf(tab,T);
     sel('find','Find',fs.map(f=>[f,FIND_LAB[f]]),o.find,v=>{o.find=v;if(v==='miss'||v==='hv'||v==='radV'||v==='radSA'){if(T.vin==null||true)T.vin=T.vin||100}});
@@ -2301,8 +2420,8 @@ function controls(tab,T){
     }
   }
   if(piOK(tab,T))sel('fmt','Answer',[['dec','Decimal'],['pi','In terms of π']],o.fmt,v=>{o.fmt=v});else o.fmt='dec';
-  if(o.fmt==='dec')sel('rsel','Round to',RND_OPT,T.rsel,v=>{T.rsel=v},false);
-  const canConv=tab===5?!['ratio','findK'].includes(T.kind):['V','SA','CSA'].includes(o.find);
+  if(o.fmt==='dec'&&T.kind!=='table')sel('rsel','Round to',RND_OPT,T.rsel,v=>{T.rsel=v},false);
+  const canConv=tab===5?!['ratio','findK','table'].includes(T.kind):['V','SA','CSA'].includes(o.find);
   if(canConv)chk('conv','Change the units of the answer',!!o.conv,v=>{o.conv=v;o.convIdx=0});else o.conv=false;
   return C;
 }
@@ -2470,6 +2589,16 @@ function renderQuestion(){
   const lead=a.kind==='k'?'<span class="eqs">k =</span>':'';
   const ph=a.kind==='ratio'?'e.g. 8:27':a.fmt==='pi'?'e.g. 36π':'';
   const picb=a.kind==='num'&&a.fmt==='pi'?`<button class="btn pi" data-act="pi" title="Insert π" aria-label="pi symbol">π</button>`:'';
+  if(a.kind==='table'){
+    const t=q.table,box=(id,lab)=>`<input class="tin" id="t_${id}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${lab}">`;
+    const rows=['L','A','V'].map(m=>{
+      const n=TKEY[m],known=m===t.g,xv=vHTML(t.X[m]),yv=known?vHTML(t.Y[m]):box(m,`${t.lab[m]} of ${t.to}`);
+      const c=t.from==='A'?[xv,yv]:[yv,xv];
+      return `<tr><th>${t.lab[m]} <span class="u">(${t.unit[m]})</span></th><td>${c[0]}</td><td>${c[1]}</td><td class="f"><span class="kk">${kN(n)} =</span> ${box('f'+n,kN(n))}</td></tr>`;
+    }).join('');
+    c.innerHTML=`<div class="card"><div class="qgrid"><div>${q.fig}</div><div class="qtext">${q.text}</div></div><table class="kt ft"><tr><th></th><th>A</th><th>B</th><th>factor ${t.from} → ${t.to}</th></tr>${rows}</table><div class="row"><button class="btn primary" data-act="check">Check</button><button class="btn" data-act="show">Show working</button><button class="btn green" data-act="nextq">Next question ▶</button></div><div class="fdbk" id="fb"></div><div id="pills"></div></div>`;
+    return;
+  }
   ah=`<div class="answer">${lead}<input class="ans" id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" aria-label="your answer">${unit}${picb}</div>`;
   c.innerHTML=`<div class="card"><div class="qgrid"><div>${q.fig}${q.legend?`<div class="legend">${q.legend}</div>`:''}</div><div><div class="qtext">${q.text}</div>${ah}<div class="row"><button class="btn primary" data-act="check">Check</button><button class="btn" data-act="show">Show working</button><button class="btn green" data-act="nextq">Next question ▶</button></div><div class="fdbk" id="fb"></div><div id="pills" style="margin-top:6px">${methodPills(q,tab)}${(q.methods||[]).length>1?'<div class="sm" style="margin-top:4px">Your approach is used when you press <b>Show working</b>.</div>':''}</div></div></div></div>`;
   const f=$('#ans');if(f)f.focus();
@@ -2480,7 +2609,9 @@ function renderScore(){
 }
 function doCheck(){
   const tab=ST.tab,P=ST.P[tab],q=P.q,fb=$('#fb');if(!q)return;
-  const r=SG.check(q,$('#ans').value);
+  const table=q.ans.kind==='table';
+  const r=SG.check(q,table?Object.fromEntries(q.ans.order.map(id=>[id,$('#t_'+id).value])):$('#ans').value);
+  if(table)q.ans.order.forEach(id=>{const el=$('#t_'+id);el.classList.remove('ok','bad');if(r.state[id])el.classList.add(r.state[id])});
   if(r.ok){
     fb.className='fdbk good';fb.textContent=pickOne(['Correct! ✔','Spot on! ✔','Brilliant! ✔','Yes! ✔']);
     if(!P.done){if(P.first){P.right++;P.streak++}P.done=true}
@@ -2552,7 +2683,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('keydown',e=>{
   const inInput=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
-  if(e.key==='Enter'&&ST.mode==='practise'&&e.target.id==='ans'){e.preventDefault();doCheck();return}
+  if(e.key==='Enter'&&ST.mode==='practise'&&(e.target.id==='ans'||e.target.classList.contains('tin'))){e.preventDefault();doCheck();return}
   if(ST.mode==='teach'&&!inInput){
     if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();stepTo(ST.shown+1,true)}
     else if(e.key==='ArrowLeft'){e.preventDefault();stepTo(ST.shown-1,false)}
