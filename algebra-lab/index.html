@@ -222,6 +222,14 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
 .qed{display:inline-block;width:.6em;height:.6em;margin-left:.3em;background:#2f7a4a;font-size:1em;color:transparent;overflow:hidden;vertical-align:baseline}
 .teg .w{font-size:.7em}
 
+.chip.pw3,.grp.pw3{--tint:rgba(139,63,209,.14);--bd:rgba(139,63,209,.65)}
+.chip.pw2,.grp.pw2{--tint:rgba(29,111,216,.14);--bd:rgba(29,111,216,.65);border-style:dashed}
+.chip.pw1,.grp.pw1{--tint:rgba(19,138,62,.14);--bd:rgba(19,138,62,.65);border-style:dotted}
+.chip.pw0,.grp.pw0{--tint:rgba(204,90,0,.14);--bd:rgba(204,90,0,.65);border-style:double;border-width:4px}
+.mono .chip[class*="pw"],.mono .grp[class*="pw"]{--tint:rgba(100,110,120,.12);--bd:rgba(100,110,120,.7)}
+.tbox .chip{margin:0}
+@media (max-width:600px){.tbox{font-size:.68em}.tbox th,.tbox td{padding:.15em .2em}}
+
 /* ---------- question set ---------- */
 .setbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-bottom:.8rem}
 .setbtns{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
@@ -497,10 +505,10 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
    Sections:  1 RNG   2 Term model   3 Renderer + arrows   4 Level 1
               5 Level 2   6 Levels 3-5 (single brackets)   7 Level 6 (substitution)
               8 Levels 7-8 (double brackets)   9 Levels 9-10 (factorising quadratics)   9b Level 11 (algebraic fractions)
-              9c Level 12 (rearranging formulae)   9d Level 13 (algebraic proof)   9e Level 14 (going further)
+              9c Level 12 (rearranging formulae)   9d Level 13 (algebraic proof)   9e Level 14 (going further)   9f Level 15 (three brackets)
               10 Level registry, self-test, set seeds and codes   11 UI (title screen, teach, set, print)
    ===================================================================== */
-const BUILD = 'Stage 10: levels 1-14 (proof, going further), codes, print, staged FOIL';
+const BUILD = 'Stage 10: levels 1-15 (proof, going further, three brackets), codes, print, staged FOIL';
 
 /* ---------- 1. Seeded random numbers ---------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -2682,6 +2690,109 @@ function furtherProducts(R){
 const FURTHER_GEN=[furtherDigits,furtherTrick,furtherCubes,furtherSequence,furtherTriples,furtherProducts];
 function genFurther(R,d,ctx){return proofTidy(FURTHER_GEN[d-1](R),d);}
 
+/* ---------- 9f. Level 15: expanding three brackets ----------
+   Two brackets first (FOIL), then the result times the third (grid). Like terms are coloured by power. */
+const tbBr=(A,pow)=>'<span class="nb">'+bracketHTML(A)+(pow?'<sup>'+pow+'</sup>':'')+'</span><wbr>';
+const tbCls=m=>'pw'+Math.min(M.deg(m),3);
+const tbChip=(m,first)=>'<span class="chip '+tbCls(m)+'">'+(first?monoHTML(m):opSpan(m.c)+monoHTML(m,{abs:true}))+'</span>';
+const tbChips=ts=>ts.map((m,i)=>tbChip(m,i===0)).join('');
+function tbCollect(prods){
+  const lines=[tbChips(prods)];let zero=false;
+  groupTerms(prods).filter(g=>g.terms.length>1).forEach(g=>{
+    const rep=g.terms[0],res=g.sum===0?nspan('0'):monoHTML(M.make(g.sum,rep.v));
+    if(g.sum===0)zero=true;
+    const left='<span class="grp '+tbCls(rep)+'">'+groupInner(g,true)+'</span>';
+    lines.push(M.isConst(rep)?left+EQ+res:left+EQ+'('+numExprHTML(g.terms.map(m=>m.c))+')'+lettersHTML(rep)+EQ+res);
+  });
+  const ans=simplify(prods);
+  lines.push('<span class="nb">'+EQ+'</span>'+tbChips(ans));
+  return {lines:lines,ans:ans,zero:zero};
+}
+function tbGrid(rows,cols){
+  const th=(m,i)=>'<th>'+(i===0||m.c<0?'':'+')+monoHTML(m)+'</th>';
+  return '<table class="box tbox"><tr><th class="cx">×</th>'+cols.map(th).join('')+'</tr>'+
+    rows.map((r,i)=>'<tr>'+th(r,i)+cols.map(c=>'<td>'+tbChip(M.mul(r,c),true)+'</td>').join('')+'</tr>').join('')+'</table>';
+}
+/* working for (A)(B)(C) */
+function tbWork(A,B,C){
+  const steps=dblWork(A,B).steps.slice(0,4);
+  steps.forEach(st=>{st.t='Expand the first two brackets (FOIL)';});
+  const w1=tbCollect(expandProd(A,B)),quad=w1.ans;
+  steps.push({t:'Collect like terms: one bracket fewer',nx:'Like terms',lines:w1.lines,
+    n:'Each colour is one power. '+(w1.zero?'Terms that add to zero disappear. ':'')+'Keep this answer in a bracket: it still has to be multiplied by the third one.'});
+  const prods=[];C.forEach(r=>quad.forEach(c=>prods.push(M.mul(r,c))));
+  steps.push({t:'Multiply by the third bracket',nx:'Third bracket',lines:[tbBr(quad)+tbBr(C),tbGrid(C,quad)],
+    n:'Every term in one bracket multiplies every term in the other: '+C.length+' × '+quad.length+' = '+prods.length+' results.'});
+  const w2=tbCollect(prods);
+  steps.push({t:'Collect like terms again',nx:'Collect',lines:w2.lines,
+    n:'Matching colours are like terms. Add the numbers in front.'+(w2.zero?' Terms that add to zero disappear.':'')});
+  return {steps:steps,ans:w2.ans};
+}
+function genTriple(R,d,ctx){
+  let v=pickLetters(R,ctx,1)[0];
+  if(d>=6&&'abc'.includes(v))v='x';
+  const X=c=>M.make(c,{[v]:1}),K=c=>M.make(c,{});
+  const lin=(a,neg)=>[X(a),K(sgnInt(R,1,a>1?5:6,neg))];
+  let A,B,C,pow=0,rest=null;
+  for(let attempt=0;attempt<500&&!A;attempt++){
+    let a,b,c,p=0,r=null;
+    if(d===1){a=lin(1,0);b=lin(1,0);c=lin(1,0);}
+    else if(d===2||d===6){a=lin(1,0.5);b=lin(1,0.5);c=lin(1,0.5);if(d===2&&a[1].c>0&&b[1].c>0&&c[1].c>0)continue;}
+    else if(d===3){const l=R.shuffle([R.int(2,4),R.chance(0.35)?2:1,1]);a=lin(l[0],0.5);b=lin(l[1],0.5);c=lin(l[2],0.5);}
+    else if(d===4){a=lin(R.chance(0.25)?R.int(2,3):1,0.5);b=a;c=lin(1,0.5);p=2;r=c;}
+    else if(d===5){a=lin(R.chance(0.3)?R.int(2,3):1,0.4);if(a[0].c>1&&Math.abs(a[1].c)>3)continue;b=a;c=a;p=3;}
+    else{a=lin(1,0.5);b=lin(1,0.5);c=lin(1,0.5);}
+    if([a,b,c].some(x=>gcd(x[0].c,x[1].c)!==1))continue;
+    const ans=simplify(expandProd(simplify(expandProd(a,b)),c));
+    if(ans.length<3||(d>=6&&ans.length!==4))continue;
+    if(d<4&&((a[0].c===b[0].c&&a[1].c===b[1].c)||(a[0].c===c[0].c&&a[1].c===c[1].c)||(b[0].c===c[0].c&&b[1].c===c[1].c)))continue;
+    A=a;B=b;C=c;pow=p;rest=r;
+  }
+  if(!A)throw new Error('could not build three-bracket question');
+  const w=tbWork(A,B,C),ans=w.ans,steps=[];
+  let q;
+  if(pow===3)q=tbBr(A,3);
+  else if(pow===2)q=R.chance(0.5)?tbBr(A,2)+tbBr(rest):tbBr(rest)+tbBr(A,2);
+  else q=tbBr(A)+tbBr(B)+tbBr(C);
+  if(pow){
+    steps.push({t:'Write it out as three brackets',nx:'Three brackets',lines:[q+EQ+(pow===3?tbBr(A)+tbBr(A)+tbBr(A):tbBr(A)+tbBr(A)+tbBr(rest))],
+      n:pow===3?'Cubing means three of the same bracket multiplied together. Cubing each term on its own misses the middle terms.'
+               :'The squared bracket appears twice. Expand that pair first.'});
+  }
+  const verify=()=>{for(let i=0;i<6;i++){const t=randVals([v],2,9);if(sumEv(A,t)*sumEv(B,t)*sumEv(C,t)!==sumEv(ans,t))return false;}return true;};
+  if(d<6){
+    w.steps.forEach(st=>steps.push(st));
+    return {q:q,answer:exprHTML(ans),steps:steps,d:d,verify:verify};
+  }
+  /* find the missing values: identity with x³ + ax² + bx + c */
+  const co=n=>{const t=ans.find(m=>M.deg(m)===n);return t?t.c:0;};
+  const unk=L=>varHTML(L,1),plus='<span class="op">+</span>',vx=e=>varHTML(v,e),IS='<span class="eqs">≡</span><wbr>';
+  const val=(L,n)=>unk(L)+EQ+nspan(numS(n));
+  const found=(a,b,c)=>'<span class="nb">'+val('a',a)+'</span><span class="gap"></span><span class="nb">'+val('b',b)+'</span><span class="gap"></span><span class="nb">'+val('c',c)+'</span>';
+  if(d===6){
+    const shape=vx(3)+plus+unk('a')+vx(2)+plus+unk('b')+vx(1)+plus+unk('c');
+    w.steps.forEach(st=>steps.push(st));
+    steps.push({t:'Compare the two sides',nx:'Compare',lines:[exprHTML(ans)+IS+shape,found(co(2),co(1),co(0))],
+      n:'≡ means equal for every value of '+v+', so the numbers in front of each power must match. A minus sign belongs to the number.'});
+    return {own:'Find a, b and c',q:q+IS+'<span class="nb">'+shape+'</span><div class="given">Find the values of a, b and c.</div>',
+      answer:found(co(2),co(1),co(0)),steps:steps,d:d,verify:verify};
+  }
+  /* d === 7: one number inside a bracket is unknown */
+  const p=B[1].c,r=C[1].c,a=A[1].c,D=co(0);
+  const unkBr='<span class="nb">('+vx(1)+plus+unk('a')+')</span><wbr>';
+  const shape=vx(3)+plus+unk('b')+vx(2)+plus+unk('c')+vx(1)+(D<0?'<span class="op">'+MINUS+'</span>':plus)+nspan(Math.abs(D));
+  steps.push({t:'Use the number term to find a',nx:'Find a',lines:[
+    unk('a')+TIMES+numP(p)+TIMES+numP(r)+EQ+nspan(numS(D)),
+    nspan(numS(p*r))+unk('a')+EQ+nspan(numS(D)),
+    val('a',a)],
+    n:'The number on the end comes only from multiplying the three numbers in the brackets.'});
+  w.steps.forEach(st=>steps.push(st));
+  steps.push({t:'Compare the two sides',nx:'Compare',lines:[exprHTML(ans)+IS+shape,found(a,co(2),co(1))],
+    n:'The numbers in front of each power must match.'});
+  return {own:'Find a, b and c',q:unkBr+tbBr(B)+tbBr(C)+IS+'<span class="nb">'+shape+'</span><div class="given">Find the values of a, b and c.</div>',
+    answer:found(a,co(2),co(1)),steps:steps,d:d,verify:verify};
+}
+
 /* ---------- 10. Level registry, generate(), self-test ----------
    To add a level: push an entry with { id, name, instr, sub:[descriptions], gen(R,d,ctx) }.
    gen returns { instr, q, answer, steps:[{t,lines,n}], d, verify() }.
@@ -2787,12 +2898,20 @@ const LEVELS=[
     'Cubics and consecutive integers (n³ − n)',
     'Sequences and nth terms',
     'Pythagorean triples',
-    'Surprising square numbers']}
+    'Surprising square numbers']},
+  {id:'triple',name:'15. Expanding three brackets',instr:'Expand and simplify',setInstr:'Expand and simplify, or find the missing values',gen:genTriple,sub:[
+    'Positive terms ((x + 1)(x + 2)(x + 3))',
+    'With subtractions ((x + 2)(x − 3)(x + 4))',
+    'x coefficients ((2x + 1)(x − 3)(x + 2))',
+    'Squared bracket ((x + 3)²(x − 1))',
+    'Cubes ((x + 2)³, (2x − 1)³)',
+    'Find a, b and c (≡ x³ + ax² + bx + c)',
+    'Find a, b and c (a number missing in a bracket)']}
 ];
 function generate(levelIdx,diff,ctx,seed){
   const R=makeRng(seed),lvl=LEVELS[levelIdx];
   const d=diff===0?R.int(1,lvl.sub.length):diff;
-  const q=lvl.gen(R,d,ctx);q.instr=lvl.instr;q.li=levelIdx;q.diff=diff;q.seed=seed;return q;
+  const q=lvl.gen(R,d,ctx);q.instr=q.own||lvl.instr;q.li=levelIdx;q.diff=diff;q.seed=seed;return q;
 }
 const TEST_CTXS=[{letters:'xyz',div:'sign',fq:'ac',rf:'bal'},{letters:'abc',div:'frac',fq:'insp',rf:'fm',pf:'exp'},{letters:'mixed',div:'mix',fq:'grid',rf:'bal'}];
 function selfTest(perCell){
