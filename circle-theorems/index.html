@@ -29,6 +29,7 @@ main{max-width:1180px;margin:0 auto;padding:16px}
 @media(max-width:860px){.two{grid-template-columns:1fr}.diagram{position:static}}
 .diagram{background:#fff;border:2px solid var(--line);border-radius:18px;padding:6px;position:sticky;top:72px}
 .ctsvg{width:100%;height:auto;display:block;max-height:78vh}
+@media(max-width:860px){.diagram{position:static}}
 .panel{background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px}
 .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .btn{border:2px solid var(--b);background:#fff;color:var(--b);padding:8px 16px;border-radius:12px;font-weight:700}
@@ -87,6 +88,16 @@ details.thm summary{cursor:pointer;font-weight:700;color:var(--b)}
 .frow{min-width:0}.form{min-width:0}.frow select{flex:1 1 100%;width:100%;min-width:0;max-width:100%;padding:8px;border:2px solid var(--line);border-radius:10px;font-size:15px}
 .seln{font-weight:800;color:var(--o);min-width:70px}
 .pulse{animation:pb 0.8s infinite alternate}@keyframes pb{from{box-shadow:0 0 0 0 rgba(27,117,188,.0)}to{box-shadow:0 0 0 8px rgba(242,140,28,.45)}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .2em}
+.topic{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.te-axis{stroke:#6d6e71;stroke-width:1.6}.te-tan{stroke:#e8780e;stroke-width:3.4;stroke-linecap:round}.te-rad{stroke:#1b75bc;stroke-width:3}
+.te-circ{fill:#fffdf3;stroke:#374151;stroke-width:2.4}.te-tri{fill:rgba(250,204,21,.38);stroke:none}.te-sq{fill:none;stroke:#16945a;stroke-width:2.4}
+.te-t{font:800 17px 'Trebuchet MS',system-ui,sans-serif;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.te-t.o{fill:#b85c00}.te-t.ax{fill:#6d6e71}
+.te-row input{width:120px}.te-key{min-width:44px}
+#tEq{font-size:19px}
+@media(max-width:600px){.te-t{font-size:23px}}
 dialog{border:2px solid var(--o);border-radius:16px;padding:18px 22px;max-width:420px}
 dialog label{display:block;margin:10px 0}
 </style>
@@ -114,13 +125,15 @@ dialog label{display:block;margin:10px 0}
           <div class="stepbox"><div id="tStep"></div>
             <div class="navrow"><button class="btn" id="tBack">← Back</button><button class="btn pri" id="tNext">Next step →</button></div>
           </div>
-          <div class="logbox" id="tLogBox" hidden><h4>Proof so far</h4><ol id="tLog"></ol></div>
+          <div class="logbox" id="tLogBox" hidden><h4 id="tLogHead">Proof so far</h4><ol id="tLog"></ol></div>
         </div>
       </div>
     </div>
   </section>
 
   <section id="practise" hidden>
+    <div class="topic tabs" id="pTopic"><button data-topic="angle" class="on">Angle questions</button><button data-topic="tan">Tangent equations</button></div>
+    <div id="pAngle">
     <div class="toolbar">
       <span class="lab">Level</span><div class="lvls" id="pLevels"></div>
       <details class="thm"><summary>Theorems: <span id="pThmN"></span></summary>
@@ -145,6 +158,30 @@ dialog label{display:block;margin:10px 0}
           <div class="frow"><button class="btn pri" id="pCheck">Check this step</button><button class="btn" id="pHintBtn">💡 Hint</button><button class="btn" id="pSolBtn">Show solution</button></div>
         </div>
         <div class="btnrow" style="margin-top:8px"><button class="btn" id="pHintBtn2" hidden></button></div>
+      </div>
+    </div>
+    </div>
+    <div id="pTan" hidden>
+      <div class="toolbar">
+        <span class="lab">Level</span><div class="lvls" id="eLevels"></div>
+        <button class="btn pri" id="eNew">New question</button>
+        <span class="stats" id="eStats"></span>
+      </div>
+      <p class="note" id="eLevelTxt" style="margin:0 0 8px"></p>
+      <div class="two">
+        <div class="diagram"><svg id="esvg" role="img" aria-label="Circle and tangent on coordinate axes"></svg></div>
+        <div class="panel">
+          <p class="qline" id="eQ"></p>
+          <div id="eStepsBox" class="logbox" hidden><h4>Your working</h4><ol id="eSteps"></ol></div>
+          <div class="fb" id="eFb" hidden></div>
+          <div id="eForm" class="form">
+            <div class="frow"><b id="eAsk"></b></div>
+            <div class="frow te-row"><span class="lab" id="eLab"></span><input id="eVal" type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer"><button class="btn te-key" data-key="−" type="button" aria-label="minus sign">−</button><button class="btn te-key" data-key="/" type="button" aria-label="fraction bar">/</button></div>
+            <div class="tip">Whole numbers, fractions such as −3/4, or exact decimals.</div>
+            <div class="frow" id="eWhyRow" hidden><span class="lab">Reason</span><select id="eReason"></select></div>
+            <div class="frow"><button class="btn pri" id="eCheck">Check this step</button><button class="btn" id="eHint">💡 Hint</button><button class="btn" id="eSol">Show solution</button></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1154,11 +1191,11 @@ const mem = { solved: 0, streak: 0 };
 
 /* ---------- tabs & settings ---------- */
 function showTab(t) {
-  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.top .tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('#teach').hidden = t !== 'teach'; $('#practise').hidden = t !== 'practise';
-  if (t === 'practise' && !S.pb) newQuestion();
+  if (t === 'practise') { if (!$('#pTan').hidden) { if (!E.q) newTan(); } else if (!S.pb) newQuestion(); }
 }
-$$('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$$('.top .tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 function applySettings() {
   $('#logo').style.display = settings.logo ? '' : 'none';
   $('#setLogo').checked = settings.logo; $('#setNice').checked = settings.nice;
@@ -1196,13 +1233,13 @@ function renderTeachHome() {
   PROOFS.forEach((p, i) => {
     const sc = p.build();
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    CTR.render(svg, sc, { hideLabels: true, ticks: [], hideAuto: true });
+    if (p.draw) p.draw(svg, sc, { thumb: true }); else CTR.render(svg, sc, { hideLabels: true, ticks: [], hideAuto: true });
     const c = h('button', { class: 'card', onclick: () => openProof(i) }, [
       h('div', { class: 'thumb' }), h('div', { class: 'ctitle' }), h('div', { class: 'cnum' })
     ]);
     $('.thumb', c).append(svg);
     $('.ctitle', c).textContent = p.short;
-    $('.cnum', c).textContent = (doneProofs.has(p.key) ? '✓ ' : '') + 'Proof ' + (i + 1);
+    $('.cnum', c).textContent = (doneProofs.has(p.key) ? '✓ ' : '') + (p.tag || 'Proof ' + (i + 1));
     if (doneProofs.has(p.key)) c.classList.add('done');
     grid.append(c);
   });
@@ -1221,11 +1258,12 @@ function renderTeach() {
   const prog = $('#tProg'); prog.innerHTML = '';
   p.steps.forEach((_, k) => prog.append(h('span', { class: 'dot' + (k < T.step ? ' ok' : '') + (k === T.step ? ' cur' : '') })));
   // diagram
-  CTR.render($('#tsvg'), T.sc, { lines: st.lines, newLines: st.newL, marks: st.marks, ticks: st.ticks, hideAuto: true });
+  if (p.draw) p.draw($('#tsvg'), T.sc, { step: T.step, answered: T.answered }); else CTR.render($('#tsvg'), T.sc, { lines: st.lines, newLines: st.newL, marks: st.marks, ticks: st.ticks, hideAuto: true });
   // log
   const lg = $('#tLog'); lg.innerHTML = '';
   st.log.forEach(t => lg.append(h('li', { html: t.replace(/</g, '&lt;') })));
   $('#tLogBox').hidden = !st.log.length;
+  $('#tLogHead').textContent = p.draw ? 'Working so far' : 'Proof so far';
   // step
   const box = $('#tStep'); box.innerHTML = '';
   box.append(h('div', { class: 'say', html: s.say }));
@@ -1251,8 +1289,8 @@ function renderTeach() {
     const th = p.theorem || p.key;
     box.append(h('div', { class: 'exam' }, [h('div', { class: 'exh', html: 'Write this as your reason in an exam:' }), h('div', { class: 'exq', html: '“' + p.exam + '”' })]));
     box.append(h('div', { class: 'btnrow' }, [
-      h('button', { class: 'btn pri', onclick: () => practiseTheorem(th) }, ['Practise this theorem →']),
-      T.i < PROOFS.length - 1 ? h('button', { class: 'btn', onclick: () => openProof(T.i + 1) }, ['Next proof']) : h('button', { class: 'btn', onclick: closeProof }, ['All theorems'])
+      h('button', { class: 'btn pri', onclick: () => p.practise ? p.practise() : practiseTheorem(th) }, [p.practise ? 'Practise tangent equations →' : 'Practise this theorem →']),
+      T.i < PROOFS.length - 1 ? h('button', { class: 'btn', onclick: () => openProof(T.i + 1) }, [PROOFS[T.i + 1].tag ? 'Next: equation of a tangent' : 'Next proof']) : h('button', { class: 'btn', onclick: closeProof }, ['All theorems'])
     ]));
   }
   $('#tBack').disabled = T.step === 0;
@@ -1269,11 +1307,11 @@ function pickOpt(o, btn) {
 }
 $('#tNext').addEventListener('click', () => { T.step++; T.answered = false; T.picked = new Set(); T.opts = null; renderTeach(); });
 $('#tBack').addEventListener('click', () => { T.step = Math.max(0, T.step - 1); T.answered = true; T.picked = new Set(); T.opts = null; renderTeach(); });
-$('#tNewDiag').addEventListener('click', () => { T.sc = T.p.build(); renderTeach(); });
+$('#tNewDiag').addEventListener('click', () => { T.sc = T.p.build(); if (T.p.draw) { T.step = 0; T.answered = false; T.picked = new Set(); T.opts = null; } renderTeach(); });
 function closeProof() { $('#tView').hidden = true; $('#tHome').hidden = false; renderTeachHome(); }
 $('#tAll').addEventListener('click', closeProof);
 function practiseTheorem(th) {
-  S.th = new Set([th]); S.level = 1; showTab('practise'); newQuestion(); renderControls();
+  S.th = new Set([th]); S.level = 1; setTopic('angle'); showTab('practise'); newQuestion(); renderControls();
 }
 
 /* =====================================================================
@@ -1419,6 +1457,218 @@ $('#pSolBtn').addEventListener('click', () => {
 });
 $('#pReason').addEventListener('change', () => { });
 
+/* =====================================================================
+   EQUATION OF A TANGENT  (circle x² + y² = r², centre the origin)
+   ===================================================================== */
+const tGcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const Fr = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = tGcd(n, d); return { n: n / g, d: d / g }; };
+const mn = x => (x < 0 ? '−' : '') + Math.abs(x);
+const fTxt = f => mn(f.n) + (f.d === 1 ? '' : '/' + f.d);
+const fHtm = f => f.d === 1 ? mn(f.n) : (f.n < 0 ? '−' : '') + '<span class="fr"><span>' + Math.abs(f.n) + '</span><span>' + f.d + '</span></span>';
+const par = x => x < 0 ? '(' + mn(x) + ')' : String(x);
+/* y = mx + c, as text or html */
+function lineEq(m, c, fm) {
+  const am = { n: Math.abs(m.n), d: m.d }, coef = (am.n === 1 && am.d === 1) ? '' : (fm === fTxt && am.d > 1 ? '(' + fm(am) + ')' : fm(am));
+  return 'y = ' + (m.n < 0 ? '−' : '') + coef + 'x ' + (c.n < 0 ? '− ' : '+ ') + fm({ n: Math.abs(c.n), d: c.d });
+}
+const PTS = [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [3, 4], [4, 3], [1, 4], [4, 1], [2, 5], [5, 2], [6, 8], [8, 6], [5, 12], [12, 5]];
+const FRIENDLY = PTS.filter(p => Math.max(p[0], p[1]) / Math.min(p[0], p[1]) <= 3);
+function tanData(a, b) {
+  const r2 = a * a + b * b;
+  return { a, b, r2, m1: Fr(b, a), m: Fr(-a, b), c: Fr(r2, b), X: Fr(r2, a), area: Fr(r2 * r2, 2 * Math.abs(a * b)) };
+}
+const rand = list => list[Math.floor(Math.random() * list.length)];
+const circEq = d => 'x² + y² = ' + d.r2;
+
+/* diagram: o = { coords, right, tangent, radius, inter, tri, labY, labX, thumb } */
+function drawTan(svg, d, o) {
+  const NSs = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = ''; svg.setAttribute('viewBox', '0 0 520 520'); svg.setAttribute('class', 'ctsvg');
+  const r = Math.sqrt(d.r2), X = d.r2 / d.a, Y = d.r2 / d.b;
+  const L = o.wide ? Math.max(r * 1.3, Math.abs(X) * 1.12, Math.abs(Y) * 1.12) : r * 1.5;
+  const sx = x => 260 + x / L * 228, sy = y => 260 - y / L * 228;
+  const el = (tag, at, txt) => { const e = document.createElementNS(NSs, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; };
+  const label = (x, y, txt, cls, anchor) => el('text', { x: Math.max(6, Math.min(514, x)), y: Math.max(18, Math.min(512, y)), class: 'te-t ' + (cls || ''), 'text-anchor': anchor || 'middle' }, txt);
+  const line = (x1, y1, x2, y2, cls) => el('line', { x1: sx(x1), y1: sy(y1), x2: sx(x2), y2: sy(y2), class: cls });
+  el('circle', { cx: 260, cy: 260, r: r / L * 228, class: 'te-circ' });
+  if (o.tri) el('polygon', { points: [[0, 0], [X, 0], [0, Y]].map(p => sx(p[0]) + ',' + sy(p[1])).join(' '), class: 'te-tri' });
+  line(-L, 0, L, 0, 'te-axis'); line(0, -L, 0, L, 'te-axis');
+  if (o.tangent !== false) { const x1 = -L, x2 = L, yy = x => (d.r2 - d.a * x) / d.b;
+    /* clip the tangent to the square */
+    const xs = [x1, x2, (d.r2 - d.b * L) / d.a, (d.r2 + d.b * L) / d.a].filter(x => Math.abs(x) <= L + 1e-9 && Math.abs(yy(x)) <= L + 1e-9).sort((p, q) => p - q);
+    line(xs[0], yy(xs[0]), xs[xs.length - 1], yy(xs[xs.length - 1]), 'te-tan'); }
+  if (o.radius !== false) line(0, 0, d.a, d.b, 'te-rad');
+  if (o.right) { const k = 15 * L / 228, ux = -d.a / r, uy = -d.b / r; let vx = -d.b / r, vy = d.a / r; if (vx * -d.a < 0) { vx = -vx; vy = -vy; }
+    el('polyline', { points: [[d.a + ux * k, d.b + uy * k], [d.a + (ux + vx) * k, d.b + (uy + vy) * k], [d.a + vx * k, d.b + vy * k]].map(p => sx(p[0]) + ',' + sy(p[1])).join(' '), class: 'te-sq' }); }
+  el('circle', { cx: 260, cy: 260, r: 4.5, fill: '#111' }); el('circle', { cx: sx(d.a), cy: sy(d.b), r: 6, fill: '#111' });
+  if (o.thumb) return;
+  label(520 - 8, 252, 'x', 'ax', 'end'); label(272, 18, 'y', 'ax');
+  label(260 + (d.a > 0 ? -13 : 13), 260 + (d.b > 0 ? 20 : -9), 'O');
+  label(sx(d.a) + (d.a > 0 ? 9 : -9), sy(d.b) + (d.b > 0 ? -12 : 24), o.coords || 'P(' + mn(d.a) + ', ' + mn(d.b) + ')', '', d.a > 0 ? 'start' : 'end');
+  if (o.inter) {
+    el('circle', { cx: sx(X), cy: 260, r: 5.5, fill: '#e8780e' }); el('circle', { cx: 260, cy: sy(Y), r: 5.5, fill: '#e8780e' });
+    label(sx(X), 260 + (d.b > 0 ? 24 : -12), o.labX || 'A', 'o');
+    label(260 + (d.a > 0 ? -9 : 9), sy(Y) + 5, o.labY || 'B', 'o', d.a > 0 ? 'end' : 'start');
+  }
+}
+
+/* ---------- Teach it ---------- */
+const Q = (prompt, right, wrong, why, hint) => ({ prompt, right, wrong, why, hint });
+const TAN_EQ = {
+  key: 'taneq', tag: 'Using the theorem', title: 'The equation of a tangent to a circle', short: 'Equation of a tangent',
+  exam: 'A tangent is perpendicular to the radius at the point of contact.',
+  statement: '', steps: [],
+  practise() { setTopic('tan'); E.level = 1; showTab('practise'); newTan(); },
+  build() {
+    const [pa, pb] = rand(FRIENDLY), d = tanData(pa * rand([1, -1]), pb * rand([1, -1]));
+    const { a, b, r2, m1, m, c, X } = d, rt = Math.sqrt(r2), rTxt = Number.isInteger(rt) ? String(rt) : '√' + r2;
+    const uniq = (right, list) => [...new Set(list)].filter(x => x !== right).slice(0, 3);
+    const gradOpts = right => uniq(right, [fTxt(Fr(b, a)), fTxt(Fr(-b, a)), fTxt(Fr(a, b)), fTxt(Fr(-a, b))]);
+    const P = '(' + mn(a) + ', ' + mn(b) + ')';
+    this.statement = 'Find the equation of the tangent to the circle <b>' + circEq(d) + '</b> at the point <b>P' + P + '</b>.';
+    this.steps = [
+      { say: 'The equation <b>x² + y² = r²</b> is a circle with its centre at the origin O. Here it is <b>' + circEq(d) + '</b>, and P is on it because ' + par(a) + '² + ' + par(b) + '² = ' + r2 + '.',
+        q: Q('What is the radius of this circle?', rTxt, uniq(rTxt, [String(r2), String(r2 / 2), String(Math.abs(a) + Math.abs(b)), String(2 * r2)]), 'r² = ' + r2 + ', so r = ' + rTxt + '.'),
+        log: 'Centre O(0, 0), radius ' + rTxt + '. The point ' + P + ' is on the circle.' },
+      { say: '<b>Step 1: the gradient of the radius.</b> The radius goes from O(0, 0) to P' + P + '. Gradient = change in y ÷ change in x.',
+        q: Q('What is the gradient of OP?', fTxt(m1), gradOpts(fTxt(m1)), 'Change in y ÷ change in x = ' + mn(b) + ' ÷ ' + par(a) + ' = ' + fHtm(m1) + '.'),
+        log: 'Gradient of radius OP = ' + fTxt(m1) + '.' },
+      { say: '<b>Step 2: use the circle theorem.</b> The orange line is the tangent at P.',
+        q: Q('What is the angle between the tangent and the radius OP?', '90°', ['45°', '60°', '180°'], 'A tangent is perpendicular to the radius at the point of contact.'),
+        log: 'The tangent is perpendicular to OP (tangent and radius).' },
+      { say: 'Perpendicular gradients multiply to give <b>−1</b>: turn the fraction upside down and change the sign.',
+        q: Q('The radius has gradient ' + fTxt(m1) + '. What is the gradient of the tangent?', fTxt(m), gradOpts(fTxt(m)), fHtm(m1) + ' × ' + (m.n < 0 ? '(' + fHtm(m) + ')' : fHtm(m)) + ' = −1.'),
+        log: 'Gradient of tangent = ' + fTxt(m) + '.' },
+      { say: '<b>Step 3: use y = mx + c.</b> The tangent has m = ' + fHtm(m) + ' and passes through P' + P + ', so put x = ' + mn(a) + ' and y = ' + mn(b) + ' into y = mx + c.',
+        q: Q('What is the value of c?', fTxt(c), uniq(fTxt(c), [fTxt(Fr(-c.n, c.d)), fTxt(X), fTxt(Fr(b * b - a * a, b)), String(r2), fTxt(Fr(r2, a * b))]),
+             mn(b) + ' = ' + (m.n < 0 ? '(' + fHtm(m) + ')' : fHtm(m)) + ' × ' + par(a) + ' + c, so c = ' + fHtm(c) + '.'),
+        log: 'c = ' + fTxt(c) + '.' },
+      { say: 'Now put m and c together.',
+        q: Q('Which is the equation of the tangent?', lineEq(m, c, fTxt), [lineEq(m1, c, fTxt), lineEq(Fr(-m.n, m.d), c, fTxt), lineEq(m, Fr(-c.n, c.d), fTxt)], 'Gradient ' + fHtm(m) + ' and y-intercept ' + fHtm(c) + '. Multiplied out, this is ' + mn(a) + 'x ' + (b < 0 ? '− ' : '+ ') + Math.abs(b) + 'y = ' + r2 + '.'),
+        log: 'Tangent: ' + lineEq(m, c, fTxt) + '.' },
+      { say: '<b>Going further.</b> The tangent crosses the x-axis at A and the y-axis at B. At A, y = 0. At B, x = 0.',
+        q: Q('What is the x-coordinate of A?', fTxt(X), uniq(fTxt(X), [fTxt(c), fTxt(Fr(-X.n, X.d)), String(a), String(r2), fTxt(Fr(r2, 2 * a))]), 'Put y = 0: the equation ' + mn(a) + 'x ' + (b < 0 ? '− ' : '+ ') + Math.abs(b) + 'y = ' + r2 + ' gives x = ' + fHtm(X) + '.'),
+        log: 'A is (' + fTxt(X) + ', 0) and B is (0, ' + fTxt(c) + ').' },
+      { say: 'Triangle OAB has a right angle at O. Its sides along the axes are <b>lengths</b>, so ignore any minus signs.',
+        q: Q('What is the area of triangle OAB, in square units?', fTxt(d.area), uniq(fTxt(d.area), [fTxt(Fr(r2 * r2, Math.abs(a * b))), fTxt(Fr(r2 * r2, 4 * Math.abs(a * b))), fTxt(Fr(r2, 2)), fTxt(Fr(Math.abs(a * b), 2))]),
+             '½ × ' + fHtm(Fr(r2, Math.abs(a))) + ' × ' + fHtm(Fr(r2, Math.abs(b))) + ' = ' + fHtm(d.area) + '.'),
+        log: 'Area of triangle OAB = ' + fTxt(d.area) + ' square units.' },
+      { done: true, say: '<b>Method:</b> gradient of radius, then the perpendicular gradient, then y = mx + c.<br>Answer: <b id="tEq">' + lineEq(m, c, fHtm) + '</b>' }
+    ];
+    return d;
+  },
+  draw(svg, d, v) {
+    const k = v.step || 0, got = n => k > n || (k === n && v.answered);
+    drawTan(svg, d, { wide: !v.thumb, thumb: v.thumb, tangent: v.thumb || k >= 2, right: v.thumb || got(2), inter: !v.thumb && k >= 6, tri: !v.thumb && k >= 7,
+      labX: got(6) ? 'A (' + fTxt(d.X) + ', 0)' : 'A', labY: k >= 6 ? 'B' : '' });
+  }
+};
+PROOFS.push(TAN_EQ);
+
+/* ---------- Practise it ---------- */
+const E = { level: 1, q: null, i: 0, hint: 0, hints: 0, wrongs: 0, done: false, log: [] };
+const E_LEVELS = [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [0, 'Mixed']];
+const E_TXT = { 1: 'Level 1 – point in the first quadrant', 2: 'Level 2 – points anywhere on the circle', 3: 'Level 3 – find the y-coordinate first', 4: 'Level 4 – axis crossings and the area of the triangle', 0: 'A mixture of levels' };
+const WHYS = [['ok', 'A tangent is perpendicular to the radius'], ['par', 'A tangent is parallel to the radius'], ['semi', 'The angle in a semicircle is 90°'], ['eq', 'Parallel lines have equal gradients']];
+function tanQuestion(level) {
+  const L = level || 1 + Math.floor(Math.random() * 4);
+  const [pa, pb] = rand(L === 4 ? FRIENDLY : PTS);
+  let sa = 1, sb = 1;
+  if (L > 1) do { sa = rand([1, -1]); sb = rand([1, -1]); } while (L === 2 && sa === 1 && sb === 1);
+  const d = tanData(pa * sa, pb * sb), { a, b, r2, m1, m, c, X } = d, P = '(' + mn(a) + ', ' + mn(b) + ')';
+  const xy = mn(a) + 'x ' + (b < 0 ? '− ' : '+ ') + Math.abs(b) + 'y = ' + r2;
+  const steps = [];
+  if (L === 3) steps.push({ id: 'y', ask: 'First find the y-coordinate of P.', lab: 'y =', val: Fr(b), say: 'y = ' + mn(b),
+    hints: ['Put x = ' + mn(a) + ' into ' + circEq(d) + '.', 'y² = ' + r2 + ' − ' + a * a + ' = ' + b * b + '. P is ' + (b > 0 ? 'above' : 'below') + ' the x-axis, so choose the sign.'],
+    work: 'y² = ' + r2 + ' − ' + par(a) + '² = ' + b * b + ', and P is ' + (b > 0 ? 'above' : 'below') + ' the x-axis' });
+  steps.push({ id: 'm1', ask: 'Find the gradient of the radius OP.', lab: 'gradient =', val: m1, say: 'Gradient of OP = ' + fHtm(m1),
+    hints: ['Gradient = change in y ÷ change in x, from O(0, 0) to P.', mn(b) + ' ÷ ' + par(a)], work: mn(b) + ' ÷ ' + par(a) });
+  steps.push({ id: 'm', ask: 'Find the gradient of the tangent at P, and give the reason.', lab: 'gradient =', val: m, why: true, say: 'Gradient of tangent = ' + fHtm(m),
+    hints: ['What angle does the tangent make with the radius?', 'Turn ' + fHtm(m1) + ' upside down and change the sign.'], work: 'A tangent is perpendicular to the radius, so the gradients multiply to −1' });
+  steps.push({ id: 'c', ask: 'Use y = mx + c at the point P to find c.', lab: 'c =', val: c, say: 'c = ' + fHtm(c) + ', so <b>' + lineEq(m, c, fHtm) + '</b>',
+    hints: ['Put x = ' + mn(a) + ', y = ' + mn(b) + ' and m = ' + fHtm(m) + ' into y = mx + c.', mn(b) + ' = ' + (m.n < 0 ? '(' + fHtm(m) + ')' : fHtm(m)) + ' × ' + par(a) + ' + c'],
+    work: mn(b) + ' = ' + (m.n < 0 ? '(' + fHtm(m) + ')' : fHtm(m)) + ' × ' + par(a) + ' + c' });
+  if (L === 4) {
+    steps.push({ id: 'X', ask: 'The tangent crosses the x-axis at A. Find the x-coordinate of A.', lab: 'x =', val: X, say: 'A is (' + fHtm(X) + ', 0), and B is (0, ' + fHtm(c) + ')',
+      hints: ['On the x-axis, y = 0.', 'Solve ' + xy + ' with y = 0.'], work: 'Put y = 0 into ' + xy });
+    steps.push({ id: 'area', ask: 'B is where the tangent crosses the y-axis. Find the area of triangle OAB.', lab: 'area =', val: d.area, say: 'Area = ' + fHtm(d.area) + ' square units',
+      hints: ['It is a right-angled triangle: ½ × base × height.', 'Base = ' + fHtm(Fr(r2, Math.abs(a))) + ', height = ' + fHtm(Fr(r2, Math.abs(b))) + '. Lengths are positive.'],
+      work: '½ × ' + fHtm(Fr(r2, Math.abs(a))) + ' × ' + fHtm(Fr(r2, Math.abs(b))) });
+  }
+  const q = L === 3
+    ? 'P is on the circle <b>' + circEq(d) + '</b>. The x-coordinate of P is <b>' + mn(a) + '</b> and P is <b>' + (b > 0 ? 'above' : 'below') + '</b> the x-axis. Find the equation of the tangent at P.'
+    : 'Find the equation of the tangent to the circle <b>' + circEq(d) + '</b> at the point <b>P' + P + '</b>.' + (L === 4 ? ' Then find the area of the triangle it makes with the axes.' : '');
+  return { L, d, q, steps };
+}
+/* "−3/4", "6.25", "5" -> number */
+function readNum(t) {
+  t = String(t).replace(/\s/g, '').replace(/[−–]/g, '-');
+  const m = /^([+-]?(?:\d+\.?\d*|\.\d+))(?:\/([+-]?\d+))?$/.exec(t);
+  if (!m || (m[2] !== undefined && +m[2] === 0)) return NaN;
+  return +m[1] / (m[2] === undefined ? 1 : +m[2]);
+}
+function eDraw() {
+  const q = E.q, has = id => E.i > q.steps.findIndex(s => s.id === id) && q.steps.some(s => s.id === id), d = q.d;
+  drawTan($('#esvg'), d, { wide: q.L === 4, coords: q.L === 3 && !has('y') ? 'P(' + mn(d.a) + ', ?)' : '', right: has('m'), inter: q.L === 4 && has('c'), tri: q.L === 4 && has('X'),
+    labX: has('X') ? 'A (' + fTxt(d.X) + ', 0)' : 'A', labY: 'B' });
+}
+function eFeedback(cls, html) { const f = $('#eFb'); f.className = 'fb ' + cls; f.innerHTML = html; f.hidden = !html; }
+function eRender() {
+  const ul = $('#eSteps'); ul.innerHTML = '';
+  E.log.forEach(e => ul.append(h('li', { class: e.model ? 'model' : '' }, [h('b', { html: e.step.say }), h('div', { class: 'calc', html: e.step.work })])));
+  $('#eStepsBox').hidden = !E.log.length;
+  $('#eForm').hidden = E.done;
+  if (!E.done) {
+    const s = E.q.steps[E.i];
+    $('#eAsk').textContent = s.ask; $('#eLab').textContent = s.lab; $('#eWhyRow').hidden = !s.why;
+  }
+  $('#eLevels').innerHTML = '';
+  E_LEVELS.forEach(([n, t]) => $('#eLevels').append(h('button', { class: 'lvl' + (E.level === n ? ' on' : ''), title: E_TXT[n], onclick: () => { E.level = n; newTan(); } }, [t])));
+  $('#eLevelTxt').textContent = E_TXT[E.level];
+  $('#eStats').textContent = 'Solved ' + mem.solved + ' · Streak ' + mem.streak;
+  eDraw();
+}
+function newTan() {
+  if (E.q && !E.done && E.log.length) mem.streak = 0;
+  Object.assign(E, { q: tanQuestion(E.level), i: 0, hint: 0, hints: 0, wrongs: 0, done: false, log: [] });
+  $('#eQ').innerHTML = E.q.q; $('#eVal').value = ''; $('#eReason').value = ''; eFeedback('', ''); eRender();
+}
+function eAdvance(model) {
+  E.log.push({ step: E.q.steps[E.i], model }); E.i++; E.hint = 0; $('#eVal').value = ''; $('#eReason').value = '';
+  if (E.i >= E.q.steps.length) E.done = true;
+}
+function eSubmit() {
+  if (E.done) return;
+  const s = E.q.steps[E.i], v = readNum($('#eVal').value);
+  if (isNaN(v)) return eFeedback('bad', 'Type a number, such as −3/4 or 6.25.');
+  if (s.why && !$('#eReason').value) return eFeedback('bad', 'Choose the reason for your step.');
+  if (Math.abs(v - s.val.n / s.val.d) > 1e-9) { E.wrongs++; return eFeedback('bad', s.id === 'm' && Math.abs(v - E.q.d.m1.n / E.q.d.m1.d) < 1e-9 ? 'That is the gradient of the radius. The tangent is at right angles to it.' : 'Not quite. Check your working, including the sign, and try again.'); }
+  if (s.why && $('#eReason').value !== 'ok') { E.wrongs++; return eFeedback('bad', 'The gradient is right, but that is not the reason. How does a tangent meet a radius?'); }
+  eAdvance(false);
+  if (E.done) { mem.solved++; if (!E.hints && E.wrongs <= 2) mem.streak++; eFeedback('win', '🎉 <b>Well done!</b> ' + (E.hints ? '(with ' + E.hints + ' hint' + (E.hints > 1 ? 's' : '') + ')' : 'No hints needed!')); }
+  else eFeedback('good', '✓ Correct. Now the next step.');
+  eRender(); renderControls();
+}
+function setTopic(t) {
+  $$('#pTopic button').forEach(b => b.classList.toggle('on', b.dataset.topic === t));
+  $('#pAngle').hidden = t !== 'angle'; $('#pTan').hidden = t !== 'tan';
+}
+$$('#pTopic button').forEach(b => b.addEventListener('click', () => { setTopic(b.dataset.topic); if (b.dataset.topic === 'tan') { if (!E.q) newTan(); else eRender(); } else if (!S.pb) newQuestion(); else renderControls(); }));
+$('#eReason').append(h('option', { value: '' }, ['Choose the reason…']), ...shuffle(WHYS.slice()).map(([k, t]) => h('option', { value: k }, [t])));
+$('#eNew').addEventListener('click', newTan);
+$('#eCheck').addEventListener('click', eSubmit);
+$('#eVal').addEventListener('keydown', e => { if (e.key === 'Enter') eSubmit(); });
+$$('.te-key').forEach(b => b.addEventListener('click', () => { const i = $('#eVal'); i.value += b.dataset.key; i.focus(); }));
+$('#eHint').addEventListener('click', () => {
+  if (E.done) return;
+  const s = E.q.steps[E.i]; E.hint = Math.min(s.hints.length, E.hint + 1); E.hints++;
+  eFeedback('hint', '💡 ' + s.hints.slice(0, E.hint).join('<br>'));
+});
+$('#eSol').addEventListener('click', () => {
+  while (!E.done) eAdvance(true);
+  mem.streak = 0; eFeedback('win', 'Here is a model solution.'); eRender(); renderControls();
+});
+
 /* ---------- boot ---------- */
 applySettings(); renderTeachHome(); renderControls();
 (function hashJump() { // e.g. index.html#teach=3,2  or  #practise=4
@@ -1429,7 +1679,7 @@ applySettings(); renderTeachHome(); renderControls();
     const n = +(m[3] || 0); if (n) { const plan = CT.planFrom(S.pb, S.known) || []; plan.slice(0, n).forEach(st => addEntry(st.id, Math.round(st.val), st.rel.reason, false)); if (S.known.has(S.pb.target)) finish(false); else { feedback('good', '✓ Correct. Now find another angle.'); S.selV = S.pb.sc.angles[plan[n] ? plan[n].id : S.pb.target].V; drawP(); renderWork(); } }
   }
 })();
-window.__CT = { S, T, mem, openProof, showTab, newQuestion };
+window.__CT = { S, T, E, mem, openProof, showTab, newQuestion, setTopic, newTan, tanQuestion, PROOFS };
 })();
 </script>
 </body>
