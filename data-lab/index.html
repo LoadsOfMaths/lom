@@ -258,6 +258,31 @@
   .twtab td.ok{background:#e8f5ec}
   .twtab .corner{font-size:.8rem;text-align:left;line-height:1.35}
   .twtab .abox.sm{min-width:64px}
+  /* ---------- Sampling tab ---------- */
+  #p-samp .spec{font-size:.9rem;background:#eef3fa;border-left:5px solid var(--blue);border-radius:8px;padding:8px 12px;margin:0 0 12px}
+  #p-samp input.sm{width:5.5rem;font-size:1.25rem;font-weight:700;text-align:center;border:2px solid var(--line);border-radius:8px;padding:5px;font-family:inherit;color:var(--ink)}
+  #p-samp input.ok{border-color:var(--green);background:#e8f5ec}
+  #p-samp input.no{border-color:#dc2626;background:#fdecec}
+  #p-samp .fb{font-weight:700;margin:10px 0 0;line-height:1.6}
+  #p-samp .fb.good{color:var(--green)} #p-samp .fb.bad{color:#b91c1c}
+  #p-samp .hintbox{background:#fff7e0;border:2px dashed var(--amber);border-radius:12px;padding:10px 14px;margin-top:10px;line-height:1.7}
+  #p-samp table.sm{border-collapse:collapse;margin:8px 0;max-width:100%}
+  #p-samp table.sm th,#p-samp table.sm td{border:1px solid var(--line);padding:7px 14px;text-align:center}
+  #p-samp table.sm th{background:#eef3fa;color:var(--navy)}
+  #p-samp .rnwrap{overflow-x:auto}
+  #p-samp table.rn{border-collapse:collapse;font:700 1.25rem Consolas,Menlo,monospace}
+  #p-samp table.rn td,#p-samp table.rn th{padding:5px 9px;text-align:center}
+  #p-samp table.rn th{font-size:.8rem;color:var(--muted)}
+  #p-samp table.rn tr:nth-child(odd) td{background:#f5f8fd}
+  #p-samp table.rn tr td.cur{background:var(--amber);color:#000;border-radius:8px}
+  #p-samp table.rn tr td.use{background:var(--green);color:#fff;border-radius:8px}
+  #p-samp table.rn td.skip{color:#9aa6b6;text-decoration:line-through}
+  #p-samp .pick{display:inline-block;min-width:2.4em;text-align:center;background:var(--green);color:#fff;border-radius:8px;padding:3px 8px;margin:3px;font-weight:800}
+  #p-samp .pond{width:100%;max-height:420px;background:#cfe8f7;border:3px solid #7fb4d6;border-radius:24px;display:block}
+  #p-samp .pond circle{transition:cx .9s,cy .9s}
+  #p-samp .assume label{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+  #p-samp .assume input{width:18px;height:18px;flex:none;margin-top:3px}
+  #p-samp .assume label.ok{background:#e8f5ec} #p-samp .assume label.no{background:#fdecec}
   /* celebration */
   #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   #overlay{position:fixed;inset:0;background:rgba(18,53,91,.45);display:none;align-items:center;justify-content:center;z-index:40}
@@ -277,7 +302,7 @@
 <body>
 <header>
   <div class="hrow">
-    <h1>Data Lab <small>Averages · Frequency tables · Graphs · Correlation</small></h1>
+    <h1>Data Lab <small>Averages · Frequency tables · Graphs · Correlation · Sampling</small></h1>
     <button class="gear" id="openSet">⚙ Settings</button>
   </div>
   <div class="tabs" id="tabs">
@@ -288,6 +313,7 @@
     <button class="tab" data-tab="gdisc">Grouped Frequency Table</button>
     <button class="tab" data-tab="cont">Continuous Data</button>
     <button class="tab" data-tab="biv">Bivariate Data</button>
+    <button class="tab" data-tab="samp">Sampling</button>
   </div>
 </header>
 
@@ -619,6 +645,11 @@
         </div>
       </div>
     </div>
+  </section>
+  <!-- SAMPLING -->
+  <section class="panel" id="p-samp">
+    <div class="card"><div class="row"><span class="seg" id="smSeg"><button data-s="rand" class="on">Random sampling</button><button data-s="strat">Stratified sampling</button><button data-s="cap">Capture-recapture</button></span></div></div>
+    <div id="smBody"></div>
   </section>
 </main>
 
@@ -5686,6 +5717,252 @@
   spGenerate();
   pmGenerate();
   generate();
+})();
+</script>
+<script>
+/* ---------- Sampling tab: random, stratified, capture-recapture ---------- */
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+  function pick(a){return a[ri(0,a.length-1)]}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=ri(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function two(n){return (n<10?"0":"")+n}
+  function r1(x){return (Math.round(x*10)/10).toFixed(1)}
+  function ffOn(){return $("optFF").checked}
+  var sub="rand",body=$("smBody");
+  function fb(el,ok,msg){el.className="fb "+(ok?"good":"bad");el.innerHTML=msg}
+
+  /* ===== random sampling with a random number table ===== */
+  var R;
+  var RCTX=[
+    {who:"students in Year 10",one:"student",what:"journey time to school",unit:"minutes",lo:5,hi:45},
+    {who:"members of a running club",one:"member",what:"age",unit:"years",lo:16,hi:70},
+    {who:"books on a library shelf",one:"book",what:"number of pages",unit:"pages",lo:90,hi:600},
+    {who:"houses on an estate",one:"house",what:"number of people living there",unit:"people",lo:1,hi:6},
+    {who:"apples picked from a tree",one:"apple",what:"mass",unit:"g",lo:70,hi:180}];
+  function newRand(){
+    var N=ri(35,85),n=ri(6,10),c=pick(RCTX),t=[],i;
+    for(i=0;i<100;i++)t.push(ri(0,99));
+    var start=ri(0,5)*10+ri(0,9);
+    /* plant one repeat so that the rule gets practised */
+    var seen=[],at=start;
+    while(seen.length<3&&at<100){var v=t[at];if(v>=1&&v<=N&&seen.indexOf(v)<0)seen.push(v);at++}
+    if(seen.length===3&&at<99)t[at+ri(0,1)]=seen[ri(0,2)];
+    var vals=[];for(i=0;i<N;i++)vals.push(ri(c.lo,c.hi));
+    R={N:N,n:n,c:c,t:t,start:start,pos:start,chosen:[],state:{},vals:vals,msg:"",ok:true};
+  }
+  function why(v){return v===0||v>R.N?"big":R.chosen.indexOf(v)>=0?"rep":"use"}
+  function step(choice){
+    var v=R.t[R.pos],right=why(v);
+    var text={use:two(v)+" is between 01 and "+two(R.N)+" and is new, so use it.",big:two(v)+" does not match anyone in the list, so ignore it.",rep:two(v)+" has already been chosen, so ignore the repeat."};
+    if(choice!==right){R.ok=false;R.msg="Not quite. "+text[right];return drawRand()}
+    R.ok=true;R.msg=text[right];
+    R.state[R.pos]=right==="use"?"use":"skip";
+    if(right==="use")R.chosen.push(v);
+    R.pos=(R.pos+1)%100;
+    drawRand();
+  }
+  function drawRand(){
+    var done=R.chosen.length>=R.n,i,j,rows="<tr><th></th>";
+    for(j=1;j<=10;j++)rows+="<th>C"+j+"</th>";
+    rows+="</tr>";
+    for(i=0;i<10;i++){
+      rows+="<tr><th>Row "+(i+1)+"</th>";
+      for(j=0;j<10;j++){var k=i*10+j,cl=R.state[k]||(!done&&k===R.pos?"cur":"");rows+="<td class='"+cl+"'>"+two(R.t[k])+"</td>"}
+      rows+="</tr>";
+    }
+    var html="<div class='spec'><b>GCSE Statistics (1ST0), both tiers:</b> the features of a simple random sample, where every member of the population has an equal chance of being chosen.</div>"+
+     "<div class='card'><h2>Choose a random sample of "+R.n+" from "+R.N+" "+R.c.who+"</h2>"+
+     "<p>Each "+R.c.one+" is numbered <b>01</b> to <b>"+two(R.N)+"</b>. Start at <b>row "+(Math.floor(R.start/10)+1)+", column "+(R.start%10+1)+"</b> and read the pairs <b>across</b>, then on to the next row.</p>"+
+     "<div class='rnwrap'><table class='rn' aria-label='Random number table'>"+rows+"</table></div>";
+    if(!done){
+      html+="<div class='row' style='margin-top:12px'><b style='font-size:1.3rem'>"+two(R.t[R.pos])+":</b><button class='btn go' data-a='use'>Use it</button><button class='btn sec' data-a='big'>Ignore: not in the list</button><button class='btn sec' data-a='rep'>Ignore: repeat</button>"+
+        (ffOn()?"<button class='btn sec' data-a='ff'>⏩ Complete this step</button>":"")+"</div>";
+    }
+    html+="<div class='fb "+(R.ok?"good":"bad")+"'>"+R.msg+"</div><div style='margin-top:8px'><b>Sample ("+R.chosen.length+" of "+R.n+"):</b> "+R.chosen.map(function(v){return "<span class='pick'>"+two(v)+"</span>"}).join("")+"</div></div>";
+    if(done){
+      var sm=R.chosen.reduce(function(s,v){return s+R.vals[v-1]},0)/R.n,pm=R.vals.reduce(function(s,v){return s+v},0)/R.N;
+      html+="<div class='card'><h2>Use the sample to estimate</h2><p>Here is the "+R.c.what+" ("+R.c.unit+") for each "+R.c.one+" chosen:</p><p>"+R.chosen.map(function(v){return "<span class='pick'>"+two(v)+"</span> "+R.vals[v-1]}).join(" &nbsp; ")+"</p>"+
+       "<div class='row'><label>Estimate the population mean: <input class='sm' id='smMean' inputmode='decimal'></label><button class='btn' data-a='mean'>Check</button></div><div class='fb' id='smFb' data-sm='"+sm+"' data-pm='"+pm+"'></div></div>";
+    }
+    html+="<div class='row'><button class='btn go' data-a='new'>New question and table</button></div>";
+    body.innerHTML=html;
+  }
+
+  /* ===== stratified sampling ===== */
+  var T,level=1;
+  var SCTX=[
+    {title:"A school",rows:["Year 7","Year 8","Year 9","Year 10","Year 11"],cols:["Girls","Boys"],lo:60,hi:130,unit:"students"},
+    {title:"A sports centre",rows:["Under 18","18 to 40","41 to 65","Over 65"],cols:["Female","Male"],lo:25,hi:190,unit:"members"},
+    {title:"A factory",rows:["Early shift","Late shift","Night shift"],cols:["Full time","Part time"],lo:20,hi:160,unit:"workers"},
+    {title:"A sixth form college",rows:["Year 12","Year 13"],cols:["Bus","Walk","Car"],lo:40,hi:180,unit:"students"}];
+  function clear(x){var f=x-Math.floor(x);return Math.abs(f-.5)>.07}
+  function newStrat(){
+    var c=pick(SCTX),g,total,n,exact,ok,tries=0;
+    do{
+      g=c.rows.map(function(){return c.cols.map(function(){return ri(c.lo,c.hi)})});
+      total=0;g.forEach(function(r){r.forEach(function(v){total+=v})});
+      n=pick([30,40,50,60,80]);
+      if(level===1){
+        exact=g.map(function(r){return r.reduce(function(a,b){return a+b},0)*n/total});
+        ok=exact.every(clear)&&exact.reduce(function(a,b){return a+Math.round(b)},0)===n;
+      }else{
+        exact=[].concat.apply([],g.map(function(r){return r.map(function(v){return v*n/total})}));
+        ok=exact.every(clear);
+      }
+    }while(!ok&&++tries<2000);
+    var ask;
+    if(level===1)ask=c.rows.map(function(_,i){return {r:i}});
+    else{var all=[];c.rows.forEach(function(_,i){c.cols.forEach(function(__,j){all.push({r:i,c:j})})});ask=shuffle(all).slice(0,3)}
+    T={c:c,g:g,total:total,n:n,ask:ask};
+  }
+  function size(a){return a.c===undefined?T.g[a.r].reduce(function(x,y){return x+y},0):T.g[a.r][a.c]}
+  function name(a){return T.c.rows[a.r]+(a.c===undefined?"":", "+T.c.cols[a.c])}
+  function drawStrat(){
+    var c=T.c,tab="<table class='sm'><tr><th>Group</th>";
+    if(level===1){
+      tab+="<th>Number of "+c.unit+"</th><th>Number in sample</th></tr>";
+      T.ask.forEach(function(a,k){tab+="<tr><th>"+name(a)+"</th><td>"+size(a)+"</td><td><input class='sm' data-k='"+k+"' inputmode='numeric' aria-label='Sample from "+name(a)+"'></td></tr>"});
+    }else{
+      c.cols.forEach(function(x){tab+="<th>"+x+"</th>"});tab+="</tr>";
+      c.rows.forEach(function(rw,i){tab+="<tr><th>"+rw+"</th>"+T.g[i].map(function(v){return "<td>"+v+"</td>"}).join("")+"</tr>"});
+    }
+    tab+="</table>";
+    var q="";
+    if(level===2)q="<p>How many from each of these groups should be in the sample?</p>"+T.ask.map(function(a,k){return "<div class='row' style='margin:6px 0'><b style='min-width:14em'>"+name(a)+"</b><input class='sm' data-k='"+k+"' inputmode='numeric' aria-label='Sample from "+name(a)+"'></div>"}).join("");
+    body.innerHTML="<div class='spec'><b>GCSE Statistics (1ST0):</b> Foundation stratifies by one category; Higher by one or more than one.<br><b>GCSE Maths (1MA1):</b> Pearson says stratified sampling is <b>not part of the specification</b>, although inferring from samples is, so a proportional sampling question could still appear.</div>"+
+     "<div class='card'><div class='row'><span class='seg' id='smLev'><button data-a='l1' class='"+(level===1?"on":"")+"'>One category</button><button data-a='l2' class='"+(level===2?"on":"")+"'>Two categories (Statistics Higher)</button></span></div></div>"+
+     "<div class='card'><h2>"+c.title+": a stratified sample of "+T.n+"</h2>"+tab+q+
+     "<div class='row' style='margin-top:10px'><button class='btn' data-a='chk'>Check</button><button class='btn sec' data-a='hint'>Show the method</button><button class='btn go' data-a='new'>New question</button>"+(ffOn()?"<button class='btn sec' data-a='ff'>⏩ Complete this step</button>":"")+"</div><div class='fb' id='smFb'></div><div id='smHint'></div></div>";
+  }
+  function stratMethod(){
+    var rows=T.ask.map(function(a){return "<div><b>"+name(a)+":</b> "+size(a)+" ÷ "+T.total+" × "+T.n+" = "+(size(a)*T.n/T.total).toFixed(2)+" → <b>"+Math.round(size(a)*T.n/T.total)+"</b></div>"}).join("");
+    return "<div class='hintbox'><b>Number from a group = group size ÷ population × sample size</b><br>Population = "+T.total+". Round to a whole number.<br>"+rows+"<br>Then choose that many from each group <b>at random</b>.</div>";
+  }
+
+  /* ===== capture-recapture ===== */
+  var C,exam=null;
+  var CCTX=[{animal:"fish",place:"lake",mark:"tags"},{animal:"frogs",place:"pond",mark:"marks"},{animal:"woodlice",place:"log pile",mark:"paint dots"},{animal:"rabbits",place:"field",mark:"ear tags"},{animal:"crabs",place:"rock pool",mark:"paint marks"}];
+  function newCap(){
+    var N=ri(120,320),dots=[];for(var i=0;i<N;i++)dots.push({x:0,y:0,tag:false,got:false});
+    C={c:pick(CCTX),N:N,M:pick([30,35,40,45,50,60]),n:pick([30,40,50,60]),stage:0,dots:dots,ests:[],m:0};
+    scatter();
+  }
+  function scatter(){C.dots.forEach(function(d){d.x=12+Math.random()*776;d.y=12+Math.random()*356})}
+  function catchSome(k){return shuffle(C.dots.map(function(_,i){return i})).slice(0,k)}
+  function paint(){
+    var el=body.querySelectorAll(".pond circle");
+    C.dots.forEach(function(d,i){
+      var e=el[i];e.setAttribute("cx",d.x.toFixed(1));e.setAttribute("cy",d.y.toFixed(1));
+      e.setAttribute("fill",d.tag?"#f97316":"#1e4f7a");
+      e.setAttribute("stroke",d.got?"#111":"none");e.setAttribute("stroke-width",d.got?3:0);
+      e.setAttribute("r",d.got?8:5.5);
+    });
+  }
+  function drawCap(){
+    var c=C.c,s=C.stage;
+    body.innerHTML="<div class='spec'><b>Petersen capture-recapture.</b> Expected at <b>Higher tier</b> in both GCSE Maths (1MA1) and GCSE Statistics (1ST0). Statistics students also need the assumptions.</div>"+
+     "<div class='card'><h2>How many "+c.animal+" are in the "+c.place+"?</h2><svg class='pond' viewBox='0 0 800 380' role='img' aria-label='The "+c.animal+" in the "+c.place+"'>"+C.dots.map(function(){return "<circle/>"}).join("")+"</svg><div id='smCap'></div></div>"+
+     "<div class='card' id='smAssume'></div><div class='card' id='smExam'></div><div class='row'><button class='btn go' data-a='new'>New "+"population</button></div>";
+    paint();stage();assume();drawExam();
+  }
+  function stage(){
+    var c=C.c,s=C.stage,h="<p style='margin:12px 0'>";
+    if(s===0)h+="<b>Step 1.</b> Capture a first sample of <b>"+C.M+"</b> "+c.animal+" and give them "+c.mark+".</p><button class='btn' data-a='c1'>Capture and mark "+C.M+"</button>";
+    if(s===1)h+="<b>Step 2.</b> The "+C.M+" marked "+c.animal+" are shown in orange. Release them and let them mix.</p><button class='btn' data-a='c2'>Release and mix</button>";
+    if(s===2)h+="<b>Step 3.</b> Capture a second sample of <b>"+C.n+"</b>.</p><button class='btn' data-a='c3'>Recapture "+C.n+"</button>";
+    if(s===3)h+="<b>Step 4.</b> The second sample is circled in black. How many of them are marked (orange)?</p><div class='row'><input class='sm' id='smM' inputmode='numeric' aria-label='Number marked in second sample'><button class='btn' data-a='c4'>Check count</button></div>";
+    if(s>=4)h+="First sample marked <b>M = "+C.M+"</b> &nbsp; Second sample <b>n = "+C.n+"</b> &nbsp; Marked in second sample <b>m = "+C.m+"</b></p><div class='row'><label><b>Estimate of the population:</b> <input class='sm' id='smN' inputmode='numeric'></label><button class='btn' data-a='c5'>Check</button><button class='btn sec' data-a='ratio'>💡 Hint: use Ratio mode</button></div>";
+    h+="<div class='fb' id='smFb'></div><div id='smHint'></div>";
+    if(s===5){
+      var last=C.ests[C.ests.length-1],mean=C.ests.reduce(function(a,b){return a+b},0)/C.ests.length;
+      h+="<div class='hintbox'>The true population is <b>"+C.N+"</b>. Your estimate of <b>"+last+"</b> is "+Math.round(Math.abs(last-C.N)*100/C.N)+"% out.<br>Estimates so far: "+C.ests.join(", ")+(C.ests.length>1?" (mean "+Math.round(mean)+")":"")+"</div><div class='row' style='margin-top:10px'><button class='btn sec' data-a='c2'>Release and take another second sample</button></div>";
+    }
+    $("smCap").innerHTML=h;
+  }
+  function ratioHint(M,n,m){
+    return "<div class='hintbox'>The proportion marked should be the same in the second sample and in the whole population:<br><b>marked : total</b> &nbsp; "+m+" : "+n+" = "+M+" : X<br>On your calculator open <b>Ratio</b> mode (look in the MENU / HOME screen), choose <b>A : B = C : X</b>, enter A = <b>"+m+"</b>, B = <b>"+n+"</b>, C = <b>"+M+"</b> and press <b>EXE</b>.<br>This is the same as N = M × n ÷ m.</div>";
+  }
+  var ASS=[["The population does not change between the samples (no births, deaths or moving in or out).",1],["The marks do not come off or wear away.",1],["The marked animals mix thoroughly back into the population.",1],["Marked and unmarked animals are equally likely to be caught.",1],["The second sample must be the same size as the first.",0],["Every animal must be caught at least once.",0],["At least half of the second sample must be marked.",0]];
+  function assume(){
+    var order=shuffle(ASS.slice());
+    $("smAssume").innerHTML="<h2>Assumptions: tick every one that is needed</h2><div class='assume'>"+order.map(function(a){return "<label><input type='checkbox' data-ok='"+a[1]+"'><span>"+a[0]+"</span></label>"}).join("")+"</div><button class='btn' data-a='ass'>Check</button><div class='fb' id='smAfb'></div>";
+  }
+  function drawExam(){
+    var h="<h2>Exam-style question</h2>";
+    if(!exam){h+="<button class='btn sec' data-a='exam'>Give me a question</button>"}
+    else h+="<p>"+exam.q+"</p><div class='row'><input class='sm' id='smE' inputmode='numeric' aria-label='Your estimate'><button class='btn' data-a='echk'>Check</button><button class='btn sec' data-a='ehint'>💡 Hint: use Ratio mode</button><button class='btn sec' data-a='exam'>Another</button></div><div class='fb' id='smEfb'></div><div id='smEhint'></div>";
+    $("smExam").innerHTML=h;
+  }
+  function newExam(){
+    var c=pick(CCTX),M,n,m,N;
+    do{M=ri(4,16)*5;n=ri(4,16)*5;m=ri(3,20);N=M*n/m}while(N!==Math.round(N)||m>=n/2||m>=M/2||N<100);
+    exam={M:M,n:n,m:m,N:N,q:"A scientist catches "+M+" "+c.animal+" from a "+c.place+", marks them and releases them. Later she catches "+n+" "+c.animal+" and finds that "+m+" of them are marked. Work out an estimate for the number of "+c.animal+" in the "+c.place+"."};
+  }
+
+  /* ===== events ===== */
+  function draw(){if(sub==="rand")drawRand();else if(sub==="strat")drawStrat();else drawCap()}
+  function num(id){return parseFloat(String($(id).value).replace(",",".").trim())}
+  $("smSeg").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    sub=b.getAttribute("data-s");
+    this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});draw();
+  });
+  body.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-a]");if(!b)return;
+    var a=b.getAttribute("data-a");
+    if(a==="new"){if(sub==="rand")newRand();else if(sub==="strat")newStrat();else{newCap();exam=null}return draw()}
+    if(sub==="rand"){
+      if(a==="use"||a==="big"||a==="rep")return step(a);
+      if(a==="ff"){while(R.chosen.length<R.n)step(why(R.t[R.pos]));return}
+      if(a==="mean"){
+        var f=$("smFb"),sm=+f.getAttribute("data-sm"),pm=+f.getAttribute("data-pm"),v=num("smMean"),ok=Math.abs(v-sm)<=.051;
+        $("smMean").className="sm "+(ok?"ok":"no");
+        fb(f,ok,ok?"Correct: the sample mean, "+r1(sm)+", is the estimate. The mean of all "+R.N+" is actually "+r1(pm)+". Another random sample would give a different estimate; a larger sample is usually more reliable.":"Add the "+R.n+" values and divide by "+R.n+" (1 d.p. if needed).");
+      }
+    }else if(sub==="strat"){
+      if(a==="l1"||a==="l2"){level=a==="l1"?1:2;newStrat();return draw()}
+      var ins=body.querySelectorAll("input[data-k]");
+      if(a==="hint"){$("smHint").innerHTML=stratMethod();return}
+      if(a==="ff")ins.forEach(function(x){var q=T.ask[+x.getAttribute("data-k")];x.value=Math.round(size(q)*T.n/T.total)});
+      if(a==="chk"||a==="ff"){
+        var right=0;
+        ins.forEach(function(x){var q=T.ask[+x.getAttribute("data-k")],ok=x.value.trim()!==""&&Number(x.value)===Math.round(size(q)*T.n/T.total);x.className="sm "+(ok?"ok":"no");if(ok)right++});
+        fb($("smFb"),right===ins.length,right===ins.length?"All correct."+(level===1?" Check: the numbers add to "+T.n+".":""):right+" of "+ins.length+" correct. Each one is group size ÷ "+T.total+" × "+T.n+".");
+      }
+    }else{
+      if(a==="c1"){catchSome(C.M).forEach(function(i){C.dots[i].tag=true});C.stage=1;paint();stage()}
+      else if(a==="c2"){C.dots.forEach(function(d){d.got=false});scatter();C.stage=2;paint();stage()}
+      else if(a==="c3"){
+        var got;do{got=catchSome(C.n);C.m=got.filter(function(i){return C.dots[i].tag}).length}while(C.m===0);
+        got.forEach(function(i){C.dots[i].got=true});C.stage=3;paint();stage();
+      }
+      else if(a==="c4"){
+        if(num("smM")===C.m){C.stage=4;stage()}else{$("smM").className="sm no";fb($("smFb"),false,"Count the orange circles with a black ring again.")}
+      }
+      else if(a==="c5"){
+        var est=C.M*C.n/C.m,g=num("smN");
+        if(Math.abs(g-est)<1){if(C.stage===4)C.ests.push(Math.round(est));C.stage=5;stage();fb($("smFb"),true,"Correct: "+C.M+" × "+C.n+" ÷ "+C.m+" ≈ "+Math.round(est)+".")}
+        else{$("smN").className="sm no";fb($("smFb"),false,"Not yet. The fraction marked in the second sample matches the fraction marked in the population.")}
+      }
+      else if(a==="ratio")$("smHint").innerHTML=ratioHint(C.M,C.n,C.m);
+      else if(a==="ass"){
+        var all=true;body.querySelectorAll(".assume input").forEach(function(x){var ok=x.checked===(x.getAttribute("data-ok")==="1");x.parentNode.className=ok?"ok":"no";if(!ok)all=false});
+        fb($("smAfb"),all,all?"Correct. These four make the estimate reasonable.":"Look again at the red lines.");
+      }
+      else if(a==="exam"){newExam();drawExam()}
+      else if(a==="ehint")$("smEhint").innerHTML=ratioHint(exam.M,exam.n,exam.m);
+      else if(a==="echk"){var ok2=num("smE")===exam.N;$("smE").className="sm "+(ok2?"ok":"no");fb($("smEfb"),ok2,ok2?"Correct: "+exam.M+" × "+exam.n+" ÷ "+exam.m+" = "+exam.N+".":"Not yet. Set up "+exam.m+" : "+exam.n+" = "+exam.M+" : X.")}
+    }
+  });
+  body.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;
+    var map={smMean:"mean",smM:"c4",smN:"c5",smE:"echk"},a=map[e.target.id]||(e.target.hasAttribute("data-k")?"chk":null);
+    if(a)body.querySelector("button[data-a='"+a+"']").click();
+  });
+  $("optFF").addEventListener("change",draw);
+  newRand();newStrat();newCap();draw();
 })();
 </script>
 </body>
