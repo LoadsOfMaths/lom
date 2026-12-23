@@ -118,6 +118,7 @@ details.further .card{box-shadow:none;border:2px solid var(--line)}
 .scatter{display:block;width:100%;max-width:34rem;height:auto;margin:.4rem auto}.scatter text{font:13px var(--sans);fill:var(--ink)}
 .stats .scroll{max-width:100%}.further,.further .card{min-width:0}
 .bands{font-size:.95rem;color:var(--muted)}
+a.btn{text-decoration:none;display:inline-block}
 </style>
 </head>
 <body>
@@ -1738,6 +1739,107 @@ const STATS=[
   }}
 ];
 SECTIONS.push({title:'Statistics',levels:STATS,score:STATS.map(()=>0),stats:true,pearls:{}});
+/* =================== Table and Ratio (quick recap, same walk-through style as Statistics) =================== */
+const sg=n=>String(n).replace('-','−');
+const XI='<i>x</i>';
+const poly=(b,c)=>XI+'<sup>2</sup>'+(b?(b<0?' − ':' + ')+(Math.abs(b)>1?Math.abs(b):'')+XI:'')+(c?(c<0?' − ':' + ')+Math.abs(c):'');
+const exprLCD=t=>()=>'<div class="expr">f('+XI+')='+t+'<span class="caret"></span></div>';
+const rangeLCD=(vals,on)=>()=>menuLCD('Table Range',['Start: '+sg(vals[0]),'End: '+sg(vals[1]),'Step: '+sg(vals[2]),'Execute'],on);
+const fTable=(xs,ys,row)=>()=>editorLCD([XI,'f('+XI+')'],[xs,ys],[row,0]);
+function defineSteps(keys,clear){             // keys = [[key label, what the screen then shows]]
+  let shown='';
+  return[st('TOOLS','Press <b>TOOLS</b> (the ••• key).',()=>menuLCD('Tools',['Define f(x)/g(x)','Table Type','Table Range','Edit'],0)),
+    st('OK','Choose <b>Define f(x)/g(x)</b>.',()=>menuLCD('',['Define f(x)','Define g(x)'],0)),
+    st('OK','Choose <b>Define f(x)</b>.'+(clear?' An old rule may still be there.':''),exprLCD('')),
+    ...(clear?[st('AC','Press <b>AC</b> to clear any old rule.',exprLCD(''))]:[]),
+    ...keys.map(([k,add,say])=>{shown+=add;const now=shown;return st(k,say,exprLCD(now));}),
+    st('EXE','<b>EXE</b> saves the rule and takes you back to the table.',()=>editorLCD([XI,'f('+XI+')'],[[],[]],[0,0]))];
+}
+function ruleKeys(b,c){
+  const k=[['x',XI,'Use the <b>x</b> key, not a letter from memory.'],['x²','<sup>2</sup>','The <b>square</b> key.']];
+  const term=(n,isX)=>{if(!n)return;
+    k.push([n<0?'−':'+',n<0?' − ':' + ',n<0?'The <b>subtract</b> key, not (−).':'Press <b>+</b>.']);
+    const a=Math.abs(n);if(!isX||a>1)k.push([String(a),String(a),'Type <b>'+a+'</b>.']);
+    if(isX)k.push(['x',XI,'Then the <b>x</b> key.']);};
+  term(b,true);term(c,false);return k;
+}
+function rangeSteps(v){
+  const typed=n=>n<0?'(−) '+Math.abs(n):String(n),names=['Start','End','Step'],now=[1,5,1];
+  const out=[st('TOOLS','Press <b>TOOLS</b> again.',()=>menuLCD('Tools',['Define f(x)/g(x)','Table Type','Table Range','Edit'],2)),
+    st('OK','Choose <b>Table Range</b>.',rangeLCD([...now],0))];
+  v.forEach((n,i)=>{now[i]=n;out.push(st(typed(n)+' EXE','<b>'+names[i]+'</b>: type <b>'+sg(n)+'</b> and press <b>EXE</b>.'+(n<0?' Use the <b>(−)</b> key for a negative.':''),rangeLCD([...now],i+1)));});
+  return out;
+}
+function tableData(){
+  let b,c;do{b=rnd(-4,3);c=rnd(-5,5);}while(!b||!c);
+  const xs=[-2,-1,0,1,2,3,4],f=x=>x*x+b*x+c;
+  return{b,c,xs,ys:xs.map(f),f};
+}
+function rootData(){                          // x² + x = k, with a root between two tenths
+  let k,r;do{k=rnd(3,19);r=(Math.sqrt(1+4*k)-1)/2;}while(Math.abs(r*10-Math.round(r*10))<.2||Math.abs(r-Math.round(r))<.15);
+  const lo=Math.floor(r),t=Math.floor(r*10)/10,f=x=>Number((x*x+x).toFixed(4));
+  return{k,r,lo,t,f};
+}
+
+/* ratio */
+const ratioLCD=(type,vals,on,x)=>()=>'<div class="res1"><div>'+(type?'A:B = C:X':'A:B = X:D')+'</div>'+
+  ['A','B',type?'C':'D'].map((l,i)=>'<div class="'+(i===on?'sel':'')+'">'+l+' = '+num4(vals[i])+'</div>').join('')+(x===undefined?'':'<div class="sel">X = '+num4(x)+'</div>')+'</div>';
+function ratioSteps(q){
+  const names=['A','B',q.abc?'C':'D'],now=[1,1,1];
+  const out=[st('HOME','Press <b>HOME</b> to see the calculator’s apps.',()=>menuLCD('Apps',['Calculate','Statistics','Table','Ratio'],0)),
+    st('OK','Move to <b>Ratio</b> with the arrows, then press <b>OK</b>.',()=>menuLCD('Ratio',['A:B=X:D','A:B=C:X'],q.abc?1:0)),
+    st('OK','Choose <b>'+(q.abc?'A:B=C:X':'A:B=X:D')+'</b>: here X is the <b>'+(q.abc?'second':'first')+'</b> number of its pair.',ratioLCD(q.abc,[1,1,1],0))];
+  q.v.forEach((n,i)=>{now[i]=n;out.push(st(n+' EXE','<b>'+names[i]+'</b> is <b>'+n+'</b> ('+q.units[i]+'). Type it and press <b>EXE</b>.',ratioLCD(q.abc,[...now],i+1)));});
+  out.push(st('EXE','Press <b>EXE</b> once more. <b>X = '+num4(q.x)+'</b>: '+q.answer,ratioLCD(q.abc,q.v,-1,q.x)));
+  return out;
+}
+const RATIO_MAKERS=[
+  ()=>{const n=pick([4,6,8]),g=pick([25,40,50,75])*n,m=pick([10,14,15,18,20].filter(v=>v!==n));
+    return{abc:true,v:[n,g,m],x:g*m/n,units:['people','grams','people'],ask:'A recipe for '+n+' people uses '+g+' g of flour. How many grams are needed for '+m+' people?',label:'Grams of flour',answer:'the flour needed, in grams.',pair:'people : grams'};},
+  ()=>{const gbp=rnd(3,9)*50,rate=pick([1.14,1.16,1.18,1.25,1.3]),cur=rate>1.2?'dollars':'euros';
+    return{abc:true,v:[1,rate,gbp],x:Number((rate*gbp).toFixed(2)),units:['pound',cur,'pounds'],ask:'£1 is worth '+rate.toFixed(2)+' '+cur+'. How many '+cur+' do you get for £'+gbp+'?',label:cur[0].toUpperCase()+cur.slice(1),answer:'the number of '+cur+'.',pair:'pounds : '+cur};},
+  ()=>{const s=pick([20000,25000,50000]),km=rnd(3,12)*s/100000*2,cm=km*100000/s;
+    return{abc:false,v:[1,s/100000,km],x:cm,units:['cm on the map','km in real life','km in real life'],ask:'On a map, 1 cm stands for '+s/100000+' km. A walk is '+num4(km)+' km long. How many centimetres is that on the map?',label:'cm on the map',answer:'the distance on the map, in centimetres.',pair:'cm : km'};},
+  ()=>{const each=rnd(3,8),a=rnd(2,4),b=pick([5,7,9].filter(v=>v!==a)),total=each*b*5;
+    return{abc:false,v:[a,a+b,total],x:total*a/(a+b),units:['Sam’s parts','total parts','pounds altogether'],ask:'Sam and Jo share money in the ratio '+a+' : '+b+'. There is £'+total+' altogether. How much does Sam get, in pounds?',label:'Sam gets (£)',answer:'Sam’s share in pounds.',pair:'Sam’s parts : total parts'};}
+];
+function ratioQ(){                            // whole or 2 d.p. answers only
+  let q;do q=pick(RATIO_MAKERS)();while(Math.abs(q.x*100-Math.round(q.x*100))>1e-7);
+  return q;
+}
+
+const TABLE_RATIO=[
+ {name:'1 · Table',why:'Type a rule in once and the calculator works out the whole table of values for you, ready to plot the graph.',
+  watch:['Use the <b>x</b> key in the rule.','<b>Start</b>, <b>End</b> and <b>Step</b> come from the x row of the question’s table.','A negative Start needs the <b>(−)</b> key.','Leaving the Table app loses the table.','Check the pattern: a quadratic table usually has a symmetry. Then draw a smooth curve.'],
+  build(el){
+    const d=tableData();
+    walk(slot(el),'Complete a table of values for <b><i>y</i> = '+poly(d.b,d.c)+'</b> with '+XI+' from −2 to 4.',[
+      st('HOME','Press <b>HOME</b> to see the calculator’s apps.',()=>menuLCD('Apps',['Calculate','Statistics','Table'],0)),
+      st('OK','Move to <b>Table</b> with the arrows, then press <b>OK</b>.',()=>editorLCD([XI,'f('+XI+')'],[[],[]],[0,0])),
+      ...defineSteps(ruleKeys(d.b,d.c),true),...rangeSteps([-2,4,1]),
+      st('EXE','With <b>Execute</b> highlighted, press <b>EXE</b>. There is your table.',fTable(d.xs,d.ys,0)),
+      st('▼ ×6','Press <b>▼</b> to scroll down to the other values.',fTable(d.xs,d.ys,6))]);
+    quiz(slot(el),()=>{const q=tableData(),at=shuffle([0,1,3,4,5,6]).slice(0,3).sort((a,b)=>a-b);
+      return{ask:'Use the Table app for <i>y</i> = '+poly(q.b,q.c)+' and fill in the gaps.<div class="scroll">'+across([XI,'<i>y</i>'],[q.xs.map(sg),q.ys.map((y,i)=>at.includes(i)?'?':sg(y))])+'</div>',
+        parts:at.map(i=>({label:'y when x = '+sg(q.xs[i]),v:q.ys[i]})),hint:'Check the rule on the screen, then your Start, End and Step.'};},'table');
+    const d2=rootData(),f=further(el,'zoom in on a solution','Change the <b>Table Range</b> to hunt for a solution. Higher tier: trial and improvement, or checking an iteration.'),box=slot(f);
+    const xs1=[0,1,2,3,4],xs2=Array.from({length:11},(_,i)=>Number((d2.lo+i/10).toFixed(1)));
+    walk(box,'Solve <b>'+XI+'<sup>2</sup> + '+XI+' = '+d2.k+'</b> (positive solution) to 1 decimal place. Start in the Table app.',[
+      ...defineSteps(ruleKeys(1,0),true),...rangeSteps([0,4,1]),
+      st('EXE','Press <b>EXE</b> on Execute. f('+XI+') passes <b>'+d2.k+'</b> between '+XI+' = '+d2.lo+' and '+XI+' = '+(d2.lo+1)+'.',fTable(xs1,xs1.map(d2.f),d2.lo)),
+      ...rangeSteps([d2.lo,d2.lo+1,0.1]),
+      st('EXE','Execute again. Scroll down: f('+XI+') passes '+d2.k+' between <b>'+d2.t.toFixed(1)+'</b> and <b>'+(d2.t+.1).toFixed(1)+'</b>. To decide which way it rounds, type the halfway value '+(d2.t+.05).toFixed(2)+' over an x value: f('+XI+') = '+num4(d2.f(Number((d2.t+.05).toFixed(2))))+', which is '+(d2.r>d2.t+.05?'below':'above')+' '+d2.k+', so <b>'+XI+' = '+(d2.r>d2.t+.05?d2.t+.1:d2.t).toFixed(1)+'</b> to 1 d.p.',fTable(xs2,xs2.map(d2.f),Math.min(10,Math.round((d2.t-d2.lo)*10)+1)))]);
+  }},
+ {name:'2 · Ratio',why:'Three numbers in, the fourth one out. Recipes, currency, maps and sharing all work the same way.',
+  watch:['The pair you know completely goes first, as <b>A : B</b>.','<b>Like with like</b>: keep the same order in both pairs.','X second → <b>A:B=C:X</b>. X first → <b>A:B=X:D</b>.','Only for <b>direct proportion</b>. Not for “more workers, fewer days”, and not for areas or volumes of enlargements.'],
+  build(el){
+    const d=ratioQ();
+    walk(slot(el),d.ask+'<br><small>Pairs: '+d.pair+'</small>',ratioSteps(d));
+    quiz(slot(el),()=>{const q=ratioQ();return{ask:q.ask,parts:[{label:q.label,v:Number(q.x.toFixed(2))}],hint:'Keep the order '+q.pair+' in both pairs.',after:'You could use '+(q.abc?'A:B=C:X':'A:B=X:D')+' here.'};},'ratio');
+    slot(el).innerHTML='<div class="card"><p>Want more on Ratio mode? Ratio Station has worked examples from lots of GCSE topics.</p><div class="row"><a class="btn go" href="../ratio-station/">Open Ratio Station</a></div></div>';
+  }}
+];
+SECTIONS.push({title:'Table and Ratio',levels:TABLE_RATIO,score:TABLE_RATIO.map(()=>0),stats:true,pearls:{}});
 function statsRender(){
   tabs($('#levels'),LEVELS.map(l=>l.name),level,i=>{level=i;statsRender();window.scrollTo(0,0);});
   $('#modes').innerHTML='';
@@ -1748,7 +1850,7 @@ function statsRender(){
 }
 
 /* ---------- home and settings ---------- */
-const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again, never round too soon',true],['Ans and iteration','The key that remembers your last answer',true],['Sequences and interest','Ans again: sequences and compound interest',true],['Functions','f(x), g(x), composites and inverses',true],['Statistics','Frequency tables, grouped means, box plots and correlation',true],['Table and Ratio','Quick recap of two handy apps']];
+const STOPS=[['Fractions','Simplify, mixed numbers, recurring decimals',true],['Powers and roots','Squares, any power, standard form, prime factors',true],['Letter memory','Store it once, use it again, never round too soon',true],['Ans and iteration','The key that remembers your last answer',true],['Sequences and interest','Ans again: sequences and compound interest',true],['Functions','f(x), g(x), composites and inverses',true],['Statistics','Frequency tables, grouped means, box plots and correlation',true],['Table and Ratio','Quick recap of two handy apps',true]];
 $('#dive').innerHTML=STOPS.map((s,i)=>'<li class="depth"><span>'+(i+1)*10+' m</span><button type="button" class="stop"'+(s[2]?'':' disabled')+'><b>'+s[0]+'</b><small>'+s[1]+(s[2]?'':' · surfacing soon')+'</small></button></li>').join('');
 function go(inside){$('#home').hidden=inside;$('#app').hidden=!inside;$('#panel').hidden=true;window.scrollTo(0,0);}
 document.querySelectorAll('#dive .stop:not([disabled])').forEach((b,i)=>b.onclick=()=>{
