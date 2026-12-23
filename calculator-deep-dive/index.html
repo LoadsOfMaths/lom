@@ -1520,8 +1520,9 @@ const num4=v=>String(Number(v.toPrecision(10))).replace('-','−');
 const menuLCD=(title,items,on)=>'<div class="menu"><div><b>'+title+'</b></div>'+items.map((t,i)=>'<div class="'+(i===on?'sel':'')+'">'+t+'</div>').join('')+'</div>';
 function editorLCD(heads,cols,cur){           // cur = [row, column]
   const rows=Math.max(...cols.map(c=>c.length))+1,from=Math.max(0,Math.min(cur[0]-3,rows-4));
+  const cell=(r,c)=>cols[c][r]!==undefined?num4(cols[c][r]):heads[c]==='Freq'&&cols[0][r]!==undefined?'1':'';   // the calculator fills Freq with 1s
   let h='<table class="ed"><tr><th></th>'+heads.map(t=>'<th>'+t+'</th>').join('')+'</tr>';
-  for(let r=from;r<Math.min(rows,from+4);r++)h+='<tr><th>'+(r+1)+'</th>'+heads.map((_,c)=>'<td class="'+(r===cur[0]&&c===cur[1]?'sel':'')+'">'+(cols[c][r]===undefined?'':num4(cols[c][r]))+'</td>').join('')+'</tr>';
+  for(let r=from;r<Math.min(rows,from+4);r++)h+='<tr><th>'+(r+1)+'</th>'+heads.map((_,c)=>'<td class="'+(r===cur[0]&&c===cur[1]?'sel':'')+'">'+cell(r,c)+'</td>').join('')+'</tr>';
   return h+'</table>';
 }
 const listLCD=(lines,mark)=>'<div class="res1">'+lines.map(([l,v])=>'<div class="'+(mark.includes(l)?'sel':'')+'">'+l+' = '+num4(v)+'</div>').join('')+'</div>';
@@ -1541,7 +1542,7 @@ function freqSteps(on,heads){
     st('AC','Press <b>AC</b> to get back to the table.',()=>editorLCD(heads,heads.map(()=>[]),[0,0]))];
 }
 function columnSteps(heads,cols,c){
-  return cols[c].map((v,i)=>st(num4(v)+' EXE',(i?'':'Now the <b>'+heads[c]+'</b> column. ')+'Type <b>'+num4(v)+'</b> and press <b>EXE</b>.',
+  return cols[c].map((v,i)=>st(num4(v)+' EXE',(i?'':'Now the <b>'+heads[c]+'</b> column. '+(heads[c]==='Freq'?'Each row already shows 1: there is no need to delete it, just type over it. ':''))+'Type <b>'+num4(v)+'</b> and press <b>EXE</b>.',
     ()=>editorLCD(heads,cols.map((col,j)=>j<c?col:j===c?col.slice(0,i+1):[]),[i+1,c])));
 }
 function acrossSteps(heads,cols,c){            // back to the top, then one column right
@@ -1554,8 +1555,8 @@ function freqEntry(x,f){
 }
 function resultSteps(o,reads){
   const lines=oneVarLines(o),at=l=>lines.findIndex(q=>q[0]===l);
-  const view=(mark,l)=>()=>listLCD(lines.slice(Math.min(Math.max(0,at(l)-2),lines.length-5)).slice(0,5),mark);
-  return[st('OK','With all the data in, press <b>OK</b>.',()=>menuLCD('',['1-Var Results','Statistics Calc'],0)),
+  const view=(mark,l)=>()=>listLCD(lines.slice(Math.min(Math.max(0,at(l)-2),lines.length-6)).slice(0,6),mark);
+  return[st('OK','With all the data in, press <b>OK</b> (<b>EXE</b> works too).',()=>menuLCD('',['1-Var Results','Statistics Calc'],0)),
     st('OK','Choose <b>1-Var Results</b>.',view([],'x̄')),
     ...reads.map(([l,say])=>st(at(l)<3?'read':'▼ scroll',at(l)<3?say:'Scroll down with <b>▼</b>. '+say,view([l],l)))];
 }
