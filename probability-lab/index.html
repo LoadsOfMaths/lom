@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Probability from single events and biased spinners to sample spaces, tree diagrams and conditional probability.">
+<meta name="description" content="Probability from single events and biased spinners to sample spaces, tree diagrams, frequency trees and conditional probability.">
 <title>Probability Lab</title>
 <style>
 :root{
@@ -145,6 +145,13 @@ table.vals th{background:#eef3fb;color:var(--blue-d)}
 .gsvg.bag{max-width:340px;margin:.3rem 0}
 .gsvg.tree{max-width:760px}
 .gsvg.venn{max-width:440px}
+.gsvg.ftree{max-width:600px}
+.gsvg.ftree .fe{stroke:#5b6573;stroke-width:1.8}
+.gsvg.ftree .fo{fill:#fff;stroke:#3F73B8;stroke-width:2.2}
+.gsvg.ftree .fo.new{fill:#ffe3d3;stroke:#F47B3F;stroke-width:3.4}
+.gsvg.ftree .fn{font-weight:700;font-size:18px;text-anchor:middle}
+.gsvg.ftree .fl{font-weight:700;font-size:14px;text-anchor:middle;fill:#2c5590;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.facts{margin:.3rem 0;padding-left:1.3rem;line-height:1.6}
 .gsvg.scale{max-width:640px}
 .gsvg .lbbg{fill:#fff;fill-opacity:.92}
 .gsvg .pb{font-weight:700;font-size:13px}
@@ -895,6 +902,158 @@ function genDep(L){
   return {q:q,steps:sol.steps,fin:sol.fin+treeSvg(root,{showBr:true,showLeaf:true,hl:ev.t}),key:'dp'+ca+cb+a+b+ev.d+D,tmpl:D===3?'Three counters, no replacement':'Without replacement',wide:true};
 }
 
+/* ---------- frequency trees (counts, not probabilities) ---------- */
+const FT_CTX=[
+  {intro:T=>'<b>'+T+'</b> students in Year 11 were asked how they get to school.',who:'students',one:'student',
+   g:[{lab:'Boys',c:'B',pl:'boys',are:'are boys',is:'is a boy'},{lab:'Girls',c:'G',pl:'girls',are:'are girls',is:'is a girl'}],
+   r:[{lab:'Walk',c:'W',pl:'walk to school',s:'walks to school'},{lab:'Don’t walk',c:'N',pl:'do not walk to school',s:'does not walk to school'}]},
+  {intro:T=>'<b>'+T+'</b> people went to see a film at the cinema.',who:'people',one:'person',
+   g:[{lab:'Adults',c:'A',pl:'adults',are:'are adults',is:'is an adult'},{lab:'Children',c:'C',pl:'children',are:'are children',is:'is a child'}],
+   r:[{lab:'Popcorn',c:'P',pl:'bought popcorn',s:'bought popcorn'},{lab:'No popcorn',c:'N',pl:'did not buy popcorn',s:'did not buy popcorn'}]},
+  {intro:T=>'<b>'+T+'</b> people took their driving test at a test centre.',who:'people',one:'person',
+   g:[{lab:'Morning',c:'M',pl:'morning candidates',are:'took a morning test',is:'took a morning test'},{lab:'Afternoon',c:'A',pl:'afternoon candidates',are:'took an afternoon test',is:'took an afternoon test'}],
+   r:[{lab:'Pass',c:'P',pl:'passed',s:'passed'},{lab:'Fail',c:'F',pl:'failed',s:'failed'}]},
+  {intro:T=>'A leisure centre surveyed <b>'+T+'</b> of its members.',who:'members',one:'member',
+   g:[{lab:'Adults',c:'A',pl:'adult members',are:'are adults',is:'is an adult'},{lab:'Juniors',c:'J',pl:'junior members',are:'are juniors',is:'is a junior'}],
+   r:[{lab:'Swim',c:'S',pl:'use the pool',s:'uses the pool'},{lab:'No swim',c:'N',pl:'do not use the pool',s:'does not use the pool'}]},
+  {intro:T=>'<b>'+T+'</b> pupils in Years 7 and 8 were asked about lunch.',who:'pupils',one:'pupil',
+   g:[{lab:'Year 7',c:'7',pl:'Year 7 pupils',are:'are in Year 7',is:'is in Year 7'},{lab:'Year 8',c:'8',pl:'Year 8 pupils',are:'are in Year 8',is:'is in Year 8'}],
+   r:[{lab:'Dinner',c:'D',pl:'have a school dinner',s:'has a school dinner'},{lab:'Packed',c:'P',pl:'bring a packed lunch',s:'brings a packed lunch'}]},
+  {intro:T=>'A station recorded <b>'+T+'</b> trains in one week.',who:'trains',one:'train',
+   g:[{lab:'Morning',c:'M',pl:'morning trains',are:'were morning trains',is:'was a morning train'},{lab:'Afternoon',c:'A',pl:'afternoon trains',are:'were afternoon trains',is:'was an afternoon train'}],
+   r:[{lab:'On time',c:'O',pl:'were on time',s:'was on time'},{lab:'Late',c:'L',pl:'were late',s:'was late'}]}
+];
+/* v: values by node id; show: Set of filled ids; neu: Set of highlighted ids */
+function freqSvg(cx,v,show,neu){
+  const pos={T:[42,150],g0:[172,80],g1:[172,220],l00:[322,42],l01:[322,116],l10:[322,184],l11:[322,258]};
+  const lab={g0:cx.g[0].lab,g1:cx.g[1].lab,l00:cx.r[0].lab,l01:cx.r[1].lab,l10:cx.r[0].lab,l11:cx.r[1].lab,T:'Total'};
+  let e='',n='';
+  [['T','g0'],['T','g1'],['g0','l00'],['g0','l01'],['g1','l10'],['g1','l11']].forEach(([a,b])=>{
+    e+='<line class="fe" x1="'+pos[a][0]+'" y1="'+pos[a][1]+'" x2="'+pos[b][0]+'" y2="'+pos[b][1]+'"/>';
+  });
+  Object.keys(pos).forEach(k=>{
+    const [x,y]=pos[k];
+    n+='<ellipse class="fo'+(neu&&neu.has(k)?' new':'')+'" cx="'+x+'" cy="'+y+'" rx="30" ry="18"/>';
+    if(show&&show.has(k))n+='<text class="fn" x="'+x+'" y="'+(y+6)+'">'+v[k]+'</text>';
+    n+='<text class="fl" x="'+x+'" y="'+(y-23)+'">'+esc(lab[k])+'</text>';
+  });
+  return '<svg class="gsvg ftree" viewBox="0 0 386 284" role="img" aria-label="Frequency tree">'+e+n+'</svg>';
+}
+const FT_FR=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[3,10],[7,10],[5,6],[3,8],[5,8]];
+function ftNumbers(){
+  const v={};
+  const fr=[];
+  [0,1].forEach(i=>{
+    const f=pick(FT_FR),lo=Math.ceil(16/f[1]),hi=Math.floor(96/f[1]),N=f[1]*rnd(lo,hi);
+    fr[i]=f;v['g'+i]=N;v['l'+i+'0']=N*f[0]/f[1];v['l'+i+'1']=N-N*f[0]/f[1];
+  });
+  v.T=v.g0+v.g1;
+  if(v.g0===v.g1||[v.l00,v.l01,v.l10,v.l11].some(x=>x<3))return null;
+  return {v:v,fr:fr};
+}
+/* build the facts for one question, then solve them by filling one node at a time */
+function ftProblem(cx,pat){
+  const nm=ftNumbers();if(!nm)return null;
+  const v=nm.v,i=rnd(0,1),j=1-i,k=rnd(0,1),m=1-k;
+  const G=a=>'g'+a,Lf=(a,b)=>'l'+a+b,b=n=>'<b>'+n+'</b>';
+  const facts=[],known=new Set(['T']),rules=[];
+  const given=(id,txt)=>{facts.push(txt);known.add(id);};
+  const leafCount=(a,c)=>b(v[Lf(a,c)])+' of the '+cx.g[a].pl+' '+cx.r[c].pl+'.';
+  /* fraction of a group, using the chosen result c */
+  const fracOf=(a,c)=>{const n=v[Lf(a,c)],N=v[G(a)],r=R(n,N);return {r:r,txt:'<b>'+frHtml(r.n,r.d)+'</b> of the '+cx.g[a].pl+' '+cx.r[c].pl+'.'};};
+  const addLeafFact=(a,c,allowFrac)=>{
+    const f=fracOf(a,c);
+    if(allowFrac&&f.r.d<=10&&Math.random()<.5){
+      facts.push(f.txt);
+      rules.push({to:Lf(a,c),need:[G(a)],how:()=>[cx.g[a].lab+', '+cx.r[c].lab.toLowerCase()+': find '+frHtml(f.r.n,f.r.d)+' of the '+v[G(a)]+' '+cx.g[a].pl+'.',v[G(a)]+' '+DIVS+' '+f.r.d+' '+TIMES+' '+f.r.n+' = '+b(v[Lf(a,c)])]});
+    }else given(Lf(a,c),leafCount(a,c));
+  };
+  if(pat===3){
+    const f=fracOf(i,k);
+    if(f.r.d>10)return null;
+    facts.push(f.txt);given(Lf(i,m),leafCount(i,m));given(Lf(j,k),leafCount(j,k));
+    const rest=f.r.d-f.r.n,one=v[Lf(i,m)]/rest;
+    rules.push({to:G(i),need:[Lf(i,m)],how:()=>['Work backwards. '+frHtml(f.r.n,f.r.d)+' of the '+cx.g[i].pl+' '+cx.r[k].pl+', so '+frHtml(rest,f.r.d)+' of them '+cx.r[m].pl+'. That is '+v[Lf(i,m)]+' of them.',
+      (rest>1?frHtml(1,f.r.d)+' of the group = '+v[Lf(i,m)]+' '+DIVS+' '+rest+' = '+one+', so the group':'The group')+' = '+one+' '+TIMES+' '+f.r.d+' = '+b(v[G(i)])]});
+  }else{
+    /* group i: a count, a fraction of everyone or a percentage */
+    const g=R(v[G(i)],v.T),style=pick(['n','n','f','p']);
+    if(pat===2){
+      given(Lf(j,0),leafCount(j,0));given(Lf(j,1),leafCount(j,1));addLeafFact(i,k,false);
+    }else{
+      if(style==='f'&&g.d<=10){facts.push('<b>'+frHtml(g.n,g.d)+'</b> of the '+cx.who+' '+cx.g[i].are+'.');
+        rules.push({to:G(i),need:['T'],how:()=>[cx.g[i].lab+': find '+frHtml(g.n,g.d)+' of the '+v.T+' '+cx.who+'.',v.T+' '+DIVS+' '+g.d+' '+TIMES+' '+g.n+' = '+b(v[G(i)])]});
+      }else if(style==='p'&&(100*v[G(i)])%v.T===0){const pc=100*v[G(i)]/v.T;facts.push('<b>'+pc+'%</b> of the '+cx.who+' '+cx.g[i].are+'.');
+        rules.push({to:G(i),need:['T'],how:()=>[cx.g[i].lab+': find '+pc+'% of the '+v.T+' '+cx.who+'.',pc+' '+DIVS+' 100 '+TIMES+' '+v.T+' = '+b(v[G(i)])]});
+      }else given(G(i),b(v[G(i)])+' of the '+cx.who+' '+cx.g[i].are+'.');
+      if(pat===1){addLeafFact(i,k,true);addLeafFact(j,pick([0,1]),true);}
+      else{
+        const W=v[Lf(0,k)]+v[Lf(1,k)];
+        facts.push('Altogether, <b>'+W+'</b> '+cx.who+' '+cx.r[k].pl+'.');
+        addLeafFact(i,k,false);
+        rules.push({to:Lf(j,k),need:[Lf(i,k)],how:()=>['Work backwards from the '+W+' '+cx.who+' who '+cx.r[k].pl+' altogether. Take away the '+cx.g[i].pl+'.',W+' '+MINUS+' '+v[Lf(i,k)]+' = '+b(v[Lf(j,k)])]});
+      }
+    }
+  }
+  /* general rules: each pair adds up to the number before it */
+  const sub=(to,whole,part,words)=>rules.push({to:to,need:[whole,part],how:()=>[words,v[whole]+' '+MINUS+' '+v[part]+' = '+b(v[to])]});
+  const add=(to,x,y,words)=>rules.push({to:to,need:[x,y],how:()=>[words,v[x]+' + '+v[y]+' = '+b(v[to])]});
+  [0,1].forEach(a=>{
+    sub(G(a),'T',G(1-a),cx.g[a].lab+': take the '+cx.g[1-a].pl+' away from the total.');
+    add(G(a),Lf(a,0),Lf(a,1),cx.g[a].lab+': add the two numbers on the branches that follow.');
+    [0,1].forEach(c=>sub(Lf(a,c),G(a),Lf(a,1-c),cx.g[a].lab+', '+cx.r[c].lab.toLowerCase()+': the two branches add up to '+v[G(a)]+'.'));
+  });
+  const order=['T','g0','g1','l00','l01','l10','l11'],start=new Set(known),moves=[];
+  while(known.size<7){
+    const r=rules.find(x=>!known.has(x.to)&&x.need.every(n=>known.has(n)));
+    if(!r)return null;
+    known.add(r.to);moves.push({to:r.to,txt:r.how()});
+  }
+  return {v:v,facts:shuffle(facts),start:start,moves:moves,all:new Set(order)};
+}
+function ftProbTree(cx,v){
+  const branches=h=>h===''?[0,1].map(a=>({k:cx.g[a].c,p:{n:v['g'+a],d:v.T}})):[0,1].map(c=>{const a=cx.g[0].c===h?0:1;return {k:cx.r[c].c,p:{n:v['l'+a+c],d:v['g'+a]}};});
+  return treeSvg(buildTree(2,branches,false),{showBr:true,showLeaf:false});
+}
+function genFreq(L){
+  const cx=pick(FT_CTX);
+  const pat=L===1?1:L===2?pick([0,2,3]):pick([1,0,2,3]);
+  const p=ftProblem(cx,pat);if(!p)return null;
+  const v=p.v,blank=new Set();
+  const facts='<ul class="facts">'+p.facts.map(f=>'<li>'+f+'</li>').join('')+'</ul>';
+  const show=new Set(p.start),steps=[];
+  steps.push(stp('Put in the numbers you are told',P('This is a <b>frequency tree</b>: each oval holds a <b>number of '+cx.who+'</b>, not a probability. Start with the total, '+v.T+', and any number you can write straight in.')+freqSvg(cx,v,show,new Set(show))));
+  p.moves.forEach(mv=>{
+    show.add(mv.to);
+    steps.push(stp('Fill in the next oval',P(mv.txt[0])+workBox([mv.txt[1]])+freqSvg(cx,v,new Set(show),new Set([mv.to]))));
+  });
+  const leaves=[v.l00,v.l01,v.l10,v.l11];
+  steps.push(stp('Check the tree',P('Each pair of ovals adds up to the number before it, so the four on the right add up to the total.')+workBox([leaves.join(' + ')+' = <b>'+v.T+'</b> <span class="tick">✓</span>'])));
+  const filled=freqSvg(cx,v,p.all,null);
+  let ask='Complete the frequency tree.',fin=filled,extra='';
+  if(L===3){
+    const c=rnd(0,1),a=rnd(0,1),W=v['l0'+c]+v['l1'+c],n=v['l'+a+c],back=Math.random()<.65;
+    const den=back?W:v['g'+a];
+    const q1='Find the probability that the '+cx.one+' <b>'+cx.r[c].s+'</b>.';
+    const q2=back?'Given that the '+cx.one+' chosen <b>'+cx.r[c].s+'</b>, find the probability that the '+cx.one+' <b>'+cx.g[a].is+'</b>.'
+                 :'Given that the '+cx.one+' chosen <b>'+cx.g[a].is+'</b>, find the probability that the '+cx.one+' <b>'+cx.r[c].s+'</b>.';
+    extra=P('One of the '+cx.who+' is chosen at random.')+P('<b>(a)</b> '+q1)+P('<b>(b)</b> '+q2);
+    steps.push(stp('(a) Out of everyone',P('Add the two ovals labelled <b>'+cx.r[c].lab+'</b>. Everyone could be chosen, so the total goes on the bottom.')+
+      freqSvg(cx,v,p.all,new Set(['l0'+c,'l1'+c,'T']))+workBox([v['l0'+c]+' + '+v['l1'+c]+' = '+W,'P = '+pAns(W,v.T)])+ansBox('(a) '+rHtml(R(W,v.T)))));
+    steps.push(stp('(b) Given that: only look at that group',P('We are told something, so the bottom of the fraction is <b>not</b> the total any more. It is the <b>'+den+'</b> '+cx.who+' in the group we are told about.')+
+      freqSvg(cx,v,p.all,new Set(back?['l0'+c,'l1'+c]:['g'+a]))+
+      P('Of those '+den+', the number we want is <b>'+n+'</b>.')+workBox(['P = '+pAns(n,den)])+ansBox('(b) '+rHtml(R(n,den)))));
+    fin=filled+ansBox('(a) '+pAns(W,v.T))+' '+ansBox('(b) '+pAns(n,den));
+    ask='Complete the frequency tree, then answer (a) and (b).';
+  }
+  const psteps=steps.slice();
+  steps.push(stp('Frequency tree or probability tree?',P('Here is the same information as a <b>probability tree</b>. Compare the two.')+
+    '<table class="vals"><tr><th></th><th>Frequency tree</th><th>Probability tree</th></tr><tr><th>Shows</th><td>how many</td><td>how likely</td></tr><tr><th>Numbers go</th><td>in the ovals</td><td>on the branches</td></tr><tr><th>Each pair adds to</th><td>the number before</td><td>1</td></tr><tr><th>To get the next number</th><td>add or subtract</td><td>multiply along</td></tr></table>'+
+    ftProbTree(cx,v)+P('<span class="hint">'+cx.g[0].c+' = '+cx.g[0].lab+', '+cx.g[1].c+' = '+cx.g[1].lab+', '+cx.r[0].c+' = '+cx.r[0].lab+', '+cx.r[1].c+' = '+cx.r[1].lab+'</span>')));
+  return {q:P(cx.intro(v.T))+facts+P(ask)+extra+freqSvg(cx,v,blank,null),steps:steps,psteps:psteps,fin:fin,
+    key:'ft'+cx.who+pat+JSON.stringify(v),tmpl:'Frequency tree',wide:true,v:v};
+}
+
 /* ================= Section 4: conditional probability ================= */
 const TW_CTX=[
   {intro:'A survey asked students how they travel to school.',rows:['Boys','Girls'],rn:['a boy','a girl'],rp:['is a boy','is a girl'],cols:['Walk','Bus','Car'],cp:['walks to school','travels by bus','travels by car']},
@@ -1092,7 +1251,7 @@ const SECS=[['single','Single events'],['space','Sample spaces'],['tree','Tree d
 const TASKS={
   single:[['fair','Spinners, bags and dice'],['scale','Probability scale'],['biased','Biased outcomes'],['relf','Relative frequency']],
   space:[['list','Listing outcomes'],['sums','Sums'],['prods','Products'],['diffs','Differences']],
-  tree:[['ind','Independent events'],['dep','Without replacement']],
+  tree:[['ind','Independent events'],['dep','Without replacement'],['freq','Frequency trees']],
   cond:[['table','Two-way tables'],['venn','Venn diagrams'],['cgiven','Conditional trees'],['ctree','Two-event trees']]
 };
 const LEVELS={
@@ -1106,6 +1265,7 @@ const LEVELS={
   diffs:[{id:1,lab:'One difference'},{id:2,lab:'Types of number'},{id:3,lab:'Other spinners, harder events'},{id:0,lab:'Mixed'}],
   ind:[{id:1,lab:'Both the same'},{id:2,lab:'Add the paths'},{id:3,lab:'Three events'},{id:0,lab:'Mixed'}],
   dep:[{id:1,lab:'Two counters, one path'},{id:2,lab:'Two counters, more paths'},{id:3,lab:'Three counters'},{id:0,lab:'Mixed'}],
+  freq:[{id:1,lab:'Complete the tree'},{id:2,lab:'Work backwards'},{id:3,lab:'Probability and “given that”'},{id:0,lab:'Mixed'}],
   table:[{id:1,lab:'Reading the table'},{id:2,lab:'Given that'},{id:3,lab:'Missing values'},{id:0,lab:'Mixed'}],
   venn:[{id:1,lab:'Reading the diagram'},{id:2,lab:'Given that'},{id:3,lab:'Build it first'},{id:0,lab:'Mixed'}],
   cgiven:[{id:1,lab:'B given A: read the tree'},{id:2,lab:'B given A: from A and B'},{id:3,lab:'A given B'},{id:0,lab:'Mixed'}],
@@ -1122,6 +1282,7 @@ const WATCH={
   diffs:['Subtract the smaller from the larger so the difference is never negative.','The diagonal of the table is all <b>0</b>.','Count the cells, not the different differences.'],
   ind:['Branches from the same point add up to <b>1</b>.','<b>Multiply</b> along the branches. <b>Add</b> the paths.','"At least one" is often easier as <b>1 '+MINUS+' P(none)</b>.'],
   dep:['Without replacement, the <b>bottom number goes down</b> each time.','The top number goes down too, for the colour just taken.','Check your leaf probabilities add up to <b>1</b>.'],
+  freq:['A frequency tree shows <b>how many</b>. Write whole numbers in the ovals, not probabilities.','Each pair adds up to the number <b>before</b> it: add or subtract, do not multiply.','"Of the girls" means a fraction of the <b>girls</b>, not of everyone.','"Given that" changes the bottom of the fraction to <b>that group</b>.'],
   table:['"Given that" means you only look at <b>one row or column</b>.','The row or column total is the <b>bottom</b> of the fraction.','P(A given B) is usually <b>not</b> the same as P(B given A).'],
   venn:['Numbers in the diagram are <b>counts</b>, so the total is the sum of all four regions.','"Given that" shrinks the group: only count the regions inside it.','The overlap is counted in <b>both</b> circles.'],
   cgiven:['"B given A" means A has <b>already happened</b>: start on the A branch and do not multiply by P(A).','P(B | A) = <b>P(A and B) ÷ P(A)</b>.','P(B | A) is usually <b>not</b> the same as P(A | B): the one you are told about goes on the <b>bottom</b>.'],
@@ -1140,7 +1301,7 @@ function genEx(task,lvl){
   const G={
     fair:()=>genFair(L),scale:()=>genScale(L),biased:()=>genBiased(L),relf:()=>genRelF(L),
     list:()=>genList(L),sums:()=>genGrid('sum',L),prods:()=>genGrid('prod',L),diffs:()=>genGrid('diff',L),
-    ind:()=>genInd(L),dep:()=>genDep(L),table:()=>genTable(L),venn:()=>genVenn(L),ctree:()=>genCTree(L),cgiven:()=>genCGiven(L)
+    ind:()=>genInd(L),dep:()=>genDep(L),freq:()=>genFreq(L),table:()=>genTable(L),venn:()=>genVenn(L),ctree:()=>genCTree(L),cgiven:()=>genCGiven(L)
   }[task];
   ex=make(G);
   ex.tmpl=ex.tmpl&&ex.tmpl!==tmpl?ex.tmpl+': '+tmpl:tmpl;
