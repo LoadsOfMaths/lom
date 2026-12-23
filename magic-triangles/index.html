@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magic Triangles | LoadsOfMaths</title>
+<style>
+:root{--orange:#f28c1e;--blue:#1f6fb5;--grey:#6b6b6b;--ink:#1d2340;--night:#241a4d;--gold:#ffd45c;--green:#2e9e5b;--red:#c62f2f}
+*{box-sizing:border-box}
+body{margin:0;background:#f1eefb;color:var(--ink);font:20px/1.4 'Anak Orang','Trebuchet MS','Segoe UI',Arial,sans-serif}
+h1,h2,button{font-family:'Super Bouncer','Trebuchet MS',Arial,sans-serif}
+header{background:var(--night);color:#fff;text-align:center;padding:10px}
+h1{margin:0;font-size:clamp(1.8rem,5vw,2.8rem);color:var(--gold)}
+header p{margin:0;font-size:1.1rem}
+.brand{background:#fff;text-align:center;font-weight:700;padding:3px;font-size:1rem}
+.o{color:var(--orange)}.g{color:var(--grey)}.b{color:var(--blue)}
+main{max-width:1150px;margin:0 auto;padding:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+button{font-size:1.05rem;min-height:46px;padding:8px 18px;border-radius:30px;border:3px solid var(--night);background:#fff;color:var(--night);cursor:pointer;touch-action:manipulation}
+button.on{background:var(--night);color:#fff}
+.lv button{border-color:var(--orange);color:#9a5200}.lv button.on{background:var(--orange);color:#1d2340}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 3px 12px rgba(36,26,77,.14)}
+h2{margin:0 0 8px;color:var(--blue);font-size:1.4rem}
+svg{display:block;width:100%;max-width:460px;margin:auto}
+.seg{cursor:pointer}
+.rule{text-align:center;font-size:clamp(1.3rem,3vw,1.8rem);font-weight:700;min-height:1.5em;margin:8px 0}
+.hint{color:var(--grey);font-size:.95rem;text-align:center}
+.q{font-size:clamp(1.2rem,2.6vw,1.6rem);margin:0 0 10px}
+.step{background:#f4f2fc;border-left:6px solid var(--blue);border-radius:8px;padding:8px 12px;margin:8px 0}
+.ans{background:#eaf7ef;border-color:var(--green);font-weight:700}
+.warn{background:#fff4e5;border-color:var(--orange)}
+.fb{min-height:1.4em;font-weight:700;margin:6px 0}
+input{font:inherit;width:9em;padding:8px 10px;border:3px solid var(--blue);border-radius:10px}
+.frac{display:inline-block;vertical-align:middle;text-align:center}.frac span{display:block;padding:0 8px}.frac span+span{border-top:3px solid currentColor}
+</style>
+</head>
+<body>
+<header><h1>Magic Triangles</h1><p>Cover the one you want</p></header>
+<div class="brand" id="brand"><span class="o">loads</span><span class="g">of</span><span class="b">maths</span></div>
+<main>
+<div class="row" id="topics"></div>
+<div class="row" id="modes"></div>
+<div class="row lv" id="levels"></div>
+<div class="grid">
+<section class="card">
+<div id="tri"></div>
+<div class="rule" id="rule" aria-live="polite"></div>
+<div class="hint">Tap a corner to cover it</div>
+<div class="row" style="justify-content:center;margin:10px 0 0"><button id="why">Why does it work?</button></div>
+<div id="whybox"></div>
+</section>
+<section class="card" id="work"></section>
+</div>
+</main>
+<script>
+const SHOW_BRANDING=true; // false for a school copy without LoadsOfMaths branding
+if(!SHOW_BRANDING) document.getElementById('brand').remove();
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const rnd=x=>Math.round(x*1000)/1000;
+const n=x=>rnd(x).toLocaleString('en-GB',{maximumFractionDigits:3});
+
+// keys: t = top of triangle, r = the rate (bottom left), b = bottom right
+const T={
+ speed:{tab:'Speed',t:['D','Distance'],r:['S','Speed'],b:['T','Time']},
+ density:{tab:'Density',t:['M','Mass'],r:['D','Density'],b:['V','Volume']},
+ pressure:{tab:'Pressure',t:['F','Force'],r:['P','Pressure'],b:['A','Area']},
+ pop:{tab:'Population density',t:['P','Population'],r:['D','Density'],b:['A','Area']}
+};
+const LEVELS=['1 Whole numbers','2 Decimals','3 Change units','4 Challenge'];
+let topic='speed',mode='teach',level=1,cover=null,score=0,qn=0,Q=null,shown=0,tried=false;
+
+/* ---------- question makers ---------- */
+// unit sets: [top unit, rate unit, bottom unit]
+function values(k,lv){
+ const d=lv===2;
+ if(k==='speed') return {r:d?R(9,35)*2+.5:pick([20,30,40,50,60,70,80]),b:d?pick([1.5,2.5,3.5,4.5]):R(2,6),u:['miles','mph','hours']};
+ if(k==='density') return {r:d?pick([2.7,7.9,8.9,19.3,0.8,11.3]):R(2,12),b:d?pick([20,30,50,150,200,400]):pick([5,10,20,25,30,50]),u:['g','g/cm³','cm³']};
+ if(k==='pressure') return {r:d?pick([12.5,37.5,62.5,80.5]):pick([20,40,50,60,100,150]),b:d?pick([0.4,0.6,1.2,2.4]):R(2,9),u:['N','N/m²','m²']};
+ return {r:d?pick([62.5,135.5,240.5,418.5]):pick([50,80,120,200,250,400]),b:d?pick([12,24,36,48]):pick([5,10,20,30,40]),u:['people','people/km²','km²']};
+}
+function story(k,f,v){
+ const who=pick(['Priya','Callum','Amara','Rhys','Imogen','Tariq']);
+ const [tu,ru,bu]=v.u, t=n(v.t)+' '+tu, r=n(v.r)+' '+ru, b=n(v.b)+' '+bu;
+ if(k==='speed') return {t:`A coach travels at ${r} for ${b}. How far does it go?`,r:`${who}'s train covers ${t} in ${b}. What is its average speed?`,b:`A lorry travels ${t} at ${r}. How long does the journey take?`}[f];
+ if(k==='density') return {t:`A block has a density of ${r} and a volume of ${b}. What is its mass?`,r:`A block has a mass of ${t} and a volume of ${b}. What is its density?`,b:`A piece of metal has a mass of ${t} and a density of ${r}. What is its volume?`}[f];
+ if(k==='pressure') return {t:`A pressure of ${r} acts on an area of ${b}. What is the force?`,r:`A force of ${t} acts on an area of ${b}. What is the pressure?`,b:`A force of ${t} produces a pressure of ${r}. What is the area?`}[f];
+ return {t:`A county has ${r} and an area of ${b}. How many people live there?`,r:`A town has ${t} living in ${b}. What is its population density?`,b:`A district has ${t} and a population density of ${r}. What is its area?`}[f];
+}
+function sum(k,f,v){ // triangle working
+ const x=T[k], N={t:x.t[1],r:x.r[1],b:x.b[1]};
+ const others=['t','r','b'].filter(z=>z!==f);
+ const op=f==='t'?'×':'÷';
+ const ui={t:0,r:1,b:2}[f];
+ return [`Cover <b>${N[f]}</b>. You are left with <b>${N[others[0]]} ${op} ${N[others[1]]}</b>.`,
+         `${N[f]} = ${n(v[others[0]])} ${op} ${n(v[others[1]])}`,
+         `${N[f]} = ${n(v[f])} ${v.u[ui]}`];
+}
+function make(k,lv,f){
+ f=f||pick(['t','r','b']);
+ if(lv===4) return challenge(k);
+ if(lv===3) return convert(k,f);
+ const v=values(k,lv); v.t=rnd(v.r*v.b);
+ return {f,text:story(k,f,v),steps:sum(k,f,v),ans:v[f],unit:v.u[{t:0,r:1,b:2}[f]]};
+}
+function convert(k,f){
+ let v,pre,text,extra;
+ if(k==='speed'){
+  const m=pick([15,30,45,90,150,20,40]), r=pick([24,36,48,60,72]);
+  v={r,b:m/60,t:r*m/60,u:['miles','mph','hours']};
+  if(f==='b'){text=`A cyclist's support van travels ${n(v.t)} miles at ${r} mph. How many minutes does it take?`;
+   return {f,text,steps:[...sum(k,f,{...v}),`Change to minutes: ${n(v.b)} × 60 = ${m} minutes`],ans:m,unit:'minutes'};}
+  pre=`Change the time to hours: ${m} minutes = ${m} ÷ 60 = ${n(v.b)} hours`;
+  text=f==='t'?`A bus travels at ${r} mph for ${m} minutes. How far does it go?`:`A tram travels ${n(v.t)} miles in ${m} minutes. What is its speed in mph?`;
+ }else if(k==='density'){
+  const r=R(2,9), b=pick([200,250,400,500,800]);
+  v={r,b,t:r*b,u:['g','g/cm³','cm³']};
+  if(f==='t'){text=`A statue has volume ${b} cm³ and density ${r} g/cm³. What is its mass in kilograms?`;
+   return {f,text,steps:[...sum(k,f,v),`Change to kilograms: ${n(v.t)} ÷ 1000 = ${n(v.t/1000)} kg`],ans:v.t/1000,unit:'kg'};}
+  pre=`Change the mass to grams: ${n(v.t/1000)} kg × 1000 = ${n(v.t)} g`;
+  text=f==='r'?`A statue has mass ${n(v.t/1000)} kg and volume ${b} cm³. Find its density in g/cm³.`:`A statue has mass ${n(v.t/1000)} kg and density ${r} g/cm³. Find its volume in cm³.`;
+ }else if(k==='pressure'){
+  const [p,q]=pick([[50,40],[80,50],[200,30],[40,25],[120,50]]), A=p*q/10000, r=pick([200,500,800,1500]);
+  v={r,b:A,t:rnd(r*A),u:['N','N/m²','m²']};
+  pre=`Find the area in m²: ${n(p/100)} × ${n(q/100)} = ${n(A)} m²`;
+  text=f==='t'?`A pressure of ${n(r)} N/m² acts on a rectangle ${p} cm by ${q} cm. Find the force.`:
+       f==='r'?`A crate pushes down with ${n(v.t)} N on a base ${p} cm by ${q} cm. Find the pressure in N/m².`:
+       `A force of ${n(v.t)} N gives a pressure of ${n(r)} N/m². Find the area in cm².`;
+  if(f==='b') return {f,text,steps:[...sum(k,f,v),`Change to cm²: ${n(A)} × 10,000 = ${n(A*10000)} cm²`],ans:A*10000,unit:'cm²'};
+ }else{
+  const p=R(3,9), q=pick([2,4,5,8,10]), r=pick([50,120,200,350,500]);
+  v={r,b:p*q,t:r*p*q,u:['people','people/km²','km²']};
+  pre=`Find the area: ${p} × ${q} = ${p*q} km²`;
+  text=f==='t'?`A rectangular region is ${p} km by ${q} km with ${r} people/km². How many people live there?`:
+       f==='r'?`${n(v.t)} people live in a rectangular region ${p} km by ${q} km. Find the population density.`:
+       `A rectangular region has ${n(v.t)} people, ${r} people/km² and is ${p} km wide. How long is it?`;
+  if(f==='b') return {f,text,steps:[...sum(k,f,v),`Length = area ÷ width = ${p*q} ÷ ${p} = ${q} km`],ans:q,unit:'km'};
+ }
+ const s=sum(k,f,v); // conversion comes before the sum
+ return {f,text,steps:[s[0],pre,s[1],s[2]],ans:v[f],unit:v.u[{t:0,r:1,b:2}[f]]};
+}
+function challenge(k){
+ if(k==='speed'){
+  const [s1,t1,s2,t2]=pick([[30,1,60,3],[40,2,70,1],[20,1,50,2],[60,2,35,3],[45,2,60,1]]);
+  const d=s1*t1+s2*t2, t=t1+t2;
+  return {f:'r',text:`A car travels at ${s1} mph for ${t1} h, then at ${s2} mph for ${t2} h. What is its average speed for the whole journey?`,
+   steps:[`Cover <b>Distance</b> for each part: ${s1} × ${t1} = ${s1*t1} miles and ${s2} × ${t2} = ${s2*t2} miles`,`Total distance = ${d} miles, total time = ${t} hours`,`Cover <b>Speed</b>: ${d} ÷ ${t}`,`Average speed = ${n(d/t)} mph`],
+   ans:d/t,unit:'mph',watch:'Do not just average the two speeds. Use total distance ÷ total time.'};
+ }
+ if(k==='density'){
+  const [d1,v1,d2,v2]=pick([[8,30,3,20],[9,20,4,30],[7,40,2,10],[11,10,6,40],[5,60,10,40]]);
+  const m=d1*v1+d2*v2, V=v1+v2;
+  return {f:'r',text:`${v1} cm³ of metal A (${d1} g/cm³) is melted with ${v2} cm³ of metal B (${d2} g/cm³). Find the density of the alloy.`,
+   steps:[`Cover <b>Mass</b> for each: ${d1} × ${v1} = ${d1*v1} g and ${d2} × ${v2} = ${d2*v2} g`,`Total mass = ${m} g, total volume = ${V} cm³`,`Cover <b>Density</b>: ${m} ÷ ${V}`,`Density = ${n(m/V)} g/cm³`],
+   ans:m/V,unit:'g/cm³',watch:'Do not just average the two densities. Use total mass ÷ total volume.'};
+ }
+ if(k==='pressure'){
+  const [a,b,c,F]=pick([[2,3,5,60],[4,5,10,200],[2,5,8,80],[3,4,6,72],[5,6,10,300]]);
+  return {f:'r',text:`A cuboid measures ${a} m by ${b} m by ${c} m and weighs ${F} N. It rests on one face. What is the greatest pressure it can exert on the floor?`,
+   steps:[`Greatest pressure means the <b>smallest</b> face: ${a} × ${b} = ${a*b} m²`,`Cover <b>Pressure</b>: force ÷ area`,`${F} ÷ ${a*b}`,`Pressure = ${n(F/(a*b))} N/m²`],
+   ans:F/(a*b),unit:'N/m²',watch:'Smaller area, bigger pressure.'};
+ }
+ const [d1,a1,d2,a2]=pick([[200,30,450,20],[100,60,350,40],[500,10,80,60],[120,50,320,50],[90,40,240,20]]);
+ const P=d1*a1+d2*a2, A=a1+a2;
+ return {f:'r',text:`Town X covers ${a1} km² with ${d1} people/km². Town Y covers ${a2} km² with ${d2} people/km². Find the population density of the two combined.`,
+  steps:[`Cover <b>Population</b> for each: ${d1} × ${a1} = ${n(d1*a1)} and ${d2} × ${a2} = ${n(d2*a2)}`,`Total population = ${n(P)}, total area = ${A} km²`,`Cover <b>Density</b>: ${n(P)} ÷ ${A}`,`Density = ${n(P/A)} people/km²`],
+  ans:P/A,unit:'people/km²',watch:'Do not just average the two densities. Use total people ÷ total area.'};
+}
+
+/* ---------- triangle ---------- */
+function drawTri(){
+ const x=T[topic];
+ const seg=(k,pts,cx,cy,fill)=>{
+  const c=cover===k;
+  return `<g class="seg" data-k="${k}" tabindex="0" role="button" aria-label="Cover ${x[k][1]}">
+  <polygon points="${pts}" fill="${fill}" stroke="#241a4d" stroke-width="6" stroke-linejoin="round"/>
+  <text x="${cx}" y="${cy}" text-anchor="middle" font-size="58" font-weight="700" fill="#1d2340">${x[k][0]}</text>
+  <text x="${cx}" y="${cy+28}" text-anchor="middle" font-size="19" fill="#1d2340">${x[k][1]}</text>
+  ${c?`<circle cx="${cx}" cy="${cy-6}" r="62" fill="#241a4d"/><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="58" fill="#ffd45c">?</text>`:''}</g>`;};
+ const op=(o,X,Y)=>`<circle cx="${X}" cy="${Y}" r="21" fill="#fff" stroke="#241a4d" stroke-width="4"/><text x="${X}" y="${Y+11}" text-anchor="middle" font-size="34" font-weight="700" fill="#1d2340">${o}</text>`;
+ $('tri').innerHTML=`<svg viewBox="0 0 440 370">
+ ${seg('t','220,10 325,190 115,190',220,125,'#ffd45c')}
+ ${seg('r','115,190 220,190 220,360 16,360',132,282,'#9fd3ff')}
+ ${seg('b','220,190 325,190 424,360 220,360',308,282,'#ffb3a1')}
+ ${op('÷',115,190)}${op('÷',325,190)}${op('×',220,315)}</svg>`;
+ $('tri').querySelectorAll('.seg').forEach(g=>{
+  g.onclick=()=>tapped(g.dataset.k);
+  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapped(g.dataset.k);}};
+ });
+ const N=k=>x[k][1];
+ $('rule').innerHTML=!cover?'':cover==='t'?`${N('t')} = ${N('r')} × ${N('b')}`:
+  `${N(cover)} = <span class="frac"><span>${N('t')}</span><span>${N(cover==='r'?'b':'r')}</span></span>`;
+}
+function tapped(k){
+ cover=cover===k&&mode==='teach'?null:k; drawTri();
+ if(mode==='practise'&&level<4&&Q&&!shown){
+  const ok=k===Q.f, el=$('cov'); if(el){el.textContent=ok?'✓ Right one covered. Now work it out.':'✗ Read again: which one is the question asking for?';el.style.color=ok?'var(--green)':'var(--red)';}
+ }
+}
+$('why').onclick=()=>{
+ const box=$('whybox'); if(box.innerHTML){box.innerHTML='';return;}
+ const x=T[topic],t=x.t[1],r=x.r[1],b=x.b[1];
+ box.innerHTML=`<div class="step">Start with what ${topic==='pop'?'population density':r.toLowerCase()} means:<br><b>${r} = ${t} ÷ ${b}</b></div>
+ <div class="step">Multiply both sides by ${b}:<br><b>${r} × ${b} = ${t}</b></div>
+ <div class="step">Now divide both sides by ${r}:<br><b>${b} = ${t} ÷ ${r}</b></div>
+ <div class="step warn">The triangle is a shortcut for rearranging this one formula.</div>`;
+};
+
+/* ---------- right-hand panel ---------- */
+function stepsHtml(){
+ let h=Q.steps.slice(0,shown).map((s,i)=>`<div class="step${i===Q.steps.length-1?' ans':''}">${s}</div>`).join('');
+ if(shown===Q.steps.length&&Q.watch) h+=`<div class="step warn"><b>Watch out!</b> ${Q.watch}</div>`;
+ return h;
+}
+function teach(){
+ $('work').innerHTML=`<h2>Worked example</h2><p class="q">${Q.text}</p>${stepsHtml()}
+ <div class="row">${shown<Q.steps.length?'<button id="next" class="on">Next step</button>':''}<button id="new">New example</button></div>`;
+ if($('next')) $('next').onclick=()=>{shown++; if(level<4){cover=Q.f;drawTri();} teach();};
+ $('new').onclick=()=>fresh();
+}
+function practise(){
+ if(qn>6){$('work').innerHTML=`<h2>Finished!</h2><p class="q">You scored <b>${score} out of 6</b>.</p><button id="again" class="on">Play again</button>`;$('again').onclick=()=>reset();return;}
+ $('work').innerHTML=`<h2>Question ${qn} of 6 · Score ${score}</h2><p class="q">${Q.text}</p>
+ <div class="fb" id="cov">${level<4&&!shown?'First, cover the one you want.':''}</div>
+ ${shown?'':`<div class="row"><input id="in" inputmode="decimal" autocomplete="off" aria-label="Your answer"><b>${Q.unit}</b><button id="chk" class="on">Check</button><button id="rev">Reveal answer</button></div>`}
+ <div class="fb" id="fb"></div>${stepsHtml()}
+ ${shown?`<div class="row"><button id="nq" class="on">${qn<6?'Next question':'See score'}</button></div>`:''}`;
+ const reveal=(msg,col)=>{shown=Q.steps.length; if(level<4){cover=Q.f;drawTri();} practise(); $('fb').textContent=msg; $('fb').style.color=col;};
+ if($('chk')){
+  const check=()=>{
+   const raw=$('in').value.replace(/[,\s]/g,''), v=Number(raw);
+   if(!raw||!isFinite(v)){$('fb').textContent='Type a number first.';return;}
+   if(Math.abs(v-Q.ans)<0.005){if(!tried)score++;reveal(tried?'✓ Correct this time!':'✓ Correct!','var(--green)');}
+   else{tried=true;$('fb').textContent='✗ Not yet. Check your × or ÷, and your units.';$('fb').style.color='var(--red)';}
+  };
+  $('chk').onclick=check; $('in').onkeydown=e=>{if(e.key==='Enter')check();};
+  $('rev').onclick=()=>reveal('Here is the working.','var(--blue)');
+ }
+ if($('nq')) $('nq').onclick=()=>{qn++; if(qn>6){practise();return;} fresh(true);};
+}
+function fresh(keep){
+ shown=0;tried=false;cover=null;
+ const old=Q&&Q.text; let i=0; do{Q=make(topic,level);}while(Q.text===old&&++i<20);
+ drawTri(); mode==='teach'?teach():practise();
+}
+function reset(){score=0;qn=1;$('whybox').innerHTML='';fresh();}
+function bar(id,items,cur,set){
+ $(id).innerHTML=items.map(([k,l])=>`<button data-k="${k}" class="${String(k)===String(cur)?'on':''}" aria-pressed="${String(k)===String(cur)}">${l}</button>`).join('');
+ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.k);bars();reset();});
+}
+function bars(){
+ bar('topics',Object.entries(T).map(([k,v])=>[k,v.tab]),topic,k=>topic=k);
+ bar('modes',[['teach','Teach it'],['practise','Practise it']],mode,k=>mode=k);
+ bar('levels',LEVELS.map((l,i)=>[i+1,l]),level,k=>level=+k);
+}
+bars();reset();
+</script>
+</body>
+</html>

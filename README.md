@@ -59,6 +59,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Keep Left | `keep-left/` |
 | Loads of Frames | `loads-of-frames/` |
 | Lucky Duck | `lucky-duck/` |
+| Magic Triangles | `magic-triangles/` |
 | Maze Munch Maths | `maze-munch-maths/` |
 | Metric Units | `metric-units/` |
 | Millionaire | `millionaire/` |
