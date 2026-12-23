@@ -1555,10 +1555,13 @@ function freqEntry(x,f){
 }
 function resultSteps(o,reads){
   const lines=oneVarLines(o),at=l=>lines.findIndex(q=>q[0]===l);
-  const view=(mark,l)=>()=>listLCD(lines.slice(Math.min(Math.max(0,at(l)-2),lines.length-6)).slice(0,6),mark);
+  const page=l=>Math.floor(at(l)/6),view=(mark,p)=>()=>listLCD(lines.slice(p*6,p*6+6),mark);   // ▼ jumps six lines at a time
+  let now=0;
   return[st('OK','With all the data in, press <b>OK</b> (<b>EXE</b> works too).',()=>menuLCD('',['1-Var Results','Statistics Calc'],0)),
-    st('OK','Choose <b>1-Var Results</b>.',view([],'x̄')),
-    ...reads.map(([l,say])=>st(at(l)<3?'read':'▼ scroll',at(l)<3?say:'Scroll down with <b>▼</b>. '+say,view([l],l)))];
+    st('OK','Choose <b>1-Var Results</b>.',view([],0)),
+    ...reads.map(([l,say])=>{const p=page(l),n=p-now;now=p;
+      const times=Math.abs(n)>1?' '+(Math.abs(n)===2?'twice':Math.abs(n)+' times'):'',key=n<0?'▲':'▼';
+      return st(n?key+(times?' ×'+Math.abs(n):''):'read',n?'Press <b>'+key+'</b>'+times+' to jump '+(n<0?'back':'on')+'. '+say:say,view([l],p));})];
 }
 function walk(el,ask,steps){
   let i=0;
