@@ -26,6 +26,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | Circle Theorems | `circle-theorems/` |
 | Classic Puzzles | `classic-puzzles/` |
 | CodeMaker | `codemaker/` |
+| Congruence Tester | `congruence-tester/` |
 | Construction Lab | `construction-lab/` |
 | Count Protracula's Coffin Quiz | `coffin-quiz/` |
 | Dance Floor Filler | `dance-floor-filler/` |
