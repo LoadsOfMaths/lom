@@ -1058,15 +1058,17 @@ function modInverse(e, phi){
 /* Curated pairs of small primes, all giving n = p×q ≥ 26 so every letter A-Z
    gets its own number, while keeping the arithmetic classroom-friendly. */
 const RSA_PQ_OPTIONS = [
-  {p:3,q:11}, {p:3,q:13}, {p:5,q:7}, {p:5,q:11}, {p:7,q:11}, {p:5,q:13}, {p:3,q:17}, {p:7,q:13}
+  {p:3,q:11}, {p:5,q:11}, {p:7,q:11}, {p:5,q:13}, {p:3,q:17}, {p:7,q:13}
 ];
 function pickValidE(phi){
-  let e, attempts = 0;
-  do {
-    e = randomInt(2, phi - 1);
-    attempts++;
-  } while (gcd(e, phi) !== 1 && attempts < 100);
-  return e;
+  // e must share no factor with phi, and e² must not leave remainder 1,
+  // otherwise the private key d comes out the same as the public key e.
+  // (So no prime pair with phi = 24 above: every e there gives d = e.)
+  const choices = [];
+  for (let e = 2; e < phi; e++){
+    if (gcd(e, phi) === 1 && (e * e) % phi !== 1) choices.push(e);
+  }
+  return choices[randomInt(0, choices.length - 1)];
 }
 function generateRSAKeys(){
   const {p, q} = RSA_PQ_OPTIONS[Math.floor(Math.random() * RSA_PQ_OPTIONS.length)];
@@ -1091,6 +1093,9 @@ function encodeAlg12(plaintext, params){
     throw new Error(`e = ${e} won't work as a public exponent \u2014 it must share no common factors with \u03c6(n) = ${phi}. Try a different value, or click "New primes & exponent".`);
   }
   const d = modInverse(e, phi);
+  if (d === e){
+    throw new Error(`e = ${e} makes the private key d the same as the public key, so the code would not be secret. Try a different value, or click "New primes & exponent".`);
+  }
   const trueLetters = stripToLetters(plaintext);
   if (!trueLetters){
     throw new Error('Please include some letters in your message.');
@@ -1853,6 +1858,10 @@ function updateRsaKeyInfo(params){
     return;
   }
   const d = modInverse(params.e, phi);
+  if (d === params.e){
+    el.innerHTML = `<span class="warning">\u26a0 e = ${params.e} makes the private key d = ${d}, the same as the public key. Try another value.</span>`;
+    return;
+  }
   el.innerHTML = `n = ${n}, \u03c6(n) = ${phi}, private key d = ${d} — valid key pair.`;
 }
 
