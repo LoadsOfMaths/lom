@@ -569,15 +569,23 @@ function solveQ(p,q,op){
 function sketchSVG(q,solved){
   const{p,q:r,op}=q,W=700,H=380,ml=40,mr=40;
   const lo=Math.min(p,r,0),hi=Math.max(p,r,0),span=Math.max(hi-lo,2),pad=Math.max(1.5,span*.35);
-  const xl=lo-pad,xr=hi+pad,X=x=>ml+(x-xl)/(xr-xl)*(W-ml-mr);
+  let xl=lo-pad,xr=hi+pad,X=x=>ml+(x-xl)/(xr-xl)*(W-ml-mr);
   const fx=x=>(x-p)*(x-r),edge=Math.max(fx(xl),fx(xr)),depth=p===r?0:((r-p)/2)**2;
   let ys=150/edge;if(depth>0){ys=Math.max(ys,60/depth);ys=Math.min(ys,120/depth);}
-  const Y0=215,Y=v=>Y0-v*ys,sol=solveQ(p,r,op),incl=!strict(op);
+  const Y0=215,Y=v=>Y0-v*ys;
+  let axX=X(0),left=false;
+  if(p*r>0){ /* both roots the same side of 0: a sketch, so the y-axis is not placed to scale */
+    const C=p>0?380:320,U=p===r?150:160,m=p===r?40:200/(r-p),mid=(p+r)/2;
+    left=p<0;axX=left?C+U:C-U;
+    X=x=>C+(x-mid)*m;xl=mid+(ml-C)/m;xr=mid+(W-mr-C)/m;
+    ys=p===r?140/(U/m)**2:90/depth;
+  }
+  const sol=solveQ(p,r,op),incl=!strict(op);
   const curve=(a,b)=>{let d='';const n=Math.max(30,Math.round(120*(b-a)/(xr-xl)));for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(fx(x)).toFixed(1)+' ';}return d;};
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sketch of the quadratic"><defs><clipPath id="cp"><rect x="0" y="6" width="${W}" height="${H-10}"/></clipPath></defs>`;
   s+=`<line x1="12" y1="${Y0}" x2="${W-10}" y2="${Y0}" stroke="${INK}" stroke-width="3"/><polygon points="${W-3},${Y0} ${W-18},${Y0-8} ${W-18},${Y0+8}" fill="${INK}"/>`;
-  s+=`<line x1="${X(0)}" y1="${H-6}" x2="${X(0)}" y2="10" stroke="${INK}" stroke-width="3"/><polygon points="${X(0)},3 ${X(0)-8},18 ${X(0)+8},18" fill="${INK}"/>`;
-  s+=`<text x="${W-12}" y="${Y0+28}" font-size="22" font-style="italic" fill="${INK}">x</text><text x="${X(0)+12}" y="26" font-size="22" font-style="italic" fill="${INK}">y</text>`;
+  s+=`<line x1="${axX}" y1="${H-6}" x2="${axX}" y2="10" stroke="${INK}" stroke-width="3"/><polygon points="${axX},3 ${axX-8},18 ${axX+8},18" fill="${INK}"/>`;
+  s+=`<text x="${W-12}" y="${Y0+28}" font-size="22" font-style="italic" fill="${INK}">x</text><text x="${axX+(left?-24:12)}" y="26" font-size="22" font-style="italic" fill="${INK}">y</text>`;
   s+=`<g clip-path="url(#cp)"><path d="${curve(xl,xr)}" fill="none" stroke="${BLUE}" stroke-width="5" stroke-linecap="round"/>`;
   if(solved){
     const hl=[];
@@ -595,7 +603,7 @@ function sketchSVG(q,solved){
     const anchor=p===r?'middle':(i===0?'end':'start'),dx=p===r?0:(i===0?-12:12);
     s+=`<text x="${X(rt)+dx}" y="${Y0+34}" font-size="26" font-weight="bold" text-anchor="${anchor}" fill="${INK}" stroke="#fff" stroke-width="5" paint-order="stroke">${f(rt)}</text>`;
   });
-  if(q.c!==0){const cy=Y(q.c);if(cy>14&&cy<H-12)s+=`<circle cx="${X(0)}" cy="${cy}" r="7" fill="${BLUE}" stroke="#fff" stroke-width="3"/><text x="${X(0)+12}" y="${cy+(q.c>0?-4:22)}" font-size="20" fill="${BLUE}" stroke="#fff" stroke-width="4" paint-order="stroke">(0, ${f(q.c)})</text>`;}
+  if(q.c!==0){const cy=p*r>0?Y0-140:Y(q.c),lft=left||(q.c<0&&p+r>0);if(cy>14&&cy<H-12)s+=`<circle cx="${axX}" cy="${cy}" r="7" fill="${BLUE}" stroke="#fff" stroke-width="3"/><text x="${axX+(lft?-12:12)}" y="${cy+(q.c>0?-4:22)}" text-anchor="${lft?'end':'start'}" font-size="20" fill="${BLUE}" stroke="#fff" stroke-width="4" paint-order="stroke">(0, ${f(q.c)})</text>`;}
   return s+'</svg>';
 }
 function quadSteps(q){return q.lv===1?['roots','sketch','solution']:['factorise','roots','sketch','solution'];}
