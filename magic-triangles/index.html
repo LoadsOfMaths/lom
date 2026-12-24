@@ -90,6 +90,14 @@ function story(k,f,v){
  if(k==='pressure') return {t:`A pressure of ${r} acts on an area of ${b}. What is the force?`,r:`A force of ${t} acts on an area of ${b}. What is the pressure?`,b:`A force of ${t} produces a pressure of ${r}. What is the area?`}[f];
  return {t:`A county has ${r} and an area of ${b}. How many people live there?`,r:`A town has ${t} living in ${b}. What is its population density?`,b:`A district has ${t} and a population density of ${r}. What is its area?`}[f];
 }
+// stacked fraction, so that 20 and 40 minutes stay exact in the working
+const fr=(a,b)=>b===1?`${a}`:`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function hrs(m){ // m minutes as a fraction of an hour, with the decimal in brackets
+ const g=gcd(m,60), a=m/g, b=60/g;
+ const dec=m===20?'0.3\u0307':m===40?'0.6\u0307':n(m/60); // dot shows a recurring decimal
+ return {a,b,text:`<span style="white-space:nowrap">${fr(a,b)} ${a>b?'hours':'hour'} (${dec})</span>`};
+}
 function sum(k,f,v){ // triangle working
  const x=T[k], N={t:x.t[1],r:x.r[1],b:x.b[1]};
  const others=['t','r','b'].filter(z=>z!==f);
@@ -111,10 +119,14 @@ function convert(k,f){
  if(k==='speed'){
   const m=pick([15,30,45,90,150,20,40]), r=pick([24,36,48,60,72]);
   v={r,b:m/60,t:r*m/60,u:['miles','mph','hours']};
-  if(f==='b'){text=`A cyclist's support van travels ${n(v.t)} miles at ${r} mph. How many minutes does it take?`;
-   return {f,text,steps:[...sum(k,f,{...v}),`Change to minutes: ${n(v.b)} × 60 = ${m} minutes`],ans:m,unit:'minutes'};}
-  pre=`Change the time to hours: ${m} minutes = ${m} ÷ 60 = ${n(v.b)} hours`;
-  text=f==='t'?`A bus travels at ${r} mph for ${m} minutes. How far does it go?`:`A tram travels ${n(v.t)} miles in ${m} minutes. What is its speed in mph?`;
+  const h=hrs(m), cov=sum(k,f,v)[0];
+  if(f==='b') return {f,text:`A cyclist's support van travels ${n(v.t)} miles at ${r} mph. How many minutes does it take?`,
+   steps:[cov,`Time = ${n(v.t)} ÷ ${r}`,`Time = ${h.text}`,`Change to minutes: ${fr(h.a,h.b)} × 60 = ${m} minutes`],ans:m,unit:'minutes'};
+  pre=`Change the time to hours: ${m} minutes = ${fr(m,60)} = ${h.text}`;
+  if(f==='t') return {f,text:`A bus travels at ${r} mph for ${m} minutes. How far does it go?`,
+   steps:[cov,pre,`Distance = ${r} × ${fr(h.a,h.b)}`,`Distance = ${n(v.t)} miles`],ans:v.t,unit:'miles'};
+  return {f,text:`A tram travels ${n(v.t)} miles in ${m} minutes. What is its speed in mph?`,
+   steps:[cov,pre,`Speed = ${n(v.t)} ÷ ${fr(h.a,h.b)}`,`Speed = ${n(v.t)} × ${fr(h.b,h.a)}`,`Speed = ${r} mph`],ans:r,unit:'mph'};
  }else if(k==='density'){
   const r=R(2,9), b=pick([200,250,400,500,800]);
   v={r,b,t:r*b,u:['g','g/cm³','cm³']};
