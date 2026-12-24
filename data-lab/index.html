@@ -109,6 +109,14 @@
   .stepin h3{margin:0 0 6px;color:var(--navy);font-size:1.2rem}
   .stepin p{margin:6px 0}
   .warn{background:#fff7e0;border:2px dashed var(--amber);border-radius:10px;padding:8px 12px;margin:8px 0}
+  .tswrap svg{width:100%;height:auto;display:block;background:#fff;touch-action:manipulation;cursor:crosshair}
+  .tswrap svg text{font-size:14px;fill:var(--ink)}
+  .tstab{border-collapse:collapse;margin:6px 0;max-width:100%}
+  .tstab th,.tstab td{border:2px solid var(--line);padding:5px 9px;text-align:center}
+  .tstab th{background:#eef3fb;color:var(--navy)}
+  .tsscroll{overflow-x:auto}
+  @media (max-width:500px){.tstab{font-size:14px}.tstab th,.tstab td{padding:4px 4px}}
+  .tsq{padding:10px 0;border-bottom:1px solid var(--line)}.tsq p{margin:0 0 8px}
   .okmsg{color:var(--green);font-weight:800;font-size:1.15rem}
   .fmsg{margin-top:8px;font-weight:700}
   .fmsg.bad{color:#b91c1c}.fmsg.good{color:var(--green)}
@@ -302,7 +310,7 @@
 <body>
 <header>
   <div class="hrow">
-    <h1>Data Lab <small>Averages · Frequency tables · Graphs · Correlation · Sampling</small></h1>
+    <h1>Data Lab <small>Averages · Frequency tables · Graphs · Correlation · Time series · Sampling</small></h1>
     <button class="gear" id="openSet">⚙ Settings</button>
   </div>
   <div class="tabs" id="tabs">
@@ -313,6 +321,7 @@
     <button class="tab" data-tab="gdisc">Grouped Frequency Table</button>
     <button class="tab" data-tab="cont">Continuous Data</button>
     <button class="tab" data-tab="biv">Bivariate Data</button>
+    <button class="tab" data-tab="ts">Time Series</button>
     <button class="tab" data-tab="samp">Sampling</button>
   </div>
 </header>
@@ -647,6 +656,11 @@
     </div>
   </section>
   <!-- SAMPLING -->
+  <section class="panel" id="p-ts">
+    <div class="card"><div class="row"><span class="seg" id="tsSeg"><button data-s="draw" class="on">Draw the graph</button><button data-s="read">Read the graph</button><button data-s="use">When to use it</button></span>
+    <select id="tsCtx" aria-label="Context"></select><button class="btn go" id="tsNew">New data</button></div></div>
+    <div id="tsBody"></div>
+  </section>
   <section class="panel" id="p-samp">
     <div class="card"><div class="row"><span class="seg" id="smSeg"><button data-s="rand" class="on">Random sampling</button><button data-s="strat">Stratified sampling</button><button data-s="cap">Capture-recapture</button></span></div></div>
     <div id="smBody"></div>
@@ -5963,6 +5977,180 @@
   });
   $("optFF").addEventListener("change",draw);
   newRand();newStrat();newCap();draw();
+})();
+</script>
+<script>
+/* ---------- Time Series tab: line graphs for time series data ---------- */
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id)};
+  function ri(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+  function pick(a){return a[ri(0,a.length-1)]}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=ri(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function ffOn(){return $("optFF").checked}
+  function nf(v){return v.toLocaleString("en-GB")}
+  var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  /* maj = labelled gridline; every value is a multiple of maj/5 */
+  var CTX=[
+    {id:"ice",name:"Ice cream van sales",title:"Ice creams sold by a van each quarter",y:"Ice creams sold",unit:"ice creams",kind:"q",maj:500,shape:[.45,1,1.5,.55],base:1800,trend:[60,140]},
+    {id:"gas",name:"Household gas use",title:"Gas used by a household each quarter",y:"Gas used (kWh)",unit:"kWh",kind:"q",maj:1000,shape:[1.6,.7,.3,1.2],base:3400,trend:[-90,-40]},
+    {id:"castle",name:"Castle visitors",title:"Visitors to a castle each month",y:"Visitors",unit:"visitors",kind:"m",maj:1000,shape:[.3,.4,.6,.9,1.1,1.2,1.6,1.8,1,.8,.4,.6],base:3000,trend:[0,0]},
+    {id:"roll",name:"School roll",title:"Number of students at a school",y:"Students",unit:"students",kind:"y",maj:200,base:850,trend:[30,70]},
+    {id:"lib",name:"Library loans",title:"Books loaned by a town library each year",y:"Books loaned (thousands)",unit:"thousand books",kind:"y",maj:10,base:74,trend:[-6,-3]},
+    {id:"temp",name:"Temperature in a day",title:"Temperature in a school garden",y:"Temperature (°C)",unit:"°C",kind:"h",maj:5,vals:[8,9,11,13,16,18,19,19,17,15],trend:[0,0]}
+  ];
+  var sub="draw",body=$("tsBody"),D,pts,checked,joined,Q,U;
+  /* redraw the data until highest, lowest and biggest rise are each unique, so those questions have one answer */
+  function make(){
+    for(var t=0;t<200;t++){build();var v=D.v,d=v.slice(1).map(function(y,k){return y-v[k]});
+      if([Math.max.apply(null,v),Math.min.apply(null,v)].every(function(x){return v.indexOf(x)===v.lastIndexOf(x)})&&d.indexOf(Math.max.apply(null,d))===d.lastIndexOf(Math.max.apply(null,d)))break}
+    pts=D.v.map(function(){return null});checked=false;joined=false;makeQs();
+  }
+  function build(){
+    var c=CTX[+$("tsCtx").value],step=c.maj/5,v=[],lab=[],top=[],i,tr=ri(c.trend[0],c.trend[1]),y0=ri(2016,2019);
+    function snap(x){return Math.max(step,Math.round(x/step)*step)}
+    if(c.kind==="q"){for(i=0;i<12;i++){v.push(snap(c.base*c.shape[i%4]+tr*i*(c.shape[i%4])+ri(-2,2)*step));lab.push("Q"+(i%4+1));top.push(String(2023+Math.floor(i/4)))}}
+    else if(c.kind==="m"){for(i=0;i<12;i++){v.push(snap(c.base*c.shape[i]+ri(-2,2)*step));lab.push(MONTHS[i]);top.push("2025")}}
+    else if(c.kind==="y"){for(i=0;i<8;i++){v.push(snap(c.base+tr*i+ri(-1,1)*step));lab.push(String(y0+i))}}
+    else{var off=ri(-2,3);for(i=0;i<10;i++){v.push(c.vals[i]+off+ri(-1,1)*(i%3===0?1:0));lab.push((8+i)+":00")}}
+    var max=Math.ceil(Math.max.apply(null,v)*1.1/c.maj)*c.maj;
+    D={c:c,v:v,lab:lab,top:top,n:v.length,step:step,max:max};
+  }
+  /* full name of point i */
+  function when(i){var c=D.c;return c.kind==="q"?"Q"+(i%4+1)+" "+D.top[i]:c.kind==="m"?D.lab[i]+" 2025":D.lab[i]}
+  function table(){
+    var narrow=body.clientWidth<560;
+    function t(a,b){var h="<div class='tsscroll'><table class='tstab'><tr><th>Time</th>",i;for(i=a;i<b;i++)h+="<th>"+(narrow&&D.c.kind==="m"?D.lab[i]:when(i))+"</th>";h+="</tr><tr><th>"+D.c.y+"</th>";for(i=a;i<b;i++)h+="<td>"+nf(D.v[i])+"</td>";return h+"</tr></table></div>"}
+    var h="",a,i;
+    if(D.c.kind==="q"){h="<div class='tsscroll'><table class='tstab'><tr><th>"+(narrow?"Year":D.c.y)+"</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>";
+      for(a=0;a<D.n;a+=4){h+="<tr><th>"+D.top[a]+"</th>";for(i=a;i<a+4;i++)h+="<td>"+nf(D.v[i])+"</td>";h+="</tr>"}return h+"</table></div>"+(narrow?"<p class='hint'>Values: "+D.c.y.toLowerCase()+"</p>":"")}
+    var k=narrow?4:D.c.kind==="y"?8:6;for(a=0;a<D.n;a+=k)h+=t(a,Math.min(D.n,a+k));return h;
+  }
+  var geo;
+  function graph(vals,opts){
+    var W=Math.max(320,Math.min(920,(body.clientWidth||900)-34)),H=Math.round(Math.max(330,Math.min(440,W*.56))),l=62,r=12,t=12,b=D.c.kind==="h"||D.c.kind==="y"?56:62;
+    var pw=W-l-r,ph=H-t-b,dx=pw/D.n;geo={W:W,H:H,l:l,t:t,ph:ph,dx:dx};
+    function X(i){return l+dx*(i+.5)}function Y(v){return t+ph-ph*v/D.max}
+    var h="<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+D.c.title+"'>",i,v,m=Math.round(D.max/D.step);
+    for(i=0;i<=m;i++){v=i*D.step;h+="<line x1='"+l+"' x2='"+(W-r)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' stroke='"+(i%5?"#e6ecf5":"#b9c8de")+"' stroke-width='1'/>";if(i%5===0)h+="<text x='"+(l-7)+"' y='"+(Y(v)+5)+"' text-anchor='end'>"+nf(v)+"</text>"}
+    var narrow=dx<40;
+    for(i=0;i<D.n;i++){
+      h+="<line x1='"+X(i)+"' x2='"+X(i)+"' y1='"+t+"' y2='"+(t+ph)+"' stroke='#d5dfee'/>";
+      var s=D.lab[i];if(narrow&&D.c.kind==="q")s=s.slice(1);if(narrow&&D.c.kind==="m")s=s.charAt(0);if(narrow&&D.c.kind==="y")s="’"+s.slice(2);if(narrow&&D.c.kind==="h")s=s.split(":")[0];
+      h+="<text x='"+X(i)+"' y='"+(t+ph+18)+"' text-anchor='middle'>"+s+"</text>";
+      if(D.c.kind==="q"&&i%4===0){h+="<text x='"+(l+dx*(i+2))+"' y='"+(t+ph+36)+"' text-anchor='middle' style='font-weight:700'>"+D.top[i]+"</text>";if(i)h+="<line x1='"+(l+dx*i)+"' x2='"+(l+dx*i)+"' y1='"+(t+ph)+"' y2='"+(t+ph+38)+"' stroke='#64748b'/>"}
+    }
+    h+="<line x1='"+l+"' x2='"+l+"' y1='"+t+"' y2='"+(t+ph)+"' stroke='#12355b' stroke-width='2'/><line x1='"+l+"' x2='"+(W-r)+"' y1='"+(t+ph)+"' y2='"+(t+ph)+"' stroke='#12355b' stroke-width='2'/>";
+    h+="<text x='"+(l+pw/2)+"' y='"+(H-4)+"' text-anchor='middle' style='font-weight:700'>"+(D.c.kind==="h"?"Time of day":D.c.kind==="y"?"Year":D.c.kind==="m"?"Month (2025)":"Quarter")+"</text>";
+    h+="<text transform='translate(13 "+(t+ph/2)+") rotate(-90)' text-anchor='middle' style='font-weight:700'>"+D.c.y+"</text>";
+    if(opts.join){var d="";for(i=0;i<D.n;i++)d+=(i?"L":"M")+X(i)+" "+Y(vals[i]);h+="<path d='"+d+"' fill='none' stroke='#2563eb' stroke-width='2.5'/>"}
+    for(i=0;i<D.n;i++)if(vals[i]!==null){var col=opts.mark?(vals[i]===D.v[i]?"#16a34a":"#dc2626"):"#12355b";
+      h+="<path d='M"+(X(i)-6)+" "+(Y(vals[i])-6)+"l12 12M"+(X(i)+6)+" "+(Y(vals[i])-6)+"l-12 12' stroke='"+col+"' stroke-width='3' fill='none'/>"}
+    return h+"</svg>";
+  }
+  function head(){return "<h2>"+D.c.title+"</h2>"}
+  function drawDraw(msg,ok){
+    var left=pts.filter(function(x){return x===null}).length;
+    var h="<div class='card'>"+head()+table()+"</div><div class='card'><p>"+(joined?"A <b>time series graph</b>: time goes along the horizontal axis, and the points are joined in order with straight lines.":"Tap the grid to plot each value. Tap again in the same column to move a cross. Then check, and join the points.")+"</p><div class='tswrap' id='tsG'>"+graph(pts,{join:joined,mark:checked})+"</div><div class='row' style='margin-top:10px'>";
+    if(!joined){h+="<button class='btn' data-a='check'>Check my points</button><button class='btn go' data-a='join'>Join with straight lines</button><button class='btn sec' data-a='clear'>Clear graph</button>";if(ffOn())h+="<button class='btn sec' data-a='ff'>🛟 Plot the next point for me</button>"}
+    else h+="<button class='btn go' data-a='goread'>Next: read the graph →</button>";
+    h+="</div><div class='fb "+(ok?"good":"bad")+"' id='tsFb' aria-live='polite'>"+(msg||(left&&!joined?left+" point"+(left>1?"s":"")+" still to plot.":""))+"</div></div>";
+    body.innerHTML=h;
+  }
+  /* ---- questions about the graph ---- */
+  function makeQs(){
+    var v=D.v,n=D.n,c=D.c,u=c.unit,i;Q=[];
+    function un(x){return u==="°C"?nf(x)+" °C":nf(x)+" "+u}
+    function num(q,a,why){Q.push({t:"n",q:q,a:a,why:why})}
+    function mc(q,opts,a,why,keep){Q.push({t:"m",q:q,o:keep?opts:shuffle(opts.slice()),a:a,why:why})}
+    i=ri(0,n-1);num("What was the value for "+when(i)+"? ("+u+")",v[i],"Go up from "+when(i)+" to the cross, then across to the vertical axis: "+un(v[i])+".");
+    var hi=Math.max.apply(null,v),lo=Math.min.apply(null,v),wantHi=ri(0,1)===0,x=wantHi?hi:lo;
+    if(v.filter(function(y){return y===x}).length===1){var at=v.indexOf(x),o=shuffle(v.map(function(_,k){return k}).filter(function(k){return k!==at})).slice(0,3).concat(at).sort(function(a,b){return a-b});
+      mc("When was the value "+(wantHi?"highest":"lowest")+"?",o.map(when),when(at),"The "+(wantHi?"highest":"lowest")+" point on the graph is at "+when(at)+".",true)}
+    var a=ri(0,n-3),b=a+ri(1,n-1-a);while(v[a]===v[b]){a=ri(0,n-2);b=ri(a+1,n-1);if(lo===hi)break}
+    num("Work out the "+(v[b]>v[a]?"increase":"decrease")+" from "+when(a)+" to "+when(b)+". ("+u+")",Math.abs(v[b]-v[a]),nf(Math.max(v[a],v[b]))+" − "+nf(Math.min(v[a],v[b]))+" = "+nf(Math.abs(v[b]-v[a]))+".");
+    var diffs=v.slice(1).map(function(y,k){return y-v[k]}),big=Math.max.apply(null,diffs);
+    if(big>0&&diffs.filter(function(y){return y===big}).length===1){var k=diffs.indexOf(big),lbl=function(j){return when(j)+" to "+when(j+1)};
+      var oth=shuffle(diffs.map(function(_,j){return j}).filter(function(j){return j!==k})).slice(0,3).concat(k).sort(function(p,q){return p-q});
+      mc("Between which two times was there the greatest increase?",oth.map(lbl),lbl(k),"Look for the steepest line going up: "+lbl(k)+", a rise of "+un(big)+".",true)}
+    if(c.kind==="y"){var up=c.trend[0]>0;mc("Describe the overall trend.",["Increasing","Decreasing","No change"],up?"Increasing":"Decreasing","A trend is the general direction over the whole period, ignoring small ups and downs.",true)}
+    if(c.kind==="q"){var first=v[0]+v[1]+v[2]+v[3],last=v[8]+v[9]+v[10]+v[11];
+      var best=c.id==="ice"?3:1;mc("In which quarter of each year is the value usually highest?",["Q1 (Jan to Mar)","Q2 (Apr to Jun)","Q3 (Jul to Sep)","Q4 (Oct to Dec)"],["Q1 (Jan to Mar)","Q2 (Apr to Jun)","Q3 (Jul to Sep)","Q4 (Oct to Dec)"][best-1],"The same peak appears once every four points. This repeating pattern is called seasonal variation.",true);
+      mc("Compare the yearly totals for 2023 and 2025. What is the overall trend?",["Increasing","Decreasing","No change"],last>first?"Increasing":last<first?"Decreasing":"No change","2023 total: "+nf(first)+". 2025 total: "+nf(last)+". Compare whole years so that the seasons do not mislead you.",true)}
+    if(c.kind==="h")mc("Can the graph be used to estimate the temperature at 11:30?",["Yes, but only as an estimate","Yes, and it will be exact","No, a line graph can never be read between points"],"Yes, but only as an estimate","Temperature changes all the time, so reading between the points gives a sensible estimate. It was not actually measured.");
+    else mc("Why should you take care reading a value half way between two points?",["Nothing was recorded there: the line just joins the points","Straight lines always give exact values","The horizontal axis should start at zero"],"Nothing was recorded there: the line just joins the points","Each point is a total for a whole period. The lines help you see how the values change.");
+    if(c.kind==="y"||c.kind==="q")mc("Why is it risky to use this graph to predict ten years ahead?",["The pattern may not carry on","A time series graph only works for one year","The points are joined with straight lines"],"The pattern may not carry on","Predicting far beyond the data assumes nothing changes.");
+    Q.forEach(function(q){q.val="";q.st=null});
+  }
+  function drawRead(){
+    var h="<div class='card'>"+head()+"<div class='tswrap'>"+graph(D.v,{join:true})+"</div></div><div class='card'><h2>Questions</h2>";
+    Q.forEach(function(q,k){
+      h+="<div class='tsq'><p><b>"+(k+1)+".</b> "+q.q+"</p><div class='row'>";
+      if(q.t==="n")h+="<input class='sm "+(q.st===true?"ok":q.st===false?"no":"")+"' inputmode='decimal' data-q='"+k+"' value='"+q.val.replace(/['<>&]/g,"")+"' aria-label='Answer to question "+(k+1)+"'><button class='btn' data-a='qc' data-k='"+k+"'>Check</button>";
+      else q.o.forEach(function(o,j){h+="<button class='btn "+(q.val===o?(q.st?"go":""):"sec")+"' data-a='qm' data-k='"+k+"' data-j='"+j+"'>"+o+"</button>"});
+      h+="</div><div class='fb "+(q.st?"good":"bad")+"' aria-live='polite'>"+(q.st===true?"Correct. "+q.why:q.st===false?"Not quite. Try again.":"")+"</div></div>";
+    });
+    var right=Q.filter(function(q){return q.st===true}).length;
+    h+="<p class='okmsg'>"+right+" of "+Q.length+" correct"+(right===Q.length?". Brilliant! 🎉":"")+"</p></div>";
+    body.innerHTML=h;
+  }
+  /* ---- when is a time series graph the right choice? ---- */
+  var TYPES=["Time series graph","Bar chart","Pie chart","Scatter graph"];
+  var USES=[
+    ["The number of cars in a car park, counted every hour of one day",0],["A town’s population, recorded every ten years",0],["A baby’s mass, measured every month",0],["A shop’s profit for each quarter over five years",0],["The price of a litre of petrol on the first of each month",0],
+    ["The favourite sport of the students in one class",1],["The number of students in each of five school clubs",1],["How many goals each of six teams scored",1],
+    ["The fraction of a budget spent on each of four things",2],["The proportion of a garden given to lawn, flowers and vegetables",2],
+    ["The height and arm span of each student in a class",3],["The age and price of 20 used cars",3],["Hours of revision and test mark for each student",3]];
+  function newUse(){var t=shuffle(USES.filter(function(u){return u[1]===0})).slice(0,3),o=shuffle(USES.filter(function(u){return u[1]>0})).slice(0,3);U=shuffle(t.concat(o)).map(function(u){return {q:u[0],a:u[1],pick:null}})}
+  var WHY=["it shows how one quantity changes over time","it compares separate categories","it shows each part as a share of the whole","it shows whether two measurements are linked"];
+  function drawUse(){
+    var h="<div class='card'><h2>Which graph would you choose?</h2><p class='hint'>A time series graph shows how one quantity changes over time.</p>";
+    U.forEach(function(u,k){
+      h+="<div class='tsq'><p><b>"+(k+1)+".</b> "+u.q+"</p><div class='row'>";
+      TYPES.forEach(function(t,j){h+="<button class='btn "+(u.pick===j?(j===u.a?"go":""):"sec")+"' data-a='use' data-k='"+k+"' data-j='"+j+"'>"+t+"</button>"});
+      h+="</div><div class='fb "+(u.pick===u.a?"good":"bad")+"'>"+(u.pick===null?"":u.pick===u.a?"Correct: "+WHY[u.a]+".":"Not the best choice. Think: "+"is it change over time, categories, shares of a whole, or two measurements?")+"</div></div>";
+    });
+    body.innerHTML=h+"</div>";
+  }
+  function draw(){
+    $("tsCtx").style.display=sub==="use"?"none":"";
+    if(sub==="draw")drawDraw();else if(sub==="read")drawRead();else drawUse();
+  }
+  function setSub(v){sub=v;$("tsSeg").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-s")===v)});draw()}
+  $("tsCtx").innerHTML=CTX.map(function(c,i){return "<option value='"+i+"'>"+c.name+"</option>"}).join("");
+  $("tsSeg").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setSub(b.getAttribute("data-s"))});
+  $("tsCtx").addEventListener("change",function(){make();draw()});
+  $("tsNew").addEventListener("click",function(){if(sub==="use")newUse();else make();draw()});
+  body.addEventListener("click",function(e){
+    var svg=e.target.closest("svg");
+    if(svg&&sub==="draw"&&!joined){
+      var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());
+      var i=Math.floor((p.x-geo.l)/geo.dx);if(i<0||i>=D.n||p.y<geo.t-8||p.y>geo.t+geo.ph+8)return;
+      var val=Math.round((geo.t+geo.ph-p.y)/geo.ph*D.max/D.step)*D.step;
+      pts[i]=Math.max(0,Math.min(D.max,val));checked=false;return drawDraw();
+    }
+    var b=e.target.closest("button[data-a]");if(!b)return;
+    var a=b.getAttribute("data-a"),k=+b.getAttribute("data-k"),j=+b.getAttribute("data-j");
+    if(a==="check"||a==="join"){
+      checked=true;
+      var bad=0,miss=0;pts.forEach(function(x,i){if(x===null)miss++;else if(x!==D.v[i])bad++});
+      if(!bad&&!miss){if(a==="join"){joined=true;return drawDraw("Excellent. Your time series graph is complete. ✔",true)}return drawDraw("All "+D.n+" points are correct. Now join them up. ✔",true)}
+      return drawDraw((bad?bad+" cross"+(bad>1?"es are":" is")+" in the wrong place (shown in red). ":"")+(miss?miss+" still to plot.":"")+" Each small gap on the vertical axis is "+nf(D.step)+".");
+    }
+    if(a==="clear"){pts=pts.map(function(){return null});checked=false;return drawDraw()}
+    if(a==="ff"){for(var m=0;m<D.n;m++)if(pts[m]!==D.v[m]){pts[m]=D.v[m];break}return drawDraw()}
+    if(a==="goread")return setSub("read");
+    if(a==="qc"){var q=Q[k],inp=body.querySelector("input[data-q='"+k+"']");q.val=inp.value;var x=parseFloat(inp.value.replace(/[,\s]/g,""));q.st=inp.value.trim()===""?null:x===q.a;return drawRead()}
+    if(a==="qm"){var qm=Q[k];qm.val=qm.o[j];qm.st=qm.val===qm.a;return drawRead()}
+    if(a==="use"){U[k].pick=j;return drawUse()}
+  });
+  body.addEventListener("input",function(e){var k=e.target.getAttribute("data-q");if(k!==null){Q[+k].val=e.target.value;Q[+k].st=null}});
+  body.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.hasAttribute("data-q"))body.querySelector("button[data-a='qc'][data-k='"+e.target.getAttribute("data-q")+"']").click()});
+  $("tabs").addEventListener("click",function(e){var b=e.target.closest(".tab");if(b&&b.getAttribute("data-tab")==="ts")draw()});
+  var rz,lastW=window.innerWidth;window.addEventListener("resize",function(){if(window.innerWidth===lastW)return;lastW=window.innerWidth;clearTimeout(rz);rz=setTimeout(function(){if($("p-ts").classList.contains("active"))draw()},150)});
+  $("optFF").addEventListener("change",function(){if($("p-ts").classList.contains("active"))draw()});
+  window.__ts={make:make,CTX:CTX,state:function(){return {D:D,Q:Q,pts:pts,geo:geo}}};
+  make();newUse();draw();
 })();
 </script>
 </body>
