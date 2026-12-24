@@ -278,19 +278,23 @@ function bndLine(q){
 
 /* ================= Section 1: finding bounds ================= */
 const CTX=[
-  {n:'The length of a corridor',nn:'length',a:'m',w:'metre'},
-  {n:'The mass of a parcel',nn:'mass',a:'kg',w:'kilogram'},
-  {n:'The distance from Worcester to a village',nn:'distance',a:'km',w:'kilometre'},
-  {n:'The capacity of a jug',nn:'capacity',a:'ml',w:'millilitre'},
-  {n:'The time taken to run a race',nn:'time',a:'seconds',w:'second'},
-  {n:'The height of a tree',nn:'height',a:'m',w:'metre'},
-  {n:'The width of a river',nn:'width',a:'m',w:'metre'},
-  {n:'The mass of a bag of flour',nn:'mass',a:'g',w:'gram'},
-  {n:'The attendance at a concert',nn:'attendance',a:'',w:'',cnt:true},
-  {n:'The attendance at a football match',nn:'attendance',a:'',w:'',cnt:true},
-  {n:'The number of visitors to a museum in a year',nn:'number of visitors',a:'',w:'',cnt:true}
+  {n:'The length of a corridor',lo:3,hi:100,nn:'length',a:'m',w:'metre'},
+  {n:'The mass of a parcel',lo:0.1,hi:40,nn:'mass',a:'kg',w:'kilogram'},
+  {n:'The distance from Worcester to a village',lo:1,hi:40,nn:'distance',a:'km',w:'kilometre'},
+  {n:'The capacity of a jug',lo:100,hi:3000,nn:'capacity',a:'ml',w:'millilitre'},
+  {n:'The time taken to run a race',lo:9,hi:10800,nn:'time',a:'seconds',w:'second'},
+  {n:'The height of a tree',lo:2,hi:100,nn:'height',a:'m',w:'metre'},
+  {n:'The width of a river',lo:2,hi:500,nn:'width',a:'m',w:'metre'},
+  {n:'The mass of a bag of flour',lo:100,hi:5000,nn:'mass',a:'g',w:'gram'},
+  {n:'The attendance at a concert',lo:2000,hi:100000,nn:'attendance',a:'',w:'',cnt:true},
+  {n:'The attendance at a football match',lo:2000,hi:100000,nn:'attendance',a:'',w:'',cnt:true},
+  {n:'The number of visitors to a museum in a year',lo:2000,hi:5000000,nn:'number of visitors',a:'',w:'',cnt:true}
 ];
 const VARS=['x','m','t','d','h','w'];
+// used when the number is an implausible size for the real-life context picked
+const PLAIN={m:{n:'A length',nn:'length'},km:{n:'A length',nn:'length'},kg:{n:'A mass',nn:'mass'},g:{n:'A mass',nn:'mass'},
+  ml:{n:'A capacity',nn:'capacity'},seconds:{n:'A measurement',nn:'measurement',a:'s'}};
+const fits=(c,v)=>v>=c.lo&&v<=c.hi;
 
 function genFind(L,mode){
   const trunc=mode==='trunc';
@@ -310,12 +314,13 @@ function genFind(L,mode){
     u=Math.pow(10,e-sf+1);v=clean(Number(d)*u);
   }
   // counts (whole numbers) only make sense rounded to the nearest 10, 100, 1000...
-  const ctx=pick(CTX.filter(c=>!c.cnt||(!trunc&&u>=10&&v>=2000)));
+  let ctx=pick(CTX.filter(c=>!c.cnt||(!trunc&&u>=10&&fits(c,v))));
+  if(!fits(ctx,v))ctx=Object.assign({plain:true},ctx,PLAIN[ctx.a]);
   const x=ctx.cnt?'n':pick(VARS);
   const q=mk(v,u,{mode,unit:ctx.a,word:ctx.w,sf,sym:x});
   q.word=ctx.w;
   const how=(trunc?'truncated to ':'correct to ')+accPhrase(q);
-  const stmt=P(ctx.n+' is <b>'+q.vs+uTxt(q)+'</b>, '+how+'.');
+  const stmt=P(ctx.n+(ctx.plain?' of <b>'+q.vs+uTxt(q)+'</b> is given, ':' is <b>'+q.vs+uTxt(q)+'</b>, ')+how+'.');
   const wantInt=L===3||(L===2&&Math.random()<.5);
   const intv='<b>'+q.lbs+' ≤ '+x+' &lt; '+q.ubs+'</b>';
   const ask=wantInt?P('Write down the error interval for the actual '+ctx.nn+', <b>'+x+'</b>'+(ctx.a?' '+ctx.a:'')+'.'):P('Write down the lower bound and the upper bound of the '+ctx.nn+'.');
