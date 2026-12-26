@@ -28,6 +28,7 @@ Each game lives in its own folder as `index.html`, so every game has its own lin
 | CodeMaker | `codemaker/` |
 | Congruence Tester | `congruence-tester/` |
 | Construction Lab | `construction-lab/` |
+| Cosmic Certainty Generator | `cosmic-certainty-generator/` |
 | Count Protracula's Coffin Quiz | `coffin-quiz/` |
 | Dance Floor Filler | `dance-floor-filler/` |
 | Data Lab | `data-lab/` |

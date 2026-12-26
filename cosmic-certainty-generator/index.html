@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>The Cosmic Certainty Generator | LoadsOfMaths</title>
+<style>
+:root{--bg:#0d0b2b;--panel:#18143f;--panel2:#221c55;--gold:#e8c468;--silver:#cfd3e6;--text:#f1eefc;--muted:#aaa6cd;--red:#ff6b6b;--green:#4fd18b;--blue:#63a9ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#35246e 0,transparent 65%),var(--bg) fixed}
+h1,h2,h3,.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-weight:600;line-height:1.2}
+h2{color:var(--gold);text-align:center;margin:.3em 0 .6em;font-size:1.6rem}
+h3{color:var(--gold);margin:1.1em 0 .35em;font-size:1.15rem}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#sky circle{animation:tw 7s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main{max-width:920px;margin:0 auto;padding:12px 14px 48px}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px;border-bottom:1px solid #e8c46855;background:#0d0b2bee;position:sticky;top:0;z-index:5}
+button{font:inherit;cursor:pointer;color:var(--text);background:var(--panel2);border:1px solid #e8c46866;border-radius:999px;min-height:44px;padding:8px 18px}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav button{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px}
+nav button[aria-current="page"],.on{background:var(--gold);color:#1b1440;border-color:var(--gold);font-weight:700}
+.big{background:linear-gradient(180deg,#f5da8c,#d3a93f);color:#1b1440;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:14px 30px;border:0}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid #e8c46855;border-radius:18px;padding:18px 20px;margin:14px 0;box-shadow:0 8px 30px #0006}
+.centre{text-align:center}
+.small{font-size:.86rem;color:var(--muted)}
+.title{text-align:center;font-size:clamp(2rem,7vw,3.6rem);letter-spacing:.05em;text-transform:uppercase;margin:.2em 0;background:linear-gradient(180deg,#fff3c4,#d3a93f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;font-style:italic;color:var(--silver);font-size:1.15rem;margin:0 0 1em}
+.wheel{display:block;margin:0 auto;width:min(240px,62vw)}
+.wheel .spin{transform-origin:120px 120px;animation:spin 160s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+select,input{font:inherit;color:var(--text);background:#0d0b2b;border:1px solid #cfd3e655;border-radius:10px;min-height:44px;padding:6px 10px}
+.dob{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dob label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted)}
+.dob input{width:100px}
+fieldset{border:0;padding:0;margin:18px 0}
+legend{font-weight:700;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:46px;padding:8px 12px;border:1px solid #cfd3e633;border-radius:12px;cursor:pointer}
+.opts label:has(input:checked){border-color:var(--gold);background:#e8c46822}
+.opts input{min-height:0;accent-color:var(--gold)}
+.err{color:#ffb3b3;text-align:center;font-weight:700;min-height:1.5em}
+.sign{font-size:4.4rem;color:var(--gold);line-height:1}
+.stars{color:var(--gold);letter-spacing:2px;white-space:nowrap}
+.stars i{font-style:normal;color:#ffffff33}
+.meter{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:12px 0}
+.meter b{white-space:nowrap}
+.bar{position:relative;height:10px;background:#0006;border-radius:5px;align-self:center}
+.bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--silver)}
+.bar span{position:absolute;top:0;bottom:0;border-radius:5px}
+.meter p{grid-column:1/-1;margin:0 0 10px}
+.p{color:var(--red)}.e{color:var(--green)}.i{color:var(--blue)}
+.badge{display:inline-block;border:1px solid var(--gold);border-radius:999px;padding:2px 10px;font-size:.8rem;margin:2px}
+.note{border-left:3px solid var(--gold);padding:8px 12px;background:#e8c46815;border-radius:0 10px 10px 0;margin:10px 0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:10px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:.75rem;color:var(--muted)}
+.cal button{border-radius:10px;min-height:64px;padding:3px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;min-width:0}
+.cal button small{font-size:.68rem}
+.cal .five{background:#5a4719}
+.cal .low{background:#14112f;color:var(--muted)}
+.cal .ausp{box-shadow:0 0 0 2px var(--gold) inset}
+.cal .sel{outline:3px solid #fff}
+.cal .today{text-decoration:underline}
+.li{display:block;width:100%;text-align:left;border-radius:14px;margin:6px 0;padding:10px 14px}
+#graph{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.9rem}
+.legend svg{vertical-align:middle;margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid #cfd3e633;padding:6px;text-align:center}
+.scroll{overflow-x:auto}
+.oracle{text-align:center;background:radial-gradient(circle at 50% 30%,#4b1f66,#150a2c 75%);border:2px double var(--gold);border-radius:30px;padding:26px 18px}
+.orb{width:170px;height:190px;display:block;margin:0 auto}
+#saying{font-size:1.45rem;font-style:italic;min-height:5.5em;display:flex;align-items:center;justify-content:center;margin:10px auto;max-width:30ch}
+@media (max-width:600px){nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px}nav button{grid-column:span 2;font-size:.66rem;letter-spacing:.02em;padding:2px 4px;min-height:40px;line-height:1.15}nav button:nth-child(n+4){grid-column:span 3}.card{padding:14px}.cal .stars{font-size:.5rem;letter-spacing:0}}
+.lom{display:block;width:230px;max-width:70%;margin:18px auto 0;padding:6px 10px;background:#fff;border-radius:12px}
+</style>
+</head>
+<body>
+<svg id="sky" aria-hidden="true"></svg>
+<nav aria-label="Main">
+ <button data-go="profile">My Profile</button>
+ <button data-go="bio">My Biorhythms</button>
+ <button data-go="forecast">My 30-Day Forecast</button>
+ <button data-go="oracle">The Oracle</button>
+ <button data-go="science">The Science</button>
+</nav>
+<main>
+
+<section id="welcome">
+ <h1 class="title">The Cosmic Certainty Generator</h1>
+ <p class="sub">Your future. Mathematically calculated. Astronomically questionable.</p>
+ <div id="wheel"></div>
+ <p class="centre" style="max-width:34em;margin:14px auto">Discover what the next 30 days have in store for you. Your stars have been consulted. Your biorhythms have been calculated. Your destiny is, apparently, in our hands.</p>
+ <p class="row"><button class="big" data-go="profile">Start my forecast</button></p>
+ <p class="row"><button data-go="science">How much of this should I believe?</button></p>
+ <p class="centre small">An entertainment application. Predictions are fictional and should not be used to make real-life decisions.</p>
+ <p class="centre small serif"><em>The future is written in the stars. The small print is written in JavaScript.</em></p>
+ <img class="lom" alt="www.loadsofmaths.co.uk" src="data:image/jpeg;base64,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">
+</section>
+
+<section id="profile" hidden>
+ <h2>Your Cosmic Profile</h2>
+ <form id="form" class="card" autocomplete="off" novalidate>
+  <fieldset><legend class="centre" style="width:100%">Date of birth</legend>
+   <div class="dob">
+    <label>Day<input id="dd" inputmode="numeric" maxlength="2" autocomplete="off"></label>
+    <label>Month<select id="mm"></select></label>
+    <label>Year<input id="yy" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+   </div>
+  </fieldset>
+  <div id="questions"></div>
+  <p class="err" id="err" role="alert"></p>
+  <p class="row"><button class="big" type="submit">Generate my forecast</button></p>
+  <p class="row"><button type="button" id="clear">Clear my details</button></p>
+  <p class="centre small">Everything is worked out on this device. Nothing is sent or saved, and it is all forgotten when you close the page.</p>
+ </form>
+ <div id="signcard"></div>
+</section>
+
+<section id="bio" hidden>
+ <h2>My Biorhythms</h2>
+ <div class="card">
+  <div class="legend" id="legend"></div>
+  <svg id="graph" role="img" tabindex="0" aria-label="Biorhythm graph for the next 30 days. Use the left and right arrow keys to choose a date."></svg>
+  <p class="centre small">Tap or drag on the graph to choose a date. Gold columns are Critical Days; ringed dots show where a curve crosses zero.</p>
+ </div>
+ <div id="biopick"></div>
+ <details class="card"><summary><b>Show me the working</b></summary><div id="working"></div></details>
+</section>
+
+<section id="forecast" hidden>
+ <h2>My 30-Day Forecast</h2>
+ <div class="row">
+  <button id="vcal">Calendar view</button><button id="vlist">List view</button><button id="today">Today</button>
+ </div>
+ <div id="calwrap" class="card">
+  <div class="cal" id="cal"></div>
+  <p class="small centre">Gold tile: five stars · Dim tile: one or two stars · ⚠ Critical Day · Gold ring and ✦: particularly auspicious</p>
+ </div>
+ <div id="listwrap"></div>
+ <div id="daywrap">
+  <div class="row"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+  <article class="card" id="day" aria-live="polite"></article>
+ </div>
+</section>
+
+<section id="oracle" hidden>
+ <div class="oracle">
+  <h2>The Cosmic Oracle</h2>
+  <svg class="orb" viewBox="0 0 170 190" aria-hidden="true">
+   <defs><radialGradient id="g" cx=".38" cy=".32"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#c9a6ff"/><stop offset="1" stop-color="#3b1670"/></radialGradient></defs>
+   <circle cx="85" cy="82" r="68" fill="url(#g)" stroke="#e8c468" stroke-width="2"/>
+   <ellipse cx="85" cy="82" rx="80" ry="22" fill="none" stroke="#e8c46888" transform="rotate(-18 85 82)"/>
+   <path d="M45 150h80l14 32H31z" fill="#d3a93f"/><path d="M40 182h90" stroke="#fff3c4" stroke-width="4"/>
+   <path d="M108 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff"/>
+  </svg>
+  <p class="badge" id="cat">The Oracle is listening</p>
+  <p id="saying" class="serif" aria-live="polite">The Oracle is awake, and has been waiting for someone to press the button.</p>
+  <button class="big" id="consult">Consult the Oracle</button>
+ </div>
+</section>
+
+<section id="science" hidden>
+ <h2>How Much of This Should I Believe?</h2>
+ <div class="card">
+  <h3>Biorhythms</h3>
+  <p>The three traditional cycles are calculated with genuine sine functions: sin(2πt/23), sin(2πt/28) and sin(2πt/33), where t is the number of days you have been alive. <b>The mathematics is real. The claim that these cycles predict your physical, emotional or intellectual performance is not supported by credible scientific evidence.</b></p>
+  <p>The 23 and 28 day cycles were promoted in the late 1800s by Wilhelm Fliess, a German doctor. The 33 day cycle was added later, in the 1920s.</p>
+  <h3>Astrology</h3>
+  <p>Western astrology assigns personality traits and predictions according to where the Sun appeared to be when you were born. There is no reliable scientific evidence that zodiac signs determine personality or predict future events. The Earth’s axis also slowly wobbles, so the Sun is no longer in front of the constellation your “sign” was named after on most of those dates.</p>
+  <h3>The Barnum Effect</h3>
+  <p>People often see vague, general statements as remarkably accurate descriptions of themselves. For example: <em>“You sometimes enjoy company but also value time alone.”</em> Most people would recognise themselves in that. (It is also called the Forer effect, after a 1948 experiment in which students rated the same “personal” description as highly accurate.)</p>
+  <h3>Confirmation bias</h3>
+  <p>We tend to notice predictions that seem to come true and forget the ones that don’t. If you are promised a pleasant surprise and someone gives you a biscuit, the stars get the credit.</p>
+  <h3>Correlation and causation</h3>
+  <p>Two things happening together does not mean that one causes the other. Ice cream sales and sunburn rise together, but ice cream does not burn anybody.</p>
+  <h3>Mathematical accuracy is not scientific validity</h3>
+  <p class="note serif" style="font-size:1.15rem">“The biorhythm calculations in this application are mathematically correct. That does not mean that the underlying theory is scientifically valid.”</p>
+  <h3>Things to investigate</h3>
+  <ul>
+   <li>Everybody born on the same day as you has exactly the same biorhythm chart. Do they all have the same week?</li>
+   <li>All three cycles return to their starting point together after LCM(23, 28, 33) = 21 252 days. How old will you be?</li>
+   <li>Before reading today’s forecast, write down how your day went. Then compare. What happens if you read it first?</li>
+   <li>Swap forecasts with a friend without saying whose is whose. Can either of you tell?</li>
+  </ul>
+  <h3>How this app invents things</h3>
+  <p>Your date of birth and today’s date are turned into a “seed” for a pseudo-random number generator, which picks sentences from a library. The same inputs on the same day always give the same forecast: consistent, but not true. Mercury’s retrogrades and the planetary alignments here are made up. The Moon phases are a simple average-cycle estimate, and do not affect your Tuesday. Star ratings are a game score, not a probability.</p>
+  <h3>The small print</h3>
+  <p class="small">THE COSMIC CERTAINTY GENERATOR is a fictional entertainment application. Astrology and traditional biorhythm theories have no established scientific validity as methods of predicting personality, behaviour or future events. All forecasts, ratings, lucky numbers and advice are generated for amusement only. Do not use them to make decisions about health, safety, education, relationships or other important matters.</p>
+ </div>
+</section>
+</main>
+<script>
+"use strict";
+const L=s=>s.trim().split("\n").map(x=>x.trim());
+
+/* name, symbol, element, start month, start day, description */
+const SIGNS=[
+["Capricorn","♑","Earth",12,22,"Ambitious, organised and quietly convinced that a good plan can fix anything, including other people."],
+["Aquarius","♒","Air",1,20,"Original, inventive and unable to do anything the normal way, even when the normal way is clearly quicker."],
+["Pisces","♓","Water",2,19,"Imaginative and kind, with a remarkable talent for being somewhere else while still sitting in the room."],
+["Aries","♈","Fire",3,21,"Bold, energetic and usually halfway through something before anyone has explained what it is."],
+["Taurus","♉","Earth",4,20,"Patient, loyal and immovable once comfortable, particularly near snacks."],
+["Gemini","♊","Air",5,21,"Quick-witted and chatty, with at least two opinions on everything and a strong urge to share both."],
+["Cancer","♋","Water",6,21,"Caring and thoughtful, and able to remember what you said in Year 4."],
+["Leo","♌","Fire",7,23,"Natural leadership qualities, an impressive sense of self-importance and an unfortunate tendency to assume that every room was designed around you."],
+["Virgo","♍","Earth",8,23,"Precise, helpful and physically unable to ignore a wonky poster."],
+["Libra","♎","Air",9,23,"Fair-minded and charming, and still deciding what to have for lunch yesterday."],
+["Scorpio","♏","Water",10,23,"Intense, perceptive and fond of looking mysterious while thinking about toast."],
+["Sagittarius","♐","Fire",11,22,"Adventurous, optimistic and certain it will all work out, mostly because it usually has."]];
+
+const HORO=L(`
+A significant opportunity presents itself. Unfortunately, you may not recognise it.
+Your natural talents may finally receive the recognition they deserve, possibly from someone who doesn’t understand what you do.
+A small mystery will present itself today. The answer is almost certainly “it was in your other bag”.
+The cosmos sees great things ahead for you, although it has declined to say which things or how far ahead.
+An opportunity to shine will appear. It may be disguised as an ordinary request to hand out the books.
+Someone will value your opinion today, or at least wait politely until you have finished giving it.
+A door will open for you, mostly because the person in front is well brought up.
+You are about to have an excellent idea. Write it down before it wanders off.
+The stars indicate movement in your life, particularly between lessons.
+A long-lost item will return to you, having apparently never gone anywhere.
+Your charm is unusually powerful today. Use it only for good, or for extra custard.
+A conversation will take an unexpected turn and end up being about penguins.
+Fortune favours the prepared, but today it is also making an exception for you.
+You will discover hidden strengths, chiefly the ability to look busy at exactly the right moment.
+Great wisdom will be offered to you. It may be written on the side of a cereal box.
+Today brings a chance to start something new, such as finally using that nice notebook.
+The universe has noticed your efforts and has made a small, private nodding motion.
+A pleasant coincidence is likely, especially if you are very generous about what counts.
+Your powers of persuasion are rising. The family pet remains unconvinced.
+Something you have been waiting for draws nearer, at the speed of a school dinner queue.
+The answer you seek is close at hand, quite possibly on the previous page.
+You will be exactly the right person in the right place, though nobody will mention it.
+A burst of creativity approaches. Protect your margins from doodles at your own discretion.
+Today rewards curiosity. Ask the question; at least three other people are wondering the same.
+An old favourite, be it a song, snack or jumper, will bring surprising joy.
+Your reputation for good judgement grows, particularly among people who have not seen you choose socks.
+The celestial signs point to success in any task involving putting things in order.
+A moment of perfect timing awaits, possibly involving the arrival of the bus.
+You will feel strangely confident today. The stars suggest you enjoy it without booking a stadium.
+Someone is thinking well of you right now. We cannot say who, for legal and astrological reasons.
+A challenge will turn out to be smaller than its reputation.
+The next chapter of your story begins today, much like the last one but with a different date.
+You may notice something that everyone else has missed. Try to announce it modestly.
+A happy accident of language will make somebody laugh, and you will pretend it was deliberate.
+The heavens recommend optimism. They have nothing else to recommend at this time.
+Your organisational skills reach a historic peak. This may last until roughly break.
+An invitation, suggestion or unsolicited fact is heading your way.
+Today you will be mistaken for someone who knows what is going on. Play along.
+The stars foresee a triumph of a modest but deeply satisfying nature.
+You are due a moment of pure brilliance. Kindly have a pen ready.
+A new interest may capture your imagination and several weekends.
+Your patience will be rewarded, though the reward may simply be more patience.
+The cosmos predicts that today will contain a morning, an afternoon and you being splendid.
+Luck circles you like a cat deciding where to sit.`);
+
+const WARN=L(`
+Beware of people bearing unsolicited advice. They may be Librans.
+Beware of anyone who begins a sentence with “Not being funny, but…”.
+The stars warn against trusting a glue stick that has lost its lid.
+Exercise caution when offered the last crisp. There may be a queue of claimants.
+Avoid making important announcements with toothpaste on your chin.
+A pen may run out at a dramatic moment. Keep a spare, and a sense of theatre.
+Do not challenge a Year 7 to a contest involving enthusiasm.
+Think twice before saying “That’s easy” within earshot of your future self.
+The planets advise against waving back until you are certain the wave was for you.
+Check your jumper is the right way out before adopting a heroic pose.
+Beware of group chats that start with “Quick question”.
+Avoid explaining a dream in full. Listeners have limits.
+Your chair may produce an unflattering noise. Stay calm and recreate it as evidence.
+Do not assume the biscuit tin contains biscuits. It may contain sewing things.
+Resist the urge to reply “You too” when wished a happy birthday.
+A zip may require negotiation. Do not rush it.
+Be wary of any plan described as “foolproof” by the person who made it.
+The cosmos cautions against singing along before you know the words.
+Label your water bottle. There are seventeen identical ones and they know it.
+Avoid arguing with a satnav, even if you are not driving.
+An umbrella left behind today may begin a new life elsewhere.
+Beware the confident guess delivered in a very loud voice.
+Do not attempt to fold a map, a fitted sheet or a tent bag argument.
+Approach the printer with humility. It can sense urgency.
+The stars suggest not announcing that you have “nothing to do” near an adult.
+Take care when nodding along. You may be volunteering.
+Avoid starting a new series five minutes before bed.
+A sneeze may arrive during a moment of total silence. Own it.
+Do not trust a sock that claims to have a partner.
+Be careful what you name your homework file. “Final final 3” helps nobody.
+Watch out for facts that sound too good to check.
+Beware of horoscopes. Some of them are just making it up.
+Saturn advises against attempting a cool exit through a door marked “Pull” by pushing it.`);
+
+const ADVICE=L(`
+Never underestimate the power of a well-timed biscuit.
+Pack your bag tonight. Tomorrow you will be astonished by your own kindness.
+Say thank you to someone who is not expecting it.
+If in doubt, draw a diagram.
+Drink some water. Even cosmic beings dry out.
+Estimate first, then calculate. The universe likes a sense check.
+A good night’s sleep outperforms most lucky charms.
+Hold the door. It costs nothing and confuses your enemies.
+Ask “How do you know?” at least once today.
+Write the date. It is the one prediction you can get completely right.
+Begin the thing for five minutes. The rest often follows.
+Compliment someone’s handiwork, not their shoes. Unless the shoes are extraordinary.
+Show your working. It is how future you finds out what past you was thinking.
+Tidy one small thing and behave as though you have tidied everything.
+Let someone else choose the music, within reason.
+When all else fails, read the question again.
+Keep your sense of humour somewhere you can find it.
+A list is a plan wearing a sensible coat.
+Offer to make someone a cup of tea and watch your popularity rise.
+Step outside and look at the actual sky. It is better than our version.
+Label the axes. The stars insist.
+Be the person who remembers to say “Well done”.
+Charge your devices before they begin to sigh at you.
+Try the new food once. You may then dislike it with real authority.
+Count to ten before replying. In binary, if you have time.
+Borrowed pens should be returned. Legends are built on less.
+Laugh at your own small mistakes before anyone else needs to.
+Read the small print. Ours is particularly informative.
+Do one kind thing quietly.
+Check the units. A giraffe five centimetres tall is a very different animal.
+Wear the comfortable socks. Destiny can wait; blisters cannot.
+Trust evidence over confidence, including ours.`);
+
+const PLANET=L(`
+Jupiter beams upon you, bringing good fortune and a slight feeling of being larger than usual.
+Venus smooths social harmony. Someone may even share the armrest.
+Mars creates unnecessary enthusiasm. You may offer to help before knowing with what.
+Saturn counsels discipline, which is rich coming from a planet covered in bling.
+Neptune clouds the mind with daydreams, some of them of very high quality.
+Uranus encourages originality and, sadly, giggling.
+Pluto sends its regards and would like to be considered a planet again.
+The Sun continues to shine on your sign, and on everyone else’s, which dilutes things.
+Saturn’s rings suggest that today, what goes round comes round, roughly every break time.
+Jupiter and Venus are on speaking terms, which bodes well for your lunch table.
+Mars enters your house of projects. It has not wiped its feet.
+A rare alignment of three planets and one satellite dish favours clear messages.
+Venus is in a generous mood. Expect smiles, or at least fewer frowns.
+Saturn lends you staying power, to be returned by Friday.
+Jupiter expands whatever it touches, including your plans for the weekend.
+The asteroid belt advises keeping your belongings in one place.
+Mars urges action. A short walk will satisfy it.
+Neptune whispers inspiration, though unfortunately in Neptunian.
+A comet of no fixed address passes through your sector, leaving a sparkle of optimism.
+The Milky Way remains large, calm and unbothered, and suggests you try the same.
+Venus and Mars have agreed a truce over the television remote.
+Jupiter has noticed you, which is flattering given the size difference.
+Saturn favours those who finish what they started, or at least find it.
+The outer planets are busy being very cold and have left today entirely to you.
+An imaginary planetary triangle forms above your postcode, promising good cheer.
+Your ruling planet is feeling supportive and has sent a thumbs-up across the void.
+Orbital conditions are ideal for apologising, thanking or returning a ruler.
+The cosmos reports light traffic near Venus and a cheerful outlook generally.
+Mars lends you courage sufficient for one question in front of the whole class.
+Jupiter’s many moons are all rooting for you, though some more than others.
+Saturn looks on sternly, then winks.
+The planets have held a meeting about you. Minutes will not be published.`);
+
+const RETRO=L(`
+Mercury is in retrograde. This is an excellent opportunity to blame someone else for your spelling mistakes.
+Mercury is in retrograde. Messages may be misread, especially those consisting of a single “k”.
+Mercury is in retrograde. Say what you mean, then say it again with fewer emojis.
+Mercury is in retrograde. Your voice may do something peculiar halfway through “Good morning”.
+Mercury is in retrograde. Predictive text is not to be trusted with anyone’s name.
+Mercury is in retrograde. Apparently. We have not checked and have no intention of doing so.`);
+
+const FRIEND=L(`
+A Gemini may tell you an excellent story. Some of it could even have happened.
+Friends born under Earth signs make reliable team-mates today, especially for carrying things.
+An Aries will suggest a plan. Ask one question about it first.
+You are highly compatible with anyone holding spare stationery.
+A friend may need a listener. Your ears are cosmically well aligned.
+Leos will be generous with praise, chiefly if you praise them first.
+Harmony with siblings is possible. Astrologers are still studying this claim.
+A Libra will help settle a debate, eventually.
+Today favours teamwork. Somebody else may even do the colouring.
+A classmate you rarely talk to could turn out to be very good company.
+Virgos will notice your new pencil case. Accept their approval.
+Your friendship with a Taurus deepens over shared food.
+A Scorpio knows something. It is probably only what’s for lunch.
+Laughter is strongly indicated, possibly at an inconvenient volume.
+An Aquarius will have an unusual suggestion involving a bucket. Hear them out.
+Pisces friends are excellent for daydreaming in pairs.
+A Sagittarius will invite you somewhere cheerful and arrive late.
+Cancer signs are feeling thoughtful. A kind word will go a long way.
+A Capricorn has already made a timetable for the fun.
+Your compatibility with grown-ups improves dramatically if you empty the dishwasher.
+Someone may want to join your group. The stars vote yes.
+A pet will demonstrate unconditional affection, with conditions relating to snacks.
+An old friend and an old joke make a winning combination.
+You and a teacher may discover a shared opinion. Try to remain calm.
+Sharing credit today doubles it, which is excellent arithmetic.
+A neighbour may wave. Venus recommends waving back.
+Fire signs bring energy to your day, whether or not you ordered any.
+Air signs are full of ideas. Water signs are full of feelings. Both are full of crisps.
+Your best ally today is whoever also forgot it was non-uniform day, or wasn’t told.
+A friendly rivalry may bring out your best, particularly in board games.
+Someone will laugh at your joke for the right reasons.
+You are cosmically matched with people who return messages.`);
+
+const COLOURS=[["Mustard yellow","#d4a11e","the colour of confident sandwiches"],["Midnight blue","#22307a","for looking thoughtful at a distance"],["Emerald green","#17925f","favoured by wizards and recycling bins"],["Tomato red","#e0432f","bold, and slightly ketchup-adjacent"],["Lavender","#a98fd8","calming, unless worn by a wasp"],["Turquoise","#22b8b0","the choice of optimistic flamingo trainers"],["Burnt orange","#c65d1e","like autumn, or toast that got carried away"],["Silver","#c0c4cf","for those destined to be slightly shiny"],["Custard","#f2d465","warm, dependable and best without lumps"],["Plum","#7b3565","dignified, with fruity undertones"],["Sky blue","#7fc4f2","available free on most sunny days"],["Moss green","#6d8a3a","ideal for blending in with a damp wall"],["Coral","#f4796b","cheerful without being shouty"],["Charcoal","#4a4d55","black that has been thinking it over"],["Raspberry","#c42464","for people who mean business, then dessert"],["Sandy beige","#cdb48a","the official colour of waiting patiently"],["Royal purple","#6a35b8","only mildly likely to make you royalty"],["Mint","#8fdcb4","fresh, crisp and suspiciously toothpasty"],["Chocolate brown","#6b4226","comforting, and excellent at hiding chocolate"],["Bubblegum pink","#f27fc0","pairs well with unearned confidence"],["Teal","#14707a","for those who cannot choose between blue and green"],["Gold","#d9b23c","what you deserve; other colours are what you get"],["Cream","#efe6c8","white, but less worried about spills"],["Indigo","#3f3d9e","the rainbow’s quiet middle child"],["Lime","#9ccf2a","visible from at least two corridors away"],["Maroon","#7d1f2f","serious, scholarly and blazer-friendly"],["Peach","#f6b08a","soft, hopeful and slightly fuzzy"],["Slate grey","#6c7a89","the colour of a proper British sky"],["Amber","#e99a0c","proceed with cosmic caution"],["Aubergine","#4d2150","even more mysterious than spelling it"],["Duck-egg blue","#a6d8d4","endorsed by no known duck"],["Magnolia","#f1eadc","the colour of every wall that ever hoped"]];
+
+const NUMMSG=L(`
+Look out for it on a door, a bus or a page number.
+Its powers are strongest when nobody is counting.
+Mathematicians describe it as “a number”.
+Do not use it as an answer unless it is the answer.
+It has been waiting all month for this.
+Whisper it for luck, but not during assembly.
+Is it prime? Finding out may be the luckiest part.
+How many factors has it got? The Oracle wishes to know.
+It was chosen by a very serious-looking algorithm.
+Its luck expires at midnight, with no refunds.
+Try squaring it for extra-strength fortune.
+It is luckier than the number next to it, by an unmeasurable amount.
+Works best if you were going to meet it anyway.
+The ancients would have had no particular view on it.
+Add its digits for a bonus number of no extra value.
+Keep it somewhere safe, such as your head.
+This number has never let us down, having never done anything.
+Is it in the Fibonacci sequence? Fortune favours those who check.
+Halve it if you only need a small amount of luck.
+Seeing it twice today proves nothing whatsoever.
+Its Roman numerals are considered extra fancy.
+A fine number with good manners and whole values.
+Can you make it using four 4s? Destiny is watching.
+It is exactly one more than the previous number, which is reassuring.
+Certified 100% numerical.
+Do not spend it all at once.
+It pairs beautifully with mustard yellow.
+Count that many of something and feel strangely complete.
+Its luck is strictly non-transferable.
+Recommended by nine out of ten imaginary astrologers.
+Write it in binary to confuse the fates.
+It has no idea it is lucky, so do not make a fuss.`);
+
+const SIGNLINE={Fire:L(`Your fiery nature is glowing nicely today, like a well-behaved candle.
+As a Fire sign, you may feel an urge to go first. Let someone else, just for variety.
+The flames of ambition flicker. Channel them into something with a deadline.`),
+Earth:L(`As an Earth sign, you are especially grounded today, mainly by gravity.
+Your practical side shines. Someone will need a ruler and you will have one.
+Steady progress suits you, and the stars have brought biscuits for the journey.`),
+Air:L(`Your Air-sign mind is breezy with ideas. Close no windows.
+Words flow freely today. Some of them may even be needed.
+As an Air sign, you float above small worries like a dignified balloon.`),
+Water:L(`Your Water-sign intuition is rippling. It senses snacks nearby.
+Deep thoughts surface today. Give them a towel and listen.
+As a Water sign, you go with the flow, particularly in crowded corridors.`)};
+
+/* answers to the three questions */
+const QS=[
+["When do you feel most energetic?",["Early morning","Middle of the day","Evening","It varies considerably"]],
+["Which best describes your approach to unexpected challenges?",["Bring it on!","I’ll think about it.","Perhaps tomorrow.","I’ll consult the stars."]],
+["Choose your preferred cosmic companion:",["A dragon","A unicorn","A black cat","A particularly intelligent hamster"]]];
+
+const MINE=[
+[L(`Early riser, the dawn is on your side. Nobody else is, because they are asleep.
+Your morning sparkle is formidable. Please use it quietly.
+Seize the early hours. The afternoon can fend for itself.`),
+L(`Your powers peak around midday, conveniently close to lunch.
+The noon sun favours you. Schedule your brilliance accordingly.
+Mornings are a rehearsal. Your real performance starts later.`),
+L(`Night owl, your stars are only just getting up.
+Great ideas await after teatime. Great bedtimes matter too.
+The evening holds promise, and possibly a second wind.`),
+L(`Your energy follows no known pattern, which makes you very hard to predict. We will do it anyway.
+You may be lively at any moment. Those nearby have been informed.
+The cosmos has given up charting your energy and wishes you luck.`)],
+[L(`“Bring it on!” you say. The universe says it will bring a small one first.
+Your boldness is noted. The stars have filed it under “brave”.
+A challenge approaches and looks slightly nervous.`),
+L(`Thinking about it first remains a sound plan. Set a reasonable limit, such as this week.
+Your careful approach pays off. Others leapt; you checked the depth.
+Ponder away. Wisdom is simply pondering with good posture.`),
+L(`Tomorrow has been informed and asks you to try today for ten minutes.
+The stars admire your calm. They would also admire a start.
+Procrastination is indicated, but so is a surprisingly quick finish once begun.`),
+L(`You asked the stars. The stars suggest asking a person who knows.
+Your faith in us is touching and, frankly, a little worrying.
+Consultation received. Our answer: have a go and see.`)],
+[L(`Your dragon advises boldness and asks where you keep the marshmallows.
+A small puff of dragon smoke marks this as a day for big ideas.
+The dragon has reviewed your plans and suggests adding more drama.`),
+L(`Your unicorn reports a high chance of sparkle.
+The unicorn recommends kindness, and will not be taking questions.
+A unicorn stands beside you, invisible to sceptics and most adults.`),
+L(`Your black cat crosses your path, which in Britain is considered rather lucky.
+The cat has considered your future and then gone to sleep on it.
+Your cat approves of nothing, but disapproves slightly less today.`),
+L(`Your hamster has run the numbers, and also the wheel.
+The hamster advises storing something for later.
+A particularly intelligent squeak indicates that you are on the right track.`)]];
+
+/* seven bands per cycle, highest first */
+const BIO={
+p:[L(`Your physical biorhythm reaches a high point. Consider doing something energetic, such as finding a comfortable chair.
+You could probably leap a small bag. Please don’t.
+Energy levels are magnificent. Consider walking briskly and smugly.
+You radiate vigour. Nearby people may feel tired just looking.
+Peak bounce achieved. Stairs hold no fear.
+Your limbs report for duty with alarming keenness.
+An outstanding day to carry something for someone.
+You are basically a spaniel in a blazer.`),
+L(`Your energy is impressive. Use it wisely. Avoid unnecessary exercise.
+There is a spring in your step, possibly audible.
+Momentum is building. Point it somewhere useful.
+You may volunteer for PE with unexpected sincerity.
+Good stamina today, including for long queues.
+Your get-up-and-go has got up and is going.`),
+L(`A decent supply of oomph. No need to show off.
+Your batteries read comfortably above half.
+Fine for running errands, and running in general.
+A pleasant, serviceable sort of energy.
+You will manage the stairs with quiet dignity.`),
+L(`Your body is between settings. A stretch may help it decide.
+Energy is balanced on a knife edge, or at least a butter knife.
+Neither sprinter nor sloth. Call it a brisk amble.
+The cycle is changing lanes. Indicate accordingly.
+A day of precisely medium bounce.`),
+L(`A gentle pace suits you. Stroll like a philosopher.
+Energy is modest. Choose the nearest chair with confidence.
+Your vigour is taking it easy and recommends you do too.
+A fine day for activities involving cushions.
+You may move at the speed of a thoughtful tortoise.`),
+L(`The cosmos resists unnecessary effort. So, you suspect, do you.
+Your get-up-and-go has got up and gone for a lie down.
+Gravity seems unusually interested in you.
+Conserve energy by having only the essential opinions.
+The sofa is calling. It has your name and your shape.
+An ideal day to appear contemplative.`),
+L(`Full cosmic hibernation. Think of yourself as a distinguished hedgehog.
+Your body requests a blanket and no further questions.
+Energy is at its theoretical minimum, which sounds very dramatic and means little.
+Move gracefully, like a duvet with ambitions.
+The stars excuse you from all unnecessary cartwheels.
+Today’s sport of choice: competitive sitting.
+You may yawn with exceptional range.`)],
+e:[L(`Your mood is so sunny that others may need shades.
+Cheerfulness is at maximum. Humming is almost inevitable.
+You could find something nice to say about a wet bus stop.
+A glorious day for kindness, and you have plenty spare.
+Your inner brass band is in full voice.
+Joy levels are high. Release some gradually.
+Even your alarm clock is forgiven.`),
+L(`Your emotional energy is rising. An unexpected encounter with a biscuit may prove significant.
+Good cheer is on the rise. Someone may catch it.
+You are excellent company today, according to you and the stars.
+A warm glow of optimism surrounds you.
+Your patience has had an upgrade.
+A fine day to laugh generously at other people’s jokes.
+Spirits are climbing nicely, without ropes.`),
+L(`A generally positive day. Someone may say something nice. Try not to look suspicious.
+Mildly cheerful, with scattered smiles.
+You are inclined to see the glass as having some squash in it.
+A comfortable, agreeable mood.
+Good feelings are likely, in sensible portions.`),
+L(`Your emotions are changing gear. A snack may smooth things.
+Somewhere between “lovely” and “hmm”.
+Your mood is keeping its options open.
+The cycle crosses over. Be gentle with yourself and others.
+A perfectly neutral setting, like the colour of a filing cabinet.`),
+L(`A quieter mood. Good company and a favourite song are recommended.
+Calm and reflective, like a pond that reads books.
+You may prefer a small audience today. That is allowed.
+A mellow day. No fireworks required.
+Soft socks and kind people are favoured.`),
+L(`The cosmos suggests you let small annoyances sail past.
+A day for being extra kind, including to yourself.
+Your inner sunshine is behind a light British cloud.
+Choose the cosy option wherever one exists.
+Quiet time scores highly today.
+Not every day needs jazz hands.`),
+L(`Deep cosmic cosiness. Hot chocolate has been prescribed by nobody qualified.
+Your emotions are wrapped in a blanket, watching the rain.
+A low, slow tide. It comes back in; that is the point of sine waves.
+The Oracle recommends a friendly chat and something warm.
+The curve is at the bottom, so the only way is up.
+Be as gentle as a librarian with a new book.
+A fine day to let someone else be the entertainment.`)],
+i:[L(`A favourable day for intellectual pursuits. Avoid unnecessary arguments with calculators.
+Your brain is gleaming. Attempt a puzzle and accept applause.
+Genius-grade thinking, or so says a sine wave.
+You may understand instructions on the first reading.
+Ideas are arriving faster than you can label them.
+A magnificent day to use the word “therefore”.
+Your mental arithmetic is practically showing off.
+Thoughts are crisp, sharp and well ironed.`),
+L(`Your mind is warming up beautifully. Feed it something tricky.
+Clever remarks are loading.
+A good day to spot patterns, including ones that are not there.
+Concentration is climbing. Enjoy the view.
+You could explain something to someone and both benefit.
+The little grey cells have turned up on time.`),
+L(`Thinking is in good working order.
+A reasonably sharp day. Mind the corners.
+You are likely to remember where you put at least one thing.
+Sensible thoughts in pleasing quantities.
+Your brain is humming along nicely.`),
+L(`Your thinking is changing over. Double-check your sums, as on every other day.
+Brain in neutral. Select a gear before moving off.
+Half genius, half wondering what’s for tea.
+A crossing point. Read things twice.
+Perfectly balanced, like a ruler on a finger.`),
+L(`Thinking may be slightly less focused. An excellent opportunity to blame Mercury.
+Your mind may wander. Pack it a sandwich.
+Lists and diagrams are your friends today.
+A steady, unhurried sort of thinking.
+You may walk into a room and wonder why. The room wonders too.`),
+L(`The stars advise one thought at a time.
+Your brain is buffering. Please wait politely.
+Take the scenic route to the answer. It still arrives.
+A good day for practising things you already know.
+Words may hide just out of reach, giggling.
+Your inner professor has popped out.`),
+L(`Deep mental hibernation, allegedly. Your brain works fine; the curve is just low.
+Thoughts move like a Sunday bus. They do come.
+The cosmos forgives you for reading the same line four times.
+Today’s motto: slowly, surely, with a pencil.
+Your mind is in screensaver mode, showing pleasant fish.
+Ignore this entirely and be brilliant. You can; it is only a sine wave.
+A splendid day to prove a horoscope wrong.`)]};
+
+const CRIT={
+p:L(`Your physical cycle is crossing zero. Perhaps postpone any attempt to juggle while descending a metaphor.
+Your physical cycle is changing sides. Tie your laces with unusual ceremony.
+Physical zero-crossing. This is traditionally regarded as a poor time to debut a new dance.
+Your body is switching cosmic settings. Walk past the wet floor sign with respect.`),
+e:L(`Your emotional cycle is crossing zero. Traditionally, this is a time to think before sending.
+Emotional zero-crossing. You may feel two things at once, such as hungry and also hungry.
+Your emotional cycle is changing direction. Keep a kind thought handy.
+Emotional crossover detected. Films about loyal dogs may have extra effect.`),
+i:L(`Your intellectual cycle is crossing zero. Perhaps avoid simultaneous mental arithmetic and conversation.
+Intellectual zero-crossing. Check your answers, then check that you answered the right question.
+Your intellectual cycle is flipping over. Do not attempt to outwit a self-checkout.
+Brain crossover in progress. Capital letters and full stops deserve your attention.`)};
+
+const OUTLOOK=[L(`Cosily uneventful
+A day for gentle triumphs
+Softly spoken stars`),L(`Quietly promising
+Calm, with a chance of snacks
+Steady as she goes`),L(`Pleasantly reasonable
+Agreeably balanced
+Quietly confident`),L(`Surprisingly promising
+Distinctly favourable
+Full of potential`),L(`Gloriously auspicious
+Suspiciously magnificent
+The stars are showing off`)];
+
+const ORACLE={
+Wisdom:L(`
+The stars advise you to think before you speak. They have allowed extra time.
+Every journey begins with a single step, followed by going back for your keys.
+Opportunity knocks softly. Turn the music down.
+What goes up must come down, except the price of crisps.
+The wisest path is often the one with a pavement.
+You cannot please everyone, but you can bring biscuits and come close.
+A closed mouth gathers no feet.
+Today’s small effort is tomorrow’s smug feeling.
+The river of life flows on. Pack a towel.
+Not all who wander are lost, but some should probably check the room number.
+Kindness costs nothing and is rarely out of stock.
+The answer may come to you in the shower. Take no notes there.
+He who hesitates may at least have read the question.
+Success is ninety per cent effort and ten per cent finding the right pen.
+The future arrives one day at a time, which is considerate of it.
+Look before you leap, and also before you sit.
+A problem shared is a problem that now has an audience.
+Your inner voice is wise. Your inner singing voice needs work.
+Fortune favours the brave, but it has a soft spot for the organised.
+True contentment is finding one more chip at the bottom of the bag.
+The universe has a plan for you. Unfortunately, it hasn’t shared the timetable.
+A door will open for you soon. Check first that it isn’t a cupboard.
+Your greatest strength is also your greatest weakness. This is particularly inconvenient.
+The stars are aligned. Whether they are aligned in your favour remains a matter of interpretation.
+A journey of a thousand miles begins with someone asking whether you have brought a packed lunch.
+You are about to discover something important. You may immediately forget it.
+The future is full of possibilities. Some of them are quite unlikely.
+Trust the process, but occasionally check that the process knows what it is doing.
+An opportunity will present itself. It may be disguised as an administrative task.
+You cannot change the past, but you can certainly misremember it.
+The universe rewards patience. It has had approximately 13.8 billion years to practise.
+Sometimes the answer is right in front of you. Sometimes it is on the back of the worksheet.
+Your destiny is calling. Unfortunately, you have silenced your phone.
+Every cloud has a silver lining. Some have rather impressive rain-bearing capacity.
+The path ahead is unclear. This is not necessarily a bad thing if you are walking somewhere familiar.
+You are entering a period of considerable potential. Please use responsibly.
+The stars suggest that you should be yourself. Unless you are being particularly annoying.
+Wisdom comes with experience. Experience comes from making mistakes. You are therefore doing remarkably well.
+A significant change is approaching. It may simply be the clocks going forward.
+Do not underestimate the power of a well-timed biscuit.
+A significant opportunity presents itself. Unfortunately, you may not recognise it.
+All things come to those who wait, but the good biscuits go to those who don’t.
+A wise person once said nothing, and was widely admired.
+Your destiny is in your own hands. Wash them before lunch.
+Soon you will be older than you have ever been.
+Today’s mysteries are tomorrow’s slightly older mysteries.
+He who laughs last may not have understood the joke.
+When one door closes, check you have not left your coat behind it.
+Patience is a virtue. So is not pressing this button twelve times.
+Your lucky charm works exactly as well as it did before.
+Seek knowledge. Failing that, seek someone with a charger.
+Believe in yourself. Evidence suggests you exist.`),
+Warning:L(`
+Beware of any chair that a friend has offered too politely.
+The Oracle advises against saying “What could possibly go wrong?” out loud.
+Guard your glue stick. There are those who never bring their own.
+Do not trust a lid that looks as if it is on properly.
+Saturn warns against starting a staring contest with a fish.
+Beware of the “Reply all” button. It hungers.
+A revolving door may test your sense of commitment.
+Never accept a riddle from a stranger wearing a cape.
+The stars caution against guessing the age of any adult.
+Be wary of puddles of unknown depth and boundless ambition.
+Do not challenge your grandparents at cards. They have been waiting.
+Beware of the last page of a notebook. Secrets live there.
+The cosmos advises against wearing white near bolognese.
+A goose has opinions about you. Keep walking.
+Do not promise to remember something without writing it down.
+Beware of group photographs. Someone always blinks, and it has been chosen.
+The Oracle warns that the “quiet” drawer contains a whistle.
+Avoid opening a fizzy drink that has recently been on an adventure.
+Be careful of anyone who says “Guess what?” with nowhere else to be.
+The planets advise against trusting a door labelled both “Push” and “Pull”.
+Beware of anyone who says, “This will only take a minute.”
+Avoid making important decisions while hungry, tired or holding a leaking pen.
+A mysterious individual may attempt to borrow your stationery. Guard your resources.
+Not everything that glitters is gold. Some things are merely very expensive plastic.
+Beware of suspiciously enthusiastic people bearing spreadsheets.
+The alignment of Mars and Saturn suggests that you should avoid flat-pack furniture today.
+Do not attempt to outwit a pigeon. It has considerably more experience.
+Someone close to you may be concealing a secret. It is probably where they keep the good biscuits.
+Avoid unnecessary confrontation with people who control the Wi-Fi password.
+A small mistake today could have surprisingly large consequences. Check your spelling.
+The Oracle advises against running with scissors, even if the stars are encouraging.
+Beware of the phrase “I’ve got a brilliant idea.” It rarely ends well.
+Someone may challenge your authority. It is probably a cat.
+Avoid excessive confidence when operating unfamiliar technology.
+The universe advises caution when dealing with anything described as self-assembly.
+Do not trust a calculator that has recently been dropped.
+An apparently harmless question may lead to a surprisingly long conversation.
+Beware of people who claim to have read the instructions.
+Today is not the ideal day to attempt to divide by zero. Tomorrow is no better.
+The stars warn against putting your faith in a vending machine.
+Beware of people bearing unsolicited advice. They may be Librans.
+Beware of people who claim to understand quantum mechanics after a five-minute video.
+Trust your instincts, except when crossing the road. There, trust your eyes.
+The stars advise moderation. Unfortunately, they have not specified in what.`),
+Mathematics:L(`
+Your future contains a triangle. Its angles will behave themselves.
+The number 2 wishes you to know that it is the only even prime, and quite proud.
+Parallel lines send their regards, separately.
+A pie chart is in your future. Sadly, it contains no pie.
+You will soon be asked to find x. It was last seen next to y.
+The stars predict that 0.999 recurring will continue to equal 1, despite protests.
+A negative attitude may be reversed by multiplying it by another. Results apply to numbers only.
+The Oracle senses a remainder. Nobody knows what to do with it.
+In a group of 23 people, two probably share a birthday. The stars had nothing to do with it.
+A circle of friends is good. A circle with a known radius is better.
+Your problems may seem complex, but at least they are not imaginary.
+You will meet an obtuse angle. Be patient with it.
+The mean, median and mode have met. They could not agree on what was normal.
+A decimal point will move your life by a factor of ten. Watch where it goes.
+The cosmos is rounding you up to the nearest hero.
+Your chance of tossing heads remains one half, whatever the coin did before.
+A Möbius strip offers you only one side of the story.
+The Oracle has counted to infinity. Twice. It would rather not discuss it.
+Your protractor knows where you have been, within one degree.
+Beware of graphs with no labels. They could be claiming anything.
+Your intellectual energies are rising. Unfortunately, so is the homework pile.
+A calculator may provide the answer, but it cannot explain why you forgot to bring it.
+The number 7 is particularly significant today. It has been feeling rather underappreciated.
+Your relationship with algebra is about to improve. It has nowhere else to go.
+An unexpected mathematical revelation awaits. You may discover that 6 × 7 is 42.
+Your academic destiny is looking bright. Remember that the exam is not marked by the stars.
+A teacher may soon utter the words “This should be easy.” Do not be alarmed.
+Your powers of concentration are improving. Unfortunately, something interesting is happening outside.
+The universe has provided you with unlimited potential, but only a finite number of school days.
+Today favours those who show their working. The Oracle is particularly impressed by neat handwriting.
+A mysterious force is influencing your progress. It is called revision.
+Your lucky number is 12. It is also a very useful multiplication table.
+The stars suggest that you should check your answers before declaring victory.
+A difficult problem will eventually surrender. It has been warned about your persistence.
+The mathematical universe is expanding. Your exercise book is not.
+A period of academic enlightenment is approaching. It may coincide with the teacher explaining something for the third time.
+Your powers of estimation are unusually strong. You are almost certainly within 50%.
+An important discovery awaits you. It is probably the answer to question six.
+The Oracle foresees a calculator battery crisis. Prepare accordingly.
+Your future contains many opportunities. At least one of them will involve a fraction.
+A favourable day for intellectual pursuits. Avoid unnecessary arguments with calculators.
+Your future is bright, although your immediate prospects depend heavily on whether you remembered your PE kit.
+A mysterious force will soon enter your life. It may be a teacher carrying a clipboard.
+If a tree falls in a forest, someone will still ask if it is on the test.
+Somewhere, a triangle’s angles add to 180° on your behalf.
+Those who study the past are often in a History lesson.`),
+Absurdity:L(`
+A moth has been assigned to your case.
+Your spirit vegetable is a confident parsnip.
+The cosmic goat has eaten today’s prediction. Please accept this replacement.
+A teaspoon somewhere is missing you.
+Your lucky sound is “boing”. Use it sparingly.
+The stars foresee a hat in your future. It will not suit you, and you will love it.
+A crisp shaped like something will soon demand your attention.
+The Grand Council of Ducks has noted your conduct and is mostly satisfied.
+Your aura has been mistaken for a lava lamp.
+An invisible penguin is acting as your financial adviser. Ignore it.
+The planet Neptune would like its casserole dish back.
+You were almost visited by a time traveller, but they will try again yesterday.
+Somewhere a tortoise is overtaking expectations.
+The Oracle sees cake. The Oracle may simply be hungry.
+Your left shoe is the dominant one. It has been agreed.
+A wizard has viewed your profile and said, “Hmm.”
+The sacred sausage roll indicates a favourable afternoon.
+A cloud shaped like a badger is following developments with interest.
+Your destiny has been delayed by leaves on the line.
+The ancient prophecy mentions you, briefly, between two recipes for soup.
+A duck will cross your path, metaphorically if not literally. Do not challenge it.
+Your aura is the colour of a slightly overcooked potato.
+A distant relative of a distant planet is thinking about you. It has forgotten why.
+The cosmic hamster is running particularly fast today. This is generally considered encouraging.
+A mysterious force will cause you to open the fridge without knowing why.
+Your lucky direction is north-north-west, unless you are already facing it.
+The stars predict an encounter with an unusually confident squirrel.
+You will soon be faced with a choice between two equally unappealing options. Choose the one with better biscuits.
+Your cosmic energy is currently being stored in an unidentified kitchen drawer.
+A small but significant event may occur involving a sock.
+The Moon is looking suspiciously round. Keep an eye on it.
+Your personal gravitational field is attracting miscellaneous stationery.
+A rare opportunity to impress someone may arise. Try not to spill anything.
+The Oracle detects a strong possibility of toast.
+Your inner dragon is awakening. It would appreciate a snack.
+A mysterious message will arrive. It may be a notification about an update you don’t need.
+The stars have detected an unusual concentration of cheese in your immediate future.
+Your cosmic companion advises you to avoid unnecessary contact with garden gnomes.
+A forgotten object will soon reveal itself. It is almost certainly in the last place you look.
+Your destiny is intertwined with that of a particularly ambitious houseplant.
+Your emotional energy is rising. An unexpected encounter with a biscuit may prove significant.
+You will meet a tall, dark stranger. It is a wheelie bin. Say nothing.
+What you seek is also seeking you, unless it is the TV remote, which is hiding.
+The answer lies within. Within your bag, under the banana.
+There is no “I” in team, but there is one in “biscuit”.
+An important message is coming. It is about a lost jumper.
+The crystal ball is cloudy. It needs a wipe.
+Your aura is a lovely shade of “has had breakfast”.
+I sense a great disturbance in the queue.
+The spirits say yes. The spirits say this to everyone.
+You will soon receive advice. This is it. That was quick.
+Mercury is innocent. It has an alibi.
+The wheel of fortune turns. It could do with some oil.
+I see a bright light. Someone has opened the curtains.
+One day your socks will match. That day is not foretold.
+My powers are limitless, within the constraints of this HTML file.`),
+Philosophy:L(`
+If nobody reads a horoscope, does it still come true? No. Nor otherwise.
+The light from the Sun is about eight minutes old, so even your sunshine is second-hand.
+You are made of atoms forged in stars. This still does not excuse the state of your bedroom.
+Is the glass half full, half empty, or waiting to be washed up?
+Every ending is a new beginning, except for the ending of the biscuits.
+To know yourself is difficult. To know your password is harder.
+The present is all we truly have, which is awkward if you wanted a different one.
+Free will is yours. The Oracle predicted you would say that.
+If everything happens for a reason, the reason for custard skin remains unknown.
+A day on Venus lasts longer than its year, and you thought Monday dragged.
+The cosmos neither knows your name nor minds. It is restful, when you think about it.
+Change is the only constant, apart from all the actual constants.
+Can a prediction be wrong if it never said anything? The Oracle relies on this.
+The stars you see may look different by now. Do not take their advice personally.
+Nothing is impossible, but folding a fitted sheet comes very close.
+A forecast that fits everyone has not really noticed anyone.
+The more you learn, the more you realise how much the Oracle is making up.
+You cannot step into the same river twice, and once is enough in December.
+Ask not whether the stars believe in you. Ask why you asked the stars.
+Close this crystal ball and go and look at a real sky.
+The only certainty in life is uncertainty, except for the certainty that this statement is uncertain.
+You are a unique individual, just like everybody else.
+The stars do not judge you. They are far too busy being nuclear fusion reactors.
+If at first you don’t succeed, redefine what you were attempting.
+Time is an illusion. Lunchtime, however, is extremely real.
+The universe is full of mysteries. Some are best left unexplored, particularly the school kitchen fridge.
+A wise person knows what they do not know. A very wise person knows when to stop talking.
+Your future is unwritten. Your homework, unfortunately, is not.
+The Oracle has considered your situation carefully and has decided to remain neutral.
+Greatness awaits you. It may be hiding behind the sofa.
+The stars have consulted one another and reached no firm conclusion.
+You should never confuse confidence with competence. The Oracle has made this mistake several times.
+Somewhere, someone is having a better day than you. Somewhere else, someone is having a considerably worse one.
+The universe is expanding. Your personal space should therefore be respected.
+There is no such thing as a stupid question. There are, however, some remarkable answers.
+You are precisely where you are supposed to be, unless you are supposed to be somewhere else.
+The meaning of life remains elusive. The meaning of this forecast is even less clear.
+Your stars indicate that today would be an excellent day to begin something tomorrow.
+The Oracle has gazed into the infinite depths of the cosmos and seen… a rather large biscuit.
+The universe is trying to tell you something. Unfortunately, it is communicating in a language you don’t understand.
+The universe is vast, mysterious and largely indifferent to your homework.
+I foresee you reading a sentence about foreseeing. There. Flawless.
+The path to enlightenment is currently closed for resurfacing.
+The number of your future is large. That is all I can say.
+Look to the east. The Sun will rise there. You may call that my prediction.
+Fortune smiles upon you, then pretends it was looking at someone behind.
+The early bird catches the worm. Consider whether you wanted a worm.
+A great fortune could be yours, in the sense of ‘weather forecast’.
+Ask not what the stars can do for you; they are 25 trillion miles away at the nearest.
+The Oracle has consulted the Oracle and they disagree.
+In three days, it will be three days later.
+The stars have spoken. Nobody caught what they said.`),
+};
+/* kept back as an occasional closing pronouncement */
+const FINALE=L(`Your future is bright, your destiny is uncertain, and your horoscope has been generated by a computer that knows absolutely nothing about you.`)[0];
+
+/* ===== dates: calendar arithmetic only, so no daylight-saving errors ===== */
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WDAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function dayNumber(y,m,d){const x=new Date(Date.UTC(2000,0,1));x.setUTCFullYear(y,m-1,d);return Math.round(x.getTime()/864e5);}
+function fromDayNumber(n){const x=new Date(n*864e5);return{y:x.getUTCFullYear(),m:x.getUTCMonth()+1,d:x.getUTCDate(),w:x.getUTCDay()};}
+function todayNumber(){const n=new Date();return dayNumber(n.getFullYear(),n.getMonth()+1,n.getDate());}
+function parseDob(ds,m,ys,today){
+ if(!/^\d{1,2}$/.test(ds)||!/^\d{4}$/.test(ys)||!m)return{error:"Please give a day, a month and a four-digit year."};
+ const d=+ds,y=+ys,n=dayNumber(y,m,d),b=fromDayNumber(n);
+ if(b.d!==d||b.m!==m||b.y!==y)return{error:"That date does not exist, even in astrology."};
+ if(n>today)return{error:"You appear not to have been born yet. Please choose a date that has happened."};
+ if(y<1900)return{error:"Please choose a year from 1900 onwards. The Oracle does not serve Victorians."};
+ return{n,y,m,d};
+}
+function signFor(m,d){
+ let s=SIGNS[0];
+ for(const x of SIGNS.slice(1))if(m*100+d>=x[3]*100+x[4])s=x;
+ if(m*100+d>=1222)s=SIGNS[0];
+ return{name:s[0],symbol:s[1]+"\uFE0E",element:s[2],text:s[5]};
+}
+
+/* ===== biorhythms ===== */
+const CYCLES=[["p","Physical",23,"#ff6b6b",""],["e","Emotional",28,"#4fd18b","9 5"],["i","Intellectual",33,"#63a9ff","2 4"]];
+const wave=(t,T)=>Math.sin(2*Math.PI*(t%T)/T);
+const pct=(t,T)=>Math.round(wave(t,T)*100)||0;
+/* a zero falls in (t-1, t]: integer test, so no rounding trouble */
+const crosses=(t,T)=>t>0&&Math.floor(2*t/T)!==Math.floor(2*(t-1)/T);
+const band=v=>v>=80?0:v>=40?1:v>=10?2:v>=-9?3:v>=-39?4:v>=-79?5:6;
+const BANDNAME=["Exceptionally high","Rising strongly","Generally positive","Approaching a transition","Generally subdued","Considerable cosmic resistance","Deep cosmic hibernation"];
+/* the brief calls +40 to +79 "Rising strongly"; say "Strong" when the curve is actually falling */
+function bandLabel(v,t,T){const b=band(v);return b===1&&wave(t+1,T)<wave(t,T)?"Still strong":BANDNAME[b];}
+const signed=v=>(v>0?"+":v<0?"−":"")+Math.abs(v)+"%";
+
+/* ===== seeded pseudo-random numbers ===== */
+function seeded(str){
+ let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+ let a=h>>>0;
+ return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+}
+function shuffled(list,r){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+/* a deck deals every card once before any repeats */
+function deck(list,key){const a=shuffled(list,seeded(key));let i=0;return()=>a[i++%a.length];}
+
+const NEWMOON=Date.UTC(2000,0,6,18,14)/864e5;
+const PHASES=["New Moon","Waxing crescent","First quarter","Waxing gibbous","Full Moon","Waning gibbous","Last quarter","Waning crescent"];
+const MOONS=["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];
+function moon(n){const age=(((n+.5-NEWMOON)%29.530588)+29.530588)%29.530588;const k=Math.round(age/29.530588*8)%8;return{name:PHASES[k],icon:MOONS[k]};}
+/* invented retrograde: the same 21 days in every 116 for everybody */
+const retrograde=n=>((n%116)+116)%116<21;
+
+function makeForecast(dob,answers,start){
+ const sign=signFor(dob.m,dob.d),key=dob.n+"|"+start;
+ const D=(name,list)=>deck(list,key+"|"+name);
+ const horo=D("h",HORO),warn=D("w",WARN),adv=D("a",ADVICE),plan=D("pl",PLANET),fr=D("f",FRIEND),col=D("c",COLOURS),num=D("n",NUMMSG),retro=D("r",RETRO),elem=D("s",SIGNLINE[sign.element]);
+ const mine=answers.map((a,i)=>D("q"+i,MINE[i][a]));
+ const bio={},crit={},out=OUTLOOK.map((l,i)=>D("o"+i,l));
+ for(const[k]of CYCLES){bio[k]=BIO[k].map((l,i)=>D(k+i,l));crit[k]=D("x"+k,CRIT[k]);}
+ const r=seeded(key+"|stars"),days=[];
+ for(let i=0;i<30;i++){
+  const n=start+i,t=n-dob.n,date=fromDayNumber(n);
+  const v={},critical=[];let sum=0;
+  for(const[k,name,T]of CYCLES){
+   v[k]=pct(t,T);sum+=wave(t,T);
+   if(crosses(t,T))critical.push({k,name,text:crit[k]()});
+  }
+  /* zodiac flavour: a favoured weekday for each element */
+  const favoured={Fire:2,Earth:5,Air:3,Water:1}[sign.element]===date.w;
+  const score=sum/3*1.6+(favoured?.35:0)+(r()-.5)*2.2;
+  const stars=score>.85?5:score>.3?4:score>-.3?3:score>-.9?2:1;
+  const bioText={};for(const[k,,T]of CYCLES){
+   /* never say a curve is climbing on a day when it is falling */
+   const falling=wave(t+1,T)<wave(t,T);
+   let line;do line=bio[k][band(v[k])]();while(falling&&/rising|on the rise|building|climbing|warming up/i.test(line));
+   bioText[k]=line;
+  }
+  days.push({n,t,date,v,bioText,critical,stars,score,favoured,
+   outlook:out[stars-1](),
+   horoscope:horo(),
+   extra:i%5===1?elem():mine[i%3](),
+   sky:retrograde(n)&&i%4===0?retro():plan(),
+   friend:fr(),warning:warn(),advice:adv(),
+   lucky:1+Math.floor(r()*99),numberText:num(),colour:col(),
+   moon:moon(n),retro:retrograde(n),auspicious:false});
+ }
+ days.slice().sort((a,b)=>b.score-a.score).slice(0,3).forEach(d=>{d.auspicious=true;d.stars=5;d.outlook=OUTLOOK[4][d.n%3];});
+ return{sign,dob,start,days};
+}
+
+/* every pronouncement once before any repeats, taking the categories in turn */
+function oracleBag(r){
+ let piles=Object.entries(ORACLE).map(([k,l])=>shuffled(l,r).map(x=>[k,x])),out=[];
+ while(piles.length){out.push(...shuffled(piles.map(p=>p.pop()),r));piles=piles.filter(p=>p.length);}
+ return out;
+}
+/* ===== interface ===== */
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+let F=null,sel=0,view="calwrap";
+const longDate=d=>WDAYS[d.w]+" "+d.d+" "+MONTHS[d.m-1];
+const shortDate=d=>d.d+" "+MONTHS[d.m-1].slice(0,3);
+const starHtml=n=>`<span class="stars" role="img" aria-label="${n} out of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`;
+
+function meters(d,withText){
+ return `<div class="meter">`+CYCLES.map(([k,name,T,c])=>{const v=d.v[k];
+  return `<b class="${k}">${name}: ${signed(v)}</b><div class="bar"><span style="background:${c};left:${v<0?50+v/2:50}%;width:${Math.abs(v)/2}%"></span></div><p><em>${bandLabel(v,d.t,T)}.</em>${withText?" "+d.bioText[k]:""}</p>`;}).join("")+`</div>`;
+}
+const critHtml=d=>d.critical.map(c=>`<div class="note"><b>⚠ Critical Day: ${c.name}</b><br>${c.text}<br><span class="small">A mathematical zero-crossing, not a scientifically established period of danger or poor performance.</span></div>`).join("");
+
+function renderDay(){
+ const d=F.days[sel];
+ $("day").innerHTML=`<div class="centre"><h3 style="margin-top:0;text-transform:uppercase">${longDate(d.date)} ${d.date.y}</h3>
+ <div style="font-size:1.7rem">${starHtml(d.stars)}</div><p class="serif" style="font-size:1.2rem;margin:4px 0">Overall outlook: ${d.outlook}</p>
+ <span class="badge">${d.moon.icon} ${d.moon.name}</span>${d.retro?'<span class="badge">☿\uFE0E Mercury “retrograde”</span>':""}${d.auspicious?'<span class="badge">✦ Particularly auspicious</span>':""}${d.favoured?`<span class="badge">${F.sign.symbol} A good day for ${F.sign.element} signs</span>`:""}</div>
+ <h3>Your horoscope</h3><p>${d.horoscope} ${d.extra}</p>
+ <h3>The planets</h3><p>${d.sky}</p>
+ <h3>Friends and companions</h3><p>${d.friend}</p>
+ <h3>Biorhythms</h3>${meters(d,true)}${critHtml(d)}
+ <h3>Cosmic warning</h3><p>${d.warning}</p>
+ <h3>Lucky number: ${d.lucky}</h3><p>${d.numberText}</p>
+ <h3>Lucky colour: <span style="display:inline-block;width:.9em;height:.9em;border-radius:50%;background:${d.colour[1]};border:1px solid #fff8"></span> ${d.colour[0]}</h3><p>It is ${d.colour[2]}.</p>
+ <div class="note serif"><b>Advice from the Oracle:</b> ${d.advice}</div>`;
+ $("prev").disabled=sel===0;$("next").disabled=sel===29;
+}
+function renderCal(){
+ let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div class="h">${x}</div>`).join("");
+ h+="<div></div>".repeat((F.days[0].date.w+6)%7);
+ const now=todayNumber();
+ h+=F.days.map((d,i)=>{
+  const cls=[d.stars===5?"five":d.stars<=2?"low":"",d.auspicious?"ausp":"",i===sel?"sel":"",d.n===now?"today":""].join(" ");
+  const label=`${longDate(d.date)}, ${d.stars} stars${d.critical.length?", Critical Day":""}${d.auspicious?", particularly auspicious":""}`;
+  return `<button class="${cls}" data-day="${i}" aria-label="${label}" aria-pressed="${i===sel}"><b>${d.date.d}</b>${i===0||d.date.d===1?`<small>${MONTHS[d.date.m-1].slice(0,3)}</small>`:""}<span class="stars">${"★".repeat(d.stars)}</span><small>${d.critical.length?"⚠\uFE0E":""}${d.auspicious?"✦":""}</small></button>`;}).join("");
+ $("cal").innerHTML=h;
+}
+function renderList(){
+ $("listwrap").innerHTML=F.days.map((d,i)=>`<button class="li" data-day="${i}"><b>${longDate(d.date)}</b> ${starHtml(d.stars)} ${d.critical.length?"⚠\uFE0E":""}${d.auspicious?"✦":""}<br><span class="small">${d.outlook}. ${d.horoscope}</span><br><span class="small"><span class="p">Physical ${signed(d.v.p)}</span> · <span class="e">Emotional ${signed(d.v.e)}</span> · <span class="i">Intellectual ${signed(d.v.i)}</span></span></button>`).join("");
+}
+function showView(v){
+ view=v;
+ $("calwrap").hidden=v!=="calwrap";$("listwrap").hidden=v!=="listwrap";$("daywrap").hidden=v==="listwrap";
+ $("vcal").classList.toggle("on",v==="calwrap");$("vlist").classList.toggle("on",v==="listwrap");
+}
+function select(i){sel=Math.max(0,Math.min(29,i));renderCal();renderDay();renderBio();}
+
+/* ----- graph ----- */
+let G=null;
+function drawGraph(){
+ const svg=$("graph"),W=Math.max(280,svg.clientWidth||600),H=W<500?260:340,L0=44,R=10,Tp=14,B=34;
+ const x=i=>L0+i*(W-L0-R)/29,y=v=>Tp+(1-v)*(H-Tp-B)/2,cw=(W-L0-R)/29;
+ G={x,cw,L0,W};
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
+ let s="";
+ F.days.forEach((d,i)=>{if(d.critical.length)s+=`<rect x="${x(i)-cw/2}" y="${Tp}" width="${cw}" height="${H-Tp-B}" fill="#e8c46826"/>`;});
+ for(const v of[1,.5,0,-.5,-1])s+=`<line x1="${L0}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v?"#ffffff22":"#fff"}" stroke-width="${v?1:1.6}"/><text x="${L0-5}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#cfd3e6">${v>0?"+":""}${v*100}%</text>`;
+ const step=W<500?7:W<700?5:3;
+ F.days.forEach((d,i)=>{if(i%step===0)s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${H-B}" y2="${H-B+4}" stroke="#cfd3e6"/><text x="${x(i)}" y="${H-B+18}" text-anchor="${i?"middle":"start"}" font-size="11" fill="#cfd3e6">${shortDate(d.date)}</text>`;});
+ const t0=F.start-F.dob.n;
+ for(const[k,,T,c,dash]of CYCLES){
+  let pts=[];for(let j=0;j<=290;j++){const i=j/10;pts.push(x(i).toFixed(1)+","+y(wave(t0+i,T)).toFixed(1));}
+  s+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="${dash}"/>`;
+  for(let m=Math.ceil(2*t0/T);m*T/2<=t0+29;m++)s+=`<circle cx="${x(m*T/2-t0)}" cy="${y(0)}" r="4.5" fill="#0d0b2b" stroke="${c}" stroke-width="2"/>`;
+ }
+ s+=`<line x1="${x(sel)}" x2="${x(sel)}" y1="${Tp}" y2="${H-B}" stroke="#e8c468" stroke-width="1.5"/>`;
+ for(const[k,,T,c]of CYCLES)s+=`<circle cx="${x(sel)}" cy="${y(wave(F.days[sel].t,T))}" r="5" fill="${c}" stroke="#fff"/>`;
+ svg.innerHTML=s;
+}
+function renderBio(){
+ const d=F.days[sel];
+ $("biopick").innerHTML=`<div class="card" aria-live="polite"><h3 style="margin-top:0" class="centre">${longDate(d.date)} ${d.date.y}</h3>${meters(d,false)}${critHtml(d)}<p class="row"><button data-full>Read the full forecast for this day</button></p></div>`;
+ $("working").innerHTML=`<p>Days you have been alive on ${longDate(d.date)}: <b>t = ${d.t.toLocaleString("en-GB")}</b></p><div class="scroll"><table><tr><th>Cycle</th><th>Period T</th><th>t mod T</th><th>Angle 360° × (t mod T) ÷ T</th><th>sin</th></tr>`+
+  CYCLES.map(([k,name,T])=>`<tr><td class="${k}">${name}</td><td>${T}</td><td>${d.t%T}</td><td>${(360*(d.t%T)/T).toFixed(2)}°</td><td>${(wave(d.t,T)||0).toFixed(4)}</td></tr>`).join("")+
+  `</table></div><p class="small">In radians this is sin(2πt ÷ T). Try it on a calculator, checking which angle mode you are in. A Critical Day is marked when a curve reaches zero on that day, or has crossed it since the day before.</p>`;
+ if(!$("bio").hidden)drawGraph();
+}
+function pick(e){
+ const r=$("graph").getBoundingClientRect();
+ const px=(e.clientX-r.left)*G.W/r.width;
+ const i=Math.max(0,Math.min(29,Math.round((px-G.L0)/G.cw)));
+ if(i!==sel)select(i);
+}
+$("graph").addEventListener("pointerdown",pick);
+$("graph").addEventListener("pointermove",e=>{if(e.buttons)pick(e);});
+$("graph").addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();select(sel+(e.key==="ArrowLeft"?-1:1));}});
+addEventListener("resize",()=>{if(F&&!$("bio").hidden)drawGraph();});
+
+/* ----- navigation ----- */
+const SCREENS=["welcome","profile","bio","forecast","oracle","science"];
+function go(id){
+ let msg="";
+ if((id==="bio"||id==="forecast")&&!F){id="profile";msg="The stars need your date of birth first.";}
+ SCREENS.forEach(s=>$(s).hidden=s!==id);
+ document.querySelectorAll("nav button").forEach(b=>b.dataset.go===id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ $("err").textContent=msg;
+ if(id==="bio")drawGraph();
+ scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.go)go(b.dataset.go);
+ if(b.dataset.day!==undefined){select(+b.dataset.day);if(view==="listwrap")showView("calwrap");$("daywrap").scrollIntoView({behavior:"smooth"});}
+ if(b.hasAttribute("data-full")){go("forecast");showView("calwrap");$("daywrap").scrollIntoView();}
+});
+$("vcal").onclick=()=>showView("calwrap");
+$("vlist").onclick=()=>showView("listwrap");
+$("prev").onclick=()=>select(sel-1);
+$("next").onclick=()=>select(sel+1);
+$("today").onclick=()=>{
+ /* if the page has been open past midnight, start again from the new date */
+ const now=todayNumber();
+ if(now!==F.start)generate(F.dob,F.answers);
+ select(0);showView("calwrap");$("daywrap").scrollIntoView({behavior:"smooth"});
+};
+
+/* ----- profile ----- */
+$("mm").innerHTML='<option value="0">Choose…</option>'+MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+$("questions").innerHTML=QS.map((q,i)=>`<fieldset><legend>${q[0]}</legend><div class="opts">${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}">${o}</label>`).join("")}</div></fieldset>`).join("");
+function generate(dob,answers){
+ F=makeForecast(dob,answers,todayNumber());F.answers=answers;sel=0;
+ const s=F.sign;
+ $("signcard").innerHTML=`<div class="card centre"><div class="sign" aria-hidden="true">${s.symbol}</div><h2 style="text-transform:uppercase;margin:.2em 0">${s.name}</h2><p><b>Element: ${s.element}</b></p><p class="serif" style="font-size:1.15rem"><em>“${s.text}”</em></p><div class="row"><button class="big" data-go="forecast">See my 30 days</button><button data-go="bio">See my biorhythms</button></div></div>`;
+ renderCal();renderList();renderDay();renderBio();showView("calwrap");
+}
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const dob=parseDob($("dd").value.trim(),+$("mm").value,$("yy").value.trim(),todayNumber());
+ const answers=QS.map((q,i)=>document.querySelector(`input[name=q${i}]:checked`));
+ const error=dob.error||(answers.includes(null)?"Please answer all three questions. The cosmos is nosy.":"");
+ $("err").textContent=error;
+ if(error)return;
+ generate(dob,answers.map(a=>+a.value));
+ $("signcard").scrollIntoView({behavior:"smooth"});
+});
+function forget(){F=null;$("form").reset();["signcard","cal","listwrap","day","biopick","working","graph","err"].forEach(i=>$(i).innerHTML="");}
+$("clear").onclick=forget;
+/* stop the browser restoring details when the page is revisited */
+addEventListener("pagehide",forget);
+addEventListener("pageshow",e=>{$("form").reset();if(e.persisted)go("welcome");});
+
+/* ----- oracle ----- */
+let bag=[],last="",asked=0;
+$("consult").onclick=()=>{
+ asked++;
+ let item;
+ if(asked%12===0)item=["A final pronouncement",FINALE];
+ else{
+  if(!bag.length){bag=oracleBag(Math.random);if(bag[0][1]===last)bag.push(bag.shift());}
+  item=bag.shift();
+ }
+ last=item[1];
+ $("cat").textContent=item[0];$("saying").textContent="“"+last+"”";
+};
+
+/* ----- decoration ----- */
+$("legend").innerHTML=CYCLES.map(([k,n,T,c,dash])=>`<span class="${k}"><svg width="30" height="8" aria-hidden="true"><line x1="0" x2="30" y1="4" y2="4" stroke="${c}" stroke-width="3" stroke-dasharray="${dash}"/></svg>${n} (${T} days)</span>`).join("");
+const r=seeded("sky");let s="";
+for(let i=0;i<90;i++)s+=`<circle cx="${(r()*100).toFixed(1)}%" cy="${(r()*100).toFixed(1)}%" r="${(r()*1.3+.3).toFixed(2)}" fill="${i%7?"#fff":"#e8c468"}" opacity="${(r()*.6+.2).toFixed(2)}" style="animation-delay:-${(r()*7).toFixed(1)}s"/>`;
+$("sky").innerHTML=s;
+let w=`<svg class="wheel" viewBox="0 0 240 240" aria-hidden="true"><g class="spin" fill="none" stroke="#e8c468"><circle cx="120" cy="120" r="116"/><circle cx="120" cy="120" r="84"/>`;
+for(let i=0;i<12;i++){const a=i*Math.PI/6,b=a+Math.PI/12;
+ w+=`<line x1="${120+84*Math.cos(a)}" y1="${120+84*Math.sin(a)}" x2="${120+116*Math.cos(a)}" y2="${120+116*Math.sin(a)}" stroke-opacity=".6"/><text x="${120+100*Math.cos(b)}" y="${126+100*Math.sin(b)}" text-anchor="middle" font-size="18" fill="#e8c468" stroke="none">${SIGNS[(i+3)%12][1]}\uFE0E</text>`;}
+w+=`</g><g fill="none" stroke="#cfd3e6" stroke-opacity=".5"><circle cx="120" cy="120" r="66" stroke-dasharray="2 6"/><ellipse cx="120" cy="120" rx="62" ry="20" transform="rotate(-24 120 120)"/></g><circle cx="120" cy="120" r="26" fill="#e8c468"/><circle cx="131" cy="111" r="23" fill="#1d1650"/><circle cx="172" cy="97" r="6" fill="#cfd3e6"/><circle cx="66" cy="141" r="4" fill="#ff9d7a"/></svg>`;
+$("wheel").innerHTML=w;
+}
+</script>
+</body>
+</html>
