@@ -531,12 +531,12 @@ html,body{
 #printOverlay .pr-per{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;font-weight:600;}
 #printOverlay .pr-btns{display:flex;flex-direction:column;gap:10px;}
 #printOverlay .pr-msg{min-height:1.5em;margin-top:12px;font-weight:600;max-width:320px;margin-left:auto;margin-right:auto;}
-#topbar #appSetBtn{margin-left:auto;padding:8px 12px;}
-#topbar #appSetBtn + #fsBtn{margin-left:0;}
-#appSettings h2{margin:0 0 14px;font-size:1.3rem;}
-#appSettings .as-row{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:1.05rem;text-align:left;cursor:pointer;}
-#appSettings input[type=number]{width:5em;font:inherit;padding:6px 8px;}
-#appSettings input[type=checkbox]{width:22px;height:22px;}
+#printOverlay .box{max-height:94vh;overflow-y:auto;}
+#printOverlay .pr-set{border-top:2px solid #e3e3ee;margin-top:6px;padding-top:10px;}
+#printOverlay .pr-set h3{margin:0 0 4px;font-size:1rem;color:#667;}
+#printOverlay .as-row{display:flex;align-items:center;gap:10px;margin:10px 0;text-align:left;cursor:pointer;}
+#printOverlay .as-row input[type=number]{width:5em;font:inherit;padding:5px 8px;}
+#printOverlay .as-row input[type=checkbox]{width:22px;height:22px;}
 </style>
 </head>
 <body>
@@ -940,7 +940,7 @@ function mount(panel){
     <span class="spacer"></span>
     <button class="btn secondary showAns">Show Answer</button>
     <button class="btn newBtn">New Puzzle</button>
-    <button class="btn secondary setBtn">➕ Operations</button>
+    <button class="btn secondary setBtn">⚙️ Settings</button>
   </div>
   <div class="stage"><div class="board">
     <div class="grid"></div><div class="axisH"></div><div class="axisV"></div>
@@ -957,7 +957,7 @@ function mount(panel){
     <button class="btn secondary cancelKeypad">Cancel</button>
   </div></div>
   <div class="overlay settingsOverlay hidden"><div class="box settings-box">
-    <h2>➕ Operations</h2>
+    <h2>⚙️ Settings</h2>
     <label class="settings-row"><input type="checkbox" data-set="includeZero"> Include 0 as a digit</label>
     <label class="settings-row"><input type="checkbox" data-set="factorial"> Include Factorial (!) as an operation</label>
     <label class="settings-row"><input type="checkbox" data-set="sqrt"> Include Square Root (√) as an operation</label>
@@ -6033,8 +6033,8 @@ POTD.sortTabs(['g24','bin','ev','fk','ms','nono','ng','np','ns','py','sdk','tt']
    ===================================================================== */
 (function(){
 const A4W=595.28, A4H=841.89, M=34;
-const opts={sheets:30,logo:false};
-try{ const o=JSON.parse(localStorage.getItem('potd-print')||'{}'); if(o.sheets>=1&&o.sheets<=100) opts.sheets=Math.round(o.sheets); opts.logo=o.logo===true; }catch(e){}
+const opts={sheets:30,logo:false,answers:false};
+try{ const o=JSON.parse(localStorage.getItem('potd-print')||'{}'); if(o.sheets>=1&&o.sheets<=100) opts.sheets=Math.round(o.sheets); opts.logo=o.logo===true; opts.answers=o.answers===true; }catch(e){}
 function keep(){ try{ localStorage.setItem('potd-print',JSON.stringify(opts)); }catch(e){} }
 /* the PDF's built-in fonts only know Western European characters */
 const clean=t=>String(t).replace(/−/g,'–').replace(/[^\x20-\x7E\xA0-\xFF–—’]/g,'').trim();
@@ -6160,7 +6160,7 @@ async function buildPdf(def,label,sheets,per,numbered){
   });
   let cols = items.length===1 ? 2 : (numbered ? (per===6?6:4) : 3);
   cols=Math.min(cols,val(def.answerCols,items[0].rec)||cols);
-  answerPages(doc,fonts,def,title,items,cols,imgs);
+  if(opts.answers) answerPages(doc,fonts,def,title,items,cols,imgs);
   return doc.save();
 }
 
@@ -6203,17 +6203,23 @@ function open(mod){
   const def=mod.print, now=def.current();
   if(!now){ POTD.toast('Wait for the puzzle to appear, then print.'); return; }
   const label=def.label();
-  const choices=val(def.perPage), total=opts.sheets;
+  const choices=val(def.perPage);
   let per=choices[choices.length-1], busy=false;
-  ov.innerHTML='<div class="box"><h2></h2><p class="pr-sub"></p><div class="pr-per"><span>Puzzles per page</span></div><div class="pr-btns"></div><div class="pr-msg"></div></div>';
+  ov.innerHTML='<div class="box"><h2></h2><p class="pr-sub"></p><div class="pr-per"><span>Puzzles per page</span></div><div class="pr-btns"></div><div class="pr-msg"></div>'+
+    '<div class="pr-set"><h3>⚙️ Settings for all puzzles</h3>'+
+    '<label class="as-row">Sheets in a class set <input type="number" min="1" max="100" step="1" inputmode="numeric" data-s="sheets"></label>'+
+    '<label class="as-row"><input type="checkbox" data-s="answers"> Print answers at the end</label>'+
+    '<label class="as-row"><input type="checkbox" data-s="logo"> LoadsOfMaths logo footer</label></div></div>';
   ov.classList.remove('hidden');
   const box=ov.querySelector('.box'), msg=box.querySelector('.pr-msg'), btns=box.querySelector('.pr-btns');
   box.querySelector('h2').textContent='Print '+def.title;
-  box.querySelector('.pr-sub').textContent=label+' · A4 PDF · answers on the final page(s)';
+  box.querySelector('.pr-sub').textContent=label+' · A4 PDF';
   box.querySelector('.pr-per').appendChild(POTD.seg(choices.map(n=>[n,n]),per,v=>{ per=+v; }).el);
   async function run(kind){
     if(busy) return; busy=true;
     const mine=++job, cancelled=()=>mine!==job;
+    const total=opts.sheets;
+    const locks=box.querySelectorAll('.pr-set input'); locks.forEach(el=>el.disabled=true);
     const t0=Date.now();
     const progress=(i,n)=>{
       /* slow sets (large Number Paths) get an estimate; Close cancels */
@@ -6240,12 +6246,22 @@ function open(mod){
       save(bytes,(def.title+' '+label+' '+suffix).replace(/×/g,'x').replace(/[^A-Za-z0-9 -]/g,'').trim().replace(/ +/g,'-')+'.pdf');
       msg.textContent='Done: the PDF is in your Downloads.'+note;
     }catch(e){ console.error(e); msg.textContent='Sorry, the PDF could not be made. Please try again.'; }
-    busy=false;
+    busy=false; locks.forEach(el=>el.disabled=false);
+  }
+  const setBtn=POTD.btn('','',()=>run('set'));
+  const nameSet=()=>{ setBtn.textContent='Class set ('+opts.sheets+' sheet'+(opts.sheets===1?'':'s')+')'; };
+  nameSet();
+  const num=box.querySelector('[data-s=sheets]'); num.value=opts.sheets;
+  num.addEventListener('input',()=>{ const v=Math.round(+num.value); if(v>=1&&v<=100){ opts.sheets=v; keep(); nameSet(); } });
+  num.addEventListener('change',()=>{ const v=Math.round(+num.value)||30; opts.sheets=Math.min(100,Math.max(1,v)); num.value=opts.sheets; keep(); nameSet(); });
+  for(const k of ['answers','logo']){
+    const chk=box.querySelector('[data-s='+k+']'); chk.checked=opts[k];
+    chk.addEventListener('change',()=>{ opts[k]=chk.checked; keep(); });
   }
   btns.append(
     POTD.btn('This puzzle','',()=>run('one')),
     POTD.btn('A page like this','',()=>run('page')),
-    POTD.btn('Class set ('+total+' sheet'+(total===1?'':'s')+')','',()=>run('set')),
+    setBtn,
     POTD.btn('Close','secondary',close));
 }
 
@@ -6254,21 +6270,6 @@ POTD.hooks.push(mod=>{
   const bar=mod.panel.querySelector('.bar'); if(!bar) return;
   bar.appendChild(POTD.btn('🖨️ Print','secondary pr-open',()=>open(mod)));
 });
-/* ---------- app settings (top bar) ---------- */
-const so=document.createElement('div'); so.className='overlay hidden'; so.id='appSettings';
-so.innerHTML='<div class="box"><h2>⚙️ Settings</h2>'+
-  '<label class="as-row">Sheets in a class set <input type="number" min="1" max="100" step="1" inputmode="numeric" data-s="sheets"></label>'+
-  '<label class="as-row"><input type="checkbox" data-s="logo"> LoadsOfMaths logo footer on PDFs</label>'+
-  '<button class="btn" data-s="done">Done</button></div>';
-document.body.appendChild(so);
-const num=so.querySelector('[data-s=sheets]'), chk=so.querySelector('[data-s=logo]');
-num.addEventListener('input',()=>{ const v=Math.round(+num.value); if(v>=1&&v<=100){ opts.sheets=v; keep(); } });
-num.addEventListener('change',()=>{ const v=Math.round(+num.value)||30; opts.sheets=Math.min(100,Math.max(1,v)); num.value=opts.sheets; keep(); });
-chk.addEventListener('change',()=>{ opts.logo=chk.checked; keep(); });
-so.querySelector('[data-s=done]').addEventListener('click',()=>so.classList.add('hidden'));
-const gear=POTD.btn('⚙️','secondary',()=>{ num.value=opts.sheets; chk.checked=opts.logo; so.classList.remove('hidden'); });
-gear.id='appSetBtn'; gear.title='Settings'; gear.setAttribute('aria-label','Settings');
-document.getElementById('topbar').insertBefore(gear,document.getElementById('fsBtn'));
 window.__potdprint={buildPdf,makeMany,opts};
 })();
 </script>
