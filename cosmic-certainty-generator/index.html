@@ -69,6 +69,7 @@ legend{font-weight:700;margin-bottom:8px}
 .cal .sel{outline:3px solid #fff}
 .cal .today{text-decoration:underline}
 .li{display:block;width:100%;text-align:left;border-radius:14px;margin:6px 0;padding:10px 14px}
+.li.on .stars{color:#1b1440}.li.on .stars i{color:#1b144040}
 #graph{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
 .legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:.9rem}
 .legend svg{vertical-align:middle;margin-right:4px}
@@ -87,7 +88,7 @@ th,td{border:1px solid #cfd3e633;padding:6px;text-align:center}
 <nav aria-label="Main">
  <button data-go="profile">My Profile</button>
  <button data-go="bio">My Biorhythms</button>
- <button data-go="forecast">My 30-Day Forecast</button>
+ <button data-go="forecast">My Forecast</button>
  <button data-go="oracle">The Oracle</button>
  <button data-go="science">The Science</button>
 </nav>
@@ -136,9 +137,9 @@ th,td{border:1px solid #cfd3e633;padding:6px;text-align:center}
 </section>
 
 <section id="forecast" hidden>
- <h2>My 30-Day Forecast</h2>
+ <h2>My Forecast</h2>
  <div class="row">
-  <button id="vcal">Calendar view</button><button id="vlist">List view</button><button id="today">Today</button>
+  <button id="vweek">The Week Ahead</button><button id="vcal">30-Day Stars</button><button id="today">Today</button>
  </div>
  <div id="calwrap" class="card">
   <div class="cal" id="cal"></div>
@@ -191,7 +192,7 @@ th,td{border:1px solid #cfd3e633;padding:6px;text-align:center}
    <li>Swap forecasts with a friend without saying whose is whose. Can either of you tell?</li>
   </ul>
   <h3>How this app invents things</h3>
-  <p>Your date of birth and today’s date are turned into a “seed” for a pseudo-random number generator, which picks sentences from a library. The same inputs on the same day always give the same forecast: consistent, but not true. Mercury’s retrogrades and the planetary alignments here are made up. The Moon phases are a simple average-cycle estimate, and do not affect your Tuesday. Star ratings are a game score, not a probability.</p>
+  <p>Your date of birth, your three answers and today’s date are turned into a “seed” for a pseudo-random number generator, which picks sentences from a library. The same inputs on the same day always give the same forecast: consistent, but not true. Mercury’s retrogrades and the planetary alignments here are made up. The Moon phases are a simple average-cycle estimate, and do not affect your Tuesday. Star ratings are a game score, not a probability.</p>
   <h3>The small print</h3>
   <p class="small">THE COSMIC CERTAINTY GENERATOR is a fictional entertainment application. Astrology and traditional biorhythm theories have no established scientific validity as methods of predicting personality, behaviour or future events. All forecasts, ratings, lucky numbers and advice are generated for amusement only. Do not use them to make decisions about health, safety, education, relationships or other important matters.</p>
  </div>
@@ -965,16 +966,17 @@ function moon(n){const age=(((n+.5-NEWMOON)%29.530588)+29.530588)%29.530588;cons
 /* invented retrograde: the same 21 days in every 116 for everybody */
 const retrograde=n=>((n%116)+116)%116<21;
 
+const WEEK=7;
 function makeForecast(dob,answers,start){
- const sign=signFor(dob.m,dob.d),key=dob.n+"|"+start;
+ const sign=signFor(dob.m,dob.d),me=dob.n+"|"+answers.join(""),key=me+"|"+start;
  const D=(name,list)=>deck(list,key+"|"+name);
  const horo=D("h",HORO),warn=D("w",WARN),adv=D("a",ADVICE),plan=D("pl",PLANET),fr=D("f",FRIEND),col=D("c",COLOURS),num=D("n",NUMMSG),retro=D("r",RETRO),elem=D("s",SIGNLINE[sign.element]);
  const mine=answers.map((a,i)=>D("q"+i,MINE[i][a]));
  const bio={},crit={},out=OUTLOOK.map((l,i)=>D("o"+i,l));
  for(const[k]of CYCLES){bio[k]=BIO[k].map((l,i)=>D(k+i,l));crit[k]=D("x"+k,CRIT[k]);}
- const r=seeded(key+"|stars"),days=[];
+ const days=[];
  for(let i=0;i<30;i++){
-  const n=start+i,t=n-dob.n,date=fromDayNumber(n);
+  const n=start+i,t=n-dob.n,date=fromDayNumber(n),r=seeded(me+"|"+n);r();
   const v={},critical=[];let sum=0;
   for(const[k,name,T]of CYCLES){
    v[k]=pct(t,T);sum+=wave(t,T);
@@ -983,23 +985,27 @@ function makeForecast(dob,answers,start){
   /* zodiac flavour: a favoured weekday for each element */
   const favoured={Fire:2,Earth:5,Air:3,Water:1}[sign.element]===date.w;
   const score=sum/3*1.6+(favoured?.35:0)+(r()-.5)*2.2;
+  const auspicious=score>1.25;
   const stars=score>.85?5:score>.3?4:score>-.3?3:score>-.9?2:1;
+  const day={n,t,date,v,critical,stars,score,favoured,auspicious,moon:moon(n),retro:retrograde(n)};
+  days.push(day);
+  /* only the week ahead gets words, so friends share far fewer of them */
+  if(i>=WEEK)continue;
   const bioText={};for(const[k,,T]of CYCLES){
    /* never say a curve is climbing on a day when it is falling */
    const falling=wave(t+1,T)<wave(t,T);
    let line;do line=bio[k][band(v[k])]();while(falling&&/rising|on the rise|building|climbing|warming up/i.test(line));
    bioText[k]=line;
   }
-  days.push({n,t,date,v,bioText,critical,stars,score,favoured,
+  Object.assign(day,{bioText,
    outlook:out[stars-1](),
    horoscope:horo(),
    extra:i%5===1?elem():mine[i%3](),
    sky:retrograde(n)&&i%4===0?retro():plan(),
    friend:fr(),warning:warn(),advice:adv(),
    lucky:1+Math.floor(r()*99),numberText:num(),colour:col(),
-   moon:moon(n),retro:retrograde(n),auspicious:false});
+  });
  }
- days.slice().sort((a,b)=>b.score-a.score).slice(0,3).forEach(d=>{d.auspicious=true;d.stars=5;d.outlook=OUTLOOK[4][d.n%3];});
  return{sign,dob,start,days};
 }
 
@@ -1012,7 +1018,7 @@ function oracleBag(r){
 /* ===== interface ===== */
 if(typeof document!=="undefined"){
 const $=id=>document.getElementById(id);
-let F=null,sel=0,view="calwrap";
+let F=null,sel=0,view="week";
 const longDate=d=>WDAYS[d.w]+" "+d.d+" "+MONTHS[d.m-1];
 const shortDate=d=>d.d+" "+MONTHS[d.m-1].slice(0,3);
 const starHtml=n=>`<span class="stars" role="img" aria-label="${n} out of 5 stars">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`;
@@ -1025,6 +1031,11 @@ const critHtml=d=>d.critical.map(c=>`<div class="note"><b>⚠ Critical Day: ${c.
 
 function renderDay(){
  const d=F.days[sel];
+ $("prev").disabled=sel===0;$("next").disabled=sel>=(view==="week"?WEEK:30)-1;
+ if(sel>=WEEK){
+  $("day").innerHTML=`<div class="centre"><h3 style="margin-top:0;text-transform:uppercase">${longDate(d.date)} ${d.date.y}</h3><div style="font-size:1.7rem">${starHtml(d.stars)}</div>${d.auspicious?'<span class="badge">✦ Particularly auspicious</span>':""}<p>The Oracle has only written as far as the week ahead. A full forecast appears when this date is less than a week away.</p></div>`;
+  return;
+ }
  $("day").innerHTML=`<div class="centre"><h3 style="margin-top:0;text-transform:uppercase">${longDate(d.date)} ${d.date.y}</h3>
  <div style="font-size:1.7rem">${starHtml(d.stars)}</div><p class="serif" style="font-size:1.2rem;margin:4px 0">Overall outlook: ${d.outlook}</p>
  <span class="badge">${d.moon.icon} ${d.moon.name}</span>${d.retro?'<span class="badge">☿\uFE0E Mercury “retrograde”</span>':""}${d.auspicious?'<span class="badge">✦ Particularly auspicious</span>':""}${d.favoured?`<span class="badge">${F.sign.symbol} A good day for ${F.sign.element} signs</span>`:""}</div>
@@ -1036,7 +1047,6 @@ function renderDay(){
  <h3>Lucky number: ${d.lucky}</h3><p>${d.numberText}</p>
  <h3>Lucky colour: <span style="display:inline-block;width:.9em;height:.9em;border-radius:50%;background:${d.colour[1]};border:1px solid #fff8"></span> ${d.colour[0]}</h3><p>It is ${d.colour[2]}.</p>
  <div class="note serif"><b>Advice from the Oracle:</b> ${d.advice}</div>`;
- $("prev").disabled=sel===0;$("next").disabled=sel===29;
 }
 function renderCal(){
  let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div class="h">${x}</div>`).join("");
@@ -1049,14 +1059,15 @@ function renderCal(){
  $("cal").innerHTML=h;
 }
 function renderList(){
- $("listwrap").innerHTML=F.days.map((d,i)=>`<button class="li" data-day="${i}"><b>${longDate(d.date)}</b> ${starHtml(d.stars)} ${d.critical.length?"⚠\uFE0E":""}${d.auspicious?"✦":""}<br><span class="small">${d.outlook}. ${d.horoscope}</span><br><span class="small"><span class="p">Physical ${signed(d.v.p)}</span> · <span class="e">Emotional ${signed(d.v.e)}</span> · <span class="i">Intellectual ${signed(d.v.i)}</span></span></button>`).join("");
+ $("listwrap").innerHTML=F.days.slice(0,WEEK).map((d,i)=>`<button class="li${i===sel?" on":""}" data-day="${i}" aria-pressed="${i===sel}"><b>${longDate(d.date)}</b> ${starHtml(d.stars)} ${d.critical.length?"⚠\uFE0E":""}${d.auspicious?"✦":""}</button>`).join("");
 }
 function showView(v){
  view=v;
- $("calwrap").hidden=v!=="calwrap";$("listwrap").hidden=v!=="listwrap";$("daywrap").hidden=v==="listwrap";
- $("vcal").classList.toggle("on",v==="calwrap");$("vlist").classList.toggle("on",v==="listwrap");
+ $("calwrap").hidden=v!=="cal";$("listwrap").hidden=v!=="week";
+ $("vcal").classList.toggle("on",v==="cal");$("vweek").classList.toggle("on",v==="week");
+ if(F){if(v==="week"&&sel>=WEEK)select(0);else renderDay();}
 }
-function select(i){sel=Math.max(0,Math.min(29,i));renderCal();renderDay();renderBio();}
+function select(i){sel=Math.max(0,Math.min(29,i));if(view==="week"&&sel>=WEEK&&!$("forecast").hidden)showView("cal");renderCal();renderList();renderDay();renderBio();}
 
 /* ----- graph ----- */
 let G=null;
@@ -1082,7 +1093,7 @@ function drawGraph(){
 }
 function renderBio(){
  const d=F.days[sel];
- $("biopick").innerHTML=`<div class="card" aria-live="polite"><h3 style="margin-top:0" class="centre">${longDate(d.date)} ${d.date.y}</h3>${meters(d,false)}${critHtml(d)}<p class="row"><button data-full>Read the full forecast for this day</button></p></div>`;
+ $("biopick").innerHTML=`<div class="card" aria-live="polite"><h3 style="margin-top:0" class="centre">${longDate(d.date)} ${d.date.y}</h3>${meters(d,false)}${critHtml(d)}${sel<WEEK?'<p class="row"><button data-full>Read the full forecast for this day</button></p>':""}</div>`;
  $("working").innerHTML=`<p>Days you have been alive on ${longDate(d.date)}: <b>t = ${d.t.toLocaleString("en-GB")}</b></p><div class="scroll"><table><tr><th>Cycle</th><th>Period T</th><th>t mod T</th><th>Angle 360° × (t mod T) ÷ T</th><th>sin</th></tr>`+
   CYCLES.map(([k,name,T])=>`<tr><td class="${k}">${name}</td><td>${T}</td><td>${d.t%T}</td><td>${(360*(d.t%T)/T).toFixed(2)}°</td><td>${(wave(d.t,T)||0).toFixed(4)}</td></tr>`).join("")+
   `</table></div><p class="small">In radians this is sin(2πt ÷ T). Try it on a calculator, checking which angle mode you are in. A Critical Day is marked when a curve reaches zero on that day, or has crossed it since the day before.</p>`;
@@ -1113,18 +1124,18 @@ function go(id){
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.go)go(b.dataset.go);
- if(b.dataset.day!==undefined){select(+b.dataset.day);if(view==="listwrap")showView("calwrap");$("daywrap").scrollIntoView({behavior:"smooth"});}
- if(b.hasAttribute("data-full")){go("forecast");showView("calwrap");$("daywrap").scrollIntoView();}
+ if(b.dataset.day!==undefined){select(+b.dataset.day);$("daywrap").scrollIntoView({behavior:"smooth"});}
+ if(b.hasAttribute("data-full")){go("forecast");showView("week");$("daywrap").scrollIntoView();}
 });
-$("vcal").onclick=()=>showView("calwrap");
-$("vlist").onclick=()=>showView("listwrap");
+$("vcal").onclick=()=>showView("cal");
+$("vweek").onclick=()=>showView("week");
 $("prev").onclick=()=>select(sel-1);
 $("next").onclick=()=>select(sel+1);
 $("today").onclick=()=>{
  /* if the page has been open past midnight, start again from the new date */
  const now=todayNumber();
  if(now!==F.start)generate(F.dob,F.answers);
- select(0);showView("calwrap");$("daywrap").scrollIntoView({behavior:"smooth"});
+ select(0);showView("week");$("daywrap").scrollIntoView({behavior:"smooth"});
 };
 
 /* ----- profile ----- */
@@ -1133,8 +1144,8 @@ $("questions").innerHTML=QS.map((q,i)=>`<fieldset><legend>${q[0]}</legend><div c
 function generate(dob,answers){
  F=makeForecast(dob,answers,todayNumber());F.answers=answers;sel=0;
  const s=F.sign;
- $("signcard").innerHTML=`<div class="card centre"><div class="sign" aria-hidden="true">${s.symbol}</div><h2 style="text-transform:uppercase;margin:.2em 0">${s.name}</h2><p><b>Element: ${s.element}</b></p><p class="serif" style="font-size:1.15rem"><em>“${s.text}”</em></p><div class="row"><button class="big" data-go="forecast">See my 30 days</button><button data-go="bio">See my biorhythms</button></div></div>`;
- renderCal();renderList();renderDay();renderBio();showView("calwrap");
+ $("signcard").innerHTML=`<div class="card centre"><div class="sign" aria-hidden="true">${s.symbol}</div><h2 style="text-transform:uppercase;margin:.2em 0">${s.name}</h2><p><b>Element: ${s.element}</b></p><p class="serif" style="font-size:1.15rem"><em>“${s.text}”</em></p><div class="row"><button class="big" data-go="forecast">See my week ahead</button><button data-go="bio">See my biorhythms</button></div></div>`;
+ renderCal();renderList();renderBio();showView("week");
 }
 $("form").addEventListener("submit",e=>{
  e.preventDefault();
